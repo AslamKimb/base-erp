@@ -19,9 +19,10 @@ improvising the files.
 ## Fixed facts (do not change without a written reason)
 - Apps, all version-16: frappe 49789a1, erpnext 8e10a34, hrms ba5371c,
   uganda_compliance 97f4bf0 (+ patch sha256 5044eb6d), visitormanagement ce8f747,
-  ask_alyf 8cc9db0. dev/versions.json is the lock; it fails closed when an upstream
-  branch tip moved. If that happens, review the new commits, update the lock, re-check
-  that the Uganda patch still applies, then rerun. Never bypass the lock.
+  ask_alyf 8cc9db0, qms 353b7f3 (main only; + patch sha256 fb50518d). dev/versions.json
+  is the lock; it fails closed when an upstream branch tip moved. If that happens, review
+  the new commits, update the lock, re-check that both patches still apply, then rerun.
+  Never bypass the lock.
 - Images by digest only: frappe/bench 8fbe4c1c..., mariadb de4cf325..., redis ca0acbb1...
   No Dockerfile, no image build, no :latest.
 - Bench lives in <TARGET>\.local\bench, bind-mounted to /home/frappe/benches. Docker
@@ -38,7 +39,10 @@ improvising the files.
   pip check dies on frappe's google-auth pin vs ask_alyf's google-genai floor.
 - The Uganda patch must be applied before requirements: Pillow>=13,<14,
   numpy>=2.3,<3, pyopenssl>=26.4,<27, plus an EFRIS scheduler guard.
-- Install order: erpnext -> hrms -> uganda_compliance -> visitormanagement -> ask_alyf.
+- The QMS patch must be applied before requirements, and gTTS installed separately:
+  `uv pip install --no-deps gTTS==2.3.2` (its `click<8.2` cap contradicts Frappe's
+  `Click~=8.4.1` and is unused). `pip check` must tolerate only that one gtts/click line.
+- Install order: erpnext -> hrms -> uganda_compliance -> visitormanagement -> ask_alyf -> qms.
 - .sh and patch files must have LF endings. Run bench commands as the frappe user.
 - dev/start.sh waits for mariadb:3306, redis-cache:6379 and redis-queue:6379 before
   bench start, and exits so Docker retries if they never arrive. The frappe healthcheck
@@ -71,7 +75,9 @@ improvising the files.
 
 ## Done means all true
 - docker compose ps: mariadb, redis-cache, redis-queue healthy; frappe Up (healthy).
-- bench --site base-erp.localhost list-apps lists exactly 6 apps.
+- bench --site base-erp.localhost list-apps lists exactly 7 apps.
+- GET /desk/queue-management-system/queue_dashboard as a logged-in user returns 200 and a
+  Desk page titled "Queue List"; its HTML/CSS/JS assets return 200.
 - curl --resolve 'base-erp.localhost:80:127.0.0.1' returns 200 for / and /login;
   one /assets/frappe/dist/js/*.js returns 200.
 - POST /api/method/login (Administrator, ERP_ADMIN_PASSWORD) returns "Logged In";

@@ -13,10 +13,12 @@ Socket.IO, workers and scheduler in one container.
 | uganda_compliance | erpchampions/uganda_compliance | version-16 | URA EFRIS e-invoicing |
 | visitormanagement | Yuvaraj4-S/Visitor_Management_System | version-16 | front-desk visitor register (requires erpnext + hrms) |
 | ask_alyf | alyf-de/ask_alyf | version-16 | in-Desk AI assistant |
+| qms | lijsamuael/qms | main (commit-pinned) | queue tickets and counter dashboard |
 
-Exact commits, image digests and the one compatibility patch are in
+Exact commits, image digests and the two compatibility patches are in
 [`dev/versions.json`](dev/versions.json). Install order is fixed by each app's
-`required_apps`: erpnext → hrms → uganda_compliance → visitormanagement → ask_alyf.
+`required_apps`: erpnext → hrms → uganda_compliance → visitormanagement → ask_alyf → qms.
+`qms` publishes no `version-16` branch, so the lock pins its `main` commit instead.
 
 ## What runs
 
@@ -83,6 +85,10 @@ Configure the apps in Desk:
   chat model. Chat requires a provider that implements the OpenAI **Responses API**
   (`POST /v1/responses`); chat-completions-only providers do not work. Leave tracing off
   unless you accept prompts being sent to LangSmith.
+- **Queue Management System** → create a *Department*, a *Service* and an *Office*, then
+  add *Queue* tickets. The counter screen is the *Queue List* shortcut in the **QMS**
+  workspace, or `/desk/queue-management-system/queue_dashboard`. There is no app-switcher
+  tile: the workspace is the way in.
 
 `ask_alyf` declares `ripgrep` as an apt dependency for its code-search tool; `dev/start.sh`
 installs it on container start when missing, so recreating the container does not lose it.
@@ -99,7 +105,7 @@ docker compose stop
 After a host reboot Docker restarts the containers, but `Up` is not proof the site is
 ready. `frappe` waits for MariaDB and Redis, fails itself if they never arrive, and its
 healthcheck only turns `healthy` when `http://127.0.0.1:8000/api/method/ping` answers.
-The Python import of six apps over the Windows bind mount is the slow part, not the
+The Python import of seven apps over the Windows bind mount is the slow part, not the
 database.
 
 A scheduled task, **BaseERP Autostart**, starts Docker Desktop at sign-in, runs
@@ -128,18 +134,30 @@ upgrade procedure.
 There is no code-only downgrade path. Restore the matching database, site configuration and
 `.env` together.
 
-## The Uganda patch
+## Compatibility patches
 
-`dev/patches/uganda-compliance-v16.patch` is required and applied by `sync_apps.py`. Without it
-the app cannot be installed next to Frappe v16:
+Both patches are required, applied by `sync_apps.py` and checksummed in the lock file; editing
+one without updating its `patch_sha256` stops the next bootstrap.
+
+`dev/patches/uganda-compliance-v16.patch`:
 
 - it pins `pillow==12.0.0` and `numpy==2.2.4`; Frappe v16 requires `Pillow~=13.0.0`, and
   numpy 2.2.4 has no Python 3.14 wheels (this image is 3.14).
 - it also guards the EFRIS synchronisation page so a scheduler run without an enabled
   *E Invoicing Settings* record returns instead of raising.
 
-The patch is checksummed in the lock file; editing it without updating `patch_sha256` stops the
-next bootstrap.
+`dev/patches/qms-v16.patch`:
+
+- drops the `gTTS==2.3.2` dependency, which caps `click<8.2` against Frappe's `Click~=8.4.1`.
+  `bootstrap.sh` installs gTTS itself with `--no-deps` (its only import-time need, `requests`,
+  is already present) and tolerates exactly that one `pip check` line.
+- replaces `order_by="FIELD(...)"` in `get_queue_list` with a plain order and a Python rank,
+  because v16 validates `order_by`.
+- ships the page's own `queue_dashboard.html/css/js` and disables the `page_js` hook: v16
+  evaluates `<page>.js` itself, and the hook appended its copy after that script, which left
+  the page blank.
+- points the QMS workspace's *Queue List* shortcut at the page instead of the *Queue Call*
+  list.
 
 ## Dependency constraints
 

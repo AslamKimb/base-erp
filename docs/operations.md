@@ -26,6 +26,10 @@ docker compose exec -T --user frappe frappe bash -lc 'cd /home/frappe/benches/fr
 bind mount and doubled boot time. Run `bench build` after changing assets. The web server
 runs with `--noreload`, so a Python change needs `docker compose restart frappe`.
 
+The QMS dashboard (`/desk/queue-management-system/queue_dashboard`) is a Desk page, not a
+DocType: its HTML/CSS/JS live in `apps/qms/qms/queue_management_system/page/queue_dashboard/`,
+come through `dev/patches/qms-v16.patch`, and also need `bench build` plus a cache clear.
+
 ## Startup at sign-in
 
 **BaseERP Autostart** (Task Scheduler, current user) runs `dev/autostart.ps1`: it starts
@@ -93,7 +97,7 @@ Desk, not in `.env`.
    and prints the commit it found.
 2. Back up as above and copy the archive off this drive.
 3. Re-run `dev/bootstrap.sh`, then `docker compose restart frappe`.
-4. Verify: `list-apps` shows six apps, the login page renders, and an existing record opens.
+4. Verify: `list-apps` shows seven apps, the login page renders, and an existing record opens.
 
 Framework and app commits move together. Do not move one app's `version-16` pin while leaving
 Frappe behind: the patch and the app requirements are written against the pinned set.

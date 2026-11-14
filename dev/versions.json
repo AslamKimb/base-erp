@@ -61,6 +61,14 @@
       "repository": "https://github.com/alyf-de/ask_alyf.git",
       "ref": "version-16",
       "commit": "8cc9db0d53a0fa4975af250c2310b93846798e9f"
+    },
+    {
+      "name": "qms",
+      "repository": "https://github.com/lijsamuael/qms.git",
+      "ref": "main",
+      "commit": "353b7f363095c1f96247c953151507c2a0d3bf38",
+      "patch": "dev/patches/qms-v16.patch",
+      "patch_sha256": "fb50518ded2978622e33274fa20689e124791de3e6bbf0fa063bf9d205d71a10"
     }
   ]
 }

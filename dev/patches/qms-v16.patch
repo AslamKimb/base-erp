@@ -1,0 +1,356 @@
+diff --git a/pyproject.toml b/pyproject.toml
+index 696483e..f7d8b81 100755
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -9,7 +9,6 @@ readme = "README.md"
+ dynamic = ["version"]
+ dependencies = [
+     # "frappe~=15.0.0" # Installed and managed by bench.
+-    "gTTS==2.3.2"  # Add gTTS package with a specific version
+ ]
+ 
+ [build-system]
+diff --git a/qms/hooks.py b/qms/hooks.py
+index 7085271..5e1d76b 100755
+--- a/qms/hooks.py
++++ b/qms/hooks.py
+@@ -40,7 +40,7 @@ app_license = "mit"
+ # webform_include_css = {"doctype": "public/css/doctype.css"}
+ 
+ # include js in page
+-page_js = {"queue_dashboard" : "public/js/queue_dashboard.js"}
++# page_js = {"queue_dashboard" : "public/js/queue_dashboard.js"}  # v16 page script owns this
+ 
+ # include js in doctype views
+ # doctype_js = {"doctype" : "public/js/doctype.js"}
+diff --git a/qms/queue_management_system/doctype/queue/queue.py b/qms/queue_management_system/doctype/queue/queue.py
+index ed28450..eeb9b24 100755
+--- a/qms/queue_management_system/doctype/queue/queue.py
++++ b/qms/queue_management_system/doctype/queue/queue.py
+@@ -76,8 +76,11 @@ def get_queue_list(department):
+             "status": ["!=", "Completed"],
+             "date": today()
+         },
+-        order_by="FIELD(status, 'Being Served', 'Called', 'Waiting', 'Skipped'), date DESC"
++        # v16 validates order_by and rejects FIELD(...); sort by status in Python.
++        order_by="date desc, creation desc",
+     )
++    rank = {"Being Served": 0, "Called": 1, "Waiting": 2, "Skipped": 3}
++    queues.sort(key=lambda queue: rank.get(queue["status"], 4))
+     return queues
+ 
+ 
+diff --git a/qms/queue_management_system/page/queue_dashboard/queue_dashboard.css b/qms/queue_management_system/page/queue_dashboard/queue_dashboard.css
+new file mode 100644
+index 0000000..587c982
+--- /dev/null
++++ b/qms/queue_management_system/page/queue_dashboard/queue_dashboard.css
+@@ -0,0 +1,68 @@
++.queue-dashboard {
++	max-width: 720px;
++	margin: 0 auto;
++}
++.queue-dashboard .ticket_audio {
++	display: none;
++}
++#queue-items {
++	display: flex;
++	flex-direction: column;
++	gap: 10px;
++}
++#queue-items:empty::after {
++	content: "No tickets have been called yet.";
++	display: block;
++	padding: 32px 0;
++	color: var(--text-muted);
++	text-align: center;
++}
++.queue-item {
++	display: flex;
++	justify-content: space-between;
++	align-items: center;
++	gap: 24px;
++	padding: 14px 18px;
++	background: var(--card-bg);
++	border: 1px solid var(--border-color);
++	border-radius: var(--border-radius-md);
++	transition: border-color 0.15s ease;
++}
++.queue-item:hover {
++	border-color: var(--primary);
++}
++.ticket-info,
++.department-info {
++	display: flex;
++	flex-direction: column;
++	gap: 2px;
++}
++.department-info {
++	text-align: right;
++}
++.ticket-label,
++.department-label {
++	color: var(--text-muted);
++	font-size: var(--text-sm);
++}
++.ticket-value {
++	color: var(--text-color);
++	font-size: var(--text-2xl);
++	font-weight: 600;
++	font-variant-numeric: tabular-nums;
++}
++.department-value {
++	color: var(--text-color);
++	font-size: var(--text-base);
++	font-weight: 500;
++}
++@media (max-width: 480px) {
++	.queue-item {
++		flex-direction: column;
++		align-items: flex-start;
++		gap: 8px;
++	}
++	.department-info {
++		text-align: left;
++	}
++}
+diff --git a/qms/queue_management_system/page/queue_dashboard/queue_dashboard.html b/qms/queue_management_system/page/queue_dashboard/queue_dashboard.html
+new file mode 100644
+index 0000000..9fdac2a
+--- /dev/null
++++ b/qms/queue_management_system/page/queue_dashboard/queue_dashboard.html
+@@ -0,0 +1,4 @@
++<div class="queue-dashboard">
++	<audio class="ticket_audio" preload="none"></audio>
++	<div id="queue-items"></div>
++</div>
+diff --git a/qms/queue_management_system/page/queue_dashboard/queue_dashboard.js b/qms/queue_management_system/page/queue_dashboard/queue_dashboard.js
+new file mode 100644
+index 0000000..7ef2b60
+--- /dev/null
++++ b/qms/queue_management_system/page/queue_dashboard/queue_dashboard.js
+@@ -0,0 +1,199 @@
++// v16 evaluates this file as the page script. The page_js hook appended the
++// same logic after it, which stopped the page from rendering, so the logic
++// lives here and renders the page before the first fetch.
++let queueItemsMap = new Map(); // Track displayed items to prevent duplicates
++
++// Listen for queue call events
++frappe.realtime.on("queue_call", function (message) {
++	console.log("Received queue call update:", message);
++
++	if (message.ticket_number) {
++		// Update and play the audio
++		let ticketAudioElement = document.querySelector(".ticket_audio");
++		if (ticketAudioElement && message.audio_file) {
++			// Construct full URL for audio file
++			let audioUrl = message.audio_file.startsWith('/') 
++				? message.audio_file 
++				: '/' + message.audio_file;
++			ticketAudioElement.src = audioUrl;
++			ticketAudioElement.load();
++			ticketAudioElement.play().catch((err) => {
++				console.error("Error playing audio:", err);
++			});
++		}
++		
++		// Refresh the queue list
++		fetchQueueCallList();
++	}
++});
++
++// Listen for queue list updates
++frappe.realtime.on("queue_list", function (message) {
++	console.log("Received queue list update:", message);
++	// Refresh the queue list
++	fetchQueueCallList();
++});
++
++// Listen for general queue updates
++frappe.realtime.on("queue", function (message) {
++	console.log("Received queue update:", message);
++	// Refresh the queue list
++	fetchQueueCallList();
++});
++
++// Fetch initial queue call list
++function fetchQueueCallList() {
++	frappe.call({
++		method: "frappe.client.get_list",
++		args: {
++			doctype: "Queue Call",
++			fields: ["ticket_number", "ticket_id", "audio_file", "called_time", "department", "name"],
++			order_by: "creation desc",
++			limit_page_length: 20,
++		},
++		callback: function(r) {
++			console.log("Queue Call List Response:", r);
++
++			if (r.message && r.message.length > 0) {
++				let queueItemsContainer = document.getElementById("queue-items");
++				let ticketAudioElement = document.querySelector(".ticket_audio");
++
++				if (!queueItemsContainer) {
++					console.error("Queue items container not found");
++					return;
++				}
++
++				// Update audio if available
++				let firstTicketAudio = r.message[0].audio_file;
++				if (firstTicketAudio && ticketAudioElement) {
++					let audioUrl = firstTicketAudio.startsWith('/') 
++						? firstTicketAudio 
++						: '/' + firstTicketAudio;
++					if (ticketAudioElement.src !== audioUrl) {
++						ticketAudioElement.src = audioUrl;
++						ticketAudioElement.load();
++					}
++				}
++
++				// Collect all ticket_ids to fetch assigned_office in batch
++				let ticketIds = r.message
++					.map(qc => qc.ticket_id)
++					.filter(id => id);
++
++				if (ticketIds.length > 0) {
++					// Batch fetch assigned_office for all tickets
++					frappe.call({
++						method: "frappe.client.get_list",
++						args: {
++							doctype: "Queue",
++							fields: ["name", "assigned_office"],
++							filters: { name: ["in", ticketIds] }
++						},
++						callback: function(queueResponse) {
++							// Create a map of ticket_id -> assigned_office
++							let assignedOfficeMap = {};
++							if (queueResponse.message) {
++								queueResponse.message.forEach(queue => {
++									assignedOfficeMap[queue.name] = queue.assigned_office;
++								});
++							}
++
++							// Clear existing items and rebuild
++							queueItemsContainer.innerHTML = "";
++							queueItemsMap.clear();
++
++							// Display all queue items with assigned_office
++							r.message.forEach((queueCall) => {
++								let assignedOffice = queueCall.ticket_id 
++									? assignedOfficeMap[queueCall.ticket_id] 
++									: null;
++								displayQueueItem(queueCall, assignedOffice, false);
++							});
++						}
++					});
++				} else {
++					// Clear existing items and rebuild
++					queueItemsContainer.innerHTML = "";
++					queueItemsMap.clear();
++					
++					// No ticket_ids, just display without assigned_office
++					r.message.forEach((queueCall) => {
++						displayQueueItem(queueCall, null, false);
++					});
++				}
++			}
++		},
++	});
++}
++
++// Helper function to display queue item
++function displayQueueItem(queueCall, assignedOffice, isNew) {
++	let queueItemsContainer = document.getElementById("queue-items");
++	if (!queueItemsContainer) return;
++
++	// Use name as unique identifier to prevent duplicates
++	let itemId = queueCall.name || queueCall.ticket_number + queueCall.department;
++	
++	// Skip if already displayed
++	if (queueItemsMap.has(itemId)) {
++		return;
++	}
++
++	let queueItem = document.createElement("div");
++	queueItem.classList.add("queue-item");
++	queueItem.setAttribute("data-item-id", itemId);
++	
++	if (isNew) {
++		queueItem.classList.add("new-item");
++	}
++
++	// Ticket info (left side)
++	let ticketInfo = document.createElement("div");
++	ticketInfo.classList.add("ticket-info");
++	
++	let ticketLabel = document.createElement("div");
++	ticketLabel.classList.add("ticket-label");
++	ticketLabel.textContent = "Ticket:";
++	ticketInfo.appendChild(ticketLabel);
++	
++	let ticketValue = document.createElement("div");
++	ticketValue.classList.add("ticket-value");
++	ticketValue.textContent = queueCall.ticket_number || "N/A";
++	ticketInfo.appendChild(ticketValue);
++	
++	queueItem.appendChild(ticketInfo);
++
++	// Department info (right side)
++	let departmentInfo = document.createElement("div");
++	departmentInfo.classList.add("department-info");
++	
++	let departmentLabel = document.createElement("div");
++	departmentLabel.classList.add("department-label");
++	departmentLabel.textContent = "Department:";
++	departmentInfo.appendChild(departmentLabel);
++	
++	let departmentValue = document.createElement("div");
++	departmentValue.classList.add("department-value");
++	departmentValue.textContent = queueCall.department || "N/A";
++	departmentInfo.appendChild(departmentValue);
++	
++	queueItem.appendChild(departmentInfo);
++
++	// Add the new queue item to the list
++	queueItemsContainer.appendChild(queueItem);
++	
++	// Mark as displayed
++	queueItemsMap.set(itemId, true);
++}
++
++
++frappe.pages["queue_dashboard"].on_page_load = function (wrapper) {
++	const page = frappe.ui.make_app_page({
++		parent: wrapper,
++		title: __("Queue List"),
++		single_column: true,
++	});
++	page.main.html(frappe.templates["queue_dashboard"] || "");
++	fetchQueueCallList();
++	setInterval(fetchQueueCallList, 30000);
++};
+diff --git a/qms/queue_management_system/workspace/qms/qms.json b/qms/queue_management_system/workspace/qms/qms.json
+index 08f9339..f14b648 100644
+--- a/qms/queue_management_system/workspace/qms/qms.json
++++ b/qms/queue_management_system/workspace/qms/qms.json
+@@ -15,7 +15,7 @@
+  "label": "QMS",
+  "link_type": "DocType",
+  "links": [],
+- "modified": "2025-03-05 09:44:20.183140",
++ "modified": "2026-11-14 20:00:00.000000",
+  "modified_by": "lijsamuael@gmail.com",
+  "module": "Queue Management System",
+  "name": "QMS",
+@@ -55,9 +55,9 @@
+    "color": "Grey",
+    "doc_view": "List",
+    "label": "Queue List",
+-   "link_to": "Queue Call",
++   "link_to": "queue_dashboard",
+    "stats_filter": "[]",
+-   "type": "DocType"
++   "type": "Page"
+   },
+   {
+    "color": "Grey",

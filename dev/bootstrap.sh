@@ -45,11 +45,25 @@ sed -i '/^watch: /d' Procfile
 
 python3 "$project/dev/sync_apps.py"
 
+# qms imports gTTS while its Queue controller loads. gTTS 2.3.2 declares
+# click<8.2, which no Frappe 16 bench can satisfy (frappe pins Click~=8.4.1) and
+# which its library code never uses, so install it without dependency resolution;
+# its only other requirement, requests, is already in the env.
+uv pip install --quiet --no-deps gTTS==2.3.2 --python env/bin/python
+
 # erpnext -> hrms -> visitormanagement order is required by their hooks.py.
-for app in frappe erpnext hrms uganda_compliance visitormanagement ask_alyf; do
+for app in frappe erpnext hrms uganda_compliance visitormanagement ask_alyf qms; do
 	bench setup requirements "$app"
 done
-env/bin/python -m pip check
+# Apart from that one metadata conflict, the environment must be self-consistent.
+pip_report=$(env/bin/python -m pip check 2>&1 || true)
+unexplained=$(printf '%s\n' "$pip_report" \
+	| grep -v '^gtts 2\.3\.2 has requirement click' \
+	| grep -v '^No broken requirements found\.$' || true)
+if [ -n "$unexplained" ]; then
+	printf '%s\n' "$unexplained" >&2
+	exit 1
+fi
 
 if [ ! -f "sites/$site/site_config.json" ]; then
 	if [ -e "sites/$site" ]; then
@@ -65,7 +79,7 @@ read_site_apps() {
 		'import json,sys; apps=json.load(sys.stdin)["'"$site"'"]; assert isinstance(apps,list); print("\n".join(apps))'
 }
 installed_apps=$(read_site_apps)
-for app in erpnext hrms uganda_compliance visitormanagement ask_alyf; do
+for app in erpnext hrms uganda_compliance visitormanagement ask_alyf qms; do
 	if ! grep -Fxq "$app" <<< "$installed_apps"; then
 		# Only missing apps reach this path; force makes a partial failed install replayable.
 		bench --site "$site" install-app --force "$app"

@@ -1,13 +1,13 @@
 # Gauntlet Run Board
 
 ## Summary
-- Goal: `D:\Base ERP` is a Docker-Compose stack that, from a fresh checkout, builds a Frappe v16 bench inside a bind-mounted directory and serves site `base-erp.localhost` with frappe, erpnext, hrms, uganda_compliance, visitormanagement and ask_alyf installed.
+- Goal: `D:\Base ERP` is a Docker-Compose stack that, from a fresh checkout, builds a Frappe v16 bench inside a bind-mounted directory and serves site `base-erp.localhost` with frappe, erpnext, hrms, uganda_compliance, visitormanagement, ask_alyf and qms installed, including the QMS queue dashboard.
 - Quality bar:
   - C1 Static: every tracked file is consistent (`docker compose config -q`, JSON parses, `bash -n` clean, LF endings, no secrets committed).
   - C2 Images: `dev/prepare.ps1` verifies the three pinned digests, tags them, and proves the bench image provides Python 3.14 + Node 24 + bench.
   - C3 Stack: `docker compose up -d` reaches healthy mariadb/redis and a `frappe` container that idles with "bootstrap pending".
-  - C4 Bootstrap: `dev/bootstrap.sh` completes: bench init, locked commits, Uganda patch, `pip check`, site creation, 5 apps installed, build + migrate, `.foundation-ready` marker.
-  - C5 Runtime: after `restart frappe`, `http://base-erp.localhost:8000/` returns 200 login page, Socket.IO on 9000 answers, `bench --site base-erp.localhost list-apps` lists all 6.
+  - C4 Bootstrap: `dev/bootstrap.sh` completes: bench init, locked commits, both patches, `pip check`, site creation, 7 apps installed, build + migrate, `.foundation-ready` marker.
+  - C5 Runtime: after `restart frappe`, `http://base-erp.localhost:8000/` returns 200 login page, Socket.IO on 9000 answers, `bench --site base-erp.localhost list-apps` lists all 7.
   - C6 Idempotency: a second `bootstrap.sh` run succeeds with no dirty-path refusal and no duplicate install.
   - C7 Docs: README + docs/operations.md commands match the verified reality; backup command produces a restorable archive.
 - Overall state: BUILDING
@@ -16,7 +16,7 @@
 - Active: M4, M5
 - Blocked: none
 - Whole-system gate: PENDING
-- Last update: 2026-11-12T22:00:00Z
+- Last update: 2026-11-14T21:20:00Z
 
 ## Modules
 
@@ -27,6 +27,7 @@
 | M3 | Running idle stack | M2 | C3 | Builder | 1 | CRITIC | Pending independent critic | None yet | first `up` failed on `127.0.0.1:8000` held by live `educa-frappe-1`; after remap, all 4 containers up, 3 healthy, frappe log: `Base ERP bootstrap pending` | Await critic |
 | M4 | Bootstrapped site | M3 | C4, C6 | Builder | 2 | CRITIC | PASS runtime, C6 unproven | No bootstrap idempotency rerun | `list-apps`: frappe 16.56.0, erpnext 16.55.0, hrms 16.53.2, uganda 0.0.1, visitor 2.0.0, ask_alyf 16.7.0; marker present; login API returns `Logged In` / `Administrator` | Rerun bootstrap in a quiet window |
 | M5 | Verified runtime + docs | M4 | C5, C7 | Builder | 1 | BUILDING | None | Backup unverified; no bootstrap idempotency rerun | `/` 200; `/login` 200 (title Login); `/assets/frappe/dist/js/frappe-web.bundle...js` 200 1.37 MB; Socket.IO 9001 handshake `sid`; login API `Logged In`, logged user `Administrator`; `/app` → login; `docs/operations.md` written | Backup + rerun |
+| M6 | QMS app + queue dashboard | M4 | C4, C5 | Builder | 1 | PASS | Independent critic pending | None | `list-apps` = 7 (qms 0.0.1 main); dashboard loads with 3 queue rows and injected CSS; workspace *Queue List* click lands on `/desk/queue-management-system/queue_dashboard`; empty state renders after cleanup; `sync_apps.py` run twice leaves qms tree byte-identical; `bash -n` clean | Critic |
 
 ## Event Log
 
@@ -58,3 +59,8 @@
 | 2026-11-14T10:30Z | M5 | FIX | Removed `watch` from Procfile (bootstrap + live): esbuild watcher competed with the web import on the same mount. Same test now: healthy 61 s, host 200 at **70 s**; container restart 51 s | Verify autostart |
 | 2026-11-14T10:52Z | M5 | FIX | Added `dev/autostart.ps1` + `dev/register-autostart.ps1` + scheduled task `BaseERP Autostart` (AtLogOn): starts Docker Desktop when absent, waits for engine, `compose up -d`, polls the host URL, logs to `.local\autostart.log`. Task exit code 0, "site ready after 10s" on an already-up stack | Reboot test |
 | 2026-11-14T10:54Z | M5 | VERIFY | `docker desktop restart` then task run: engine up 10:53:34, host 200 10:54:16 (42 s). Logon auto-start replaces Docker Desktop's AutoStart=False | Critic |
+| 2026-11-14T13:20Z | M6 | SCOPE | User added `lijsamuael/qms` (main only) as the seventh app. Lock pins commit 353b7f3 + `dev/patches/qms-v16.patch`; no custom image, same pattern as the rest | Patch |
+| 2026-11-14T15:10Z | M6 | FIX | qms pins `gTTS==2.3.2`, whose `click<8.2` cap contradicts Frappe's `Click~=8.4.1`; patch drops the dep, bootstrap installs gTTS `--no-deps`, `pip check` tolerates only that line. Also `order_by="FIELD(...)"` rejected by v16 → plain order + Python rank | Install |
+| 2026-11-14T18:40Z | M6 | FIX | `install-app qms` OK but dashboard blank: v16 evals `<page>.js` itself and the `page_js` hook appended a second copy after it, breaking page construction. Disabled hook, moved the logic into the page script, shipped page html/css, dropped the full-screen website stylesheet | Render |
+| 2026-11-14T20:00Z | M6 | FIX | Workspace *Queue List* shortcut pointed at the *Queue Call* list (and qms has no app tile); changed to `type: Page`, `link_to: queue_dashboard`, `migrate` applied | Click test |
+| 2026-11-14T21:20Z | M6 | PASS | Clicked the workspace shortcut: route `queue_dashboard`, page rendered with 3 ticket rows and styles; test data removed, empty state renders; `sync_apps.py` twice → identical qms status hash; `list-apps` = 7; `bash -n` clean | Docs + commit |

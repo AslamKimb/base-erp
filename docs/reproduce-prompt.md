@@ -9,12 +9,12 @@ Reproduce the verified stack at D:\Base ERP into <TARGET> (default D:\Base ERP).
 Work only in PowerShell + Docker Desktop. Do not ask questions that this brief answers.
 
 ## Source of truth
-If D:\Base ERP exists, copy these unchanged into <TARGET>:
-compose.yaml, .env.example, .gitignore, README.md, dev/, docs/.
-Never copy .env, .local/, *.log. Do not rebuild images, rename the site/project, bump
-versions, or "simplify" the scripts. The scripts hardcode /workspace/base-erp; if <TARGET>
-is not D:\Base ERP, update that path everywhere first. If the source folder is unavailable,
-stop and ask for the archive instead of improvising the files.
+Clone https://github.com/AslamKimb/base-erp (private; gh auth must be active) into
+<TARGET>, default D:\Base ERP. Never copy or commit .env, .local/, *.log.
+Do not rebuild images, rename the site/project, bump versions, or "simplify" the scripts.
+The scripts hardcode /workspace/base-erp; if <TARGET> is not D:\Base ERP, update that path
+everywhere first. If the clone is unavailable, stop and ask for the archive instead of
+improvising the files.
 
 ## Fixed facts (do not change without a written reason)
 - Apps, all version-16: frappe 49789a1, erpnext 8e10a34, hrms ba5371c,

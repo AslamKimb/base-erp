@@ -15,7 +15,7 @@ Socket.IO, workers and scheduler in one container.
 | ask_alyf | alyf-de/ask_alyf | version-16 | in-Desk AI assistant |
 | qms | lijsamuael/qms | main (commit-pinned) | queue tickets and counter dashboard |
 
-Exact commits, image digests and the two compatibility patches are in
+Exact commits, image digests and the three compatibility patches are in
 [`dev/versions.json`](dev/versions.json). Install order is fixed by each app's
 `required_apps`: erpnext → hrms → uganda_compliance → visitormanagement → ask_alyf → qms.
 `qms` publishes no `version-16` branch, so the lock pins its `main` commit instead.
@@ -52,8 +52,9 @@ Run each command only after the previous one succeeds.
    `.env`. It needs 12 GiB free on this drive (bench) and 6 GiB on the system drive if the
    images are not cached.
 2. `up -d` starts MariaDB, Redis and a `frappe` container that idles until the bench exists.
-3. `bootstrap.sh` creates the bench, fetches the locked commits, applies the Uganda patch,
-   installs all apps, creates site `base-erp.localhost`, builds assets and migrates. This is
+3. `bootstrap.sh` creates the bench, fetches the locked commits, applies the three
+   compatibility patches, installs all apps, creates site `base-erp.localhost`, builds assets
+   and migrates. This is
    the long step: expect 20-40 minutes on a first run, mostly `bench build` and app installs
    over the Windows bind mount.
 4. `restart frappe` switches the container from idle to `bench start` once
@@ -136,7 +137,7 @@ There is no code-only downgrade path. Restore the matching database, site config
 
 ## Compatibility patches
 
-Both patches are required, applied by `sync_apps.py` and checksummed in the lock file; editing
+Three patches are required, applied by `sync_apps.py` and checksummed in the lock file; editing
 one without updating its `patch_sha256` stops the next bootstrap.
 
 `dev/patches/uganda-compliance-v16.patch`:
@@ -159,13 +160,22 @@ one without updating its `patch_sha256` stops the next bootstrap.
 - points the QMS workspace's *Queue List* shortcut at the page instead of the *Queue Call*
   list.
 - adds the v16 `add_to_apps_screen` hook and `qms/api/permission.py` (`System Manager`, the
-  same role the page and doctypes require), so QMS gets its own apps-screen tile. With no
-  logo asset, v16 renders the title's alphabet icon.
+  same role the page and doctypes require), so QMS gets its own apps-screen tile. The tile and
+  the sidebar header draw `qms/public/images/qms-logo.svg`, a ticket mark on a blue tile.
+- ships a `Sidebar` for *Queue Management System* (`Home`, *Queue List*, *Queue*, *Queue Call*,
+  and a *Setup* section), which replaces the computed list and gives the module real nav icons.
 - validates `transfer()` against *Departmennt* and accepts an explicit `department` argument;
   free text now raises a clear `ValidationError` instead of leaking a Link error.
 - writes TTS audio through `save_file(..., df="audio_file", is_private=1)` in both `queue.py`
   and `office.py`, so every call has a private `File` attached to its *Queue Call* and the
   audio is included in backups with files.
+
+`dev/patches/visitor-management-v16.patch`:
+
+- ships v16 `Sidebar` records for *Visitor Management* and *Conference Room* (the app's two
+  modules) in place of their computed sidebars: grouped, collapsible sections (*Visits*,
+  *Gate & Security*, *Hospitality & Rooms*, *Reports*, *Setup*) with a lucide icon on every
+  heading. Nothing else in the app changes.
 
 ## Dependency constraints
 

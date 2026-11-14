@@ -18,11 +18,11 @@ improvising the files.
 
 ## Fixed facts (do not change without a written reason)
 - Apps, all version-16: frappe 49789a1, erpnext 8e10a34, hrms ba5371c,
-  uganda_compliance 97f4bf0 (+ patch sha256 5044eb6d), visitormanagement ce8f747,
-  ask_alyf 8cc9db0, qms 353b7f3 (main only; + patch sha256 51df57bd). dev/versions.json
-  is the lock; it fails closed when an upstream branch tip moved. If that happens, review
-  the new commits, update the lock, re-check that both patches still apply, then rerun.
-  Never bypass the lock.
+  uganda_compliance 97f4bf0 (+ patch sha256 5044eb6d), visitormanagement ce8f747
+  (+ patch sha256 1e8cc975), ask_alyf 8cc9db0, qms 353b7f3 (main only; + patch sha256
+  504539a1). dev/versions.json is the lock; it fails closed when an upstream branch tip
+  moved. If that happens, review the new commits, update the lock, re-check that all three
+  patches still apply, then rerun. Never bypass the lock.
 - Images by digest only: frappe/bench 8fbe4c1c..., mariadb de4cf325..., redis ca0acbb1...
   No Dockerfile, no image build, no :latest.
 - Bench lives in <TARGET>\.local\bench, bind-mounted to /home/frappe/benches. Docker
@@ -42,6 +42,8 @@ improvising the files.
 - The QMS patch must be applied before requirements, and gTTS installed separately:
   `uv pip install --no-deps gTTS==2.3.2` (its `click<8.2` cap contradicts Frappe's
   `Click~=8.4.1` and is unused). `pip check` must tolerate only that one gtts/click line.
+- The Visitor Management patch ships one `Sidebar` JSON for each of the app's modules
+  (Visitor Management, Conference Room) and changes nothing else: no requirements, no code.
 - Install order: erpnext -> hrms -> uganda_compliance -> visitormanagement -> ask_alyf -> qms.
 - .sh and patch files must have LF endings. Run bench commands as the frappe user.
 - dev/start.sh waits for mariadb:3306, redis-cache:6379 and redis-queue:6379 before
@@ -80,6 +82,8 @@ improvising the files.
   goes to /desk/queue-management-system/queue_dashboard.
 - GET /desk/queue-management-system/queue_dashboard as a logged-in user returns 200 and a
   Desk page titled "Queue List"; its HTML/CSS/JS assets return 200.
+- Boot reports the three module sidebars as shipped (`computed: 0`), and the Queue Management
+  System tile on the apps screen draws /assets/qms/images/qms-logo.svg.
 - A Queue Call's audio_file is a private File attached to that Queue Call: one File row,
   GET of its URL returns 200 for a logged-in user and 403 for a guest.
 - Free text passed to the QMS transfer action raises ValidationError; a real Department name

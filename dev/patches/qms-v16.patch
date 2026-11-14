@@ -26,7 +26,7 @@ index 0000000..e26a8b7
 +	"""Match the dashboard page and QMS doctype permissions."""
 +	return "System Manager" in frappe.get_roles(frappe.session.user)
 diff --git a/qms/hooks.py b/qms/hooks.py
-index 7085271..51b82dd 100755
+index 7085271..5cd64b2 100755
 --- a/qms/hooks.py
 +++ b/qms/hooks.py
 @@ -10,16 +10,16 @@ app_license = "mit"
@@ -44,11 +44,11 @@ index 7085271..51b82dd 100755
 -# 	}
 -# ]
 +# Each item in the list will be shown as an app in the apps page.
-+# No logo: v16 renders an alphabet icon from the title.
 +add_to_apps_screen = [
 +	{
 +		"name": "qms",
 +		"title": "Queue Management System",
++		"logo": "/assets/qms/images/qms-logo.svg",
 +		"route": "/desk/queue-management-system/queue_dashboard",
 +		"has_permission": "qms.api.permission.has_app_permission",
 +	}
@@ -65,6 +65,32 @@ index 7085271..51b82dd 100755
  
  # include js in doctype views
  # doctype_js = {"doctype" : "public/js/doctype.js"}
+diff --git a/qms/public/images/qms-logo.svg b/qms/public/images/qms-logo.svg
+new file mode 100755
+index 0000000..3b7975f
+--- /dev/null
++++ b/qms/public/images/qms-logo.svg
+@@ -0,0 +1,20 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Queue Management System">
++  <defs>
++    <linearGradient id="qms-bg" x1="18" y1="8" x2="112" y2="124" gradientUnits="userSpaceOnUse">
++      <stop stop-color="#4BA3FF"/>
++      <stop offset="1" stop-color="#1457C0"/>
++    </linearGradient>
++    <linearGradient id="qms-gloss" x1="64" y1="0" x2="64" y2="128" gradientUnits="userSpaceOnUse">
++      <stop stop-color="#FFFFFF" stop-opacity=".2"/>
++      <stop offset=".55" stop-color="#FFFFFF" stop-opacity="0"/>
++    </linearGradient>
++  </defs>
++  <rect width="128" height="128" rx="30" fill="url(#qms-bg)"/>
++  <rect width="128" height="128" rx="30" fill="url(#qms-gloss)"/>
++  <g transform="rotate(-8 64 64)" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
++    <path d="M28 45a7 7 0 0 1 7-7h58a7 7 0 0 1 7 7v6a11 11 0 0 0 0 22v6a7 7 0 0 1-7 7H35a7 7 0 0 1-7-7v-6a11 11 0 0 0 0-22Z"/>
++    <path d="M73 42v7"/>
++    <path d="M73 59v7"/>
++    <path d="M73 76v7"/>
++  </g>
++</svg>
 diff --git a/qms/queue_management_system/doctype/departmennt/departmennt.js b/qms/queue_management_system/doctype/departmennt/departmennt.js
 index d9051b8..6d6868e 100644
 --- a/qms/queue_management_system/doctype/departmennt/departmennt.js
@@ -520,6 +546,156 @@ index 0000000..7ef2b60
 +	fetchQueueCallList();
 +	setInterval(fetchQueueCallList, 30000);
 +};
+diff --git a/qms/queue_management_system/sidebar/queue_management_system/queue_management_system.json b/qms/queue_management_system/sidebar/queue_management_system/queue_management_system.json
+new file mode 100644
+index 0000000..437035a
+--- /dev/null
++++ b/qms/queue_management_system/sidebar/queue_management_system/queue_management_system.json
+@@ -0,0 +1,144 @@
++{
++ "app": "qms",
++ "creation": "2026-11-15 01:20:26.214116",
++ "docstatus": 0,
++ "doctype": "Sidebar",
++ "header_icon": "ticket",
++ "idx": 0,
++ "items": [
++  {
++   "added": 0,
++   "child": 0,
++   "collapsible": 0,
++   "hidden": 0,
++   "icon": "house",
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Home",
++   "link_to": "QMS",
++   "link_type": "Workspace",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "added": 0,
++   "child": 0,
++   "collapsible": 0,
++   "hidden": 0,
++   "icon": "monitor-play",
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Queue List",
++   "link_to": "queue_dashboard",
++   "link_type": "Page",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "added": 0,
++   "child": 0,
++   "collapsible": 0,
++   "hidden": 0,
++   "icon": "layers",
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Queue",
++   "link_to": "Queue",
++   "link_type": "DocType",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "added": 0,
++   "child": 0,
++   "collapsible": 0,
++   "hidden": 0,
++   "icon": "bell-ring",
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Queue Call",
++   "link_to": "Queue Call",
++   "link_type": "DocType",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "added": 0,
++   "child": 0,
++   "collapsible": 1,
++   "hidden": 0,
++   "icon": "settings",
++   "indent": 1,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Setup",
++   "link_type": "DocType",
++   "open_in_new_tab": 1,
++   "show_arrow": 0,
++   "type": "Section Break"
++  },
++  {
++   "added": 0,
++   "child": 1,
++   "collapsible": 0,
++   "hidden": 0,
++   "icon": "tags",
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Service",
++   "link_to": "Service",
++   "link_type": "DocType",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "added": 0,
++   "child": 1,
++   "collapsible": 0,
++   "hidden": 0,
++   "icon": "building-2",
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Department",
++   "link_to": "Departmennt",
++   "link_type": "DocType",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "added": 0,
++   "child": 1,
++   "collapsible": 0,
++   "hidden": 0,
++   "icon": "map-pin",
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Office",
++   "link_to": "Office",
++   "link_type": "DocType",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link"
++  }
++ ],
++ "modified": "2026-11-15 01:20:26.214116",
++ "modified_by": "Administrator",
++ "module": "Queue Management System",
++ "name": "Queue Management System",
++ "owner": "Administrator",
++ "standard": 1,
++ "title": "Queue Management System"
++}
 diff --git a/qms/queue_management_system/workspace/qms/qms.json b/qms/queue_management_system/workspace/qms/qms.json
 index 08f9339..f14b648 100644
 --- a/qms/queue_management_system/workspace/qms/qms.json

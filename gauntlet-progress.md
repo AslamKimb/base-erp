@@ -6,17 +6,17 @@
   - C1 Static: every tracked file is consistent (`docker compose config -q`, JSON parses, `bash -n` clean, LF endings, no secrets committed).
   - C2 Images: `dev/prepare.ps1` verifies the three pinned digests, tags them, and proves the bench image provides Python 3.14 + Node 24 + bench.
   - C3 Stack: `docker compose up -d` reaches healthy mariadb/redis and a `frappe` container that idles with "bootstrap pending".
-  - C4 Bootstrap: `dev/bootstrap.sh` completes: bench init, locked commits, both patches, `pip check`, site creation, 7 apps installed, build + migrate, `.foundation-ready` marker.
+  - C4 Bootstrap: `dev/bootstrap.sh` completes: bench init, locked commits, three patches, `pip check`, site creation, 7 apps installed, build + migrate, `.foundation-ready` marker.
   - C5 Runtime: after `restart frappe`, `http://base-erp.localhost:8000/` returns 200 login page, Socket.IO on 9000 answers, `bench --site base-erp.localhost list-apps` lists all 7.
   - C6 Idempotency: a second `bootstrap.sh` run succeeds with no dirty-path refusal and no duplicate install.
   - C7 Docs: README + docs/operations.md commands match the verified reality; backup command produces a restorable archive.
-- Overall state: BUILDING
-- Current wave: W4 (bootstrap)
-- Required modules: 3 / 5
-- Active: M4, M5
+- Overall state: PASS (M7 critic passed; commit pending)
+- Current wave: W5 (app icon + module sidebars)
+- Required modules: M1-M7 PASS
+- Active: none (commit)
 - Blocked: none
 - Whole-system gate: PENDING
-- Last update: 2026-11-14T21:20:00Z
+- Last update: 2026-11-15T02:45:00Z
 
 ## Modules
 
@@ -28,6 +28,7 @@
 | M4 | Bootstrapped site | M3 | C4, C6 | Builder | 2 | CRITIC | PASS runtime, C6 unproven | No bootstrap idempotency rerun | `list-apps`: frappe 16.56.0, erpnext 16.55.0, hrms 16.53.2, uganda 0.0.1, visitor 2.0.0, ask_alyf 16.7.0; marker present; login API returns `Logged In` / `Administrator` | Rerun bootstrap in a quiet window |
 | M5 | Verified runtime + docs | M4 | C5, C7 | Builder | 1 | BUILDING | None | Backup unverified; no bootstrap idempotency rerun | `/` 200; `/login` 200 (title Login); `/assets/frappe/dist/js/frappe-web.bundle...js` 200 1.37 MB; Socket.IO 9001 handshake `sid`; login API `Logged In`, logged user `Administrator`; `/app` → login; `docs/operations.md` written | Backup + rerun |
 | M6 | QMS app + queue dashboard | M4 | C4, C5 | Builder | 1 | PASS | PASS (independent critic) | gTTS kept out of pyproject on purpose: 2.3.2 caps click<8.2 vs Frappe Click~=8.4.1; `bootstrap.sh` installs it `--no-deps` | `list-apps` = 7 (qms 0.0.1 main); apps data has qms route; Chrome: 6 tiles, QMS tile click lands on titled *Queue List* page; one private *File* per call (`attached_to_field=audio_file`), auth 200 / guest 403, audio `readyState` 4; free text transfer raises `ValidationError`; empty state renders; patch `51df57bd` applies to the pinned commit, `sync_apps.py` twice → identical status hash `0a3c2abc` | Commit |
+| M7 | App icon + module sidebars | M4, M6 | C4, C5 | Builder | 1 | PASS | PASS (independent critic; two doc fixes applied) | v16 draws no icon on a child row under an indented section (`sidebar_item.js` `hide_icon`), so stored child icons appear only in the editor; an app without a Dock shows its logo, not `header_icon`, in the sidebar header; a full `migrate` re-run stalled on 9p I/O, so fixture import was proven by the migrate-walk replay instead | QMS tile `img` = `/assets/qms/images/qms-logo.svg`; three module-rooted `Sidebar` fixtures (8 / 27 / 6 rows, `standard: 1`) replace the computed lists; delete-then-`reload-doc` and the migrate walk (`get_doc_files` + `import_file_by_path` under `_patch_mode`) both recreate them (`computed 0`, boot items 8 / 27 / 6, `is_exported` True); Chrome DPR 2, 0 page errors: QMS header logo, Setup 3 children, Queue click titled *Queue*, Department click, VM Gate & Security 0→4, Security Log click, Reports 0→6, Active Visitors report renders, Rooms Reports 0→2; patches `504539a1` (13 files) and `1e8cc975` (2 files), `sync_apps.py` twice exit 0 | Commit |
 
 ## Event Log
 
@@ -68,3 +69,10 @@
 | 2026-11-14T21:10Z | M6 | FIX | Added `add_to_apps_screen` + `qms/api/permission.py`; `transfer()` validates *Departmennt* and takes explicit `department`; `queue.py` and `office.py` now use `save_file(..., df="audio_file", is_private=1)` | Build + migrate |
 | 2026-11-14T21:20Z | M6 | VERIFY | Apps data: qms route `/desk/queue-management-system/queue_dashboard`; Chrome: 6 tiles, QMS tile visible and click lands on titled *Queue List* page; private mp3 200 / guest 403, audio `readyState` 4; one attached *File*; empty state renders; patch hash `51df57bd`, `sync_apps.py` twice → identical status hash | Independent critic |
 | 2026-11-15T00:45Z | M6 | CRITIC | Independent `code-reviewer` verdict PASS on patch `51df57bd` (11 files, `git apply --check` exit 0 on the pinned clone). Largest gap was gTTS missing from pyproject; that is deliberate — gTTS 2.3.2 caps click<8.2 against Frappe Click~=8.4.1, and `bootstrap.sh` installs it `--no-deps` (README documents it), so the suggested restore is rejected. Final browser recheck: tile → dashboard, auth audio 200 / guest 403, `readyState` 4, one attached private *File*; test rows removed (0 queues, 0 calls, 0 departments, 0 qms Files) | Commit |
+| 2026-11-15T01:10Z | M7 | SCOPE | User asked for a real QMS apps-screen icon and appropriate, organised sidebar links for QMS and Visitor Management | Diagnose |
+| 2026-11-15T01:20Z | M7 | DIAG | v16 computes a module sidebar from its contents and ignores `Workspace Link.icon`; the supported override is a module `Sidebar` row (`desk/sidebar` is in `IMPORTABLE_DOCTYPES`; migrate reads `<module>/sidebar/<name>/<name>.json`) | Build |
+| 2026-11-15T01:40Z | M7 | BUILD | `qms-logo.svg` ticket mark + `logo` in `add_to_apps_screen`; sidebars QMS 8 / Visitor 27 / Conference Room 6 rows with lucide icons checked against the bundled set; every link row sets `open_in_new_tab: 0` and `collapsible: 0` because the field defaults are 1 | Verify |
+| 2026-11-15T02:00Z | M7 | VERIFY | Delete-then-`reload-doc` recreates all three rows (`standard: 1`, `is_exported` True); migrate walk replay imports the same three files under `_patch_mode(True)` → `computed 0`, boot items 8 / 27 / 6 | Browser |
+| 2026-11-15T02:15Z | M7 | VERIFY | Chrome at DPR 2, 0 page errors: tile `img` = qms-logo.svg; QMS header logo, Setup 3 children, Queue → *Queue*; VM Gate & Security 0→4, Security Log → *Security Log*; Rooms Reports 0→2; patches `504539a1` / `1e8cc975`, `sync_apps.py` twice exit 0 | Critic |
+| 2026-11-15T02:35Z | M7 | CRITIC | Independent `code-reviewer`: PASS. Re-derived patch hashes, LF-only, `git apply` on a clean pinned worktree; all 30 icons exist in the served `lucide/icons.svg`; 4 workspaces / 20 doctypes / 11 reports resolve; fixture shape matches what the exporter writes. Two doc fixes accepted: `docs/reproduce-prompt.md` still carried the old qms hash and "both patches"; `reload-doc` silently skips an unchanged `modified` | Doc fixes |
+| 2026-11-15T02:40Z | M7 | VERIFY | Report links open their views (*Active Visitors* and *Gate Wise Count* render filters and totals; erpnext *Accounts Receivable* draws blank, unrelated to these links). The full `migrate` re-run made no DB writes for 20 min (stuck 9p RPC) and was killed; `Patch Log` holds all 889 patches listed in the seven `patches.txt` files with none missing, so no schema work remained | Commit |

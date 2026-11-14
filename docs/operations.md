@@ -29,10 +29,18 @@ runs with `--noreload`, so a Python change needs `docker compose restart frappe`
 The QMS dashboard (`/desk/queue-management-system/queue_dashboard`) is a Desk page, not a
 DocType: its HTML/CSS/JS live in `apps/qms/qms/queue_management_system/page/queue_dashboard/`,
 come through `dev/patches/qms-v16.patch`, and also need `bench build` plus a cache clear.
-Its apps-screen tile comes from `add_to_apps_screen` and `qms.api.permission.has_app_permission`;
-changing either needs a cache clear and a frappe restart. Call audio is stored as private
-*File* rows attached to the *Queue Call*, so `bench backup --with-files` carries it and guests
-receive 403 for the audio URL.
+Its apps-screen tile comes from `add_to_apps_screen`, `qms.api.permission.has_app_permission` and
+the `qms/public/images/qms-logo.svg` mark; changing any of them needs a cache clear and a frappe
+restart. Call audio is stored as private *File* rows attached to the *Queue Call*, so
+`bench backup --with-files` carries it and guests receive 403 for the audio URL.
+
+The three module sidebars (*Queue Management System*, *Visitor Management*, *Conference Room*)
+are v16 `Sidebar` rows shipped as JSON under each app's module folder, and `bench migrate`
+imports them. `reload-doc` skips a sidebar whose file `modified` is not newer than the stored
+row, so after a hand edit either bump that timestamp or pass the bench-level flag before the
+command (`bench --site base-erp.localhost --force reload-doc "Visitor Management" sidebar
+"Visitor Management"`), then clear the cache. Icons are lucide names shipped with the
+framework (`house`, not `home`).
 
 ## Startup at sign-in
 

@@ -54,7 +54,9 @@
       "name": "visitormanagement",
       "repository": "https://github.com/Yuvaraj4-S/Visitor_Management_System.git",
       "ref": "version-16",
-      "commit": "ce8f7479789c97609f819b9b502bc8eb117bb46d"
+      "commit": "ce8f7479789c97609f819b9b502bc8eb117bb46d",
+      "patch": "dev/patches/visitor-management-v16.patch",
+      "patch_sha256": "1e8cc97576b938e27fb3bdc81c163b81a457e649235d33f346253af7e6f085cc"
     },
     {
       "name": "ask_alyf",
@@ -68,7 +70,7 @@
       "ref": "main",
       "commit": "353b7f363095c1f96247c953151507c2a0d3bf38",
       "patch": "dev/patches/qms-v16.patch",
-      "patch_sha256": "51df57bdb5e6d0a8080c0b3e458652a6bd0516c7104b4ec87a0322b978d5122d"
+      "patch_sha256": "504539a1587e45b27f5374f59ff61a317d64dc0da9d12914a4aa91b29af7567e"
     }
   ]
 }

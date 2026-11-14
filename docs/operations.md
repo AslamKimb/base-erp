@@ -29,6 +29,10 @@ runs with `--noreload`, so a Python change needs `docker compose restart frappe`
 The QMS dashboard (`/desk/queue-management-system/queue_dashboard`) is a Desk page, not a
 DocType: its HTML/CSS/JS live in `apps/qms/qms/queue_management_system/page/queue_dashboard/`,
 come through `dev/patches/qms-v16.patch`, and also need `bench build` plus a cache clear.
+Its apps-screen tile comes from `add_to_apps_screen` and `qms.api.permission.has_app_permission`;
+changing either needs a cache clear and a frappe restart. Call audio is stored as private
+*File* rows attached to the *Queue Call*, so `bench backup --with-files` carries it and guests
+receive 403 for the audio URL.
 
 ## Startup at sign-in
 

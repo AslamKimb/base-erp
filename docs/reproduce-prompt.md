@@ -19,7 +19,7 @@ improvising the files.
 ## Fixed facts (do not change without a written reason)
 - Apps, all version-16: frappe 49789a1, erpnext 8e10a34, hrms ba5371c,
   uganda_compliance 97f4bf0 (+ patch sha256 5044eb6d), visitormanagement ce8f747,
-  ask_alyf 8cc9db0, qms 353b7f3 (main only; + patch sha256 fb50518d). dev/versions.json
+  ask_alyf 8cc9db0, qms 353b7f3 (main only; + patch sha256 51df57bd). dev/versions.json
   is the lock; it fails closed when an upstream branch tip moved. If that happens, review
   the new commits, update the lock, re-check that both patches still apply, then rerun.
   Never bypass the lock.
@@ -76,8 +76,14 @@ improvising the files.
 ## Done means all true
 - docker compose ps: mariadb, redis-cache, redis-queue healthy; frappe Up (healthy).
 - bench --site base-erp.localhost list-apps lists exactly 7 apps.
+- GET /desk as a logged-in user shows the **Queue Management System** tile, and its link
+  goes to /desk/queue-management-system/queue_dashboard.
 - GET /desk/queue-management-system/queue_dashboard as a logged-in user returns 200 and a
   Desk page titled "Queue List"; its HTML/CSS/JS assets return 200.
+- A Queue Call's audio_file is a private File attached to that Queue Call: one File row,
+  GET of its URL returns 200 for a logged-in user and 403 for a guest.
+- Free text passed to the QMS transfer action raises ValidationError; a real Department name
+  moves the ticket.
 - curl --resolve 'base-erp.localhost:80:127.0.0.1' returns 200 for / and /login;
   one /assets/frappe/dist/js/*.js returns 200.
 - POST /api/method/login (Administrator, ERP_ADMIN_PASSWORD) returns "Logged In";

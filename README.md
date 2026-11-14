@@ -86,9 +86,9 @@ Configure the apps in Desk:
   (`POST /v1/responses`); chat-completions-only providers do not work. Leave tracing off
   unless you accept prompts being sent to LangSmith.
 - **Queue Management System** → create a *Department*, a *Service* and an *Office*, then
-  add *Queue* tickets. The counter screen is the *Queue List* shortcut in the **QMS**
-  workspace, or `/desk/queue-management-system/queue_dashboard`. There is no app-switcher
-  tile: the workspace is the way in.
+  add *Queue* tickets. The counter screen is the **Queue Management System** tile on the
+  apps screen, the *Queue List* shortcut in the **QMS** workspace, or
+  `/desk/queue-management-system/queue_dashboard`.
 
 `ask_alyf` declares `ripgrep` as an apt dependency for its code-search tool; `dev/start.sh`
 installs it on container start when missing, so recreating the container does not lose it.
@@ -158,6 +158,14 @@ one without updating its `patch_sha256` stops the next bootstrap.
   the page blank.
 - points the QMS workspace's *Queue List* shortcut at the page instead of the *Queue Call*
   list.
+- adds the v16 `add_to_apps_screen` hook and `qms/api/permission.py` (`System Manager`, the
+  same role the page and doctypes require), so QMS gets its own apps-screen tile. With no
+  logo asset, v16 renders the title's alphabet icon.
+- validates `transfer()` against *Departmennt* and accepts an explicit `department` argument;
+  free text now raises a clear `ValidationError` instead of leaking a Link error.
+- writes TTS audio through `save_file(..., df="audio_file", is_private=1)` in both `queue.py`
+  and `office.py`, so every call has a private `File` attached to its *Queue Call* and the
+  audio is included in backups with files.
 
 ## Dependency constraints
 

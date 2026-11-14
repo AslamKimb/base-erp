@@ -10,10 +10,52 @@ index 696483e..f7d8b81 100755
  ]
  
  [build-system]
+diff --git a/qms/api/__init__.py b/qms/api/__init__.py
+new file mode 100755
+index 0000000..e69de29
+diff --git a/qms/api/permission.py b/qms/api/permission.py
+new file mode 100755
+index 0000000..e26a8b7
+--- /dev/null
++++ b/qms/api/permission.py
+@@ -0,0 +1,6 @@
++import frappe
++
++
++def has_app_permission():
++	"""Match the dashboard page and QMS doctype permissions."""
++	return "System Manager" in frappe.get_roles(frappe.session.user)
 diff --git a/qms/hooks.py b/qms/hooks.py
-index 7085271..5e1d76b 100755
+index 7085271..51b82dd 100755
 --- a/qms/hooks.py
 +++ b/qms/hooks.py
+@@ -10,16 +10,16 @@ app_license = "mit"
+ 
+ # required_apps = []
+ 
+-# Each item in the list will be shown as an app in the apps page
+-# add_to_apps_screen = [
+-# 	{
+-# 		"name": "qms",
+-# 		"logo": "/assets/qms/logo.png",
+-# 		"title": "Queue Management System",
+-# 		"route": "/qms",
+-# 		"has_permission": "qms.api.permission.has_app_permission"
+-# 	}
+-# ]
++# Each item in the list will be shown as an app in the apps page.
++# No logo: v16 renders an alphabet icon from the title.
++add_to_apps_screen = [
++	{
++		"name": "qms",
++		"title": "Queue Management System",
++		"route": "/desk/queue-management-system/queue_dashboard",
++		"has_permission": "qms.api.permission.has_app_permission",
++	}
++]
+ 
+ # Includes in <head>
+ # ------------------
 @@ -40,7 +40,7 @@ app_license = "mit"
  # webform_include_css = {"doctype": "public/css/doctype.css"}
  
@@ -23,11 +65,93 @@ index 7085271..5e1d76b 100755
  
  # include js in doctype views
  # doctype_js = {"doctype" : "public/js/doctype.js"}
+diff --git a/qms/queue_management_system/doctype/departmennt/departmennt.js b/qms/queue_management_system/doctype/departmennt/departmennt.js
+index d9051b8..6d6868e 100644
+--- a/qms/queue_management_system/doctype/departmennt/departmennt.js
++++ b/qms/queue_management_system/doctype/departmennt/departmennt.js
+@@ -157,20 +157,20 @@ function fetchDepartments(callback) {
+ 	});
+ }
+ 
+-// Open Frappe prompt for selecting a department as a remark
++// Open Frappe prompt for selecting a department to transfer to
+ function openRemarkModal(ticketNumber) {
+ 	fetchDepartments(function(departmentOptions) {
+ 		frappe.prompt([
+ 			{
+ 				label: 'Select Department',
+-				fieldname: 'remark',
++				fieldname: 'department',
+ 				fieldtype: 'Select',
+ 				options: departmentOptions.join('\n'),
+ 				reqd: 1
+ 			}
+ 		],
+ 		function(values) {
+-			handleAction('transfer', ticketNumber, values.remark);
++			handleAction('transfer', ticketNumber, values.department);
+ 		},
+ 		'Select Department to Transfer',
+ 		'Submit');
+diff --git a/qms/queue_management_system/doctype/office/office.py b/qms/queue_management_system/doctype/office/office.py
+index d16440a..faaed50 100755
+--- a/qms/queue_management_system/doctype/office/office.py
++++ b/qms/queue_management_system/doctype/office/office.py
+@@ -1,5 +1,8 @@
++import io
++
+ import frappe
+ from frappe.model.document import Document
++from frappe.utils.file_manager import save_file
+ from gtts import gTTS
+ 
+ class Office(Document):
+@@ -34,14 +37,21 @@ def call_next(department, name):
+         frappe.db.set_value("Queue", ticket.name, "status", "Called")
+         frappe.db.set_value("Queue", ticket.name, "called_time", frappe.utils.now())
+ 
+-        # Generate audio file
++        # Generate audio file and register it as a File attached to the Queue Call
+         tts = gTTS(text=f"Ticket number {ticket.ticket_number} please proceed to office number {name}", lang='en')
+-        audio_path = f"/private/files/{ticket.ticket_number}.mp3"
+-        tts.save(f"{frappe.utils.get_site_path()}{audio_path}")
++        audio = io.BytesIO()
++        tts.write_to_fp(audio)
++        audio_file = save_file(
++            f"{ticket.ticket_number}-{queue_call.name}.mp3",
++            audio.getvalue(),
++            "Queue Call",
++            queue_call.name,
++            df="audio_file",
++            is_private=1,
++        )
+ 
+         # Save audio file path to Queue Call
+-        queue_call.audio_file = audio_path
+-        queue_call.is_private = 0
++        queue_call.audio_file = audio_file.file_url
+         queue_call.save()
+ 
+         # Get assigned_office from Queue document
 diff --git a/qms/queue_management_system/doctype/queue/queue.py b/qms/queue_management_system/doctype/queue/queue.py
-index ed28450..eeb9b24 100755
+index ed28450..37fcb4f 100755
 --- a/qms/queue_management_system/doctype/queue/queue.py
 +++ b/qms/queue_management_system/doctype/queue/queue.py
-@@ -76,8 +76,11 @@ def get_queue_list(department):
+@@ -1,9 +1,13 @@
+ # Copyright (c) 2025, Samuael Ketema and contributors
+ # For license information, please see license.txt
+ 
++import io
++
+ import frappe
+ from datetime import datetime
++from frappe import _
+ from frappe.model.document import Document
++from frappe.utils.file_manager import save_file
+ from gtts import gTTS
+ 
+ 
+@@ -76,14 +80,17 @@ def get_queue_list(department):
              "status": ["!=", "Completed"],
              "date": today()
          },
@@ -38,6 +162,73 @@ index ed28450..eeb9b24 100755
 +    rank = {"Being Served": 0, "Called": 1, "Waiting": 2, "Skipped": 3}
 +    queues.sort(key=lambda queue: rank.get(queue["status"], 4))
      return queues
+ 
+ 
+ 
+ @frappe.whitelist()
+-def handle_action(action, ticket_number, remark):
++def handle_action(action, ticket_number, remark=None, department=None):
+     #Get Ticket info
+     ticket = frappe.get_doc("Queue", ticket_number)
+     if action == "call":
+@@ -95,7 +102,7 @@ def handle_action(action, ticket_number, remark):
+     elif action == "complete":
+         return complete(ticket_number, remark)
+     elif action == "transfer":
+-        return transfer(ticket_number, remark)
++        return transfer(ticket_number, department or remark)
+ 
+ @frappe.whitelist()
+ def call(department, name):
+@@ -118,14 +125,21 @@ def call(department, name):
+ 
+ 
+ 
+-    # Generate audio file
++    # Generate audio file and register it as a File attached to the Queue Call
+     tts = gTTS(text=f"Ticket number {ticket.ticket_number} please proceed to office number {dpt.office_number}", lang='en')
+-    audio_path = f"/private/files/{ticket.ticket_number}.mp3"
+-    tts.save(f"{frappe.utils.get_site_path()}{audio_path}")
++    audio = io.BytesIO()
++    tts.write_to_fp(audio)
++    audio_file = save_file(
++        f"{ticket.ticket_number}-{queue_call.name}.mp3",
++        audio.getvalue(),
++        "Queue Call",
++        queue_call.name,
++        df="audio_file",
++        is_private=1,
++    )
+ 
+     # Save audio file path to Queue Call
+-    queue_call.audio_file = audio_path
+-    queue_call.is_private = 0
++    queue_call.audio_file = audio_file.file_url
+     queue_call.save()
+ 
+     # Notify via WebSocket
+@@ -268,11 +282,20 @@ def complete(ticket_name, remark):
+ 
+ 
+ @frappe.whitelist()
+-def transfer(ticket_number, remark):
++def transfer(ticket_number, department=None, remark=None):
++    department = department or remark
++    if not department or not frappe.db.exists("Departmennt", department):
++        frappe.throw(
++            _("Department {0} does not exist. Select a department from the list before transferring.").format(
++                frappe.bold(department or "")
++            ),
++            title=_("Invalid Department"),
++        )
++
+     ticket = frappe.get_doc("Queue", ticket_number)
+ 
+-    # Update the department to Transferred
+-    ticket.department = remark
++    # Update the department to the validated target
++    ticket.department = department
+     ticket.save()
  
  
 diff --git a/qms/queue_management_system/page/queue_dashboard/queue_dashboard.css b/qms/queue_management_system/page/queue_dashboard/queue_dashboard.css

@@ -1,0 +1,96 @@
+"""Fetch and select the exact app revisions in dev/versions.json."""
+
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+PROJECT = Path(__file__).resolve().parents[1]
+BENCH = Path("/home/frappe/benches/frappe-bench")
+LOCK = PROJECT / "dev" / "versions.json"
+
+# Files that app tooling rewrites inside a vendored checkout. Anything else means a
+# human edited an upstream app, which a pin change must not silently discard.
+GENERATED = {
+	"erpnext": {"banking/yarn.lock"},
+}
+
+
+def run(*args: str, cwd: Path | None = None, capture: bool = False) -> str:
+	result = subprocess.run(args, cwd=cwd, check=True, text=True, capture_output=capture)
+	return result.stdout.strip() if capture else ""
+
+
+def dirty_paths(app: Path) -> set[str]:
+	status = run("git", "-C", str(app), "status", "--porcelain", "--untracked-files=all", capture=True)
+	return {line[3:] for line in status.splitlines() if line}
+
+
+def patch_applied(app: Path, patch: Path) -> bool:
+	reverse = subprocess.run(
+		["git", "-C", str(app), "apply", "--reverse", "--check", str(patch)],
+		text=True,
+		capture_output=True,
+	)
+	return reverse.returncode == 0
+
+
+def main() -> None:
+	lock = json.loads(LOCK.read_text(encoding="utf-8"))
+	for entry in lock["apps"]:
+		name = entry["name"]
+		app = BENCH / "apps" / name
+		patch = PROJECT / entry["patch"] if entry.get("patch") else None
+		if patch:
+			actual_patch_hash = hashlib.sha256(patch.read_bytes()).hexdigest()
+			if actual_patch_hash != entry.get("patch_sha256"):
+				raise SystemExit(f"Compatibility patch changed for {name}; review and update the source lock.")
+		if not app.is_dir():
+			if name == "frappe":
+				raise SystemExit("Bench init did not create the Frappe source.")
+			# bench get-app installs requirements before it registers the source.
+			# Clone here so the Uganda patch can be applied before any dependency install.
+			run(
+				"git", "clone", "--depth", "1", "--no-tags", "--branch", entry["ref"],
+				"--origin", "upstream", entry["repository"], str(app), cwd=BENCH / "apps",
+			)
+		if patch and patch_applied(app, patch):
+			run("git", "-C", str(app), "apply", "--reverse", str(patch))
+		run("git", "-C", str(app), "fetch", "--depth=1", "--no-tags", entry["repository"], entry["ref"])
+		fetched = run("git", "-C", str(app), "rev-parse", "FETCH_HEAD^{commit}", capture=True)
+		if fetched != entry["commit"]:
+			raise SystemExit(
+				f"{name} ref {entry['ref']} resolves to {fetched}, expected {entry['commit']}. "
+				"Upstream moved: review the new commit, then update dev/versions.json."
+			)
+		changed_paths = dirty_paths(app)
+		unexpected = changed_paths - GENERATED.get(name, set())
+		if unexpected:
+			raise SystemExit(f"Refusing to replace locally changed {name} source: {sorted(unexpected)}")
+		actual = run("git", "-C", str(app), "rev-parse", "HEAD", capture=True)
+		if actual != entry["commit"]:
+			if changed_paths:
+				raise SystemExit(f"Refusing to move {name} with generated edits present; archive and clean them first.")
+			run("git", "-C", str(app), "checkout", "--detach", entry["commit"])
+		actual = run("git", "-C", str(app), "rev-parse", "HEAD", capture=True)
+		if actual != entry["commit"]:
+			raise SystemExit(f"{name} resolved to {actual}, expected {entry['commit']}.")
+		if patch and not patch_applied(app, patch):
+			run("git", "-C", str(app), "apply", "--check", str(patch))
+			run("git", "-C", str(app), "apply", str(patch))
+	# Register only after the locked sources and compatibility patch are in place.
+	# BenchApps.sync updates apps.txt/state without invoking the app installer.
+	sys.path.insert(0, str(Path.home() / ".bench"))
+	from bench.bench import Bench
+
+	Bench(str(BENCH)).apps.sync()
+	registered = set((BENCH / "sites" / "apps.txt").read_text(encoding="utf-8").splitlines())
+	missing = {entry["name"] for entry in lock["apps"]} - registered
+	if missing:
+		raise SystemExit(f"Bench source registry is missing locked apps: {sorted(missing)}")
+	print("Selected locked upstream commits, applied compatibility patches, and registered Bench sources.")
+
+
+if __name__ == "__main__":
+	main()

@@ -1,0 +1,43 @@
+diff --git a/pyproject.toml b/pyproject.toml
+index c399332..e2a1341 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -9,12 +9,12 @@ readme = "README.md"
+ dynamic = ["version"]
+ dependencies = [
+     "pycryptodome==3.21.0",
+-    "pyopenssl==25.3.0",
++    "pyopenssl>=26.4.0,<27",
+     "qrcode~=7.4.2",
+     "PyQRCode==1.2.1",
+-    "pillow==12.0.0",
++    "pillow>=13.0.0,<14",
+     "pypng==0.20220715.0",
+-    "numpy==2.2.4"
++    "numpy>=2.3.0,<3"
+ 
+ ]
+ 
+diff --git a/uganda_compliance/efris/page/efris_synchronizatio/efris_synchronization_center.py b/uganda_compliance/efris/page/efris_synchronizatio/efris_synchronization_center.py
+index ef4e5d2..811090a 100644
+--- a/uganda_compliance/efris/page/efris_synchronizatio/efris_synchronization_center.py
++++ b/uganda_compliance/efris/page/efris_synchronizatio/efris_synchronization_center.py
+@@ -18,9 +18,15 @@ def process_pending_efris_entries():
+     """
+     Function processes all Pending EFRIS Processes Like EFRIS Invoices, EFRIS Credit Notes, EFRIS Debit Notes, EFRIS Purchase Receipts, and EFRIS Stock Entries.
+     """
+-    synchronization_settings = get_e_company_settings()
+-    if not synchronization_settings:
+-        frappe.throw(_("E-Invoicing Settings not found. Please configure E-Invoicing Settings first."))
++    enabled_settings = frappe.get_all(
++        "E Invoicing Settings",
++        filters={"enabled": 1},
++        fields=["company"],
++        limit=1,
++    )
++    if not enabled_settings:
++        return
++    synchronization_settings = get_e_company_settings(enabled_settings[0].company)
+     if not validate_company(synchronization_settings.company):
+         frappe.throw(_("Invalid Company in E-Invoicing Settings. Please check the company configuration."))
+     try:

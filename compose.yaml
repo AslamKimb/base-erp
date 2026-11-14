@@ -1,0 +1,89 @@
+name: base-erp
+
+services:
+  mariadb:
+    image: ${MARIADB_IMAGE:?Run the image preflight first}
+    pull_policy: never
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?Missing local credentials}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --skip-character-set-client-handshake
+      # MariaDB 11.8 defaults snapshot isolation ON, which surfaces overlapping
+      # writes as 1020 "Record has changed since last read" (seen on tabSessions).
+      # Frappe expects classic REPEATABLE READ locking.
+      - --innodb-snapshot-isolation=OFF
+    volumes:
+      - database:/var/lib/mysql
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  redis-cache:
+    image: ${REDIS_IMAGE:?Run the image preflight first}
+    pull_policy: never
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  redis-queue:
+    image: ${REDIS_IMAGE:?Run the image preflight first}
+    pull_policy: never
+    volumes:
+      - queue:/data
+    command: [redis-server, --appendonly, 'yes']
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  frappe:
+    image: ${BENCH_IMAGE:?Run the image preflight first}
+    pull_policy: never
+    user: root
+    command: [bash, /workspace/base-erp/dev/start.sh]
+    environment:
+      SHELL: /bin/bash
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?Missing local credentials}
+      ERP_ADMIN_PASSWORD: ${ERP_ADMIN_PASSWORD:?Missing local credentials}
+    volumes:
+      # Bench, app checkouts and site data live on the project drive, not the Docker
+      # system drive: this stack needs ~7 GB and the system drive has none to spare.
+      - ./.local/bench:/home/frappe/benches
+      - .:/workspace/base-erp
+    ports:
+      # 8000/9000 are taken by the Educa stack on this machine; the container
+      # still serves 8000, and socketio_port is pinned to 9001 in bootstrap.sh
+      # so the browser connects to this stack's realtime server.
+      # 80 lets the bare name work: http://base-erp.localhost
+      - 127.0.0.1:80:8000
+      - 127.0.0.1:8001:8000
+      - 127.0.0.1:9001:9001
+    healthcheck:
+      # Truthful status after a host reboot: healthy only when the site answers.
+      test: [CMD-SHELL, "curl -fsS -H 'Host: base-erp.localhost' http://127.0.0.1:8000/api/method/ping >/dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 300s
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      redis-cache:
+        condition: service_healthy
+      redis-queue:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  database:
+  queue:

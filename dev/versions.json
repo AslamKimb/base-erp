@@ -1,0 +1,66 @@
+{
+  "platform": "linux/amd64",
+  "images": [
+    {
+      "name": "bench",
+      "repository": "registry-1.docker.io/frappe/bench",
+      "manifestDigest": "sha256:8fbe4c1c4ced5e6388974d6b30b9335f5037b99f937d4f1f450b5d6806606220",
+      "configDigest": "sha256:0b0cf1012337e8657f3f924564b5f10f1c113223c3bed61ef990b5f3b0eba693",
+      "localTag": "base-erp/bench:8fbe4c1c4ced5e6388974d6b30b9335f5037b99f937d4f1f450b5d6806606220"
+    },
+    {
+      "name": "mariadb",
+      "repository": "registry-1.docker.io/library/mariadb",
+      "manifestDigest": "sha256:de4cf325ed1fc8a22460b4f285de7b9e06d89edbd593505e678ec480f86e501b",
+      "configDigest": "sha256:cc7f5fdd7c8fff6867e8ac4df3e7e0faf6c56aebe621a13565479a9a94e4bf13",
+      "localTag": "base-erp/mariadb:de4cf325ed1fc8a22460b4f285de7b9e06d89edbd593505e678ec480f86e501b"
+    },
+    {
+      "name": "redis",
+      "repository": "registry-1.docker.io/library/redis",
+      "manifestDigest": "sha256:ca0acbb137c1dc3339c8b147a58fd6f42775d4599327b50e7b116c23de501af2",
+      "configDigest": "sha256:f84b0c4678011602b9b98c227a4dcd5468bf8b088b02fdd4165cb7758bad8058",
+      "localTag": "base-erp/redis:ca0acbb137c1dc3339c8b147a58fd6f42775d4599327b50e7b116c23de501af2"
+    }
+  ],
+  "apps": [
+    {
+      "name": "frappe",
+      "repository": "https://github.com/frappe/frappe.git",
+      "ref": "version-16",
+      "commit": "49789a1711d4dde2be9c6888efe35651465f4b64"
+    },
+    {
+      "name": "erpnext",
+      "repository": "https://github.com/frappe/erpnext.git",
+      "ref": "version-16",
+      "commit": "8e10a348daaa93853de8c36dc55ec789a440c219"
+    },
+    {
+      "name": "hrms",
+      "repository": "https://github.com/frappe/hrms.git",
+      "ref": "version-16",
+      "commit": "ba5371c5057ae90c3eb6041f28866fe3d749a4f0"
+    },
+    {
+      "name": "uganda_compliance",
+      "repository": "https://github.com/erpchampions/uganda_compliance.git",
+      "ref": "version-16",
+      "commit": "97f4bf0f09a178d959bba66357a08637ea1e7a70",
+      "patch": "dev/patches/uganda-compliance-v16.patch",
+      "patch_sha256": "5044eb6d11a04d9b801d5e56b4784f2f328d3c6fc2447a1f9054ca007f14c3ca"
+    },
+    {
+      "name": "visitormanagement",
+      "repository": "https://github.com/Yuvaraj4-S/Visitor_Management_System.git",
+      "ref": "version-16",
+      "commit": "ce8f7479789c97609f819b9b502bc8eb117bb46d"
+    },
+    {
+      "name": "ask_alyf",
+      "repository": "https://github.com/alyf-de/ask_alyf.git",
+      "ref": "version-16",
+      "commit": "8cc9db0d53a0fa4975af250c2310b93846798e9f"
+    }
+  ]
+}

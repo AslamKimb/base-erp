@@ -1,0 +1,6 @@
+# Shell scripts and patches are consumed by Linux inside the container; a CRLF
+# checkout breaks them.
+* text=auto eol=lf
+*.png binary
+*.gz binary
+*.tar binary

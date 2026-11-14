@@ -1,0 +1,10 @@
+# Applied to every uv install the bench performs (UV_CONSTRAINT in bootstrap.sh).
+#
+# frappe 16.56.0 requires google-auth~=2.48.0 (<2.49). ask_alyf's
+# langchain-google-genai 4.5.0 requires google-genai>=3.2.0, and google-genai 3.x
+# requires google-auth>=2.56.0. That triangle cannot resolve. Pinning the Google
+# provider line to the newest versions that accept Frappe's pin keeps the provider
+# available instead of deleting it.
+google-auth~=2.48.0
+google-genai<1.69
+langchain-google-genai<4.4

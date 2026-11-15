@@ -67,6 +67,11 @@ docker compose exec -T --user frappe frappe bash -lc 'cd /home/frappe/benches/fr
 Back up before migrating. A failed migration is recovered by restoring that backup; there is
 no automatic rollback.
 
+On this `D:` bind mount a full run takes ~13 minutes, and most of it is silent: the orphan reaper
+builds its file map with a recursive `**` glob per entity per app, so expect ~10 quiet minutes after
+`Removing orphan doctypes...`. That phase is slow, not stuck — confirm the process is still reading
+before killing it.
+
 ## Backup
 
 ```powershell

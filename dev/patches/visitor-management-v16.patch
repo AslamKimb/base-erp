@@ -338,6 +338,96 @@ index ec885aa..3f66dfc 100644
  def existing_pass_for(invitation):
  	"""The Visitor Pass this invitation already produced, if it really is its own.
  
+diff --git a/visitormanagement/visitor_management/doctype/visitor_pass/visitor_pass.js b/visitormanagement/visitor_management/doctype/visitor_pass/visitor_pass.js
+index b984bb8..e472a76 100644
+--- a/visitormanagement/visitor_management/doctype/visitor_pass/visitor_pass.js
++++ b/visitormanagement/visitor_management/doctype/visitor_pass/visitor_pass.js
+@@ -220,6 +220,7 @@ frappe.ui.form.on("Visitor Pass", {
+ 		setup_supplier_pass_query(frm);
+ 		apply_visitor_pass_ui(frm);
+ 		add_action_buttons(frm);
++		add_join_queue_button(frm);
+ 		add_hospitality_buttons(frm);
+ 		add_gate_buttons(frm);
+ 		render_hospitality_progress(frm);
+@@ -1383,3 +1384,77 @@ function render_hospitality_progress(frm) {
+ 			// No access to the request, or it was removed: the pass shows nothing extra.
+ 		});
+ }
++
++// QMS join (M5). Display-only gate; every check (pass state, admission,
++// numbering) is owned by the server. No auto-join and no client check-in flag.
++const QMS_JOIN_FROM_PASS = "qms.queue_management_system.operations.join_queue_from_pass";
++
++function add_join_queue_button(frm) {
++	if (frm.is_new() || !frm.doc.name) return;
++	if (!frappe.model.can_read("Visitor Pass")) return;
++	frm.add_custom_button(__("Join Queue"), () => open_join_queue_dialog(frm), __("Queue"));
++}
++
++// Narrow projection of enabled Services: no arbitrary docs and no broad reads.
++function fetch_enabled_services(callback) {
++	frappe.call({
++		method: "frappe.client.get_list",
++		args: {
++			doctype: "Service",
++			filters: { disabled: 0 },
++			fields: ["name"],
++			order_by: "name asc",
++			limit_page_length: 200,
++		},
++		callback: (r) => {
++			const services = (Array.isArray(r.message) ? r.message : [])
++				.map((row) => row.name)
++				.filter(Boolean);
++			callback(services);
++		},
++	});
++}
++
++function open_join_queue_dialog(frm) {
++	fetch_enabled_services((services) => {
++		if (!services.length) {
++			frappe.msgprint(__("No enabled Service is available for queueing."));
++			return;
++		}
++		const esc = frappe.utils.escape_html;
++		// Options are escaped for display, then mapped back to the real name.
++		const byLabel = Object.fromEntries(services.map((name) => [esc(name), name]));
++		const dialog = new frappe.ui.Dialog({
++			title: __("Join Queue"),
++			fields: [
++				{
++					fieldname: "service",
++					fieldtype: "Select",
++					label: __("Service"),
++					options: Object.keys(byLabel).join("\n"),
++					reqd: 1,
++				},
++			],
++			primary_action_label: __("Join Queue"),
++			primary_action(values) {
++				const service = byLabel[values.service];
++				if (!service) return;
++				dialog.hide();
++				frappe.call({
++					method: QMS_JOIN_FROM_PASS,
++					args: { visitor_pass: frm.doc.name, service },
++					freeze: true,
++					callback: (res) => {
++						const ticket = res.message;
++						if (!ticket) return;
++						const esc = frappe.utils.escape_html;
++						const link = esc(frappe.utils.get_form_link("Queue", ticket.name));
++						const label = esc(ticket.ticket_number || ticket.name);
++						frappe.msgprint(__("Joined queue. Ticket: {0}", [`<a href="${link}">${label}</a>`]));
++					},
++				});
++			},
++		});
++		dialog.show();
++	});
++}
 diff --git a/visitormanagement/visitor_management/doctype/visitor_pass/visitor_pass.json b/visitormanagement/visitor_management/doctype/visitor_pass/visitor_pass.json
 index 0f00380..53ea280 100644
 --- a/visitormanagement/visitor_management/doctype/visitor_pass/visitor_pass.json

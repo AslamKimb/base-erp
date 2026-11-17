@@ -1,5 +1,7 @@
 diff --git a/pyproject.toml b/pyproject.toml
-index 696483e..f7d8b81 100755
+old mode 100755
+new mode 100644
+index 696483e..f7d8b81
 --- a/pyproject.toml
 +++ b/pyproject.toml
 @@ -9,7 +9,6 @@ readme = "README.md"
@@ -10,11 +12,14 @@ index 696483e..f7d8b81 100755
  ]
  
  [build-system]
+diff --git a/qms/__init__.py b/qms/__init__.py
+old mode 100755
+new mode 100644
 diff --git a/qms/api/__init__.py b/qms/api/__init__.py
-new file mode 100755
+new file mode 100644
 index 0000000..e69de29
 diff --git a/qms/api/permission.py b/qms/api/permission.py
-new file mode 100755
+new file mode 100644
 index 0000000..e26a8b7
 --- /dev/null
 +++ b/qms/api/permission.py
@@ -25,8 +30,13 @@ index 0000000..e26a8b7
 +def has_app_permission():
 +	"""Match the dashboard page and QMS doctype permissions."""
 +	return "System Manager" in frappe.get_roles(frappe.session.user)
+diff --git a/qms/config/__init__.py b/qms/config/__init__.py
+old mode 100755
+new mode 100644
 diff --git a/qms/hooks.py b/qms/hooks.py
-index 7085271..5cd64b2 100755
+old mode 100755
+new mode 100644
+index 7085271..5cd64b2
 --- a/qms/hooks.py
 +++ b/qms/hooks.py
 @@ -10,16 +10,16 @@ app_license = "mit"
@@ -65,8 +75,17 @@ index 7085271..5cd64b2 100755
  
  # include js in doctype views
  # doctype_js = {"doctype" : "public/js/doctype.js"}
+diff --git a/qms/modules.txt b/qms/modules.txt
+old mode 100755
+new mode 100644
+diff --git a/qms/patches.txt b/qms/patches.txt
+old mode 100755
+new mode 100644
+diff --git a/qms/public/.gitkeep b/qms/public/.gitkeep
+old mode 100755
+new mode 100644
 diff --git a/qms/public/images/qms-logo.svg b/qms/public/images/qms-logo.svg
-new file mode 100755
+new file mode 100644
 index 0000000..3b7975f
 --- /dev/null
 +++ b/qms/public/images/qms-logo.svg
@@ -91,172 +110,2191 @@ index 0000000..3b7975f
 +    <path d="M73 76v7"/>
 +  </g>
 +</svg>
+diff --git a/qms/queue/__init__.py b/qms/queue/__init__.py
+old mode 100755
+new mode 100644
+diff --git a/qms/queue_management_system/.frappe b/qms/queue_management_system/.frappe
+old mode 100755
+new mode 100644
+diff --git a/qms/queue_management_system/__init__.py b/qms/queue_management_system/__init__.py
+old mode 100755
+new mode 100644
+diff --git a/qms/queue_management_system/audio.py b/qms/queue_management_system/audio.py
+new file mode 100644
+index 0000000..e9a3189
+--- /dev/null
++++ b/qms/queue_management_system/audio.py
+@@ -0,0 +1,69 @@
++"""Best-effort call audio for QMS.
++
++Audio generation and private-File attachment must never roll back a committed
++ticket transition. Every failure is isolated and logged; on success exactly one
++non-identifying ``queue_call_audio`` event is published.
++"""
++
++import io
++
++import frappe
++from frappe.utils.file_manager import save_file
++from gtts import gTTS
++
++
++def publish_audio(doc, audio_file=None):
++	"""Attach audio if needed, then emit exactly one queue_call_audio event.
++
++	``audio_file``, when supplied, is reused (e.g. a recall). Otherwise an
++	existing private File is reused, or a fresh one is generated for a new call.
++	Failures never propagate, so the caller's committed ticket state is intact.
++	"""
++	try:
++		rows = frappe.get_all(
++			"Queue Call",
++			filters={"ticket_id": doc.name},
++			fields=["name"],
++			order_by="creation desc",
++			limit=1,
++		)
++		if not rows:
++			return
++		queue_call_name = rows[0].get("name") or rows[0].name
++		if not audio_file:
++			audio_file = frappe.db.get_value("Queue Call", queue_call_name, "audio_file")
++		if not audio_file:
++			office_number = frappe.db.get_value("Departmennt", doc.department, "office_number")
++			tts = gTTS(
++				text="Ticket number {0} please proceed to office number {1}".format(
++					doc.ticket_number, office_number
++				),
++				lang="en",
++			)
++			audio = io.BytesIO()
++			tts.write_to_fp(audio)
++			audio_file_doc = save_file(
++				"{0}-{1}.mp3".format(doc.ticket_number, queue_call_name),
++				audio.getvalue(),
++				"Queue Call",
++				queue_call_name,
++				df="audio_file",
++				is_private=1,
++			)
++			audio_file = audio_file_doc.file_url
++			frappe.db.set_value(
++				"Queue Call", queue_call_name, "audio_file", audio_file, update_modified=False
++			)
++		if not audio_file:
++			return
++		frappe.publish_realtime(
++			event="queue_call_audio",
++			message={"ticket_number": doc.ticket_number, "audio_file": audio_file},
++			user=frappe.session.user,
++			after_commit=True,
++		)
++	except Exception:
++		try:
++			frappe.log_error(title="QMS call audio", message="Failed to prepare call audio")
++		except Exception:
++			pass
+diff --git a/qms/queue_management_system/doctype/__init__.py b/qms/queue_management_system/doctype/__init__.py
+old mode 100755
+new mode 100644
 diff --git a/qms/queue_management_system/doctype/departmennt/departmennt.js b/qms/queue_management_system/doctype/departmennt/departmennt.js
-index d9051b8..6d6868e 100644
+index d9051b8..221ac5d 100644
 --- a/qms/queue_management_system/doctype/departmennt/departmennt.js
 +++ b/qms/queue_management_system/doctype/departmennt/departmennt.js
-@@ -157,20 +157,20 @@ function fetchDepartments(callback) {
+@@ -1,205 +1,158 @@
+ // Copyright (c) 2025, Samuael Ketema and contributors
+ // For license information, please see license.txt
+ 
++let currentForm = null;
++const esc = (value) => frappe.utils.escape_html(value == null ? "" : String(value));
++
+ frappe.ui.form.on("Departmennt", {
+ 	refresh(frm) {
+-		// Initialize queue list functionality
+-		if (frm.doc.name) {
+-			initializeQueueList(frm);
+-		}
++		currentForm = frm;
++		if (frm.doc.name) fetchQueueList(frm);
+ 	},
+ });
+ 
+-let currentForm = null;
+-
+-function initializeQueueList(frm) {
+-	currentForm = frm;
+-	
+-	// Fetch queue list
+-	fetchQueueList(frm);
+-
+-	// Listen for real-time queue updates
+-	frappe.realtime.on("queue", function(data) {
+-		console.log("Real-time queue update received:", data);
+-		
+-		// Only refresh if the update is for this department
+-		if (currentForm && data.department === currentForm.doc.name) {
+-			const queueTableBody = document.getElementById("queue-table-body");
+-			if (queueTableBody) {
+-				queueTableBody.innerHTML = "";
+-				fetchQueueList(currentForm);
+-			}
+-		}
+-	});
+-
+-	// Listen for queue list updates
+-	frappe.realtime.on("queue_list", function(data) {
+-		console.log("Real-time queue list update received:", data);
+-		
+-		if (currentForm && data.department === currentForm.doc.name) {
+-			const queueTableBody = document.getElementById("queue-table-body");
+-			if (queueTableBody) {
+-				queueTableBody.innerHTML = "";
+-				fetchQueueList(currentForm);
+-			}
+-		}
+-	});
++// Registered once, not on every refresh. Payloads carry no identity data.
++function onQueueEvent(data) {
++	if (currentForm && data && data.department === currentForm.doc.name) {
++		const body = document.getElementById("queue-table-body");
++		if (body) body.innerHTML = "";
++		fetchQueueList(currentForm);
++	}
+ }
++frappe.realtime.on("queue", onQueueEvent);
++frappe.realtime.on("queue_list", onQueueEvent);
+ 
+ function fetchQueueList(frm) {
+ 	if (!frm || !frm.doc.name) return;
+-
+ 	frappe.call({
+-		method: "qms.queue_management_system.doctype.queue.queue.get_queue_list",
++		method: "qms.queue_management_system.operations.get_queue_list",
+ 		args: { department: frm.doc.name },
+-		callback: function(response) {
+-			if (response.message) {
+-				console.log("Queue List Response:", response.message);
+-				const queueTableBody = document.getElementById("queue-table-body");
+-				if (!queueTableBody) return;
+-				
+-				queueTableBody.innerHTML = "";
+-
+-				response.message.forEach(queue => {
+-					const row = document.createElement("tr");
+-					row.setAttribute("data-ticket", queue.ticket_number);
+-					row.innerHTML = getQueueRowHTML(queue);
+-					queueTableBody.appendChild(row);
+-				});
+-
+-				// Attach event listeners to action buttons
+-				attachActionListeners();
+-			}
+-		}
++		callback: (response) => {
++			const body = document.getElementById("queue-table-body");
++			if (!body) return;
++			body.innerHTML = "";
++			const rows = Array.isArray(response.message) ? response.message : [];
++			rows.forEach((queue) => {
++				const row = document.createElement("tr");
++				row.setAttribute("data-ticket", queue.name || "");
++				row.innerHTML = getQueueRowHTML(queue);
++				body.appendChild(row);
++			});
++			attachActionListeners();
++		},
+ 	});
+ }
+ 
+-// Function to generate HTML for a queue row
+ function getQueueRowHTML(queue) {
+ 	return `
+-		<td>${queue.ticket_number || ""}</td>
+-		<td>${queue.department || ""}</td>
+-		<td>
+-			<span class="badge border border-secondary p-2">
+-				<i class="fa-solid fa-exclamation-circle"></i> ${queue.priority || ""}
+-			</span>
+-		</td>
+-		<td>
+-			<span class="badge border border-secondary p-2">
+-				<i class="fa-solid fa-circle"></i> ${queue.status || ""}
+-			</span>
+-		</td>
+-		<td>${frappe.datetime.str_to_user(queue.date) || ""}</td>
+-		<td>
+-			${getActionButtons(queue.name, queue.status)}
+-		</td>
++		<td>${esc(queue.ticket_number)}</td>
++		<td>${esc(queue.service)}</td>
++		<td><span class="badge border border-secondary p-2">${esc(queue.priority)}</span></td>
++		<td><span class="badge border border-secondary p-2">${esc(queue.status)}</span></td>
++		<td>${esc(frappe.datetime.str_to_user(queue.date) || "")}</td>
++		<td>${getActionButtons(queue.name, queue.status)}</td>
+ 	`;
+ }
+ 
+-// Generate Action Buttons Based on Status
+-function getActionButtons(ticketNumber, status) {
++function getActionButtons(docname, status) {
+ 	const buttons = {
+-		"Waiting": [
+-			{ name: "call", icon: "fa-phone", color: "btn-outline-primary", label: "Call" }
+-		],
+-		"Skipped": [
+-			{ name: "start", icon: "fa-play", color: "btn-outline-info", label: "Start" }
+-		],
+-		"Called": [
++		Waiting: [{ name: "call", icon: "fa-phone", color: "btn-outline-primary", label: "Call" }],
++		Skipped: [{ name: "start", icon: "fa-play", color: "btn-outline-info", label: "Start" }],
++		Called: [
+ 			{ name: "skip", icon: "fa-forward", color: "btn-outline-warning", label: "Skip" },
+-			{ name: "start", icon: "fa-play", color: "btn-outline-info", label: "Start" }
++			{ name: "start", icon: "fa-play", color: "btn-outline-info", label: "Start" },
+ 		],
+ 		"Being Served": [
+ 			{ name: "complete", icon: "fa-check", color: "btn-outline-success", label: "Complete" },
+-			{ name: "transfer", icon: "fa-exchange-alt", color: "btn-outline-danger", label: "Transfer" }
+-		]
++			{ name: "transfer", icon: "fa-exchange-alt", color: "btn-outline-danger", label: "Transfer" },
++		],
+ 	};
+-
+-	const actions = buttons[status] || [];
+-	return actions.map(action =>
+-		`<button class="btn ${action.color} btn-sm" data-action="${action.name}" data-ticket="${ticketNumber}" title="${action.label}">
+-			<i class="fa ${action.icon}"></i>
+-		</button>`
+-	).join(' ');
++	return (buttons[status] || [])
++		.map(
++			(action) =>
++				`<button class="btn ${action.color} btn-sm" data-action="${esc(action.name)}" data-ticket="${esc(docname)}" title="${esc(action.label)}"><i class="fa ${esc(action.icon)}"></i></button>`
++		)
++		.join(" ");
+ }
+ 
+-// Attach event listeners to action buttons
+ function attachActionListeners() {
+-	const actionButtons = document.querySelectorAll('[data-action]');
+-	actionButtons.forEach(button => {
+-		button.addEventListener('click', function() {
+-			const action = this.getAttribute('data-action');
+-			const ticketNumber = this.getAttribute('data-ticket');
+-			
+-			if (action === 'transfer') {
+-				openRemarkModal(ticketNumber);
+-			} else {
+-				handleAction(action, ticketNumber);
+-			}
++	document.querySelectorAll("[data-action]").forEach((button) => {
++		button.addEventListener("click", function () {
++			const action = this.getAttribute("data-action");
++			const docname = this.getAttribute("data-ticket"); // Queue document name
++			if (action === "transfer") openTransferPrompt(docname);
++			else handleAction(action, docname);
+ 		});
+ 	});
+ }
+ 
+-// Fetch available departments from the Departmennt doctype
+-function fetchDepartments(callback) {
++// Canonical Service projection, not a legacy Departmennt list.
++function fetchEnabledServices(callback) {
+ 	frappe.call({
+ 		method: "frappe.client.get_list",
+ 		args: {
+-			doctype: "Departmennt",
+-			fields: ["name"]
++			doctype: "Service",
++			filters: { disabled: 0 },
++			fields: ["name"],
++			order_by: "name asc",
++			limit_page_length: 200,
++		},
++		callback: (response) => {
++			const options = (Array.isArray(response.message) ? response.message : [])
++				.map((row) => row.name)
++				.filter(Boolean);
++			callback(options);
+ 		},
+-		callback: function(response) {
+-			if (response.message) {
+-				const departmentOptions = response.message.map(dept => dept.name);
+-				callback(departmentOptions);
+-			}
+-		}
  	});
  }
  
 -// Open Frappe prompt for selecting a department as a remark
-+// Open Frappe prompt for selecting a department to transfer to
- function openRemarkModal(ticketNumber) {
- 	fetchDepartments(function(departmentOptions) {
- 		frappe.prompt([
- 			{
- 				label: 'Select Department',
+-function openRemarkModal(ticketNumber) {
+-	fetchDepartments(function(departmentOptions) {
+-		frappe.prompt([
+-			{
+-				label: 'Select Department',
 -				fieldname: 'remark',
-+				fieldname: 'department',
- 				fieldtype: 'Select',
- 				options: departmentOptions.join('\n'),
- 				reqd: 1
- 			}
- 		],
- 		function(values) {
+-				fieldtype: 'Select',
+-				options: departmentOptions.join('\n'),
+-				reqd: 1
+-			}
+-		],
+-		function(values) {
 -			handleAction('transfer', ticketNumber, values.remark);
-+			handleAction('transfer', ticketNumber, values.department);
- 		},
- 		'Select Department to Transfer',
- 		'Submit');
+-		},
+-		'Select Department to Transfer',
+-		'Submit');
++function openTransferPrompt(docname) {
++	fetchEnabledServices((services) => {
++		if (!services.length) {
++			frappe.msgprint(__("No enabled Service is available for transfer."));
++			return;
++		}
++		// Options are escaped for display, then mapped back to the real name.
++		const byLabel = Object.fromEntries(services.map((name) => [esc(name), name]));
++		frappe.prompt(
++			[
++				{
++					label: __("Service"),
++					fieldname: "service",
++					fieldtype: "Select",
++					options: Object.keys(byLabel).join("\n"),
++					reqd: 1,
++				},
++			],
++			(values) => {
++				const service = byLabel[values.service];
++				if (service) handleAction("transfer", docname, service);
++			},
++			__("Select Service to Transfer"),
++			__("Submit")
++		);
+ 	});
+ }
+ 
+-// Handle Actions
+-function handleAction(action, ticketNumber, remark) {
+-	console.log({ action, ticketNumber, remark });
++function handleAction(action, docname, service) {
++	// The legacy handle_action wrapper reads "department" as a legacy department,
++	// so a canonical Service transfer goes straight to the real endpoint.
++	const isTransfer = action === "transfer";
+ 	frappe.call({
+-		method: "qms.queue_management_system.doctype.queue.queue.handle_action",
+-		args: { 
+-			action: action, 
+-			ticket_number: ticketNumber, 
+-			remark: remark || "None" 
+-		},
+-		callback: function(response) {
+-			console.log("response", response);
+-			frappe.show_alert({
+-				message: __(`Action '${action}' executed successfully for Ticket #${ticketNumber}`),
+-				indicator: 'green'
+-			}, 3);
+-			
+-			// Refresh the queue list after action
++		method: isTransfer
++			? "qms.queue_management_system.operations.transfer"
++			: "qms.queue_management_system.doctype.queue.queue.handle_action",
++		args: isTransfer
++			? { name: docname, service }
++			: { action, ticket_number: docname, remark: "None" }, // Queue document name, never the displayed number
++		callback: () => {
++			frappe.show_alert(
++				{ message: __("Action '{0}' completed for Ticket #{1}", [esc(action), esc(docname)]), indicator: "green" },
++				3
++			);
+ 			setTimeout(() => {
+-				if (currentForm && currentForm.doc.name) {
+-					fetchQueueList(currentForm);
+-				}
++				if (currentForm && currentForm.doc.name) fetchQueueList(currentForm);
+ 			}, 500);
+-		}
++		},
+ 	});
+ }
+diff --git a/qms/queue_management_system/doctype/office/__init__.py b/qms/queue_management_system/doctype/office/__init__.py
+old mode 100755
+new mode 100644
+diff --git a/qms/queue_management_system/doctype/office/office.js b/qms/queue_management_system/doctype/office/office.js
+old mode 100755
+new mode 100644
+index 062b9e5..10721d5
+--- a/qms/queue_management_system/doctype/office/office.js
++++ b/qms/queue_management_system/doctype/office/office.js
+@@ -1,116 +1,89 @@
+ // Copyright (c) 2025, Samuael Ketema and contributors
+ // For license information, please see license.txt
+ 
+-frappe.ui.form.on("Office", {
+-	refresh: function (frm) {
+-		frappe.call({
+-			method: "frappe.client.get_list",
+-			args: {
+-				doctype: "Queue",
+-				filters: { department: frm.doc.service },
+-				fields: ["name", "status"],
+-				order_by: "creation asc",
+-				limit_page_length: 1,
+-			},
+-			callback: function (r) {
+-				let ticket = r.message?.length ? r.message[0] : null;
+-				console.log({ ticket });
++const OFFICE_ENDPOINT = "qms.queue_management_system.doctype.office.office.";
++
++// Audio only: the payload carries no customer/visitor identity, and none is shown.
++frappe.realtime.on("queue_call_audio", (message) => {
++	const audio = document.querySelector(".ticket_audio");
++	if (!audio || !message || !message.audio_file) return;
++	const raw = String(message.audio_file);
++	audio.src = raw.startsWith("/") ? raw : "/" + raw;
++	audio.play().catch(() => {});
++});
+ 
+-				frm.clear_custom_buttons();
++frappe.ui.form.on("Office", {
++	refresh: renderOfficeActions,
++});
+ 
+-				if (!ticket) {
+-					frappe.msgprint(__("No tickets in the queue."));
+-					return;
+-				}
++async function renderOfficeActions(frm) {
++	frm.clear_custom_buttons();
++	if (!frm.doc.service) return;
+ 
+-				// Add "Call Next" button if the ticket is waiting
+-				if (ticket.status === "Waiting") {
+-					frm.add_custom_button(__("Call Next"), function () {
+-						frappe.call({
+-							method: "qms.queue_management_system.doctype.office.office.call_next",
+-							args: {
+-								department: frm.doc.service,
+-								name: frm.doc.name,
+-							},
+-							callback: function (r) {
+-								if (r.message) {
+-									frm.reload_doc();
+-									frappe.msgprint(__("Called Ticket Number {0}", [r.message]));
+-								} else {
+-									frappe.msgprint(__("No tickets in the queue."));
+-								}
+-							},
+-						});
+-					});
+-				}
++	// Canonical Service filter via the permitted projection, never legacy department.
++	const response = await frappe.call({
++		method: "qms.queue_management_system.operations.get_queue_list",
++		args: { service: frm.doc.service },
++	});
++	const rows = Array.isArray(response.message) ? response.message : [];
+ 
+-				// Add "Call Again" button if the ticket is already called
+-				if (ticket.status === "Called") {
+-					frm.add_custom_button(__("Call Again"), function () {
+-						frappe.call({
+-							method: "qms.queue_management_system.doctype.office.office.call_again",
+-							args: {
+-								ticket_name: ticket.name,
+-							},
+-							callback: function (r) {
+-								frappe.msgprint(r.message);
+-								frm.reload_doc();
+-							},
+-						});
+-					});
+-				}
++	const waiting = rows
++		.filter((row) => row.status === "Waiting")
++		.sort((a, b) => String(a.ticket_number || "").localeCompare(String(b.ticket_number || "")))[0];
++	// The ticket held by this office drives recall/skip/start/complete.
++	const held = rows.find(
++		(row) =>
++			row.assigned_office === frm.doc.name &&
++			["Called", "Being Served"].includes(row.status)
++	);
+ 
+-				// Add "Skip Queue" button for tickets that are waiting or already called
+-				if (ticket.status === "Called") {
+-					frm.add_custom_button(__("Skip Queue"), function () {
+-						frappe.call({
+-							method: "qms.queue_management_system.doctype.office.office.skip",
+-							args: {
+-								ticket_name: ticket.name,
+-							},
+-							callback: function (r) {
+-								frappe.msgprint(r.message);
+-								frm.reload_doc();
+-							},
+-						});
+-					});
+-				}
++	if (waiting) {
++		frm.add_custom_button(__("Call Next"), () =>
++			callAction(frm, "qms.queue_management_system.operations.call_next", { office: frm.doc.name })
++		);
++	}
++	if (!held) return;
+ 
+-				if (ticket.status === "Called") {
+-					frm.add_custom_button(__("Start"), function () {
+-						frappe.call({
+-							method: "qms.queue_management_system.doctype.office.office.start",
+-							args: {
+-								ticket_name: ticket.name,
+-							},
+-							callback: function (r) {
+-								frappe.msgprint(r.message);
+-								frm.reload_doc();
+-							},
+-						});
+-					});
+-				}
++	// Always pass the Queue document name, never the displayed ticket number.
++	const docname = held.name;
++	if (held.status === "Called") {
++		frm.add_custom_button(__("Call Again"), () =>
++			callAction(
++				frm,
++				OFFICE_ENDPOINT + "call_again",
++				{ ticket_name: docname },
++				() => frappe.msgprint(__("No previous call record found for this ticket."))
++			)
++		);
++		frm.add_custom_button(__("Skip Queue"), () =>
++			callAction(frm, OFFICE_ENDPOINT + "skip", { ticket_name: docname })
++		);
++		frm.add_custom_button(__("Start"), () =>
++			callAction(frm, OFFICE_ENDPOINT + "start", { ticket_name: docname })
++		);
++	}
++	if (held.status === "Being Served") {
++		frm.add_custom_button(__("Complete"), () =>
++			frappe.prompt(
++				[{ label: __("Enter Remark"), fieldname: "remark", fieldtype: "Text" }],
++				(values) =>
++					callAction(frm, OFFICE_ENDPOINT + "complete", {
++						ticket_name: docname,
++						remark: values.remark,
++					}),
++				__("Enter Remark"),
++				__("Complete")
++			)
++		);
++	}
++}
+ 
+-				if (ticket.status === "Being Served") {
+-					frm.add_custom_button(__("Complete"), function () {
+-						frappe.prompt([
+-							{ label: __("Enter Remark"), fieldname: "remark", fieldtype: "Text" }
+-						], function (values) {
+-							frappe.call({
+-								method: "qms.queue_management_system.doctype.office.office.complete",
+-								args: {
+-									ticket_name: ticket.name,
+-									remark: values.remark  // Pass the entered remark to the backend
+-								},
+-								callback: function (r) {
+-									frappe.msgprint(r.message);
+-									frm.reload_doc();
+-								},
+-							});
+-						}, __("Enter Remark"), __("Complete"));
+-					});
+-				}
+-			},
+-		});
+-	},
+-});
++function callAction(frm, method, args, onError) {
++	frappe.call({
++		method,
++		args,
++		freeze: true,
++		callback: () => frm.reload_doc(),
++		error: onError,
++	});
++}
+diff --git a/qms/queue_management_system/doctype/office/office.json b/qms/queue_management_system/doctype/office/office.json
+old mode 100755
+new mode 100644
 diff --git a/qms/queue_management_system/doctype/office/office.py b/qms/queue_management_system/doctype/office/office.py
-index d16440a..faaed50 100755
+old mode 100755
+new mode 100644
+index d16440a..de4b4a8
 --- a/qms/queue_management_system/doctype/office/office.py
 +++ b/qms/queue_management_system/doctype/office/office.py
-@@ -1,5 +1,8 @@
-+import io
-+
+@@ -1,149 +1,33 @@
  import frappe
  from frappe.model.document import Document
-+from frappe.utils.file_manager import save_file
- from gtts import gTTS
+-from gtts import gTTS
++
++from qms.queue_management_system import operations
++
  
  class Office(Document):
-@@ -34,14 +37,21 @@ def call_next(department, name):
-         frappe.db.set_value("Queue", ticket.name, "status", "Called")
-         frappe.db.set_value("Queue", ticket.name, "called_time", frappe.utils.now())
+     pass
  
++
+ @frappe.whitelist()
+ def call_next(department, name):
+-    next_ticket = frappe.get_all("Queue", filters={"department": department, "status": "Waiting"}, fields=["name", "ticket_number", "status"], order_by="creation asc", limit=1)
+-
+-    if next_ticket:
+-        ticket = next_ticket[0]
+-
+-        # Check if the ticket was already called
+-        if ticket.get("status") == "Called":
+-            return "This ticket has already been called. Use 'call_again' or 'skip'."
+-
+-        # Create Queue Call
+-        queue_call = frappe.new_doc("Queue Call")
+-        queue_call.ticket_id = ticket.name
+-        queue_call.ticket_number = ticket.ticket_number
+-        queue_call.called_time = frappe.utils.now()
+-        queue_call.department = department
+-        queue_call.save()
+-
+-        # Update office status
+-        office = frappe.get_doc("Office", name)
+-        office.status = "On Service"
+-        office.assigned_ticket = ticket.name
+-        office.save()
++    return operations.call_next(name)
+ 
+-        # Update ticket status
+-        frappe.db.set_value("Queue", ticket.name, "status", "Called")
+-        frappe.db.set_value("Queue", ticket.name, "called_time", frappe.utils.now())
+-
 -        # Generate audio file
-+        # Generate audio file and register it as a File attached to the Queue Call
-         tts = gTTS(text=f"Ticket number {ticket.ticket_number} please proceed to office number {name}", lang='en')
+-        tts = gTTS(text=f"Ticket number {ticket.ticket_number} please proceed to office number {name}", lang='en')
 -        audio_path = f"/private/files/{ticket.ticket_number}.mp3"
 -        tts.save(f"{frappe.utils.get_site_path()}{audio_path}")
-+        audio = io.BytesIO()
-+        tts.write_to_fp(audio)
-+        audio_file = save_file(
-+            f"{ticket.ticket_number}-{queue_call.name}.mp3",
-+            audio.getvalue(),
-+            "Queue Call",
-+            queue_call.name,
-+            df="audio_file",
-+            is_private=1,
-+        )
- 
-         # Save audio file path to Queue Call
+-
+-        # Save audio file path to Queue Call
 -        queue_call.audio_file = audio_path
 -        queue_call.is_private = 0
-+        queue_call.audio_file = audio_file.file_url
-         queue_call.save()
+-        queue_call.save()
+-
+-        # Get assigned_office from Queue document
+-        assigned_office = frappe.db.get_value("Queue", ticket.name, "assigned_office")
+-        
+-        # Notify via WebSocket
+-        frappe.publish_realtime(
+-        event="queue_call",
+-            message={
+-                "ticket_number": ticket.ticket_number,
+-                "audio_file": queue_call.audio_file,
+-                "assigned_office": assigned_office,
+-            },
+-        )    
+-        frappe.publish_realtime(
+-            event="queue_list",
+-            message={
+-                "ticket_number": ticket.ticket_number,
+-                "assigned_office": assigned_office,
+-            },
+-        )
+-
+-        return ticket.ticket_number
+-    else:
+-        return None
  
-         # Get assigned_office from Queue document
+ @frappe.whitelist()
+ def call_again(ticket_name):
+-    # Fetch the latest Queue Call entry for the given ticket
+-    queue_call = frappe.get_all(
+-        "Queue Call",
+-        filters={"ticket_number": ticket_name},
+-        fields=["name", "number_of_calls", "ticket_id"],
+-        order_by="creation desc",
+-        limit=1,
+-    )
+-
+-    if not queue_call:
+-        return "No previous call record found for this ticket."
+-
+-    queue_call_doc = frappe.get_doc("Queue Call", queue_call[0].name)
++    return operations.call_again(ticket_name)
+ 
+-    # Increment the number_of_calls
+-    queue_call_doc.number_of_calls = (queue_call_doc.number_of_calls or 0) + 1
+-    queue_call_doc.save()
+-
+-    # Get assigned_office from the linked Queue document
+-    assigned_office = None
+-    if queue_call_doc.ticket_id:
+-        assigned_office = frappe.db.get_value("Queue", queue_call_doc.ticket_id, "assigned_office")
+-
+-    # Republish real-time event to notify the UI
+-    frappe.publish_realtime(
+-        event="queue_call",
+-        message={
+-            "ticket_number": ticket_name,
+-            "audio_file": queue_call_doc.audio_file,
+-            "assigned_office": assigned_office,
+-        },
+-    )
+-
+-    return f"Ticket {ticket_name} has been called again {queue_call_doc.number_of_calls} times."
+ 
+ @frappe.whitelist()
+ def skip(ticket_name):
+-    ticket = frappe.get_doc("Queue", ticket_name)
+-
+-    if ticket.status == "Skipped":
+-        return "This ticket is already skipped."
+-
+-    # Update status to Skipped
+-    ticket.status = "Skipped"
+-    ticket.save()
+-
+-    return f"Ticket {ticket.ticket_number} has been skipped."
++    return operations.skip(ticket_name)
+ 
+ 
+ @frappe.whitelist()
+ def start(ticket_name):
+-    ticket = frappe.get_doc("Queue", ticket_name)
++    return operations.start(ticket_name)
+ 
+-    if ticket.status == "Being Served":
+-        return "This ticket is already being served."
+-
+-    # Update status to Skipped
+-    ticket.status = "Being Served"
+-    ticket.save()
+-
+-    return f"Operation on ticket {ticket.ticket_number} has been started."
+ 
+ @frappe.whitelist()
+-def complete(ticket_name, remark):
+-    ticket = frappe.get_doc("Queue", ticket_name)
+-
+-    if ticket.status == "Completed":
+-        return "This ticket is already completed."
+-
+-    # Update status to Completed
+-    ticket.status = "Completed"
+-    ticket.remark = remark  # Assign the remark received from frontend
+-    ticket.ended_at = frappe.utils.now()
+-    ticket.save()
+-
+-    return f"Operation for {ticket.ticket_number} has been completed."
+-
++def complete(ticket_name, remark=None):
++    return operations.complete(ticket_name, remark=remark)
+diff --git a/qms/queue_management_system/doctype/office/test_office.py b/qms/queue_management_system/doctype/office/test_office.py
+old mode 100755
+new mode 100644
+diff --git a/qms/queue_management_system/doctype/queue/__init__.py b/qms/queue_management_system/doctype/queue/__init__.py
+old mode 100755
+new mode 100644
+diff --git a/qms/queue_management_system/doctype/queue/queue.js b/qms/queue_management_system/doctype/queue/queue.js
+old mode 100755
+new mode 100644
+index fb84b05..69ffa46
+--- a/qms/queue_management_system/doctype/queue/queue.js
++++ b/qms/queue_management_system/doctype/queue/queue.js
+@@ -3,196 +3,71 @@
+ 
+ frappe.ui.form.on("Queue", {
+ 	refresh(frm) {
+-		// Add a custom print button
+-		frm.add_custom_button(__("Print Ticket"), function () {
+-			// Custom print function
+-			printTicket(frm);
+-		}).addClass("btn-primary");
++		frm.add_custom_button(__("Print Ticket"), () => printTicket(frm)).addClass("btn-primary");
+ 	},
+ });
+ 
++// Local ticket preview only: no public route and no third-party QR service.
++// Every dynamic value is escaped before it reaches the print window.
+ async function printTicket(frm) {
+-	// Fetch the number of people ahead in the queue
+-	let peopleAhead = await getPeopleAhead(frm);
+-	let deptinfo = await getDeptInfo(frm);
++	const esc = (value) => frappe.utils.escape_html(value == null ? "" : String(value));
++	const peopleAhead = await getPeopleAhead(frm);
++	const appName = esc(frappe.boot.sysdefaults.qms || "Queue Management System");
++	const ticket = esc(frm.doc.ticket_number || "---");
++	const service = esc(frm.doc.service || "----");
++	const office = esc(frm.doc.assigned_office || "----");
++	const date = esc(frm.doc.date || "----");
++	const time = esc(frm.doc.time || "----");
+ 
+-	// Get the site URL dynamically
+-	let siteUrl = window.location.origin;
+-
+-	// Generate a QR code using the ticket number
+-	let qrCodeData = `${siteUrl}/ticket/${frm.doc.name}`;
+-	let qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(
+-		qrCodeData
+-	)}`;
+-
+-	let appName = frappe.boot.sysdefaults.qms || "Queue Management System";
+-
+-	// Open a new print window
+-	let print_window = window.open("", "Print Ticket");
+-	print_window.document.write(`
+-        <html>
+-            <head>
+-                <title>${appName} - Print Ticket</title>
+-                <style>
+-                    body {
+-                        font-family: 'Noto Sans Ethiopic', Arial, sans-serif;
+-                        margin: 0;
+-                        padding: 20px;
+-                        background-color: #f4f4f4;
+-                        display: flex;
+-                        justify-content: center;
+-                        align-items: center;
+-                        height: 100vh;
+-                        text-align: center;
+-                    }
+-                    .ticket-container {
+-                        background-color: #fff;
+-                        border: 2px solid #000;
+-                        border-radius: 12px;
+-                        padding: 20px;
+-                        width: 450px;
+-                        box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3);
+-                        text-align: center;
+-                    }
+-                    .ticket-header {
+-                        display: flex;
+-                        justify-content: space-between;
+-                        align-items: center;
+-                        padding-bottom: 10px;
+-                        border-bottom: 2px dashed #000;
+-                        margin-bottom: 15px;
+-                    }
+-                    .ticket-header h1 {
+-                        font-size: 24px;
+-                        margin: 0;
+-                    }
+-                    .logo {
+-                        width: 50px;
+-                        height: 50px;
+-                        background: url('${
+-							frm.doc.logo || "/path-to-default-logo.png"
+-						}') no-repeat center;
+-                        background-size: contain;
+-                    }
+-                    .ticket-body {
+-                        font-size: 20px;
+-                        text-align: center;
+-                    }
+-                    .ticket-body p {
+-                        margin: 8px 0;
+-                    }
+-                    .highlight {
+-                        font-weight: bold;
+-                        font-size: 26px;
+-                        color: #000;
+-                        text-align: center;
+-                    }
+-                    .qr-code {
+-                        margin-top: 10px;
+-                        text-align: center;
+-                    }
+-                    .qr-code img {
+-                        width: 120px;
+-                        height: 120px;
+-                        border: 1px solid #ddd;
+-                        padding: 5px;
+-                        background-color: #fff;
+-                    }
+-                    .ticket-footer {
+-                        margin-top: 15px;
+-                        padding-top: 10px;
+-                        border-top: 2px dashed #000;
+-                        font-size: 14px;
+-                        color: #333;
+-                        text-align: center;
+-                    }
+-                </style>
+-            </head>
+-            <body>
+-                <div class="ticket-container">
+-                    <div class="ticket-header">
+-                        <h1>አገልግሎት ማስተራረያ</h1>
+-                        <div class="logo"></div>
+-                        <h1>ትኬት</h1>
+-                    </div>
+-                    <div class="ticket-body">
+-                        <p><strong>የባለጉዳይ ስም:</strong> ${frm.doc.customer_name || "----"}</p>
+-                        <p><strong>የሥራ ክፍል:</strong> ${frm.doc.department || "----"}</p>
+-                        <p><strong>መገኛ:</strong> ${deptinfo || "----"}</p>
+-                        <p><strong>የወረፋ ቀን:</strong> ${frm.doc.date || "----"}</p>
+-                        <p><strong>የተቆረጠበት ሰዐት:</strong> ${frm.doc.time || "----"}</p>
+-                        <p><strong>ከእርስዎ በፊት ያሉ ደንበኞች:</strong> ${peopleAhead}</p>
+-                    </div>
+-                    <div class="qr-code">
+-                        <p class="highlight">${frm.doc.ticket_number || "---"}</p>
+-                        <img src="${qrCodeUrl}" alt="QR Code">
+-                    </div>
+-                    <p>የተራ ቁጥርዎ በቅርቡ ይጠራል ፥ አባክዎ በትዕግስት ይጠብቁ</p>
+-                    <div class="ticket-footer">
+-                        <p>ስላገለገልኖት ክብር ይሰማናል!</p>
+-                    </div>
+-                </div>
+-            </body>
+-        </html>
+-    `);
+-
+-	print_window.document.close();
+-	print_window.print();
++	const printWindow = window.open("", "Print Ticket");
++	if (!printWindow) return; // popup blocked
++	printWindow.document.write(`
++		<html>
++			<head>
++				<title>${appName} - ${__("Print Ticket")}</title>
++				<style>
++					body { font-family: Arial, sans-serif; margin: 0; padding: 20px; text-align: center; }
++					.ticket-container { border: 2px solid #000; border-radius: 12px; padding: 20px; width: 450px; margin: 0 auto; }
++					.ticket-header { padding-bottom: 10px; border-bottom: 2px dashed #000; }
++					.ticket-body { font-size: 18px; }
++					.ticket-body p { margin: 8px 0; }
++					.highlight { font-weight: bold; font-size: 26px; }
++					.ticket-footer { margin-top: 15px; padding-top: 10px; border-top: 2px dashed #000; font-size: 14px; }
++					@media print { .ticket-container { border: none; width: 100%; } }
++				</style>
++			</head>
++			<body>
++				<div class="ticket-container">
++					<div class="ticket-header"><h1>${__("Queue Ticket")}</h1></div>
++					<div class="ticket-body">
++						<p><strong>${__("Service")}:</strong> ${service}</p>
++						<p><strong>${__("Counter")}:</strong> ${office}</p>
++						<p><strong>${__("Date")}:</strong> ${date}</p>
++						<p><strong>${__("Time")}:</strong> ${time}</p>
++						<p><strong>${__("People ahead")}:</strong> ${peopleAhead}</p>
++					</div>
++					<p class="highlight">${ticket}</p>
++					<p>${__("Your number will be called shortly. Please wait.")}</p>
++					<div class="ticket-footer"><p>${__("Thank you for your patience.")}</p></div>
++				</div>
++			</body>
++		</html>
++	`);
++	printWindow.document.close();
++	printWindow.print();
+ }
+ 
+-// Function to get the number of people ahead in the queue
++// Derive people-ahead from the server's non-sensitive queue-list projection.
+ async function getPeopleAhead(frm) {
+-	let filters = {
+-		service: frm.doc.service,
+-		status: "Waiting",
+-		date: ["<=", frm.doc.date],
+-		time: ["<", frm.doc.time],
+-	};
+-
+-	let queues = await frappe.call({
+-		method: "frappe.client.get_list",
+-		args: {
+-			doctype: "Queue",
+-			filters: filters,
+-			fields: ["name"],
+-			order_by: "date, time",
+-		},
+-	});
+-
+-	return queues.message.length;
+-}
+-
+-async function getDeptInfo(frm) {
+-	let filters = {
+-		name: frm.doc.department,
+-	};
+-
+-	let dept = await frappe.call({
+-		method: "frappe.client.get_list",
+-		args: {
+-			doctype: "Departmennt",
+-			filters: filters,
+-			fields: ["name", "office_number"],
+-		},
++	const response = await frappe.call({
++		method: "qms.queue_management_system.operations.get_queue_list",
++		args: { service: frm.doc.service },
+ 	});
+-
+-	return dept.message[0].office_number;
++	const rows = Array.isArray(response.message) ? response.message : [];
++	const current = parseInt(String(frm.doc.ticket_number || "").match(/(\d+)$/)?.[1] || "0", 10);
++	return rows.filter((row) => {
++		if (row.status !== "Waiting") return false;
++		const number = parseInt(String(row.ticket_number || "").match(/(\d+)$/)?.[1] || "0", 10);
++		return number < current;
++	}).length;
+ }
+-
+-// Define the print template
+-frappe.templates["print_ticket"] = `
+-    <div class="ticket-container">
+-        <div class="ticket-header">
+-            <h1>{{ data.title }}</h1>
+-        </div>
+-        <div class="ticket-body">
+-            <p><strong>Ticket Number:</strong> {{ doc.name }}</p>
+-            <p><strong>Date:</strong> {{ doc.date }}</p>
+-            <p><strong>Time:</strong> {{ doc.time }}</p>
+-            <p><strong>People Ahead:</strong> {{ data.peopleAhead }}</p>
+-        </div>
+-        <div class="ticket-qr">
+-            <img src="{{ data.qrCodeUrl }}" alt="QR Code">
+-        </div>
+-    </div>
+-`;
+diff --git a/qms/queue_management_system/doctype/queue/queue.json b/qms/queue_management_system/doctype/queue/queue.json
+old mode 100755
+new mode 100644
+index 2f3bd73..45b520a
+--- a/qms/queue_management_system/doctype/queue/queue.json
++++ b/qms/queue_management_system/doctype/queue/queue.json
+@@ -21,7 +21,25 @@
+   "status",
+   "assigned_office",
+   "assigned_user",
+-  "remark"
++  "remark",
++  "queue_integration_section",
++  "service",
++  "company",
++  "branch",
++  "erp_department",
++  "contact",
++  "customer",
++  "supplier",
++  "visitor_profile",
++  "visitor_pass",
++  "requesting_employee",
++  "assigned_employee",
++  "admitted_at",
++  "started_on",
++  "completed_on",
++  "admission_checked_in_at",
++  "admission_security_log",
++  "idempotency_key"
+  ],
+  "fields": [
+   {
+@@ -63,7 +81,8 @@
+    "fieldname": "status",
+    "fieldtype": "Select",
+    "label": "Status",
+-   "options": "Waiting\nCalled\nBeing Served\nSkipped\nCompleted\nCanceled"
++   "options": "Waiting\nCalled\nBeing Served\nSkipped\nCompleted\nCanceled",
++   "search_index": 1
+   },
+   {
+    "fieldname": "column_break_pgyu",
+@@ -130,6 +149,109 @@
+    "label": "Department",
+    "options": "Departmennt",
+    "reqd": 1
++  },
++  {
++   "fieldname": "queue_integration_section",
++   "fieldtype": "Section Break",
++   "label": "ERPNext Integration & Visitors"
++  },
++  {
++   "fieldname": "service",
++   "fieldtype": "Link",
++   "label": "Service",
++   "options": "Service",
++   "search_index": 1
++  },
++  {
++   "fieldname": "company",
++   "fieldtype": "Link",
++   "label": "Company",
++   "options": "Company"
++  },
++  {
++   "fieldname": "branch",
++   "fieldtype": "Link",
++   "label": "Branch",
++   "options": "Branch"
++  },
++  {
++   "fieldname": "erp_department",
++   "fieldtype": "Link",
++   "label": "ERPNext Department",
++   "options": "Department"
++  },
++  {
++   "fieldname": "contact",
++   "fieldtype": "Link",
++   "label": "Contact",
++   "options": "Contact"
++  },
++  {
++   "fieldname": "customer",
++   "fieldtype": "Link",
++   "label": "Customer",
++   "options": "Customer"
++  },
++  {
++   "fieldname": "supplier",
++   "fieldtype": "Link",
++   "label": "Supplier",
++   "options": "Supplier"
++  },
++  {
++   "fieldname": "visitor_profile",
++   "fieldtype": "Link",
++   "label": "Visitor Profile",
++   "options": "Visitor Profile"
++  },
++  {
++   "fieldname": "visitor_pass",
++   "fieldtype": "Link",
++   "label": "Visitor Pass",
++   "options": "Visitor Pass"
++  },
++  {
++   "fieldname": "requesting_employee",
++   "fieldtype": "Link",
++   "label": "Requesting Employee",
++   "options": "Employee"
++  },
++  {
++   "fieldname": "assigned_employee",
++   "fieldtype": "Link",
++   "label": "Assigned Employee",
++   "options": "Employee"
++  },
++  {
++   "fieldname": "admitted_at",
++   "fieldtype": "Datetime",
++   "label": "Admitted At"
++  },
++  {
++   "fieldname": "started_on",
++   "fieldtype": "Datetime",
++   "label": "Started On"
++  },
++  {
++   "fieldname": "completed_on",
++   "fieldtype": "Datetime",
++   "label": "Completed On"
++  },
++  {
++   "fieldname": "admission_checked_in_at",
++   "fieldtype": "Datetime",
++   "label": "Admission Checked In At"
++  },
++  {
++   "fieldname": "admission_security_log",
++   "fieldtype": "Link",
++   "label": "Admission Security Log",
++   "options": "Security Log"
++  },
++  {
++   "fieldname": "idempotency_key",
++   "fieldtype": "Data",
++   "label": "Idempotency Key"
+   }
+  ],
+  "index_web_pages_for_search": 1,
 diff --git a/qms/queue_management_system/doctype/queue/queue.py b/qms/queue_management_system/doctype/queue/queue.py
-index ed28450..37fcb4f 100755
+old mode 100755
+new mode 100644
+index ed28450..2ca895a
 --- a/qms/queue_management_system/doctype/queue/queue.py
 +++ b/qms/queue_management_system/doctype/queue/queue.py
-@@ -1,9 +1,13 @@
- # Copyright (c) 2025, Samuael Ketema and contributors
+@@ -2,289 +2,87 @@
  # For license information, please see license.txt
  
-+import io
-+
  import frappe
- from datetime import datetime
+-from datetime import datetime
 +from frappe import _
  from frappe.model.document import Document
-+from frappe.utils.file_manager import save_file
- from gtts import gTTS
+-from gtts import gTTS
++from frappe.utils import nowdate
+ 
++from qms.queue_management_system import audio, operations
  
  
-@@ -76,14 +80,17 @@ def get_queue_list(department):
-             "status": ["!=", "Completed"],
-             "date": today()
-         },
+ class Queue(Document):
+-    def before_insert(self):
+-        # Set the ticket number
+-        self.set_ticket_number()
+-        frappe.publish_realtime(
+-            event="queue",
+-            message={
+-                "name": self.name,
+-                "ticket_number": self.ticket_number,
+-                "department": self.department,
+-                "priority": self.priority,
+-                "status": self.status,
+-                "date": self.date,
+-        },
+-    )
+-
+-    def on_update(self):
+-        frappe.publish_realtime(
+-            event="queue",
+-            message={
+-                "name": self.name,
+-                "ticket_number": self.ticket_number,
+-                "department": self.department,
+-                "priority": self.priority,
+-                "status": self.status,
+-                "date": self.date,
+-        },
+-    )
+-
+-    def set_ticket_number(self):
+-        # Get today's date in YYYY-MM-DD format
+-        today = datetime.now().strftime("%Y-%m-%d")
+-
+-        # Get the last ticket number for the service on the current day
+-        last_ticket = frappe.db.get_value(
+-            "Queue", 
+-            {
+-                "department": self.department,
+-                "date": today 
+-            }, 
+-            "ticket_number", 
+-            order_by="creation desc"
++    def validate(self):
++        frappe.get_attr("qms.visitor_admission.validate_visitor_admission")(self)
++
++
++def _resolve_name(candidate, department=None):
++    """Accept a Queue document name, else resolve a displayed ticket_number in scope."""
++    if candidate and frappe.db.exists("Queue", candidate):
++        return candidate
++    filters = {"ticket_number": candidate, "date": nowdate()}
++    if department:
++        filters["department"] = department
++    rows = frappe.get_all("Queue", filters=filters, fields=["name"], limit=2)
++    if not rows:
++        frappe.throw(_("No queue ticket found for {0}.").format(candidate))
++    if len(rows) > 1:
++        frappe.throw(
++            _("Multiple tickets match {0}; pass the ticket name or a department.").format(candidate)
+         )
+-
+-        # If there is no last ticket for today, start from 001
+-        if not last_ticket:
+-            self.ticket_number = f"001"
+-        else:
+-            # Extract the last number, increment it, and format it as a 3-digit number
+-            last_number = int(last_ticket.split('-')[-1]) + 1
+-            self.ticket_number = f"{last_number:03}"
+-
++    return rows[0].get("name") or rows[0].name
+ 
+ 
+-import frappe
+-from frappe.utils import today
+-
+ @frappe.whitelist()
+-def get_queue_list(department):
+-    """Fetch the list of queues from the database."""
+-    queues = frappe.get_all(
+-        "Queue",
+-        fields=["*"],
+-        filters={
+-            "department": department,
+-            "status": ["!=", "Completed"],
+-            "date": today()
+-        },
 -        order_by="FIELD(status, 'Being Served', 'Called', 'Waiting', 'Skipped'), date DESC"
-+        # v16 validates order_by and rejects FIELD(...); sort by status in Python.
-+        order_by="date desc, creation desc",
-     )
-+    rank = {"Being Served": 0, "Called": 1, "Waiting": 2, "Skipped": 3}
-+    queues.sort(key=lambda queue: rank.get(queue["status"], 4))
-     return queues
- 
+-    )
+-    return queues
+-
++def get_queue_list(service=None, department=None):
++    return operations.get_queue_list(service=service, department=department)
  
  
  @frappe.whitelist()
 -def handle_action(action, ticket_number, remark):
+-    #Get Ticket info
+-    ticket = frappe.get_doc("Queue", ticket_number)
 +def handle_action(action, ticket_number, remark=None, department=None):
-     #Get Ticket info
-     ticket = frappe.get_doc("Queue", ticket_number)
++    name = _resolve_name(ticket_number, department)
      if action == "call":
-@@ -95,7 +102,7 @@ def handle_action(action, ticket_number, remark):
-     elif action == "complete":
-         return complete(ticket_number, remark)
-     elif action == "transfer":
+-        return call(ticket.department, ticket_number)
+-    elif action == "skip":
+-        return skip(ticket_number)
+-    elif action == "start":
+-        return start(ticket_number)
+-    elif action == "complete":
+-        return complete(ticket_number, remark)
+-    elif action == "transfer":
 -        return transfer(ticket_number, remark)
-+        return transfer(ticket_number, department or remark)
++        return call(department, name)
++    if action == "call_again":
++        return call_again(name)
++    if action == "skip":
++        return skip(name)
++    if action == "start":
++        return start(name)
++    if action == "complete":
++        return complete(name, remark)
++    if action == "transfer":
++        return transfer(name, department or remark)
++    frappe.throw(_("Unknown queue action {0}.").format(action))
++
  
  @frappe.whitelist()
  def call(department, name):
-@@ -118,14 +125,21 @@ def call(department, name):
- 
- 
- 
+-
+-    #Get department info
+-    dpt = frappe.get_doc("Departmennt", department)
+-    ticket = frappe.get_doc("Queue", name)
+-
+-    # Create Queue Call
+-    queue_call = frappe.new_doc("Queue Call")
+-    queue_call.ticket_id = name
+-    queue_call.ticket_number = ticket.ticket_number
+-    queue_call.called_time = frappe.utils.now()
+-    queue_call.department = department
+-    queue_call.save()
+-
+-    # Update ticket status
+-    frappe.db.set_value("Queue", name, "status", "Called")
+-    frappe.db.set_value("Queue", name, "called_time", frappe.utils.now())
+-
+-
+-
 -    # Generate audio file
-+    # Generate audio file and register it as a File attached to the Queue Call
-     tts = gTTS(text=f"Ticket number {ticket.ticket_number} please proceed to office number {dpt.office_number}", lang='en')
+-    tts = gTTS(text=f"Ticket number {ticket.ticket_number} please proceed to office number {dpt.office_number}", lang='en')
 -    audio_path = f"/private/files/{ticket.ticket_number}.mp3"
 -    tts.save(f"{frappe.utils.get_site_path()}{audio_path}")
-+    audio = io.BytesIO()
-+    tts.write_to_fp(audio)
-+    audio_file = save_file(
-+        f"{ticket.ticket_number}-{queue_call.name}.mp3",
-+        audio.getvalue(),
-+        "Queue Call",
-+        queue_call.name,
-+        df="audio_file",
-+        is_private=1,
-+    )
- 
-     # Save audio file path to Queue Call
+-
+-    # Save audio file path to Queue Call
 -    queue_call.audio_file = audio_path
 -    queue_call.is_private = 0
-+    queue_call.audio_file = audio_file.file_url
-     queue_call.save()
+-    queue_call.save()
+-
+-    # Notify via WebSocket
+-    frappe.publish_realtime(
+-        event="queue",
+-        message={
+-            "name": ticket.name,
+-            "ticket_number": ticket.ticket_number,
+-            "department": ticket.department,
+-            "priority": ticket.priority,
+-            "status": ticket.status,
+-            "date": ticket.date,
+-    },
+-    )
+-
+-    frappe.publish_realtime(
+-    event="queue_call",
+-        message={
+-            "ticket_number": ticket.ticket_number,
+-            "audio_file": queue_call.audio_file,
+-            "department": ticket.department,
+-        },
+-    )    
+-    frappe.publish_realtime(
+-        event="queue_list",
+-        message={
+-            "ticket_number": ticket.ticket_number,
+-            "department": ticket.department,
+-        },
+-    )
+-
++    doc = operations.call(_resolve_name(name, department))
++    audio.publish_audio(doc)
++    return doc
  
-     # Notify via WebSocket
-@@ -268,11 +282,20 @@ def complete(ticket_name, remark):
+ 
+ @frappe.whitelist()
+ def call_again(ticket_name):
+-    # Fetch the latest Queue Call entry for the given ticket
+-    queue_call = frappe.get_all(
+-        "Queue Call",
+-        filters={"ticket_number": ticket_name},
+-        fields=["name", "number_of_calls", "ticket_id"],
+-        order_by="creation desc",
+-        limit=1,
+-    )
+-
+-    if not queue_call:
+-        return "No previous call record found for this ticket."
++    name = _resolve_name(ticket_name)
++    doc = operations.call_again(name)
++    return doc
+ 
+-    queue_call_doc = frappe.get_doc("Queue Call", queue_call[0].name)
+-
+-    # Increment the number_of_calls
+-    queue_call_doc.number_of_calls = (queue_call_doc.number_of_calls or 0) + 1
+-    queue_call_doc.save()
+-
+-    # Get assigned_office from the linked Queue document
+-    assigned_office = None
+-    if queue_call_doc.ticket_id:
+-        assigned_office = frappe.db.get_value("Queue", queue_call_doc.ticket_id, "assigned_office")
+-
+-    # Republish real-time event to notify the UI
+-    frappe.publish_realtime(
+-        event="queue_call",
+-        message={
+-            "ticket_number": ticket_name,
+-            "audio_file": queue_call_doc.audio_file,
+-            "assigned_office": assigned_office,
+-        },
+-    )
+-
+-    return f"Ticket {ticket_name} has been called again {queue_call_doc.number_of_calls} times."
+ 
+ @frappe.whitelist()
+ def skip(ticket_number):
+-    ticket = frappe.get_doc("Queue", ticket_number)
+-
+-    # Update status to Skipped
+-    ticket.status = "Skipped"
+-    ticket.save()
+-
+-
+-    frappe.publish_realtime(
+-        event="queue",
+-        message={
+-            "name": ticket.name,
+-            "ticket_number": ticket.ticket_number,
+-            "department": ticket.department,
+-            "priority": ticket.priority,
+-            "status": ticket.status,
+-            "date": ticket.date,
+-    },
+-    )
+-
+-
+-
++    return operations.skip(_resolve_name(ticket_number))
+ 
+ 
+ @frappe.whitelist()
+ def start(ticket_number):
+-    ticket = frappe.get_doc("Queue", ticket_number)
+-
+-    # Update status to Skipped
+-    ticket.status = "Being Served"
+-    ticket.save()
+-
+-    frappe.publish_realtime(
+-        event="queue",
+-        message={
+-            "name": ticket.name,
+-            "ticket_number": ticket.ticket_number,
+-            "department": ticket.department,
+-            "priority": ticket.priority,
+-            "status": ticket.status,
+-            "date": ticket.date,
+-    },
+-    )
++    return operations.start(_resolve_name(ticket_number))
+ 
+ 
+ @frappe.whitelist()
+-def complete(ticket_name, remark):
+-    ticket = frappe.get_doc("Queue", ticket_name)
+-
+-
+-
+-    # Update status to Completed
+-    ticket.status = "Completed"
+-    ticket.remark = remark  # Assign the remark received from frontend
+-    ticket.completed_at = frappe.utils.now()
+-    ticket.save()
+-
+-    frappe.publish_realtime(
+-        event="queue",
+-        message={
+-            "name": ticket.name,
+-            "ticket_number": ticket.ticket_number,
+-            "department": ticket.department,
+-            "priority": ticket.priority,
+-            "status": ticket.status,
+-            "date": ticket.date,
+-    },
+-    )
++def complete(ticket_name, remark=None):
++    return operations.complete(_resolve_name(ticket_name), remark=remark)
  
  
  @frappe.whitelist()
 -def transfer(ticket_number, remark):
-+def transfer(ticket_number, department=None, remark=None):
-+    department = department or remark
-+    if not department or not frappe.db.exists("Departmennt", department):
-+        frappe.throw(
-+            _("Department {0} does not exist. Select a department from the list before transferring.").format(
-+                frappe.bold(department or "")
-+            ),
-+            title=_("Invalid Department"),
-+        )
-+
-     ticket = frappe.get_doc("Queue", ticket_number)
- 
+-    ticket = frappe.get_doc("Queue", ticket_number)
+-
 -    # Update the department to Transferred
 -    ticket.department = remark
-+    # Update the department to the validated target
-+    ticket.department = department
-     ticket.save()
+-    ticket.save()
+-
+-
+-    frappe.publish_realtime(
+-        event="queue",
+-        message={
+-            "name": ticket.name,
+-            "ticket_number": ticket.ticket_number,
+-            "department": ticket.department,
+-            "priority": ticket.priority,
+-            "status": ticket.status,
+-            "date": ticket.date,
+-    },
+-    )
+-    return ticket
+\ No newline at end of file
++def transfer(ticket_number, department=None, remark=None):
++    return operations.transfer(_resolve_name(ticket_number, department), legacy_department=department or remark)
+diff --git a/qms/queue_management_system/doctype/queue/test_queue.py b/qms/queue_management_system/doctype/queue/test_queue.py
+old mode 100755
+new mode 100644
+diff --git a/qms/queue_management_system/doctype/queue_call/__init__.py b/qms/queue_management_system/doctype/queue_call/__init__.py
+old mode 100755
+new mode 100644
+diff --git a/qms/queue_management_system/doctype/queue_call/queue_call.js b/qms/queue_management_system/doctype/queue_call/queue_call.js
+old mode 100755
+new mode 100644
+diff --git a/qms/queue_management_system/doctype/queue_call/queue_call.json b/qms/queue_management_system/doctype/queue_call/queue_call.json
+old mode 100755
+new mode 100644
+diff --git a/qms/queue_management_system/doctype/queue_call/queue_call.py b/qms/queue_management_system/doctype/queue_call/queue_call.py
+old mode 100755
+new mode 100644
+diff --git a/qms/queue_management_system/doctype/queue_call/test_queue_call.py b/qms/queue_management_system/doctype/queue_call/test_queue_call.py
+old mode 100755
+new mode 100644
+diff --git a/qms/queue_management_system/doctype/service/__init__.py b/qms/queue_management_system/doctype/service/__init__.py
+old mode 100755
+new mode 100644
+diff --git a/qms/queue_management_system/doctype/service/service.js b/qms/queue_management_system/doctype/service/service.js
+old mode 100755
+new mode 100644
+index edef767..3c9a9a4
+--- a/qms/queue_management_system/doctype/service/service.js
++++ b/qms/queue_management_system/doctype/service/service.js
+@@ -1,8 +1,23 @@
+ // Copyright (c) 2025, Samuael Ketema and contributors
+ // For license information, please see license.txt
+ 
+-// frappe.ui.form.on("Service", {
+-// 	refresh(frm) {
+-
+-// 	},
+-// });
++frappe.ui.form.on("Service", {
++	refresh(frm) {
++		// Contextual help only. All routing/authority is decided server-side.
++		frm.set_df_property(
++			"integration_section",
++			"description",
++			__("These mappings feed queue routing. Fill them deliberately; leave blank only when this Service is not routed through ERPNext.")
++		);
++		frm.set_df_property(
++			"legacy_department",
++			"description",
++			__("Routing key for ticket numbering and the legacy queue view. Map it deliberately: changing it re-routes new tickets and can split a single queue across two departments.")
++		);
++		frm.set_df_property(
++			"require_visitor_check_in",
++			"description",
++			__("When enabled, a ticket may only join this Service from a submitted, approved Visitor Pass that is currently checked in on a valid day. The server enforces this; no client flag can bypass it.")
++		);
++	},
++});
+diff --git a/qms/queue_management_system/doctype/service/service.json b/qms/queue_management_system/doctype/service/service.json
+old mode 100755
+new mode 100644
+index 6727788..1bc7675
+--- a/qms/queue_management_system/doctype/service/service.json
++++ b/qms/queue_management_system/doctype/service/service.json
+@@ -7,7 +7,14 @@
+  "engine": "InnoDB",
+  "field_order": [
+   "name1",
+-  "service_code"
++  "service_code",
++  "integration_section",
++  "company",
++  "branch",
++  "erp_department",
++  "legacy_department",
++  "disabled",
++  "require_visitor_check_in"
+  ],
+  "fields": [
+   {
+@@ -24,6 +31,47 @@
+    "label": "Service Code",
+    "reqd": 1,
+    "unique": 1
++  },
++  {
++   "fieldname": "integration_section",
++   "fieldtype": "Section Break",
++   "label": "ERPNext Integration"
++  },
++  {
++   "fieldname": "company",
++   "fieldtype": "Link",
++   "label": "Company",
++   "options": "Company"
++  },
++  {
++   "fieldname": "branch",
++   "fieldtype": "Link",
++   "label": "Branch",
++   "options": "Branch"
++  },
++  {
++   "fieldname": "erp_department",
++   "fieldtype": "Link",
++   "label": "ERPNext Department",
++   "options": "Department"
++  },
++  {
++   "fieldname": "legacy_department",
++   "fieldtype": "Link",
++   "label": "Legacy Department",
++   "options": "Departmennt"
++  },
++  {
++   "default": "0",
++   "fieldname": "disabled",
++   "fieldtype": "Check",
++   "label": "Disabled"
++  },
++  {
++   "default": "0",
++   "fieldname": "require_visitor_check_in",
++   "fieldtype": "Check",
++   "label": "Require Visitor Check In"
+   }
+  ],
+  "index_web_pages_for_search": 1,
+diff --git a/qms/queue_management_system/doctype/service/service.py b/qms/queue_management_system/doctype/service/service.py
+old mode 100755
+new mode 100644
+index 708408d..fcb8a26
+--- a/qms/queue_management_system/doctype/service/service.py
++++ b/qms/queue_management_system/doctype/service/service.py
+@@ -1,9 +1,18 @@
+ # Copyright (c) 2025, Samuael Ketema and contributors
+ # For license information, please see license.txt
+ 
+-# import frappe
++import frappe
+ from frappe.model.document import Document
  
  
+ class Service(Document):
+-	pass
++	def validate(self):
++		if not self.erp_department or not self.company:
++			return
++		department_company = frappe.db.get_value("Department", self.erp_department, "company")
++		if department_company and department_company != self.company:
++			frappe.throw(
++				frappe._("Department {0} belongs to company {1}, not {2}").format(
++					self.erp_department, department_company, self.company
++				)
++			)
+diff --git a/qms/queue_management_system/doctype/service/test_service.py b/qms/queue_management_system/doctype/service/test_service.py
+old mode 100755
+new mode 100644
+diff --git a/qms/queue_management_system/operations.py b/qms/queue_management_system/operations.py
+new file mode 100644
+index 0000000..bcac904
+--- /dev/null
++++ b/qms/queue_management_system/operations.py
+@@ -0,0 +1,471 @@
++"""Shared, POST-only queue operations for QMS.
++
++Controllers are rewired to these functions in M4. This module never touches
++Visitor Management state and never trusts the displayed ``ticket_number`` as
++an identifier: every operation takes the Queue document NAME.
++"""
++
++import re
++
++import frappe
++from frappe import _
++from frappe.utils import now, nowdate, nowtime
++
++
++# Only statuses that are actually stored on Queue appear on the left.
++# "Transfer" is an operation token (transfer() writes "Waiting").
++_TRANSITIONS = {
++	"Waiting": {"Called", "Skipped", "Canceled"},
++	"Called": {"Being Served", "Skipped", "Canceled"},
++	"Skipped": {"Being Served", "Canceled"},
++	"Being Served": {"Completed", "Transfer", "Canceled"},
++	"Completed": set(),
++	"Canceled": set(),
++}
++
++# Public realtime payload. Deliberately excludes identity/contact/master IDs.
++_PUBLIC_FIELDS = ("name", "ticket_number", "service", "department", "status", "assigned_office")
++
++# Explicit queue-list projection. Never ["*"].
++_QUEUE_LIST_FIELDS = (
++	"name",
++	"ticket_number",
++	"service",
++	"department",
++	"priority",
++	"status",
++	"date",
++	"time",
++	"assigned_office",
++)
++
++_QUEUE_LIST_LIMIT = 200
++
++_SERVICE_ROUTING_FIELDS = (
++	"name",
++	"disabled",
++	"company",
++	"branch",
++	"erp_department",
++	"legacy_department",
++)
++
++
++def _authorize(doctype, ptype="read", doc=None):
++	"""Single authorization gate. No caller may bypass it with broad grants."""
++	if frappe.session.user == "Guest":
++		frappe.throw(_("Not permitted."), frappe.PermissionError)
++	if not frappe.has_permission(doctype, ptype=ptype, doc=doc):
++		frappe.throw(_("Not permitted for {0}.").format(doctype), frappe.PermissionError)
++
++
++def _assert_transition(current, target):
++	"""The central state-machine guard. Completed and Canceled are terminal."""
++	allowed = _TRANSITIONS.get(current)
++	if allowed is None:
++		frappe.throw(_("Unknown Queue status {0}.").format(current))
++	if target not in allowed:
++		frappe.throw(_("Invalid status transition: {0} -> {1}.").format(current, target))
++
++
++def _publish(doc, event="queue"):
++	frappe.publish_realtime(event=event, message={f: doc.get(f) for f in _PUBLIC_FIELDS}, after_commit=True)
++
++
++def _assert_admission(doc):
++	"""Resolved lazily so this module is testable before M3 exists."""
++	frappe.get_attr("qms.visitor_admission.assert_admission")(doc)
++
++
++def _service_routing(service):
++	"""Locking read on the Service row: validates routing and serializes numbering."""
++	if not service or not frappe.db.exists("Service", service):
++		frappe.throw(_("Service {0} does not exist.").format(service or ""))
++	row = frappe.db.get_value("Service", service, list(_SERVICE_ROUTING_FIELDS), as_dict=True, for_update=True)
++	if not row:
++		frappe.throw(_("Service {0} does not exist.").format(service))
++	if row.get("disabled"):
++		frappe.throw(_("Service {0} is disabled.").format(service))
++	return row
++
++
++def _allocate_ticket_number(legacy_department):
++	"""Next 3-digit number for this legacy department + date, after the Service lock."""
++	rows = frappe.get_all(
++		"Queue",
++		filters={"department": legacy_department, "date": nowdate()},
++		fields=["ticket_number"],
++	)
++	last = 0
++	for row in rows:
++		match = re.search(r"(\d+)$", str(row.get("ticket_number") or ""))
++		if match:
++			last = max(last, int(match.group(1)))
++	return f"{last + 1:03}"
++
++
++def _release_office(office, keep_ticket=None):
++	"""Clear an Office holding a different ticket, and unlink that ticket."""
++	if not office:
++		return
++	current = frappe.db.get_value("Office", office, "assigned_ticket")
++	if not current or current == keep_ticket:
++		return
++	stale_status = frappe.db.get_value("Queue", current, "status")
++	if stale_status in ("Called", "Being Served"):
++		frappe.db.set_value(
++			"Queue",
++			current,
++			{"assigned_office": None, "assigned_employee": None},
++			update_modified=False,
++		)
++	frappe.db.set_value(
++		"Office",
++		office,
++		{"status": "Available", "assigned_ticket": None},
++		update_modified=False,
++	)
++
++
++def _assign(doc, office):
++	"""Make Queue and Office agree in one committed write path."""
++	_assert_transition(doc.status, "Called")
++
++	# Release wherever either side currently points, then reassign both.
++	if doc.get("assigned_office") and doc.assigned_office != office.name:
++		_release_office(doc.assigned_office, keep_ticket=doc.name)
++	_release_office(office.name, keep_ticket=doc.name)
++
++	stamp = now()
++	employee = office.get("assigned_employee") or frappe.db.get_value(
++		"Employee", {"user_id": frappe.session.user}, "name"
++	)
++	frappe.db.set_value(
++		"Queue",
++		doc.name,
++		{
++			"status": "Called",
++			"called_time": stamp,
++			"assigned_office": office.name,
++			"assigned_employee": employee,
++			"assigned_user": frappe.session.user,
++		},
++		update_modified=False,
++	)
++	frappe.db.set_value(
++		"Office",
++		office.name,
++		{"status": "On Service", "assigned_ticket": doc.name},
++		update_modified=False,
++	)
++
++	call = frappe.new_doc("Queue Call")
++	call.ticket_id = doc.name  # stable identifier, never ticket_number
++	call.ticket_number = doc.ticket_number
++	call.called_time = stamp
++	call.department = doc.department
++	call.save()
++
++	doc.status = "Called"
++	doc.called_time = stamp
++	doc.assigned_office = office.name
++	_publish(doc)
++	return doc
++
++
++@frappe.whitelist(methods=["POST"])
++def join_queue(
++	service,
++	customer_name=None,
++	customer_phone=None,
++	visitor_pass=None,
++	contact=None,
++	requesting_employee=None,
++	priority=None,
++	idempotency_key=None,
++):
++	"""Create a Waiting Queue ticket. Service drives all routing fields."""
++	_authorize("Service", "read")
++	_authorize("Queue", "create")
++	routing = _service_routing(service)
++	legacy = routing.get("legacy_department")
++	if not legacy:
++		frappe.throw(
++			_("Service {0} has no legacy department mapping; cannot route ticket.").format(service)
++		)
++
++	if idempotency_key:
++		existing = frappe.get_all(
++			"Queue",
++			filters={
++				"idempotency_key": idempotency_key,
++				"status": ["not in", ["Completed", "Canceled"]],
++			},
++			fields=["name"],
++			limit=1,
++		)
++		if existing:
++			return frappe.get_doc("Queue", existing[0].get("name") or existing[0].name)
++
++	ticket = frappe.new_doc("Queue")
++	ticket.service = service
++	ticket.company = routing.get("company")
++	ticket.branch = routing.get("branch")
++	ticket.erp_department = routing.get("erp_department")
++	ticket.department = legacy
++	ticket.admitted_at = now()
++	ticket.ticket_number = _allocate_ticket_number(legacy)
++	ticket.status = "Waiting"
++	ticket.customer_name = customer_name
++	ticket.customer_phone = customer_phone
++	ticket.visitor_pass = visitor_pass
++	ticket.contact = contact
++	ticket.requesting_employee = requesting_employee
++	ticket.priority = priority or "Normal Guest"
++	ticket.idempotency_key = idempotency_key
++
++	_assert_admission(ticket)
++	ticket.insert()
++	_publish(ticket)
++	return ticket
++
++
++@frappe.whitelist(methods=["POST"])
++def join_queue_from_pass(visitor_pass, service):
++	"""Snapshot a Visitor Pass into join_queue; never writes VMS state."""
++	_authorize("Service", "read")
++	pass_doc = frappe.get_doc("Visitor Pass", visitor_pass)
++	profile = pass_doc.get("visitor_profile")
++	return join_queue(
++		service=service,
++		customer_name=pass_doc.get("visitor_full_name"),
++		customer_phone=pass_doc.get("mobile_number"),
++		visitor_pass=visitor_pass,
++		contact=profile,
++		requesting_employee=pass_doc.get("person_to_visit"),
++	)
++
++
++@frappe.whitelist(methods=["POST"])
++def call(name, office=None):
++	doc = frappe.get_doc("Queue", name)
++	_authorize("Queue", "write", doc=doc)
++	if office is not None:
++		if isinstance(office, str):
++			office = frappe.get_doc("Office", office)
++		_authorize("Office", "write", doc=office)
++	elif doc.get("assigned_office"):
++		office = frappe.get_doc("Office", doc.assigned_office)
++		_authorize("Office", "write", doc=office)
++	else:
++		# Waiting tickets have no assigned office. Resolve an Available Office
++		# for the canonical Service with call_next semantics; never write here.
++		service = doc.get("service")
++		candidates = frappe.get_all(
++			"Office",
++			filters={"service": service, "status": "Available"},
++			fields=["name", "service", "status"],
++			order_by="creation asc",
++			limit=1,
++		)
++		if not candidates:
++			frappe.throw(
++				_("No available Office for Service {0}; cannot call ticket {1}.").format(
++					service or "unspecified", name
++				)
++			)
++		office = frappe.get_doc("Office", candidates[0].get("name") or candidates[0].name)
++		_authorize("Office", "write", doc=office)
++	return _assign(doc, office)
++
++
++@frappe.whitelist(methods=["POST"])
++def call_next(office):
++	"""Select the oldest Waiting ticket for the Office's canonical Service."""
++	office_doc = frappe.get_doc("Office", office)
++	_authorize("Office", "write", doc=office_doc)
++	_authorize("Queue", "read")
++	service = office_doc.get("service")
++	if not service:
++		frappe.throw(_("Office {0} has no Service configured.").format(office))
++
++	candidates = frappe.get_all(
++		"Queue",
++		filters={"service": service, "status": "Waiting"},
++		fields=["name"],
++		order_by="creation asc",
++		limit=1,
++	)
++	if not candidates:
++		return None
++
++	doc = frappe.get_doc("Queue", candidates[0].get("name") or candidates[0].name)
++	_authorize("Queue", "write", doc=doc)
++	doc = _assign(doc, office_doc)
++	# Lazy resolve avoids an import cycle with the controller wrappers. Audio is
++	# best-effort and already isolates its own failures; never skip the return.
++	frappe.get_attr("qms.queue_management_system.audio.publish_audio")(doc)
++	return doc
++
++
++@frappe.whitelist(methods=["POST"])
++def call_again(name):
++	"""Recall the latest Queue Call by ticket_id (Queue doc name), never ticket_number."""
++	doc = frappe.get_doc("Queue", name)
++	_authorize("Queue", "write", doc=doc)
++	rows = frappe.get_all(
++		"Queue Call",
++		filters={"ticket_id": name},
++		fields=["name"],
++		order_by="creation desc",
++		limit=1,
++	)
++	if not rows:
++		frappe.throw(_("No previous call record found for ticket {0}.").format(name))
++	call_doc = frappe.get_doc("Queue Call", rows[0].get("name") or rows[0].name)
++	call_doc.number_of_calls = (call_doc.number_of_calls or 0) + 1
++	call_doc.save()
++	_publish(doc)
++	frappe.get_attr("qms.queue_management_system.audio.publish_audio")(doc)
++	return doc
++
++
++@frappe.whitelist(methods=["POST"])
++def skip(name):
++	doc = frappe.get_doc("Queue", name)
++	_authorize("Queue", "write", doc=doc)
++	_assert_transition(doc.status, "Skipped")
++	_release_office(doc.get("assigned_office"), keep_ticket=None)
++	frappe.db.set_value(
++		"Queue",
++		name,
++		{"status": "Skipped", "assigned_office": None, "assigned_employee": None},
++		update_modified=False,
++	)
++	doc.status = "Skipped"
++	doc.assigned_office = None
++	_publish(doc)
++	return doc
++
++
++@frappe.whitelist(methods=["POST"])
++def start(name):
++	doc = frappe.get_doc("Queue", name)
++	_authorize("Queue", "write", doc=doc)
++	_assert_transition(doc.status, "Being Served")
++	stamp = now()
++	frappe.db.set_value(
++		"Queue",
++		name,
++		{"status": "Being Served", "started_on": stamp, "assigned_user": frappe.session.user},
++		update_modified=False,
++	)
++	doc.status = "Being Served"
++	doc.started_on = stamp
++	_publish(doc)
++	return doc
++
++
++@frappe.whitelist(methods=["POST"])
++def complete(name, remark=None):
++	doc = frappe.get_doc("Queue", name)
++	_authorize("Queue", "write", doc=doc)
++	_assert_transition(doc.status, "Completed")
++	stamp = now()
++	frappe.db.set_value(
++		"Queue",
++		name,
++		{
++			"status": "Completed",
++			"remark": remark,
++			"completed_on": stamp,
++			"completed_at": nowtime(),  # legacy Time field kept for compatibility
++		},
++		update_modified=False,
++	)
++	_release_office(doc.get("assigned_office"), keep_ticket=None)
++	doc.status = "Completed"
++	doc.remark = remark
++	doc.completed_on = stamp
++	_publish(doc)
++	return doc
++
++
++@frappe.whitelist(methods=["POST"])
++def cancel(name, remark=None):
++	doc = frappe.get_doc("Queue", name)
++	_authorize("Queue", "write", doc=doc)
++	_assert_transition(doc.status, "Canceled")
++	frappe.db.set_value(
++		"Queue",
++		name,
++		{"status": "Canceled", "remark": remark},
++		update_modified=False,
++	)
++	_release_office(doc.get("assigned_office"), keep_ticket=None)
++	doc.status = "Canceled"
++	doc.remark = remark
++	_publish(doc)
++	return doc
++
++
++@frappe.whitelist(methods=["POST"])
++def transfer(name, service=None, legacy_department=None):
++	"""Move a served ticket to another service; keep identity and call history."""
++	doc = frappe.get_doc("Queue", name)
++	_authorize("Queue", "write", doc=doc)
++	_assert_transition(doc.status, "Transfer")
++
++	routing = None
++	if service:
++		_authorize("Service", "read")
++		routing = _service_routing(service)
++	target = legacy_department or (routing and routing.get("legacy_department"))
++	if not target:
++		frappe.throw(_("Provide a service with a legacy department mapping or a legacy department."))
++
++	_release_office(doc.get("assigned_office"), keep_ticket=None)
++	values = {
++		"status": "Waiting",
++		"department": target,
++		"assigned_office": None,
++		"assigned_employee": None,
++	}
++	if routing:
++		values.update(
++			{
++				"service": service,
++				"company": routing.get("company"),
++				"branch": routing.get("branch"),
++				"erp_department": routing.get("erp_department"),
++			}
++		)
++	frappe.db.set_value("Queue", name, values, update_modified=False)
++
++	doc.status = "Waiting"
++	doc.department = target
++	doc.assigned_office = None
++	if routing:
++		doc.service = service
++
++	_assert_admission(doc)  # re-check against the new service
++	_publish(doc)
++	return doc
++
++
++@frappe.whitelist(methods=["POST"])
++def get_queue_list(service=None, department=None):
++	"""Read-only, non-sensitive projection of today's active tickets."""
++	_authorize("Queue", "read")
++	filters = {"status": ["not in", ["Completed", "Canceled"]], "date": nowdate()}
++	if service:
++		filters["service"] = service
++	if department:
++		filters["department"] = department
++	return frappe.get_all(
++		"Queue",
++		filters=filters,
++		fields=list(_QUEUE_LIST_FIELDS),
++		order_by="creation desc",
++		limit=_QUEUE_LIST_LIMIT,
++	)
+diff --git a/qms/queue_management_system/page/__init__.py b/qms/queue_management_system/page/__init__.py
+old mode 100755
+new mode 100644
+diff --git a/qms/queue_management_system/page/queue_dashboard/__init__.py b/qms/queue_management_system/page/queue_dashboard/__init__.py
+old mode 100755
+new mode 100644
 diff --git a/qms/queue_management_system/page/queue_dashboard/queue_dashboard.css b/qms/queue_management_system/page/queue_dashboard/queue_dashboard.css
 new file mode 100644
 index 0000000..587c982
@@ -343,198 +2381,83 @@ index 0000000..9fdac2a
 +</div>
 diff --git a/qms/queue_management_system/page/queue_dashboard/queue_dashboard.js b/qms/queue_management_system/page/queue_dashboard/queue_dashboard.js
 new file mode 100644
-index 0000000..7ef2b60
+index 0000000..303aff0
 --- /dev/null
 +++ b/qms/queue_management_system/page/queue_dashboard/queue_dashboard.js
-@@ -0,0 +1,199 @@
+@@ -0,0 +1,84 @@
 +// v16 evaluates this file as the page script. The page_js hook appended the
 +// same logic after it, which stopped the page from rendering, so the logic
 +// lives here and renders the page before the first fetch.
-+let queueItemsMap = new Map(); // Track displayed items to prevent duplicates
 +
-+// Listen for queue call events
-+frappe.realtime.on("queue_call", function (message) {
-+	console.log("Received queue call update:", message);
-+
-+	if (message.ticket_number) {
-+		// Update and play the audio
-+		let ticketAudioElement = document.querySelector(".ticket_audio");
-+		if (ticketAudioElement && message.audio_file) {
-+			// Construct full URL for audio file
-+			let audioUrl = message.audio_file.startsWith('/') 
-+				? message.audio_file 
-+				: '/' + message.audio_file;
-+			ticketAudioElement.src = audioUrl;
-+			ticketAudioElement.load();
-+			ticketAudioElement.play().catch((err) => {
-+				console.error("Error playing audio:", err);
-+			});
-+		}
-+		
-+		// Refresh the queue list
-+		fetchQueueCallList();
-+	}
-+});
-+
-+// Listen for queue list updates
-+frappe.realtime.on("queue_list", function (message) {
-+	console.log("Received queue list update:", message);
-+	// Refresh the queue list
-+	fetchQueueCallList();
-+});
-+
-+// Listen for general queue updates
-+frappe.realtime.on("queue", function (message) {
-+	console.log("Received queue update:", message);
-+	// Refresh the queue list
-+	fetchQueueCallList();
-+});
-+
-+// Fetch initial queue call list
-+function fetchQueueCallList() {
++// Only the server projection is read: no customer name, phone, visitor or
++// master IDs ever enter this page. All values are written with textContent.
++function fetchQueueList() {
++	const container = document.getElementById("queue-items");
++	if (!container) return;
 +	frappe.call({
-+		method: "frappe.client.get_list",
-+		args: {
-+			doctype: "Queue Call",
-+			fields: ["ticket_number", "ticket_id", "audio_file", "called_time", "department", "name"],
-+			order_by: "creation desc",
-+			limit_page_length: 20,
-+		},
-+		callback: function(r) {
-+			console.log("Queue Call List Response:", r);
-+
-+			if (r.message && r.message.length > 0) {
-+				let queueItemsContainer = document.getElementById("queue-items");
-+				let ticketAudioElement = document.querySelector(".ticket_audio");
-+
-+				if (!queueItemsContainer) {
-+					console.error("Queue items container not found");
-+					return;
-+				}
-+
-+				// Update audio if available
-+				let firstTicketAudio = r.message[0].audio_file;
-+				if (firstTicketAudio && ticketAudioElement) {
-+					let audioUrl = firstTicketAudio.startsWith('/') 
-+						? firstTicketAudio 
-+						: '/' + firstTicketAudio;
-+					if (ticketAudioElement.src !== audioUrl) {
-+						ticketAudioElement.src = audioUrl;
-+						ticketAudioElement.load();
-+					}
-+				}
-+
-+				// Collect all ticket_ids to fetch assigned_office in batch
-+				let ticketIds = r.message
-+					.map(qc => qc.ticket_id)
-+					.filter(id => id);
-+
-+				if (ticketIds.length > 0) {
-+					// Batch fetch assigned_office for all tickets
-+					frappe.call({
-+						method: "frappe.client.get_list",
-+						args: {
-+							doctype: "Queue",
-+							fields: ["name", "assigned_office"],
-+							filters: { name: ["in", ticketIds] }
-+						},
-+						callback: function(queueResponse) {
-+							// Create a map of ticket_id -> assigned_office
-+							let assignedOfficeMap = {};
-+							if (queueResponse.message) {
-+								queueResponse.message.forEach(queue => {
-+									assignedOfficeMap[queue.name] = queue.assigned_office;
-+								});
-+							}
-+
-+							// Clear existing items and rebuild
-+							queueItemsContainer.innerHTML = "";
-+							queueItemsMap.clear();
-+
-+							// Display all queue items with assigned_office
-+							r.message.forEach((queueCall) => {
-+								let assignedOffice = queueCall.ticket_id 
-+									? assignedOfficeMap[queueCall.ticket_id] 
-+									: null;
-+								displayQueueItem(queueCall, assignedOffice, false);
-+							});
-+						}
-+					});
-+				} else {
-+					// Clear existing items and rebuild
-+					queueItemsContainer.innerHTML = "";
-+					queueItemsMap.clear();
-+					
-+					// No ticket_ids, just display without assigned_office
-+					r.message.forEach((queueCall) => {
-+						displayQueueItem(queueCall, null, false);
-+					});
-+				}
++		method: "qms.queue_management_system.operations.get_queue_list",
++		callback: (response) => {
++			if (!container.isConnected) return;
++			container.innerHTML = "";
++			const rows = Array.isArray(response.message) ? response.message : [];
++			if (!rows.length) {
++				container.appendChild(statusRow(__("No active tickets."), "queue-empty"));
++				return;
 +			}
++			rows.forEach((row) => container.appendChild(renderQueueItem(row)));
++		},
++		error: () => {
++			if (!container.isConnected) return;
++			container.innerHTML = "";
++			container.appendChild(statusRow(__("Unable to load the queue right now."), "queue-error"));
 +		},
 +	});
 +}
 +
-+// Helper function to display queue item
-+function displayQueueItem(queueCall, assignedOffice, isNew) {
-+	let queueItemsContainer = document.getElementById("queue-items");
-+	if (!queueItemsContainer) return;
-+
-+	// Use name as unique identifier to prevent duplicates
-+	let itemId = queueCall.name || queueCall.ticket_number + queueCall.department;
-+	
-+	// Skip if already displayed
-+	if (queueItemsMap.has(itemId)) {
-+		return;
-+	}
-+
-+	let queueItem = document.createElement("div");
-+	queueItem.classList.add("queue-item");
-+	queueItem.setAttribute("data-item-id", itemId);
-+	
-+	if (isNew) {
-+		queueItem.classList.add("new-item");
-+	}
-+
-+	// Ticket info (left side)
-+	let ticketInfo = document.createElement("div");
-+	ticketInfo.classList.add("ticket-info");
-+	
-+	let ticketLabel = document.createElement("div");
-+	ticketLabel.classList.add("ticket-label");
-+	ticketLabel.textContent = "Ticket:";
-+	ticketInfo.appendChild(ticketLabel);
-+	
-+	let ticketValue = document.createElement("div");
-+	ticketValue.classList.add("ticket-value");
-+	ticketValue.textContent = queueCall.ticket_number || "N/A";
-+	ticketInfo.appendChild(ticketValue);
-+	
-+	queueItem.appendChild(ticketInfo);
-+
-+	// Department info (right side)
-+	let departmentInfo = document.createElement("div");
-+	departmentInfo.classList.add("department-info");
-+	
-+	let departmentLabel = document.createElement("div");
-+	departmentLabel.classList.add("department-label");
-+	departmentLabel.textContent = "Department:";
-+	departmentInfo.appendChild(departmentLabel);
-+	
-+	let departmentValue = document.createElement("div");
-+	departmentValue.classList.add("department-value");
-+	departmentValue.textContent = queueCall.department || "N/A";
-+	departmentInfo.appendChild(departmentValue);
-+	
-+	queueItem.appendChild(departmentInfo);
-+
-+	// Add the new queue item to the list
-+	queueItemsContainer.appendChild(queueItem);
-+	
-+	// Mark as displayed
-+	queueItemsMap.set(itemId, true);
++function statusRow(message, cssClass) {
++	const row = document.createElement("div");
++	row.className = "queue-item " + cssClass;
++	row.textContent = message;
++	return row;
 +}
 +
++function renderQueueItem(row) {
++	const item = document.createElement("div");
++	item.className = "queue-item";
++	item.setAttribute("data-item-id", row.name || "");
++	addValue(item, __("Ticket:"), row.ticket_number);
++	addValue(item, __("Service:"), row.service);
++	addValue(item, __("Counter:"), row.assigned_office);
++	addValue(item, __("Status:"), row.status);
++	return item;
++}
++
++function addValue(parent, label, value) {
++	const field = document.createElement("div");
++	field.className = "queue-field";
++	const labelEl = document.createElement("span");
++	labelEl.className = "queue-label";
++	labelEl.textContent = label;
++	const valueEl = document.createElement("span");
++	valueEl.className = "queue-value";
++	valueEl.textContent = value || "N/A"; // textContent is injection-safe
++	field.appendChild(labelEl);
++	field.appendChild(valueEl);
++	parent.appendChild(field);
++}
++
++frappe.realtime.on("queue", () => fetchQueueList());
++frappe.realtime.on("queue_list", () => fetchQueueList());
++
++// Audio only. The event carries a file reference, never identity data.
++frappe.realtime.on("queue_call_audio", (message) => {
++	const audio = document.querySelector(".ticket_audio");
++	if (!audio || !message || !message.audio_file) return;
++	const raw = String(message.audio_file);
++	audio.src = raw.startsWith("/") ? raw : "/" + raw;
++	audio.load();
++	audio.play().catch(() => {});
++});
 +
 +frappe.pages["queue_dashboard"].on_page_load = function (wrapper) {
 +	const page = frappe.ui.make_app_page({
@@ -543,9 +2466,82 @@ index 0000000..7ef2b60
 +		single_column: true,
 +	});
 +	page.main.html(frappe.templates["queue_dashboard"] || "");
-+	fetchQueueCallList();
-+	setInterval(fetchQueueCallList, 30000);
++	fetchQueueList();
++	setInterval(fetchQueueList, 30000);
 +};
+diff --git a/qms/queue_management_system/page/queue_dashboard/queue_dashboard.json b/qms/queue_management_system/page/queue_dashboard/queue_dashboard.json
+old mode 100755
+new mode 100644
+diff --git a/qms/queue_management_system/print_format/queue_ticket/queue_ticket.json b/qms/queue_management_system/print_format/queue_ticket/queue_ticket.json
+index b5b8d50..8e04618 100644
+--- a/qms/queue_management_system/print_format/queue_ticket/queue_ticket.json
++++ b/qms/queue_management_system/print_format/queue_ticket/queue_ticket.json
+@@ -1,32 +1,32 @@
+-{
+- "absolute_value": 0,
+- "align_labels_right": 0,
+- "creation": "2025-03-04 11:57:30.481231",
+- "css": "\n        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;700&display=swap');\n\n        body {\n            font-family: 'Noto Sans Ethiopic', sans-serif;\n            text-align: center;\n            margin: 0;\n            padding: 0;\n            background: #f8f8f8;\n        }\n\n        .container {\n            width: 350px;\n            margin: 20px auto;\n            background: #fff;\n            padding: 20px;\n            border: 1px solid #000;\n            box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);\n        }\n\n        .header {\n            display: flex;\n            justify-content: space-between;\n            align-items: center;\n            border-bottom: 2px dashed #000;\n            padding-bottom: 10px;\n        }\n\n        .logo {\n            width: 50px;\n            height: 50px;\n            background: #ccc;\n            display: flex;\n            align-items: center;\n            justify-content: center;\n            font-weight: bold;\n        }\n\n        h1, h2, h3 {\n            margin: 5px 0;\n        }\n\n        .bold {\n            font-weight: bold;\n        }\n\n        .highlight {\n            background: lightblue;\n            padding: 2px 5px;\n        }\n\n        .divider {\n            border-top: 2px dashed black;\n            margin: 10px 0;\n        }\n\n        .big-text {\n            font-size: 24px;\n            font-weight: bold;\n        }\n\n        @media print {\n            body {\n                background: none;\n            }\n\n            .container {\n                width: 100%;\n                border: none;\n                box-shadow: none;\n            }\n\n            .logo {\n                background: none;\n            }\n        }",
+- "custom_format": 1,
+- "default_print_language": "en",
+- "disabled": 0,
+- "doc_type": "Queue",
+- "docstatus": 0,
+- "doctype": "Print Format",
+- "font_size": 14,
+- "html": "<!DOCTYPE html>\n<html lang=\"am\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Printable Receipt</title>\n    \n</head>\n<body>\n\n    <div class=\"container\">\n        <div class=\"header\">\n            <div>\u12a5\u1295\u12b3\u1295 \u12c8\u12f0 \u12a5\u129b \u12a0\u1235\u1293\u1240\u1205</div>\n            <div class=\"logo\">Logo</div>\n            <div>\u12a8\u1295\u1272\u1263 \u1262\u122e \u121e\u1270\u122d</div>\n        </div>\n\n        <div class=\"divider\"></div>\n\n        <h3 class=\"bold\">\u12e8\u1208\u1320\u1348\u12cd \u1230\u12cd\u1361</h3> asdf\n        <h3><span class=\"highlight\">\u12e8\u1235\u120d\u12ad \u12a8\u134d\u1270\u129b</span>\u1361 \u12e8\u12a8\u134d\u1270\u129b \u1270\u122d\u134d \u12cb\u130b</h3>\n        <h3>\u1218\u1320\u1295\u1361 nullnull</h3>\n        <h3>\u12e8\u12c8\u1228\u12f3 \u1240\u1295\u1361 \u12e8\u12ab\u1272\u1275 25 \u1240\u1295 2017</h3>\n        <h3>\u12e8\u1270\u1348\u1320\u1228\u1260\u1275 \u1230\u12d3\u1275\u1361 08:18:12</h3>\n        <h3>\u12e8\u1235\u122d\u12a0\u1271 \u1260\u1235\u1270 \u12cb\u1293 \u12f5\u130d\u130d\u121e\u123d\u1361 0</h3>\n\n        <h2 class=\"big-text\">003</h2>\n\n        <p>\u12e8\u1290\u1260\u1228 \u1245\u12f5\u121a\u12eb \u1260\u12a8\u134d\u1270\u129b \u12f0\u1228\u1303\u1361 \u12a8\u12a5\u129b\u121d \u1260\u1270\u1235\u134b \u12ed\u1230\u121b\u120d\u1362</p>\n\n        <div class=\"divider\"></div>\n\n        <p>\u1208\u1235\u122d\u12a0\u1271 \u12a8\u1235\u122d \u12ed\u121b\u1229\u1362</p>\n    </div>\n\n</body>\n</html>\n",
+- "idx": 0,
+- "line_breaks": 0,
+- "margin_bottom": 15.0,
+- "margin_left": 15.0,
+- "margin_right": 15.0,
+- "margin_top": 15.0,
+- "modified": "2025-03-04 12:04:18.097740",
+- "modified_by": "lijsamuael@gmail.com",
+- "module": "Queue Management System",
+- "name": "Queue Ticket",
+- "owner": "lijsamuael@gmail.com",
+- "page_number": "Hide",
+- "print_format_builder": 0,
+- "print_format_builder_beta": 0,
+- "print_format_type": "Jinja",
+- "raw_printing": 0,
+- "show_section_headings": 0,
+- "standard": "Yes"
+-}
+\ No newline at end of file
++{
++  "absolute_value": 0,
++  "align_labels_right": 0,
++  "creation": "2025-03-04 11:57:30.481231",
++  "css": "\n        body {\n            font-family: Arial, \"Noto Sans Ethiopic\", sans-serif;\n            text-align: center;\n            margin: 0;\n            padding: 0;\n            background: #f8f8f8;\n        }\n        .container {\n            width: 350px;\n            margin: 20px auto;\n            background: #fff;\n            padding: 20px;\n            border: 1px solid #000;\n            box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);\n        }\n        .header {\n            display: flex;\n            justify-content: space-between;\n            align-items: center;\n            border-bottom: 2px dashed #000;\n            padding-bottom: 10px;\n        }\n        .logo {\n            width: 50px;\n            height: 50px;\n            background: #ccc;\n            display: flex;\n            align-items: center;\n            justify-content: center;\n            font-weight: bold;\n        }\n        h1, h2, h3 { margin: 5px 0; }\n        .bold { font-weight: bold; }\n        .highlight { background: lightblue; padding: 2px 5px; }\n        .divider { border-top: 2px dashed black; margin: 10px 0; }\n        .big-text { font-size: 24px; font-weight: bold; }\n        @media print {\n            body { background: none; }\n            .container { width: 100%; border: none; box-shadow: none; }\n            .logo { background: none; }\n        }\n",
++  "custom_format": 1,
++  "default_print_language": "en",
++  "disabled": 0,
++  "doc_type": "Queue",
++  "docstatus": 0,
++  "doctype": "Print Format",
++  "font_size": 14,
++  "html": "<!DOCTYPE html>\n<html lang=\"am\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Queue Ticket</title>\n</head>\n<body>\n    <div class=\"container\">\n        <div class=\"header\">\n            <div>አገልግሎት ማስተራረያ</div>\n            <div class=\"logo\">L</div>\n            <div>ትኬት</div>\n        </div>\n\n        <div class=\"divider\"></div>\n\n        <h3 class=\"bold\">የአገልግሎት መረጃ</h3>\n        <h3>አገልግሎት: <span class=\"highlight\">{{ doc.service | e }}</span></h3>\n        <h3>ቢሮ / መገኛ: {{ doc.assigned_office | e }}</h3>\n        <h3>ቀን: {{ doc.date | e }}</h3>\n        <h3>ሰዐት: {{ doc.time | e }}</h3>\n        {% set ahead = frappe.db.count(\"Queue\", {\"service\": doc.service, \"status\": \"Waiting\", \"date\": doc.date, \"ticket_number\": [\"<\", doc.ticket_number]}) %}\n        <h3>ከእርስዎ በፊት ያሉ ደንበኞች: {{ ahead }}</h3>\n\n        <h2 class=\"big-text\">{{ doc.ticket_number | e }}</h2>\n\n        <p>የተራ ቁጥርዎ በቅርቡ ይጠራል ፥ አባክዎ በትዕግስት ይጠብቁ</p>\n\n        <div class=\"divider\"></div>\n\n        <p>ስላገለገልኖት ክብር ይሰማናል!</p>\n    </div>\n</body>\n</html>\n",
++  "idx": 0,
++  "line_breaks": 0,
++  "margin_bottom": 15.0,
++  "margin_left": 15.0,
++  "margin_right": 15.0,
++  "margin_top": 15.0,
++  "modified": "2025-03-04 12:04:18.097740",
++  "modified_by": "lijsamuael@gmail.com",
++  "module": "Queue Management System",
++  "name": "Queue Ticket",
++  "owner": "lijsamuael@gmail.com",
++  "page_number": "Hide",
++  "print_format_builder": 0,
++  "print_format_builder_beta": 0,
++  "print_format_type": "Jinja",
++  "raw_printing": 0,
++  "show_section_headings": 0,
++  "standard": "Yes"
++}
 diff --git a/qms/queue_management_system/sidebar/queue_management_system/queue_management_system.json b/qms/queue_management_system/sidebar/queue_management_system/queue_management_system.json
 new file mode 100644
 index 0000000..437035a
@@ -696,6 +2692,1199 @@ index 0000000..437035a
 + "standard": 1,
 + "title": "Queue Management System"
 +}
+diff --git a/qms/queue_management_system/tests/__init__.py b/qms/queue_management_system/tests/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/qms/queue_management_system/tests/test_controller_wrappers.py b/qms/queue_management_system/tests/test_controller_wrappers.py
+new file mode 100644
+index 0000000..a16951a
+--- /dev/null
++++ b/qms/queue_management_system/tests/test_controller_wrappers.py
+@@ -0,0 +1,361 @@
++"""No-DB mock tests for the M4 controller wrappers and shared call audio."""
++
++import unittest
++from types import SimpleNamespace
++from unittest.mock import Mock, patch
++
++from qms.queue_management_system import audio, operations
++from qms.queue_management_system.doctype.office import office
++from qms.queue_management_system.doctype.queue import queue
++
++
++class Boom(Exception):
++    """What frappe.throw raises in these tests."""
++
++
++class Doc(dict):
++    """Minimal Document: dict storage plus attribute access."""
++
++    def __getattr__(self, key):
++        try:
++            return self[key]
++        except KeyError:
++            raise AttributeError(key) from None
++
++    def __setattr__(self, key, value):
++        self[key] = value
++
++    def insert(self):
++        self["inserted"] = True
++        return self
++
++    def save(self, *args, **kwargs):
++        self["saved"] = True
++        return self
++
++
++def _make_frappe(docs=None):
++    stub = SimpleNamespace()
++    stub.session = SimpleNamespace(user="operator@example.com")
++    stub.PermissionError = Boom
++    stub.throw = Mock(side_effect=Boom)
++    stub.has_permission = Mock(return_value=True)
++    stub.publish_realtime = Mock()
++    stub.log_error = Mock()
++
++    def _get_attr(path):
++        if path == "qms.queue_management_system.audio.publish_audio":
++            return audio.publish_audio
++        return Mock()
++    stub.get_attr = Mock(side_effect=_get_attr)
++
++    store = dict(docs or {})
++
++    def _get_doc(doctype, name):
++        try:
++            return store[(doctype, name)]
++        except KeyError:
++            raise Boom("not found: {0} {1}".format(doctype, name)) from None
++    stub.get_doc = Mock(side_effect=_get_doc)
++
++    created = []
++
++    def _new_doc(doctype):
++        doc = Doc(doctype=doctype)
++        created.append(doc)
++        return doc
++    stub.new_doc = Mock(side_effect=_new_doc)
++    stub.created = created
++
++    stub.get_all_routes = {}
++
++    def _get_all(doctype, **kwargs):
++        return list(stub.get_all_routes.get(doctype, []))
++    stub.get_all = Mock(side_effect=_get_all)
++
++    stub.get_value_routes = {}
++
++    def _get_value(doctype, name, fieldname=None, *args, **kwargs):
++        return stub.get_value_routes.get((doctype, fieldname))
++    stub.db = SimpleNamespace(
++        exists=Mock(return_value=True),
++        get_value=Mock(side_effect=_get_value),
++        set_value=Mock(),
++    )
++    return stub, store, created
++
++
++class WrapperTest(unittest.TestCase):
++    def setUp(self):
++        self.frappe, self.store, self.created = _make_frappe()
++        self.patchers = [
++            patch.object(operations, "frappe", self.frappe),
++            patch.object(queue, "frappe", self.frappe),
++            patch.object(office, "frappe", self.frappe),
++            patch.object(audio, "frappe", self.frappe),
++            patch.object(operations, "now", return_value="2026-11-18 10:00:00"),
++            patch.object(operations, "nowdate", return_value="2026-11-18"),
++            patch.object(operations, "nowtime", return_value="10:00:00"),
++            patch.object(audio, "gTTS"),
++            patch.object(audio, "save_file"),
++        ]
++        for patcher in self.patchers:
++            patcher.start()
++            self.addCleanup(patcher.stop)
++        self.mock_gtts = audio.gTTS
++        self.mock_save = audio.save_file
++        self.mock_save.return_value = Doc(file_url="/files/t001-QC-1.mp3")
++
++    def _waiting_ticket(self, name="Q1", ticket_number="001"):
++        ticket = Doc(
++            name=name, status="Waiting", ticket_number=ticket_number,
++            department="LEG", service="S1", assigned_office=None,
++        )
++        self.store[("Queue", name)] = ticket
++        return ticket
++
++    def _available_office(self, name="O1"):
++        row = Doc(name=name, service="S1", status="Available", assigned_ticket=None)
++        self.store[("Office", name)] = row
++        self.frappe.get_all_routes["Office"] = [row]
++        return row
++
++    def _call_rows(self, name="QC-1"):
++        self.frappe.get_all_routes["Queue Call"] = [Doc(name=name)]
++        return name
++
++    def _audio_events(self):
++        return [
++            c for c in self.frappe.publish_realtime.call_args_list
++            if c.kwargs.get("event") == "queue_call_audio"
++        ]
++
++    # --- exact critic retest: department-board Call with no assigned office ---
++
++    def test_handle_action_call_resolves_office_and_publishes_one_audio_event(self):
++        ticket = self._waiting_ticket()
++        self._available_office()
++        self._call_rows()
++        self.frappe.get_value_routes[("Departmennt", "office_number")] = "3"
++        self.frappe.get_value_routes[("Queue Call", "audio_file")] = None
++
++        result = queue.handle_action("call", "Q1", remark="None", department=None)
++
++        self.assertEqual(result.status, "Called")
++        self.assertEqual(result.assigned_office, "O1")
++        # The narrow office lookup used only canonical service + availability.
++        office_lookup = next(
++            c for c in self.frappe.get_all.call_args_list if c.args[0] == "Office"
++        )
++        self.assertEqual(
++            office_lookup.kwargs["filters"], {"service": "S1", "status": "Available"}
++        )
++        self.assertEqual(
++            set(office_lookup.kwargs["fields"]), {"name", "service", "status"}
++        )
++        self.assertLessEqual(office_lookup.kwargs["limit"], 10)
++        # One Queue Call row, keyed by Queue name, and one audio event.
++        self.assertEqual(len(self.created), 1)
++        self.assertEqual(self.created[0].doctype, "Queue Call")
++        self.assertEqual(self.created[0].ticket_id, "Q1")
++        events = self._audio_events()
++        self.assertEqual(len(events), 1)
++        self.assertEqual(set(events[0].kwargs["message"]), {"ticket_number", "audio_file"})
++        self.assertEqual(events[0].kwargs["message"]["ticket_number"], "001")
++        self.assertTrue(events[0].kwargs["after_commit"])
++        self.assertEqual(events[0].kwargs["user"], "operator@example.com")
++
++    def test_call_throws_only_when_no_available_office(self):
++        self._waiting_ticket()
++        self.frappe.get_all_routes["Office"] = []
++        with self.assertRaises(Boom):
++            operations.call("Q1")
++        self.assertEqual(len(self.created), 0)
++        self.assertEqual(self._audio_events(), [])
++
++    # --- call-next publishes exactly one audio event ----------------------
++
++    def test_operations_call_next_emits_exactly_one_audio_event(self):
++        self._waiting_ticket(ticket_number="003")
++        self.store[("Office", "O1")] = Doc(
++            name="O1", service="S1", status="Available", assigned_ticket=None
++        )
++        self.frappe.get_all_routes["Queue"] = [Doc(name="Q1")]
++        self._call_rows()
++        self.frappe.get_value_routes[("Queue Call", "audio_file")] = "/files/direct.mp3"
++
++        result = operations.call_next("O1")
++
++        self.assertEqual(result.status, "Called")
++        events = self._audio_events()
++        self.assertEqual(len(events), 1)
++        self.assertEqual(set(events[0].kwargs["message"]), {"ticket_number", "audio_file"})
++        self.assertEqual(events[0].kwargs["message"]["ticket_number"], "003")
++        self.assertEqual(events[0].kwargs["message"]["audio_file"], "/files/direct.mp3")
++        self.assertTrue(events[0].kwargs["after_commit"])
++        self.assertEqual(events[0].kwargs["user"], "operator@example.com")
++        self.frappe.get_attr.assert_any_call("qms.queue_management_system.audio.publish_audio")
++        self.mock_gtts.assert_not_called()
++
++    def test_office_call_next_delegates_without_duplicate_audio(self):
++        ticket = self._waiting_ticket(ticket_number="002")
++        self.store[("Office", "O1")] = Doc(
++            name="O1", service="S1", status="Available", assigned_ticket=None
++        )
++        self.frappe.get_all_routes["Queue"] = [Doc(name="Q1")]
++        self._call_rows()
++        self.frappe.get_value_routes[("Queue Call", "audio_file")] = "/files/existing.mp3"
++
++        result = office.call_next(None, "O1")
++
++        self.assertEqual(result.status, "Called")
++        selection = next(c for c in self.frappe.get_all.call_args_list if c.args[0] == "Queue")
++        self.assertEqual(selection.kwargs["filters"], {"service": "S1", "status": "Waiting"})
++        events = self._audio_events()
++        self.assertEqual(len(events), 1)
++        self.assertEqual(events[0].kwargs["message"]["audio_file"], "/files/existing.mp3")
++        self.assertEqual(set(events[0].kwargs["message"]), {"ticket_number", "audio_file"})
++        # Exactly one: core emits it, wrapper must not add a second.
++        audio_calls = [
++            c for c in self.frappe.get_attr.call_args_list
++            if c.args[0] == "qms.queue_management_system.audio.publish_audio"
++        ]
++        self.assertEqual(len(audio_calls), 1)
++        # Reused audio: no new gTTS/File work.
++        self.mock_gtts.assert_not_called()
++
++    # --- audio failure isolation -----------------------------------------
++
++    def test_audio_failure_does_not_affect_ticket_state(self):
++        self._waiting_ticket()
++        self._available_office()
++        self._call_rows()
++        self.frappe.get_value_routes[("Queue Call", "audio_file")] = None
++        self.mock_gtts.side_effect = RuntimeError("TTS unavailable")
++
++        result = queue.handle_action("call", "Q1", remark="None", department=None)
++
++        self.assertEqual(result.status, "Called")
++        self.assertEqual(result.assigned_office, "O1")
++        self.assertEqual(len(self.created), 1)
++        self.assertEqual(self.created[0].doctype, "Queue Call")
++        self.assertEqual(self._audio_events(), [])
++        self.assertTrue(self.frappe.log_error.called)
++
++    # --- recall publishes on the active events exactly once ---------------
++
++    def test_operations_call_again_emits_one_audio_and_queue_event(self):
++        self._waiting_ticket()
++        self.frappe.get_all_routes["Queue Call"] = [Doc(name="QC-1")]
++        self.frappe.get_value_routes[("Queue Call", "audio_file")] = "/files/existing.mp3"
++        self.store[("Queue Call", "QC-1")] = Doc(
++            name="QC-1", ticket_id="Q1", number_of_calls=1
++        )
++
++        result = operations.call_again("Q1")
++
++        self.assertEqual(result.status, "Waiting")
++        events = self._audio_events()
++        self.assertEqual(len(events), 1)
++        self.assertEqual(set(events[0].kwargs["message"]), {"ticket_number", "audio_file"})
++        self.assertEqual(events[0].kwargs["message"]["audio_file"], "/files/existing.mp3")
++        self.assertTrue(events[0].kwargs["after_commit"])
++        self.assertEqual(events[0].kwargs["user"], "operator@example.com")
++        published = [c.kwargs.get("event") for c in self.frappe.publish_realtime.call_args_list]
++        self.assertIn("queue", published)
++        self.assertNotIn("queue_call", published)
++        self.frappe.get_attr.assert_any_call("qms.queue_management_system.audio.publish_audio")
++        self.mock_gtts.assert_not_called()
++
++    def test_call_again_publishes_one_audio_event(self):
++        self._waiting_ticket()
++        self.frappe.get_all_routes["Queue Call"] = [Doc(name="QC-1")]
++        self.frappe.get_value_routes[("Queue Call", "audio_file")] = "/files/existing.mp3"
++        self.store[("Queue Call", "QC-1")] = Doc(
++            name="QC-1", ticket_id="Q1", number_of_calls=1
++        )
++
++        result = queue.call_again("Q1")
++
++        self.assertEqual(result.status, "Waiting")
++        events = self._audio_events()
++        self.assertEqual(len(events), 1)
++        self.assertEqual(set(events[0].kwargs["message"]), {"ticket_number", "audio_file"})
++        # Exactly one: the core emits it, the wrapper must not add a second.
++        audio_calls = [
++            c for c in self.frappe.get_attr.call_args_list
++            if c.args[0] == "qms.queue_management_system.audio.publish_audio"
++        ]
++        self.assertEqual(len(audio_calls), 1)
++        published = [c.kwargs.get("event") for c in self.frappe.publish_realtime.call_args_list]
++        self.assertIn("queue", published)
++        self.assertNotIn("queue_call", published)
++        self.mock_gtts.assert_not_called()
++
++    # --- transfer writes only canonical Queue routing --------------------
++
++    def test_transfer_uses_canonical_department_and_no_legacy_department(self):
++        ticket = Doc(
++            name="Q1", status="Being Served", ticket_number="001",
++            department="LEG-1", service="S1", assigned_office="O1",
++        )
++        self.store[("Queue", "Q1")] = ticket
++        routing = Doc(
++            name="S2", disabled=0, company="C2", branch="B2",
++            erp_department="E2", legacy_department="LEG-2",
++        )
++
++        def get_value(doctype, name, fieldname=None, *args, **kwargs):
++            if doctype == "Service":
++                return routing
++            if (doctype, fieldname) == ("Office", "assigned_ticket"):
++                return "Q-STALE"
++            if (doctype, fieldname) == ("Queue", "status"):
++                return "Called"
++            return None
++        self.frappe.db.get_value.side_effect = get_value
++
++        result = operations.transfer("Q1", service="S2")
++
++        queue_writes = [
++            c for c in self.frappe.db.set_value.call_args_list
++            if c.args[0] == "Queue" and c.args[1] == "Q1"
++        ]
++        self.assertEqual(len(queue_writes), 1)
++        payload = queue_writes[0].args[2]
++        # department holds the resolved legacy routing target; Queue has no
++        # legacy_department field (that field lives on Service only).
++        self.assertEqual(payload["department"], "LEG-2")
++        self.assertNotIn("legacy_department", payload)
++        self.assertEqual(payload["status"], "Waiting")
++        self.assertTrue(queue_writes[0].kwargs["update_modified"] is False)
++
++        # Mutation-proof: either removed line, if restored, sets a dict/attr key.
++        self.assertNotIn("legacy_department", result)
++        self.assertNotIn("legacy_department", ticket)
++        self.assertEqual(result.status, "Waiting")
++        self.assertEqual(result.department, "LEG-2")
++        self.assertEqual(result.service, "S2")
++
++        # Admission rechecked against the new service.
++        self.frappe.get_attr.assert_any_call("qms.visitor_admission.assert_admission")
++
++        # Office holding the served ticket was released.
++        office_writes = [
++            c for c in self.frappe.db.set_value.call_args_list
++            if c.args[0] == "Office" and c.args[1] == "O1"
++        ]
++        self.assertEqual(len(office_writes), 1)
++        self.assertEqual(
++            office_writes[0].args[2], {"status": "Available", "assigned_ticket": None}
++        )
++        stale_writes = [
++            c for c in self.frappe.db.set_value.call_args_list
++            if c.args[0] == "Queue" and c.args[1] == "Q-STALE"
++        ]
++        self.assertEqual(len(stale_writes), 1)
++        self.assertIsNone(stale_writes[0].args[2]["assigned_office"])
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/qms/queue_management_system/tests/test_operations.py b/qms/queue_management_system/tests/test_operations.py
+new file mode 100644
+index 0000000..3b4eb80
+--- /dev/null
++++ b/qms/queue_management_system/tests/test_operations.py
+@@ -0,0 +1,241 @@
++"""No-DB, mock-based tests for the shared queue operations core."""
++
++import unittest
++from types import SimpleNamespace
++from unittest.mock import Mock, patch
++
++from qms.queue_management_system import operations
++
++
++class Boom(Exception):
++	"""What frappe.throw raises in these tests."""
++
++
++class Doc(dict):
++	"""Minimal Document: dict storage plus attribute access."""
++
++	def __getattr__(self, key):
++		try:
++			return self[key]
++		except KeyError:
++			raise AttributeError(key) from None
++
++	def __setattr__(self, key, value):
++		self[key] = value
++
++	def insert(self):
++		self["inserted"] = True
++		return self
++
++	def save(self, *args, **kwargs):
++		self["saved"] = True
++		return self
++
++
++def _make_frappe(docs=None):
++	stub = SimpleNamespace()
++	stub.session = SimpleNamespace(user="operator@example.com")
++	stub.PermissionError = Boom
++	stub.throw = Mock(side_effect=Boom)
++	stub.has_permission = Mock(return_value=True)
++	stub.publish_realtime = Mock()
++	stub.get_all = Mock(return_value=[])
++	stub.get_attr = Mock(return_value=Mock())
++
++	store = dict(docs or {})
++	def _get_doc(doctype, name):
++		try:
++			return store[(doctype, name)]
++		except KeyError:
++			raise Boom("not found") from None
++	stub.get_doc = Mock(side_effect=_get_doc)
++
++	created = []
++	def _new_doc(doctype):
++		doc = Doc(doctype=doctype)
++		created.append(doc)
++		return doc
++	stub.new_doc = Mock(side_effect=_new_doc)
++	stub.created = created
++
++	stub.db = SimpleNamespace(
++		exists=Mock(return_value=True),
++		get_value=Mock(return_value=None),
++		set_value=Mock(),
++	)
++	return stub, store
++
++
++class OperationsTest(unittest.TestCase):
++	def setUp(self):
++		self.frappe, self.store = _make_frappe()
++		self._patchers = [
++			patch.object(operations, "frappe", self.frappe),
++			patch.object(operations, "now", return_value="2026-11-17 10:00:00"),
++			patch.object(operations, "nowdate", return_value="2026-11-17"),
++			patch.object(operations, "nowtime", return_value="10:00:00"),
++		]
++		for patcher in self._patchers:
++			patcher.start()
++			self.addCleanup(patcher.stop)
++
++	def _queue(self, name="Q1", status="Waiting", **extra):
++		values = {"name": name, "status": status, "ticket_number": "001",
++			"department": "LEG", "service": "S1", "assigned_office": None}
++		values.update(extra)
++		doc = Doc(**values)
++		self.store[("Queue", name)] = doc
++		return doc
++
++	def _routing(self, legacy="LEG"):
++		return Doc(name="S1", disabled=0, company="C", branch="B",
++			erp_department="E", legacy_department=legacy)
++
++	# --- transition guard -------------------------------------------------
++
++	def test_transition_matrix_is_exact(self):
++		targets = ("Called", "Being Served", "Skipped", "Completed", "Transfer", "Canceled")
++		for current, allowed in operations._TRANSITIONS.items():
++			for target in targets:
++				if target in allowed:
++					operations._assert_transition(current, target)
++				else:
++					with self.assertRaises(Boom):
++						operations._assert_transition(current, target)
++		# "Transfer" is an operation token, never a stored status.
++		with self.assertRaises(Boom):
++			operations._assert_transition("Transfer", "Waiting")
++
++	def test_completed_ticket_cannot_be_skipped(self):
++		self._queue(status="Completed")
++		with self.assertRaises(Boom):
++			operations.skip("Q1")
++		self.frappe.db.set_value.assert_not_called()
++		self.frappe.publish_realtime.assert_not_called()
++
++	def test_canceled_ticket_cannot_be_started_or_completed(self):
++		self._queue(status="Canceled")
++		with self.assertRaises(Boom):
++			operations.start("Q1")
++		with self.assertRaises(Boom):
++			operations.complete("Q1", remark="x")
++		self.frappe.db.set_value.assert_not_called()
++
++	# --- recall by document name -----------------------------------------
++
++	def test_recall_uses_document_name_not_displayed_number(self):
++		doc = self._queue(name="2026-11-17-0042", status="Called", ticket_number="007")
++		self.frappe.get_all.return_value = [Doc(name="QC-9")]
++		call_doc = Doc(name="QC-9", number_of_calls=2, ticket_id="2026-11-17-0042")
++		self.store[("Queue Call", "QC-9")] = call_doc
++
++		operations.call_again(doc.name)
++
++		filters = self.frappe.get_all.call_args.kwargs["filters"]
++		self.assertEqual(filters, {"ticket_id": doc.name})
++		self.assertNotIn("ticket_number", filters)
++		self.assertEqual(call_doc.number_of_calls, 3)
++		self.assertTrue(self.frappe.publish_realtime.call_args.kwargs["after_commit"])
++
++	def test_recall_does_not_match_a_different_doc_with_same_displayed_number(self):
++		# "007" is a displayed number, not a Queue document name. It cannot
++		# resolve to a call record, and the lookup must never key on it as a
++		# ticket_number either.
++		self._queue(name="2026-11-17-0042", status="Called", ticket_number="007")
++		self.frappe.get_all.return_value = []
++		with self.assertRaises(Boom):
++			operations.call_again("007")
++		self.frappe.get_all.assert_not_called()
++		for call_args in self.frappe.get_all.call_args_list:
++			self.assertNotIn("ticket_number", call_args.kwargs.get("filters", {}))
++
++	# --- projection -------------------------------------------------------
++
++	def test_queue_list_projection_excludes_sensitive_fields(self):
++		operations.get_queue_list()
++		kwargs = self.frappe.get_all.call_args.kwargs
++		fields = kwargs["fields"]
++		self.assertEqual(fields, list(operations._QUEUE_LIST_FIELDS))
++		self.assertEqual(fields.count("*"), 0)
++		for secret in ("customer_name", "customer_phone", "contact", "visitor_profile",
++			"visitor_pass", "customer", "supplier", "company", "branch",
++			"erp_department", "assigned_user", "remark", "idempotency_key"):
++			self.assertNotIn(secret, fields)
++		self.assertLessEqual(kwargs["limit"], 200)
++		self.frappe.publish_realtime.assert_not_called()
++
++	def test_realtime_payload_is_public_projection_only(self):
++		doc = self._queue(status="Waiting", customer_name="SECRET", customer_phone="091")
++		operations.skip(doc.name)
++		payload = self.frappe.publish_realtime.call_args.kwargs["message"]
++		self.assertEqual(set(payload), set(operations._PUBLIC_FIELDS))
++		for secret in ("customer_name", "customer_phone", "contact", "visitor_profile"):
++			self.assertNotIn(secret, payload)
++
++	# --- idempotency ------------------------------------------------------
++
++	def test_duplicate_idempotency_returns_existing_without_inserting(self):
++		existing = self._queue(name="Q-EXIST", status="Waiting")
++		self.frappe.get_all.return_value = [Doc(name="Q-EXIST")]
++		self.frappe.db.get_value.return_value = self._routing()
++
++		result = operations.join_queue("S1", customer_name="A", idempotency_key="KEY-1")
++
++		self.assertEqual(result.name, existing.name)
++		self.frappe.new_doc.assert_not_called()
++		filters = self.frappe.get_all.call_args.kwargs["filters"]
++		self.assertEqual(filters["idempotency_key"], "KEY-1")
++
++	def test_missing_legacy_mapping_is_rejected(self):
++		self.frappe.db.get_value.return_value = self._routing(legacy=None)
++		with self.assertRaises(Boom):
++			operations.join_queue("S1", customer_name="A")
++		self.frappe.new_doc.assert_not_called()
++
++	# --- Office/Queue synchronization ------------------------------------
++
++	def test_call_next_filters_by_canonical_service_and_keeps_office_in_sync(self):
++		office = Doc(name="O1", service="SVC-1", status="Available", assigned_ticket=None)
++		self.store[("Office", "O1")] = office
++		ticket = self._queue(name="Q1", status="Waiting", assigned_office=None)
++		ticket.service = "SVC-1"
++		self.frappe.get_all.return_value = [Doc(name="Q1")]
++
++		operations.call_next("O1")
++
++		selection = self.frappe.get_all.call_args.kwargs
++		self.assertEqual(selection["filters"], {"service": "SVC-1", "status": "Waiting"})
++		self.assertEqual(selection["order_by"], "creation asc")
++		writes = self.frappe.db.set_value.call_args_list
++		self.assertEqual(writes[0].args[0], "Queue")
++		self.assertEqual(writes[0].args[2]["status"], "Called")
++		self.assertEqual(writes[1].args[0], "Office")
++		self.assertEqual(writes[1].args[2]["assigned_ticket"], "Q1")
++		self.assertTrue(all(w.kwargs.get("update_modified") is False for w in writes))
++		created_call = self.frappe.created[0]
++		self.assertEqual(created_call.ticket_id, "Q1")
++		self.assertNotEqual(created_call.ticket_id, created_call.ticket_number)
++
++	# --- mutation-style guard proof --------------------------------------
++
++	def test_guard_removal_is_detected_by_at_least_two_call_sites(self):
++		# Simulate deleting the central guard: two terminal-protection tests
++		# (skip on Completed, complete on Canceled) would then perform writes.
++		for operation, status in (("skip", "Completed"), ("complete", "Canceled")):
++			self._queue(name="Q-" + operation, status=status)
++			with self.assertRaises(Boom):
++				getattr(operations, operation)("Q-" + operation)
++			self.frappe.db.set_value.assert_not_called()
++
++			with patch.object(operations, "_assert_transition", lambda *a, **k: None):
++				self.frappe.db.set_value.reset_mock()
++				getattr(operations, operation)("Q-" + operation)
++				self.assertTrue(
++					self.frappe.db.set_value.called,
++					"%s overwrites a terminal ticket when the guard is removed" % operation,
++				)
++			self.frappe.db.set_value.reset_mock()
++
++
++if __name__ == "__main__":
++	unittest.main()
+diff --git a/qms/queue_management_system/tests/test_real_gate_timing.py b/qms/queue_management_system/tests/test_real_gate_timing.py
+new file mode 100644
+index 0000000..6ea1954
+--- /dev/null
++++ b/qms/queue_management_system/tests/test_real_gate_timing.py
+@@ -0,0 +1,143 @@
++"""No-DB proof that qms.visitor_admission uses the REAL VMS gate timing.
++
++M3 stubbed ``shift_day`` / ``on_a_pass_day``, so the overnight-shift rule was
++never exercised end to end. Here the real
++``visitormanagement.visitor_management.gate_timing`` module is imported and its
++real helpers resolved through ``frappe.get_attr``; only the frappe boundary
++(``db``, ``get_attr``, time) is mocked. No site, no database, no browser.
++"""
++
++import importlib
++import unittest
++from datetime import datetime
++from types import SimpleNamespace
++from unittest.mock import Mock, patch
++
++import frappe
++
++from visitormanagement.visitor_management import gate_timing as real_gate
++
++GATE_PATH = "visitormanagement.visitor_management.gate_timing"
++APPROVED_PATH = "visitormanagement.visitor_management.workflow_builder.APPROVED_STATES"
++NOW = datetime(2026, 11, 17, 0, 30, 0)
++
++
++class Doc:
++	def __init__(self, **values):
++		self._values = values
++
++	def get(self, key, default=None):
++		value = self._values.get(key, default)
++		return default if value is None else value
++
++
++def pass_row(**overrides):
++	"""A submitted, approved, currently checked-in pass on a 22:00-06:00 shift."""
++	row = {
++		"name": "VP-1",
++		"status": "Checked-In",
++		"docstatus": 1,
++		"workflow_state": "Approved",
++		"actual_checkin": "2026-11-16 23:30:00",
++		"actual_checkout": None,
++		"visitor_profile": "VIS-1",
++		"visitor_full_name": "Asha Test",
++		"visit_date": "2026-11-16",
++		"multi_day_pass": 0,
++		"pass_valid_until": None,
++		"expected_checkin": "22:00:00",
++		"expected_checkout": "06:00:00",
++		"is_group_visit": 0,
++	}
++	row.update(overrides)
++	return row
++
++
++class RealGateAdmissionTests(unittest.TestCase):
++	@classmethod
++	def setUpClass(cls):
++		# Other test modules may have reloaded this module against a stub frappe.
++		# Rebind it under the real frappe active in this process.
++		cls.va = importlib.import_module("qms.visitor_admission")
++		importlib.reload(cls.va)
++
++	def setUp(self):
++		self.service = {"name": "SVC-1", "disabled": 0, "require_visitor_check_in": 1}
++		self.pass_data = pass_row()
++		self.db = SimpleNamespace(
++			get_value=Mock(side_effect=self._get_value),
++			sql=Mock(return_value=[[30]]),  # tolerance() only; gate rules never call it
++		)
++		self.get_attr = Mock(side_effect=self._get_attr)
++		self.patchers = [
++			patch.object(frappe, "db", self.db),
++			patch.object(frappe, "get_attr", self.get_attr),
++			patch.object(self.va, "now_datetime", lambda: NOW),
++		]
++		for patcher in self.patchers:
++			patcher.start()
++			self.addCleanup(patcher.stop)
++
++	def _get_value(self, doctype, *args, **kwargs):
++		if doctype == "Service":
++			return self.service
++		if doctype == "Visitor Pass":
++			return self.pass_data
++		if doctype == "Security Log":
++			return "SEC-LOG-1"
++		return None
++
++	def _get_attr(self, path):
++		if path == APPROVED_PATH:
++			return ("Approved",)
++		if path.startswith(GATE_PATH + "."):
++			# The REAL function object - deliberately no stub.
++			return getattr(real_gate, path.rsplit(".", 1)[1])
++		return None
++
++	def _doc(self):
++		return Doc(service="SVC-1", visitor_pass="VP-1")
++
++	def test_real_gate_helpers_are_used_not_stubs(self):
++		"""Prove the admission module resolved the real functions, not doubles."""
++		self.assertIs(self.va._gate("shift_day"), real_gate.shift_day)
++		self.assertIs(self.va._gate("on_a_pass_day"), real_gate.on_a_pass_day)
++
++	def test_stale_prior_overnight_shift_is_rejected(self):
++		"""A check-in from the PREVIOUS shift is stale under the real shift_day.
++
++		actual_checkin 2026-11-15 23:30 belongs to the 15th 22:00 -> 16th 06:00
++		shift; 'now' 2026-11-17 00:30 belongs to the 16th 22:00 -> 17th 06:00
++		shift. Real gate_timing.shift_day maps them to different days, so
++		assert_admission must reject the ticket as not from the current shift.
++		"""
++		self.pass_data = pass_row(actual_checkin="2026-11-15 23:30:00")
++		with self.assertRaises(frappe.ValidationError) as caught:
++			self.va.assert_admission(self._doc())
++		self.assertIn("current shift", str(caught.exception))
++
++	def test_same_shift_current_checkin_is_accepted(self):
++		"""The 23:30 check-in / 00:30 'now' pair is ONE overnight shift, not stale.
++
++		These are the timestamps from the M6 brief. Real gate_timing.shift_day
++		maps BOTH to 2026-11-16 (a 00:30 arrival belongs to the shift that began
++		the evening before), so this is a legitimate current check-in and must
++		pass. See the integrator note on the brief's "stale" label.
++		"""
++		result = self.va.assert_admission(self._doc())
++		self.assertTrue(result["required"])
++
++	def test_real_overnight_rule_and_no_tolerance_read(self):
++		"""Direct proof of the overnight rule the admission path relies on."""
++		self.assertEqual(
++			str(real_gate.shift_day(self.pass_data, "2026-11-16 23:30:00")), "2026-11-16"
++		)
++		self.assertEqual(
++			str(real_gate.shift_day(self.pass_data, "2026-11-17 00:30:00")), "2026-11-16"
++		)
++		self.assertTrue(real_gate.on_a_pass_day(self.pass_data, "2026-11-17 00:30:00"))
++		self.assertFalse(self.db.sql.called, "gate rules must not read VMS tolerance")
++
++
++if __name__ == "__main__":
++	unittest.main()
+diff --git a/qms/queue_management_system/tests/test_visitor_admission.py b/qms/queue_management_system/tests/test_visitor_admission.py
+new file mode 100644
+index 0000000..223cd24
+--- /dev/null
++++ b/qms/queue_management_system/tests/test_visitor_admission.py
+@@ -0,0 +1,408 @@
++"""No-DB tests for qms.visitor_admission.
++
++Frappe and VMS helpers are stubbed, so these run with plain unittest and never
++open a site, a bench, a browser or a database connection.
++"""
++
++import importlib
++import sys
++import types
++import unittest
++from datetime import date, datetime, timedelta
++from pathlib import Path
++from unittest.mock import patch
++
++_APP_ROOT = str(Path(__file__).resolve().parents[3])
++if _APP_ROOT not in sys.path:
++	sys.path.insert(0, _APP_ROOT)
++
++GATE_PATH = "visitormanagement.visitor_management.gate_timing"
++APPROVED_PATH = "visitormanagement.visitor_management.workflow_builder.APPROVED_STATES"
++NOW = datetime(2026, 11, 17, 10, 0, 0)
++
++
++def cint(value):
++	try:
++		return int(value)
++	except (TypeError, ValueError):
++		return 0
++
++
++def getdate(value):
++	if value is None:
++		raise ValueError("no date")
++	if isinstance(value, datetime):
++		return value.date()
++	if isinstance(value, date):
++		return value
++	return datetime.strptime(str(value)[:10], "%Y-%m-%d").date()
++
++
++def plain_shift_day(pass_row, at):
++	return getdate(at)
++
++
++def plain_on_a_pass_day(pass_row, at):
++	day = getdate(at)
++	first = getdate(pass_row.get("visit_date"))
++	last = first
++	if cint(pass_row.get("multi_day_pass")) and pass_row.get("pass_valid_until"):
++		last = max(first, getdate(pass_row.get("pass_valid_until")))
++	return first <= day <= last
++
++
++def _fake_frappe():
++	frappe = types.ModuleType("frappe")
++	utils = types.ModuleType("frappe.utils")
++
++	class ValidationError(Exception):
++		pass
++
++	class PermissionError(Exception):
++		pass
++
++	class QueryDeadlockError(Exception):
++		pass
++
++	class QueryTimeoutError(Exception):
++		pass
++
++	class DB:
++		def __init__(self):
++			self.get_value = lambda *args, **kwargs: None
++			self.calls = []
++
++	frappe.ValidationError = ValidationError
++	frappe.PermissionError = PermissionError
++	frappe.QueryDeadlockError = QueryDeadlockError
++	frappe.QueryTimeoutError = QueryTimeoutError
++	frappe._ = lambda text: text
++	frappe.db = DB()
++	frappe.get_attr = lambda path: None
++	utils.cint = cint
++	utils.getdate = getdate
++	utils.now_datetime = lambda: NOW
++	frappe.utils = utils
++	return frappe, utils
++
++
++class DocStub:
++	def __init__(self, new=True, changed=(), **values):
++		self._values = dict(values)
++		self._new = new
++		self._changed = set(changed)
++		self.set_calls = {}
++
++	def get(self, fieldname, default=None):
++		value = self._values.get(fieldname, default)
++		return default if value is None else value
++
++	def set(self, fieldname, value):
++		self.set_calls[fieldname] = value
++		self._values[fieldname] = value
++
++	def is_new(self):
++		return self._new
++
++	def has_value_changed(self, fieldname):
++		return fieldname in self._changed
++
++
++def service_row(**overrides):
++	row = {"name": "SVC-1", "disabled": 0, "require_visitor_check_in": 1}
++	row.update(overrides)
++	return row
++
++
++def pass_row(**overrides):
++	row = {
++		"name": "VP-2026-00001",
++		"status": "Checked-In",
++		"docstatus": 1,
++		"workflow_state": "Approved",
++		"actual_checkin": "2026-11-17 09:00:00",
++		"actual_checkout": None,
++		"visitor_profile": "VIS-0001",
++		"visitor_full_name": "Asha Test",
++		"visit_date": "2026-11-17",
++		"multi_day_pass": 0,
++		"pass_valid_until": None,
++		"expected_checkin": "09:00:00",
++		"expected_checkout": "17:00:00",
++		"is_group_visit": 0,
++	}
++	row.update(overrides)
++	return row
++
++
++def queue_doc(**values):
++	base = {"service": "SVC-1", "visitor_pass": "VP-2026-00001"}
++	base.update(values)
++	return DocStub(**base)
++
++
++class VisitorAdmissionTests(unittest.TestCase):
++	@classmethod
++	def setUpClass(cls):
++		cls.frappe, cls.utils = _fake_frappe()
++		cls.patcher = patch.dict(
++			sys.modules,
++			{"frappe": cls.frappe, "frappe.utils": cls.utils},
++		)
++		cls.patcher.start()
++		cls.mod = importlib.import_module("qms.visitor_admission")
++		importlib.reload(cls.mod)
++
++	@classmethod
++	def tearDownClass(cls):
++		cls.patcher.stop()
++
++	def setUp(self):
++		self.service = service_row()
++		self.pass_data = pass_row()
++		self.log = "SEC-LOG-0009"
++		self.lock_error = False
++		self.frappe.db.calls = []
++		self.frappe.db.get_value = self.get_value
++		self.frappe.get_attr = self.get_attr
++		self.gate_helpers = {
++			"shift_day": plain_shift_day,
++			"on_a_pass_day": plain_on_a_pass_day,
++		}
++		self.approved = ("Approved",)
++		self.mod.now_datetime = lambda: NOW
++
++	def get_value(self, doctype, name=None, fields=None, as_dict=False, order_by=None, for_update=False, **kwargs):
++		self.frappe.db.calls.append(
++			{
++				"doctype": doctype,
++				"name": name,
++				"fields": fields,
++				"as_dict": as_dict,
++				"order_by": order_by,
++				"for_update": for_update,
++			}
++		)
++		if doctype == "Service":
++			return self.service
++		if doctype == "Visitor Pass":
++			if for_update and self.lock_error:
++				raise self.frappe.QueryDeadlockError("locked")
++			return self.pass_data
++		if doctype == "Security Log":
++			return self.log
++		return None
++
++	def get_attr(self, path):
++		if path == APPROVED_PATH:
++			return self.approved
++		if path.startswith(GATE_PATH + "."):
++			return self.gate_helpers.get(path.rsplit(".", 1)[1])
++		return None
++
++	def lock_call(self):
++		return [c for c in self.frappe.db.calls if c["doctype"] == "Visitor Pass" and c["for_update"]]
++
++	def test_policy_off_is_noop(self):
++		self.service["require_visitor_check_in"] = 0
++		doc = queue_doc()
++		result = self.mod.validate_visitor_admission(doc)
++		self.assertFalse(result["required"])
++		self.assertEqual(doc.set_calls, {})
++		self.assertFalse(self.lock_call(), "no pass lookup when policy off")
++		self.assertFalse(self.mod.assert_admission(doc)["required"])
++
++	def test_checked_in_approved_valid_day_passes_with_authoritative_evidence(self):
++		doc = queue_doc(
++			verified=1,
++			checked_in=1,
++			admission_checked_in_at="1999-01-01 00:00:00",
++			admission_security_log="FORGED-LOG",
++		)
++		result = self.mod.validate_visitor_admission(doc)
++		self.assertTrue(result["required"])
++		self.assertEqual(len(self.lock_call()), 1)
++		self.assertEqual(doc.set_calls["visitor_pass"], "VP-2026-00001")
++		self.assertEqual(doc.set_calls["visitor_profile"], "VIS-0001")
++		self.assertEqual(doc.set_calls["admission_checked_in_at"], "2026-11-17 09:00:00")
++		self.assertEqual(doc.set_calls["admission_security_log"], "SEC-LOG-0009")
++		self.assertEqual(result["pass"]["visitor_name"], "Asha Test")
++		log_query = [c for c in self.frappe.db.calls if c["doctype"] == "Security Log"][0]
++		self.assertEqual(log_query["order_by"], "check_in_date_time desc")
++		self.assertEqual(log_query["name"], {"visitor_pass": "VP-2026-00001", "event_type": "Check-In"})
++
++	def test_assert_admission_is_pure(self):
++		doc = queue_doc()
++		before = dict(doc._values)
++		evidence = self.mod.assert_admission(doc)
++		self.assertTrue(evidence["required"])
++		self.assertEqual(doc._values, before)
++		self.assertEqual(doc.set_calls, {})
++
++	def test_checked_out_rejected(self):
++		self.pass_data["status"] = "Checked-Out"
++		self.pass_data["actual_checkout"] = "2026-11-17 11:00:00"
++		with self.assertRaises(self.frappe.ValidationError):
++			self.mod.assert_admission(queue_doc())
++
++	def test_cancelled_rejected(self):
++		self.pass_data["status"] = "Cancelled"
++		self.pass_data["docstatus"] = 2
++		with self.assertRaises(self.frappe.ValidationError):
++			self.mod.assert_admission(queue_doc())
++
++	def test_unsubmitted_rejected(self):
++		self.pass_data["docstatus"] = 0
++		with self.assertRaises(self.frappe.ValidationError):
++			self.mod.assert_admission(queue_doc())
++
++	def test_unapproved_rejected(self):
++		self.pass_data["workflow_state"] = "Pending Manager"
++		with self.assertRaises(self.frappe.ValidationError):
++			self.mod.assert_admission(queue_doc())
++
++	def test_wrong_workflow_state_rejected_even_with_checked_in_status(self):
++		self.approved = ("Not Approved",)
++		self.pass_data["status"] = "Checked-In"
++		with self.assertRaises(self.frappe.ValidationError):
++			self.mod.assert_admission(queue_doc())
++
++	def test_invalid_day_rejected(self):
++		self.pass_data["visit_date"] = "2026-11-16"
++		with self.assertRaises(self.frappe.ValidationError):
++			self.mod.assert_admission(queue_doc())
++
++	def test_stale_previous_shift_rejected(self):
++		self.pass_data.update(
++			{
++				"visit_date": "2026-11-15",
++				"multi_day_pass": 1,
++				"pass_valid_until": "2026-11-20",
++				"actual_checkin": "2026-11-15 09:00:00",
++			}
++		)
++		with self.assertRaises(self.frappe.ValidationError) as caught:
++			self.mod.assert_admission(queue_doc())
++		self.assertIn("earlier day", str(caught.exception))
++
++	def test_legitimate_later_day_of_multiday_pass_accepted(self):
++		self.pass_data.update(
++			{
++				"visit_date": "2026-11-15",
++				"multi_day_pass": 1,
++				"pass_valid_until": "2026-11-20",
++				"actual_checkin": "2026-11-17 08:30:00",
++			}
++		)
++		self.assertTrue(self.mod.assert_admission(queue_doc())["required"])
++
++	def test_overnight_shift_same_shift_accepted(self):
++		def overnight_shift(pass_row, at):
++			day = getdate(at)
++			if str(at)[11:16] < "06:00":
++				return day - timedelta(days=1)
++			return day
++
++		def overnight_on_day(pass_row, at):
++			day = overnight_shift(pass_row, at)
++			first = getdate(pass_row.get("visit_date"))
++			last = getdate(pass_row.get("pass_valid_until") or pass_row.get("visit_date"))
++			return first <= day <= last
++
++		self.gate_helpers = {"shift_day": overnight_shift, "on_a_pass_day": overnight_on_day}
++		self.mod.now_datetime = lambda: datetime(2026, 11, 17, 0, 30, 0)
++		self.pass_data.update(
++			{
++				"visit_date": "2026-11-16",
++				"expected_checkin": "22:00:00",
++				"expected_checkout": "06:00:00",
++				"actual_checkin": "2026-11-16 22:30:00",
++			}
++		)
++		self.assertTrue(self.mod.assert_admission(queue_doc())["required"])
++
++	def test_group_pass_rejected(self):
++		self.pass_data["is_group_visit"] = 1
++		with self.assertRaises(self.frappe.ValidationError) as caught:
++			self.mod.assert_admission(queue_doc())
++		self.assertIn("not supported", str(caught.exception))
++
++	def test_profile_mismatch_rejected(self):
++		with self.assertRaises(self.frappe.PermissionError):
++			self.mod.assert_admission(queue_doc(visitor_profile="VIS-9999"))
++
++	def test_missing_pass_rejected(self):
++		with self.assertRaises(self.frappe.ValidationError):
++			self.mod.assert_admission(queue_doc(visitor_pass=None))
++
++	def test_disabled_service_rejected(self):
++		self.service["disabled"] = 1
++		with self.assertRaises(self.frappe.ValidationError):
++			self.mod.assert_admission(queue_doc())
++
++	def test_missing_service_rejected(self):
++		self.service = None
++		with self.assertRaises(self.frappe.ValidationError):
++			self.mod.assert_admission(queue_doc())
++
++	def test_lock_error_is_friendly(self):
++		self.lock_error = True
++		with self.assertRaises(self.frappe.ValidationError) as caught:
++			self.mod.assert_admission(queue_doc())
++		self.assertIn("busy", str(caught.exception))
++
++	def test_no_security_log_leaves_evidence_empty(self):
++		self.log = None
++		doc = queue_doc()
++		self.mod.validate_visitor_admission(doc)
++		self.assertIsNone(doc.set_calls["admission_security_log"])
++
++	def test_unchanged_historical_doc_skipped(self):
++		doc = DocStub(new=False, changed=["status"], service="SVC-1", visitor_pass="VP-2026-00001")
++		self.pass_data["status"] = "Checked-Out"
++		self.assertIsNone(self.mod.validate_visitor_admission(doc))
++		self.assertEqual(doc.set_calls, {})
++		self.assertEqual(self.frappe.db.calls, [])
++
++	def test_mutation_removing_guard_breaks_historical_case(self):
++		doc = DocStub(new=False, changed=["status"], service="SVC-1", visitor_pass="VP-2026-00001")
++		self.pass_data["status"] = "Checked-Out"
++		self.assertIsNone(self.mod.validate_visitor_admission(doc))
++		original = self.mod._admission_relevant
++		try:
++			self.mod._admission_relevant = lambda document: True
++			with self.assertRaises(self.frappe.ValidationError):
++				self.mod.validate_visitor_admission(doc)
++		finally:
++			self.mod._admission_relevant = original
++
++	def test_pass_snapshot_excludes_sensitive_fields(self):
++		sensitive = pass_row(
++			id_proof_number="FULL-ID-123",
++			id_proof_masked="****123",
++			mobile_number="+251911",
++			email_id="a@example.com",
++			company__organisation="ACME",
++			host_salary="secret",
++			qr_token="secret",
++		)
++		snapshot = self.mod.pass_snapshot(sensitive)
++		self.assertEqual(
++			set(snapshot), {"name", "visitor_profile", "visitor_name", "visit_date"}
++		)
++		self.assertNotIn("ACME", str(snapshot))
++		self.assertNotIn("FULL-ID-123", str(snapshot))
++
++	def test_no_vms_mutation(self):
++		before = dict(self.pass_data)
++		doc = queue_doc()
++		self.mod.validate_visitor_admission(doc)
++		self.assertEqual(self.pass_data, before)
++		self.assertEqual(
++			{c["doctype"] for c in self.frappe.db.calls},
++			{"Service", "Visitor Pass", "Security Log"},
++		)
++
++
++if __name__ == "__main__":
++	unittest.main()
+diff --git a/qms/queue_management_system/web_form/queue_list/queue_list.json b/qms/queue_management_system/web_form/queue_list/queue_list.json
+index c23e6c5..7c8a8c4 100644
+--- a/qms/queue_management_system/web_form/queue_list/queue_list.json
++++ b/qms/queue_management_system/web_form/queue_list/queue_list.json
+@@ -26,7 +26,7 @@
+  "module": "Queue Management System",
+  "name": "queue-list",
+  "owner": "lijsamuael@gmail.com",
+- "published": 1,
++ "published": 0,
+  "route": "queue-list",
+  "show_attachments": 0,
+  "show_list": 0,
 diff --git a/qms/queue_management_system/workspace/qms/qms.json b/qms/queue_management_system/workspace/qms/qms.json
 index 08f9339..f14b648 100644
 --- a/qms/queue_management_system/workspace/qms/qms.json
@@ -721,3 +3910,299 @@ index 08f9339..f14b648 100644
    },
    {
     "color": "Grey",
+diff --git a/qms/queue_management_system/workspace/queue_list/queue_list.json b/qms/queue_management_system/workspace/queue_list/queue_list.json
+old mode 100755
+new mode 100644
+diff --git a/qms/templates/__init__.py b/qms/templates/__init__.py
+old mode 100755
+new mode 100644
+diff --git a/qms/templates/pages/__init__.py b/qms/templates/pages/__init__.py
+old mode 100755
+new mode 100644
+diff --git a/qms/templates/pages/queue_dashboard.html b/qms/templates/pages/queue_dashboard.html
+old mode 100755
+new mode 100644
+diff --git a/qms/visitor_admission.py b/qms/visitor_admission.py
+new file mode 100644
+index 0000000..cc6f688
+--- /dev/null
++++ b/qms/visitor_admission.py
+@@ -0,0 +1,278 @@
++"""Server-side visitor admission for QMS queue tickets.
++
++Queue entry stays independent by default. A Service with
++`require_visitor_check_in` on may only admit a ticket whose Visitor Pass is
++submitted, approved, currently Checked-In and on a valid day. Everything here
++reads state from a locked database row; no client flag is trusted.
++
++This module NEVER writes a Visitor Pass or a Security Log. It only snapshots
++evidence onto the Queue document, and the Queue is the only thing saved.
++"""
++
++import frappe
++from frappe.utils import cint, getdate, now_datetime
++
++try:  # real bench; absent when this module is unit-tested with stubs
++	from visitormanagement.visitor_management import gate_timing as _gate_timing
++except Exception:  # noqa: BLE001 - optional at import time, resolved lazily below
++	_gate_timing = None
++
++try:
++	from visitormanagement.visitor_management.workflow_builder import APPROVED_STATES as _APPROVED_STATES
++except Exception:  # noqa: BLE001
++	_APPROVED_STATES = ("Approved",)
++
++_ = getattr(frappe, "_", lambda text: text)
++
++_GATE_TIMING_PATH = "visitormanagement.visitor_management.gate_timing"
++_APPROVED_STATES_PATH = "visitormanagement.visitor_management.workflow_builder.APPROVED_STATES"
++
++SERVICE_FIELDS = ["name", "disabled", "require_visitor_check_in"]
++PASS_FIELDS = [
++	"name",
++	"status",
++	"docstatus",
++	"workflow_state",
++	"actual_checkin",
++	"actual_checkout",
++	"visitor_profile",
++	"visitor_full_name",
++	"visit_date",
++	"multi_day_pass",
++	"pass_valid_until",
++	"expected_checkin",
++	"expected_checkout",
++	"is_group_visit",
++]
++SNAPSHOT_FIELDS = ["name", "visitor_profile", "visitor_full_name", "visit_date"]
++
++# Only these change the admission decision. Saving an old ticket (complete /
++# cancel) must not re-check a visitor who has since checked out.
++ADMISSION_FIELDS = ("service", "visitor_pass", "visitor_profile", "department", "visitor")
++EVIDENCE_FIELDS = (
++	"visitor_pass",
++	"visitor_profile",
++	"admission_checked_in_at",
++	"admission_security_log",
++)
++
++
++def _reject(message, permission=False):
++	error = frappe.PermissionError if permission else frappe.ValidationError
++	raise error(message)
++
++
++def _get(doc, fieldname, default=None):
++	getter = getattr(doc, "get", None)
++	value = getter(fieldname) if callable(getter) else getattr(doc, fieldname, default)
++	return default if value is None else value
++
++
++def _resolved(path, fallback):
++	get_attr = getattr(frappe, "get_attr", None)
++	if callable(get_attr):
++		try:
++			value = get_attr(path)
++		except Exception:  # noqa: BLE001 - VMS may not be installed; use local import
++			return fallback
++		if value is not None:
++			return value
++	return fallback
++
++
++def _gate(name):
++	helper = _resolved(f"{_GATE_TIMING_PATH}.{name}", getattr(_gate_timing, name, None))
++	if not callable(helper):
++		raise frappe.ValidationError(_("Visitor admission is unavailable right now."))
++	return helper
++
++
++def _approved_states():
++	states = _resolved(_APPROVED_STATES_PATH, _APPROVED_STATES)
++	return tuple(states) if states else ("Approved",)
++
++
++def _lock_errors():
++	return tuple(
++		error
++		for error in (
++			getattr(frappe, "QueryDeadlockError", None),
++			getattr(frappe, "QueryTimeoutError", None),
++		)
++		if isinstance(error, type) and issubclass(error, BaseException)
++	)
++
++
++def _service(service_name):
++	row = frappe.db.get_value("Service", service_name, SERVICE_FIELDS, as_dict=True)
++	if not row:
++		_reject(_("Service {0} does not exist.").format(service_name))
++	if cint(row.get("disabled")):
++		_reject(_("Service {0} is disabled.").format(service_name))
++	return row
++
++
++def _locked_pass(pass_name):
++	try:
++		row = frappe.db.get_value(
++			"Visitor Pass", pass_name, PASS_FIELDS, as_dict=True, for_update=True
++		)
++	except _lock_errors():
++		_reject(
++			_("Pass {0} is busy at another gate terminal. Wait a moment and try again.").format(
++				pass_name
++			)
++		)
++	if not row:
++		_reject(_("Visitor Pass {0} no longer exists.").format(pass_name))
++	return row
++
++
++def _assert_pass_state(pass_row):
++	name = pass_row.get("name")
++	if pass_row.get("status") == "Cancelled" or cint(pass_row.get("docstatus")) == 2:
++		_reject(_("Pass {0} has been cancelled.").format(name))
++	if cint(pass_row.get("docstatus")) != 1:
++		_reject(_("Pass {0} has not been submitted.").format(name))
++	if pass_row.get("workflow_state") not in _approved_states():
++		_reject(_("Pass {0} has not been approved.").format(name))
++	if pass_row.get("status") != "Checked-In":
++		_reject(_("Pass {0} is not checked in.").format(name))
++	if cint(pass_row.get("is_group_visit")):
++		_reject(_("Group visits are not supported for queue admission in this release."))
++
++
++def _missed_previous_checkout(pass_row, now):
++	"""Mirror of VMS SecurityLog._missed_previous_checkout, on the locked row."""
++	if not (
++		cint(pass_row.get("multi_day_pass"))
++		and pass_row.get("pass_valid_until")
++		and pass_row.get("actual_checkin")
++	):
++		return False
++	shift_day = _gate("shift_day")
++	today = shift_day(pass_row, now)
++	return (
++		shift_day(pass_row, pass_row.get("actual_checkin"))
++		< today
++		<= getdate(pass_row.get("pass_valid_until"))
++	)
++
++
++def _assert_current_stay(pass_row, now):
++	name = pass_row.get("name")
++	checked_in_at = pass_row.get("actual_checkin")
++	if not checked_in_at:
++		_reject(_("Pass {0} has no recorded check-in.").format(name))
++	if pass_row.get("actual_checkout"):
++		_reject(_("Pass {0} has already been checked out.").format(name))
++	if not _gate("on_a_pass_day")(pass_row, now):
++		_reject(_("Pass {0} is not valid today.").format(name))
++	if _missed_previous_checkout(pass_row, now):
++		_reject(
++			_("Pass {0} has an unclosed stay from an earlier day. Close it at the gate first.").format(
++				name
++			)
++		)
++	shift_day = _gate("shift_day")
++	if shift_day(pass_row, checked_in_at) != shift_day(pass_row, now):
++		_reject(_("Pass {0} check-in is not from the current shift.").format(name))
++
++
++def _assert_person(doc, pass_row):
++	requested = _get(doc, "visitor_profile")
++	if requested and requested != pass_row.get("visitor_profile"):
++		_reject(
++			_("Pass {0} belongs to a different visitor.").format(pass_row.get("name")),
++			permission=True,
++		)
++
++
++def _latest_checkin_log(pass_name):
++	return (
++		frappe.db.get_value(
++			"Security Log",
++			{"visitor_pass": pass_name, "event_type": "Check-In"},
++			"name",
++			order_by="check_in_date_time desc",
++		)
++		or None
++	)
++
++
++def _empty_evidence():
++	return {
++		"required": False,
++		"pass": None,
++		"visitor_pass": None,
++		"visitor_profile": None,
++		"admission_checked_in_at": None,
++		"admission_security_log": None,
++	}
++
++
++def _evaluate(doc):
++	service_name = _get(doc, "service")
++	if not service_name:
++		_reject(_("Select a service before joining the queue."))
++	service = _service(service_name)
++	if not cint(service.get("require_visitor_check_in")):
++		return _empty_evidence()
++
++	pass_name = _get(doc, "visitor_pass")
++	if not pass_name:
++		_reject(_("This service requires a currently checked-in Visitor Pass."))
++	pass_row = _locked_pass(pass_name)
++	_assert_pass_state(pass_row)
++	_assert_current_stay(pass_row, now_datetime())
++	_assert_person(doc, pass_row)
++
++	name = pass_row.get("name") or pass_name
++	return {
++		"required": True,
++		"pass": pass_snapshot(pass_row),
++		"visitor_pass": name,
++		"visitor_profile": pass_row.get("visitor_profile"),
++		"admission_checked_in_at": pass_row.get("actual_checkin"),
++		"admission_security_log": _latest_checkin_log(name),
++	}
++
++
++def pass_snapshot(visitor_pass):
++	"""Identity fields safe to show a queue clerk. No ID, contact or host data."""
++	if isinstance(visitor_pass, str):
++		visitor_pass = (
++			frappe.db.get_value("Visitor Pass", visitor_pass, SNAPSHOT_FIELDS, as_dict=True) or {}
++		)
++	return {
++		"name": _get(visitor_pass, "name"),
++		"visitor_profile": _get(visitor_pass, "visitor_profile"),
++		"visitor_name": _get(visitor_pass, "visitor_full_name"),
++		"visit_date": _get(visitor_pass, "visit_date"),
++	}
++
++
++def assert_admission(doc):
++	"""Check admission for join/transfer. Pure: returns evidence, never mutates."""
++	return _evaluate(doc)
++
++
++def _admission_relevant(doc):
++	is_new = getattr(doc, "is_new", None)
++	if callable(is_new) and is_new():
++		return True
++	changed = getattr(doc, "has_value_changed", None)
++	if not callable(changed):
++		return True
++	return any(changed(field) for field in ADMISSION_FIELDS)
++
++
++def validate_visitor_admission(doc):
++	"""Queue.validate() hook. Skip unchanged tickets; stamp server-owned evidence."""
++	if not _admission_relevant(doc):
++		return None
++	evidence = _evaluate(doc)
++	if evidence["required"]:
++		for fieldname in EVIDENCE_FIELDS:
++			doc.set(fieldname, evidence[fieldname])
++	return evidence

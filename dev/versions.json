@@ -58,7 +58,7 @@
       "ref": "version-16",
       "commit": "ce8f7479789c97609f819b9b502bc8eb117bb46d",
       "patch": "dev/patches/visitor-management-v16.patch",
-      "patch_sha256": "1e8cc97576b938e27fb3bdc81c163b81a457e649235d33f346253af7e6f085cc"
+      "patch_sha256": "e4286e11d7faa484d94a8db5d5448b9acf15e3a358ac160994aedba5d0bd92e4"
     },
     {
       "name": "ask_alyf",

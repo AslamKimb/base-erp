@@ -116,12 +116,738 @@ index 0000000..6b1e524
 + "standard": 1,
 + "title": "Conference Room"
 +}
+diff --git a/visitormanagement/hooks.py b/visitormanagement/hooks.py
+index aa806b8..31c00df 100644
+--- a/visitormanagement/hooks.py
++++ b/visitormanagement/hooks.py
+@@ -173,6 +173,9 @@ permission_query_conditions = {
+ 	# doc-less `frappe.has_permission` check that never reaches the hook below and
+ 	# then returns every booking via raw SQL. See permissions.py for details.
+ 	"Conference Room Booking": "visitormanagement.permissions.get_conference_room_booking_permission_query_conditions",
++	# Visitor Profile history is the passes that point at it; scope the list to
++	# the people who raised/hosted them and their Visitor Type approvers.
++	"Visitor Profile": "visitormanagement.permissions.get_visitor_profile_permission_query_conditions",
+ }
+ 
+ has_permission = {
+@@ -190,6 +193,9 @@ has_permission = {
+ 	# the approver of the step the pass is waiting at. The bytes themselves are
+ 	# guarded by the auth hook below. See uploads.has_file_permission.
+ 	"File": "visitormanagement.visitor_management.uploads.has_file_permission",
++	# Read-only sight of profiles behind a user's passes; owner/System Manager
++	# keep write. Guests are refused outright (see permissions.py).
++	"Visitor Profile": "visitormanagement.permissions.has_visitor_profile_permission",
+ }
+ 
+ # DocType Class
+diff --git a/visitormanagement/permissions.py b/visitormanagement/permissions.py
+index 0872c77..bc4b729 100644
+--- a/visitormanagement/permissions.py
++++ b/visitormanagement/permissions.py
+@@ -595,3 +595,100 @@ def has_conference_room_booking_permission(doc, user=None, ptype=None, debug=Fal
+ 		return True
+ 
+ 	return False
++
++
++# ─────────────────────────────────────────────────────────
++# Visitor Profile (the deliberate Contact-linking master)
++# ─────────────────────────────────────────────────────────
++# The profile carries a stable visitor id and the optional Contact link, and its
++# history is the passes that point at it. Scope the list the same way those
++# passes are scoped: the people who raised or hosted them, plus the approvers of
++# their Visitor Types. Guests get nothing, and role-level read alone never
++# widens the list past a stake in a visit.
++VISITOR_PROFILE_OVERSEERS = ("System Manager",)
++
++
++def get_visitor_profile_permission_query_conditions(user=None):
++	user = user or frappe.session.user
++	if user == "Guest":
++		return "1=0"
++	if _is_admin(user):
++		return None
++
++	roles = set(frappe.get_roles(user))
++	if _has_any_role(roles, VISITOR_PROFILE_OVERSEERS):
++		return None
++
++	table = "tabVisitor Profile"
++	conditions = [_owner_condition(table, user)]
++	escaped_user = frappe.db.escape(user)
++	conditions.append(
++		f"`{table}`.`name` in "
++		f"(select `visitor_profile` from `tabVisitor Pass` "
++		f"where `owner` = {escaped_user} and `visitor_profile` is not null)"
++	)
++
++	employee = _employee_for_user(user)
++	if employee:
++		escaped = frappe.db.escape(employee)
++		conditions.append(
++			f"`{table}`.`name` in "
++			f"(select `visitor_profile` from `tabVisitor Pass` "
++			f"where `person_to_visit` = {escaped} and `visitor_profile` is not null)"
++		)
++
++	owned_types = _approver_visitor_types(roles)
++	if owned_types:
++		type_list = ", ".join(frappe.db.escape(t) for t in owned_types)
++		conditions.append(
++			f"`{table}`.`name` in "
++			f"(select `visitor_profile` from `tabVisitor Pass` "
++			f"where `visitor_type` in ({type_list}) and `visitor_profile` is not null)"
++		)
++
++	# Parenthesised for the same reason as the other doctypes: Frappe ANDs this
++	# with its own clauses, and unbracketed OR would let one branch widen past
++	# a User Permission.
++	return "(" + " or ".join(conditions) + ")"
++
++
++def has_visitor_profile_permission(doc, user=None, ptype=None, debug=False):
++	user = user or frappe.session.user
++	if user == "Guest":
++		return False
++	if _is_admin(user):
++		return True
++
++	roles = set(frappe.get_roles(user))
++	if _has_any_role(roles, VISITOR_PROFILE_OVERSEERS):
++		return True
++
++	owner = doc.get("owner") if doc else None
++	name = doc.get("name") if doc else None
++	if owner == user and ptype in _OWNER_PTYPES:
++		return True
++
++	# Hosts and approvers see the profiles behind their passes, read-only. Write,
++	# submit and delete stay with the owner and the site's administrators.
++	if ptype not in _READ_LIKE_PTYPES or not name:
++		return False
++
++	employee = _employee_for_user(user)
++	if employee and frappe.get_all(
++		"Visitor Pass",
++		filters={"visitor_profile": name, "person_to_visit": employee},
++		limit=1,
++		pluck="name",
++	):
++		return True
++
++	owned_types = _approver_visitor_types(roles)
++	if owned_types and frappe.get_all(
++		"Visitor Pass",
++		filters={"visitor_profile": name, "visitor_type": ("in", owned_types)},
++		limit=1,
++		pluck="name",
++	):
++		return True
++
++	return False
+diff --git a/visitormanagement/visitor_management/doctype/visitor_group_member/visitor_group_member.json b/visitormanagement/visitor_management/doctype/visitor_group_member/visitor_group_member.json
+index 893b072..024d732 100644
+--- a/visitormanagement/visitor_management/doctype/visitor_group_member/visitor_group_member.json
++++ b/visitormanagement/visitor_management/doctype/visitor_group_member/visitor_group_member.json
+@@ -7,6 +7,7 @@
+  "engine": "InnoDB",
+  "field_order": [
+   "visitor_name",
++  "visitor_profile",
+   "mobile_number",
+   "id_proof_type",
+   "id_proof_masked",
+@@ -27,6 +28,12 @@
+    "label": "Visitor Name",
+    "reqd": 1
+   },
++  {
++   "fieldname": "visitor_profile",
++   "fieldtype": "Link",
++   "label": "Visitor Profile",
++   "options": "Visitor Profile"
++  },
+   {
+    "columns": 2,
+    "fieldname": "mobile_number",
+@@ -115,7 +122,7 @@
+  "index_web_pages_for_search": 1,
+  "istable": 1,
+  "links": [],
+- "modified": "2026-10-17 12:00:00.000000",
++ "modified": "2026-11-17 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "Visitor Management",
+  "name": "Visitor Group Member",
+diff --git a/visitormanagement/visitor_management/doctype/visitor_invitation/visitor_invitation.json b/visitormanagement/visitor_management/doctype/visitor_invitation/visitor_invitation.json
+index db32fba..a4cfcc1 100644
+--- a/visitormanagement/visitor_management/doctype/visitor_invitation/visitor_invitation.json
++++ b/visitormanagement/visitor_management/doctype/visitor_invitation/visitor_invitation.json
+@@ -11,6 +11,7 @@
+   "visitor_email",
+   "col_visitor",
+   "visitor_full_name",
++  "visitor_profile",
+   "visitor_mobile",
+   "sec_visit",
+   "host_employee",
+@@ -75,6 +76,12 @@
+    "in_list_view": 1,
+    "label": "Visitor Full Name"
+   },
++  {
++   "fieldname": "visitor_profile",
++   "fieldtype": "Link",
++   "label": "Visitor Profile",
++   "options": "Visitor Profile"
++  },
+   {
+    "description": "Mirrored as typed. It is normalised to the site's ISD format when it flows onto the Visitor Pass.",
+    "fieldname": "visitor_mobile",
+@@ -291,7 +298,7 @@
+  "grid_page_length": 50,
+  "index_web_pages_for_search": 1,
+  "links": [],
+- "modified": "2026-10-14 10:00:00.000000",
++ "modified": "2026-11-17 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "Visitor Management",
+  "name": "Visitor Invitation",
+diff --git a/visitormanagement/visitor_management/doctype/visitor_invitation/visitor_invitation.py b/visitormanagement/visitor_management/doctype/visitor_invitation/visitor_invitation.py
+index ec885aa..3f66dfc 100644
+--- a/visitormanagement/visitor_management/doctype/visitor_invitation/visitor_invitation.py
++++ b/visitormanagement/visitor_management/doctype/visitor_invitation/visitor_invitation.py
+@@ -193,6 +193,20 @@ def get_web_form_context(token: str | None):
+ 	return web_form_context(token)
+ 
+ 
++def visitor_profile_for_pass(invitation):
++    """The invitation's Visitor Profile to carry onto its pass, if still usable.
++
++    A disabled profile is treated as unset: it must not become the identity of a
++    new visit. This changes no token or link handling — the profile is only read
++    from an invitation that has already been resolved by its token.
++    """
++    if not invitation or not invitation.get("visitor_profile"):
++        return None
++    if frappe.db.get_value("Visitor Profile", invitation.visitor_profile, "disabled"):
++        return None
++    return invitation.visitor_profile
++
++
+ def existing_pass_for(invitation):
+ 	"""The Visitor Pass this invitation already produced, if it really is its own.
+ 
+diff --git a/visitormanagement/visitor_management/doctype/visitor_pass/visitor_pass.json b/visitormanagement/visitor_management/doctype/visitor_pass/visitor_pass.json
+index 0f00380..53ea280 100644
+--- a/visitormanagement/visitor_management/doctype/visitor_pass/visitor_pass.json
++++ b/visitormanagement/visitor_management/doctype/visitor_pass/visitor_pass.json
+@@ -23,6 +23,7 @@
+   "visitor_invitation",
+   "section_break_identity_details",
+   "visitor_full_name",
++  "visitor_profile",
+   "visitor_summary",
+   "mobile_number",
+   "mobile_digits",
+@@ -258,6 +259,14 @@
+    "label": "Visitor Full Name",
+    "reqd": 1
+   },
++  {
++   "fieldname": "visitor_profile",
++   "fieldtype": "Link",
++   "in_list_view": 1,
++   "label": "Visitor Profile",
++   "options": "Visitor Profile",
++   "search_index": 1
++  },
+   {
+    "fieldname": "visitor_summary",
+    "fieldtype": "Data",
+@@ -1157,7 +1166,7 @@
+  "index_web_pages_for_search": 1,
+  "is_submittable": 1,
+  "links": [],
+- "modified": "2026-10-17 12:00:00.000000",
++ "modified": "2026-11-17 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "Visitor Management",
+  "name": "Visitor Pass",
+diff --git a/visitormanagement/visitor_management/doctype/visitor_pass/visitor_pass.py b/visitormanagement/visitor_management/doctype/visitor_pass/visitor_pass.py
+index 0883ab9..a519209 100644
+--- a/visitormanagement/visitor_management/doctype/visitor_pass/visitor_pass.py
++++ b/visitormanagement/visitor_management/doctype/visitor_pass/visitor_pass.py
+@@ -126,6 +126,14 @@ LAYOUT_FIELDS = {
+ 	],
+ }
+ 
++# Identity copied from a linked Visitor Profile into this visit's own snapshot.
++# The profile has no company field, so company__organisation is never filled here.
++PROFILE_IDENTITY_FIELDS = {
++	"visitor_full_name": "full_name",
++	"mobile_number": "mobile_number",
++	"email_id": "email_id",
++}
++
+ 
+ def _get_visitor_type_doc(visitor_type_name):
+ 	"""Fetch the linked Visitor Type master record (cached — this is a small,
+@@ -219,6 +227,9 @@ class VisitorPass(Document):
+ 			return
+ 		# A newly typed ID number becomes the real one before the checks below.
+ 		self._take_typed_id_numbers()
++		# Snapshot before the pending-lock check: linking a profile on a pass
++		# awaiting approval must not let anyone rewrite the visitor's identity.
++		self._snapshot_from_visitor_profile()
+ 		self._lock_details_while_pending()
+ 		self._sanitize_free_text()
+ 		self._fill_from_linked_records()
+@@ -361,6 +372,19 @@ class VisitorPass(Document):
+ 		)
+ 		fill_from_link(self, "job_applicant_link", "Job Applicant", {"position_applied": "job_title"})
+ 
++	def _snapshot_from_visitor_profile(self):
++		"""Freeze a returning visitor's identity on the pass, once.
++
++		Only on creation or when the link itself changes, so a later edit to the
++		profile cannot rewrite a pass already saved. No link: manual entry stands.
++		Group member rows are never touched — a member picks their own profile.
++		"""
++		if not self.visitor_profile:
++			return
++		if not (self.is_new() or self.has_value_changed("visitor_profile")):
++			return
++		fill_from_link(self, "visitor_profile", "Visitor Profile", PROFILE_IDENTITY_FIELDS)
++
+ 	def _refuse_generic_web_form_save(self):
+ 		"""Anonymous passes come in through portal.submit_pre_registration only.
+ 
+diff --git a/visitormanagement/visitor_management/doctype/visitor_profile/__init__.py b/visitormanagement/visitor_management/doctype/visitor_profile/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/visitormanagement/visitor_management/doctype/visitor_profile/visitor_profile.js b/visitormanagement/visitor_management/doctype/visitor_profile/visitor_profile.js
+new file mode 100644
+index 0000000..e9255f6
+--- /dev/null
++++ b/visitormanagement/visitor_management/doctype/visitor_profile/visitor_profile.js
+@@ -0,0 +1,61 @@
++// Deliberate Contact linking. The `contact` field stays a plain Link (V1 schema);
++// its picker is restricted in JS so no DocPerm is needed on Contact.
++const LINK_QUERY = "visitormanagement.visitor_management.link_queries.search";
++const CONTACT_ACTIONS = "visitormanagement.visitor_management.visitor_contact";
++
++function showDuplicateWarning(warning) {
++	if (!warning || !warning.length) {
++		return;
++	}
++	const rows = warning
++		.map((c) => `<li>${frappe.utils.escape_html(c.full_name || c.name)} (${frappe.utils.escape_html(c.name)})</li>`)
++		.join("");
++	frappe.msgprint({
++		title: __("Possible duplicate Contacts"),
++		message: __("These Contacts may already be this visitor. Nothing was merged; review them yourself.") + `<ul>${rows}</ul>`,
++		indicator: "orange",
++	});
++}
++
++frappe.ui.form.on("Visitor Profile", {
++	setup(frm) {
++		// Frappe passes reference_doctype = "Visitor Profile" to the query, which
++		// authorises the picker via read on this form only.
++		frm.set_query("contact", () => ({ query: LINK_QUERY }));
++	},
++
++	refresh(frm) {
++		if (frm.is_new()) {
++			return;
++		}
++		if (frm.doc.contact) {
++			frm.add_custom_button(__("Link Existing Contact"), () => {
++				frappe.confirm(
++					__("Link this profile to Contact {0}? The Contact itself is not changed.", [frm.doc.contact]),
++					() =>
++						frappe
++							.xcall(`${CONTACT_ACTIONS}.link_existing_contact`, {
++								profile: frm.doc.name,
++								contact: frm.doc.contact,
++							})
++							.then(() => frm.reload_doc())
++				);
++			});
++		} else {
++			frm.add_custom_button(__("Create Contact from Profile"), () => {
++				frappe.confirm(
++					__("Create a new Contact from this profile's name, mobile and email? No Customer, Supplier, Lead or User is created, and existing Contacts are never merged."),
++					() =>
++						frappe
++							.xcall(`${CONTACT_ACTIONS}.create_contact_from_profile`, {
++								profile: frm.doc.name,
++							})
++							.then((result) => {
++								showDuplicateWarning(result && result.warning);
++								frm.reload_doc();
++							})
++				);
++			});
++		}
++	},
++});
+diff --git a/visitormanagement/visitor_management/doctype/visitor_profile/visitor_profile.json b/visitormanagement/visitor_management/doctype/visitor_profile/visitor_profile.json
+new file mode 100644
+index 0000000..d06205c
+--- /dev/null
++++ b/visitormanagement/visitor_management/doctype/visitor_profile/visitor_profile.json
+@@ -0,0 +1,204 @@
++{
++ "actions": [],
++ "allow_rename": 1,
++ "autoname": "VPROF-.YYYY.-.#####",
++ "creation": "2026-11-17 00:00:00.000000",
++ "doctype": "DocType",
++ "engine": "InnoDB",
++ "field_order": [
++  "visitor_id",
++  "full_name",
++  "column_break_identity",
++  "mobile_number",
++  "email_id",
++  "nationality",
++  "section_break_links",
++  "contact",
++  "column_break_status",
++  "disabled"
++ ],
++ "fields": [
++  {
++   "description": "Assigned on creation. Stable across every visit.",
++   "fieldname": "visitor_id",
++   "fieldtype": "Data",
++   "in_standard_filter": 1,
++   "label": "Visitor ID",
++   "no_copy": 1,
++   "read_only": 1,
++   "search_index": 1,
++   "unique": 1
++  },
++  {
++   "fieldname": "full_name",
++   "fieldtype": "Data",
++   "in_list_view": 1,
++   "label": "Full Name",
++   "reqd": 1
++  },
++  {
++   "fieldname": "column_break_identity",
++   "fieldtype": "Column Break"
++  },
++  {
++   "fieldname": "mobile_number",
++   "fieldtype": "Phone",
++   "in_list_view": 1,
++   "label": "Mobile Number"
++  },
++  {
++   "fieldname": "email_id",
++   "fieldtype": "Data",
++   "label": "Email ID",
++   "options": "Email"
++  },
++  {
++   "fieldname": "nationality",
++   "fieldtype": "Link",
++   "label": "Nationality",
++   "options": "Country"
++  },
++  {
++   "fieldname": "section_break_links",
++   "fieldtype": "Section Break",
++   "label": "Links"
++  },
++  {
++   "description": "Optional. Link deliberately; never created automatically.",
++   "fieldname": "contact",
++   "fieldtype": "Link",
++   "label": "Contact",
++   "options": "Contact"
++  },
++  {
++   "fieldname": "column_break_status",
++   "fieldtype": "Column Break"
++  },
++  {
++   "default": "0",
++   "fieldname": "disabled",
++   "fieldtype": "Check",
++   "label": "Disabled"
++  }
++ ],
++ "grid_page_length": 50,
++ "index_web_pages_for_search": 1,
++ "links": [],
++ "modified": "2026-11-17 00:00:00.000000",
++ "modified_by": "Administrator",
++ "module": "Visitor Management",
++ "name": "Visitor Profile",
++ "naming_rule": "Expression",
++ "owner": "Administrator",
++ "permissions": [
++  {
++   "create": 1,
++   "delete": 1,
++   "email": 1,
++   "export": 1,
++   "print": 1,
++   "read": 1,
++   "report": 1,
++   "role": "System Manager",
++   "share": 1,
++   "write": 1
++  },
++  {
++   "create": 1,
++   "email": 1,
++   "export": 1,
++   "print": 1,
++   "read": 1,
++   "report": 1,
++   "role": "Sales Manager",
++   "share": 1,
++   "write": 1
++  },
++  {
++   "create": 1,
++   "email": 1,
++   "export": 1,
++   "print": 1,
++   "read": 1,
++   "report": 1,
++   "role": "HR Manager",
++   "share": 1,
++   "write": 1
++  },
++  {
++   "email": 1,
++   "export": 1,
++   "print": 1,
++   "read": 1,
++   "report": 1,
++   "role": "HOD",
++   "share": 1,
++   "write": 1
++  },
++  {
++   "email": 1,
++   "export": 1,
++   "print": 1,
++   "read": 1,
++   "report": 1,
++   "role": "CEO",
++   "share": 1,
++   "write": 1
++  },
++  {
++   "email": 1,
++   "export": 1,
++   "print": 1,
++   "read": 1,
++   "report": 1,
++   "role": "Security",
++   "share": 1
++  },
++  {
++   "create": 1,
++   "email": 1,
++   "print": 1,
++   "read": 1,
++   "report": 1,
++   "role": "Employee",
++   "share": 1,
++   "write": 1
++  },
++  {
++   "email": 1,
++   "export": 1,
++   "print": 1,
++   "read": 1,
++   "report": 1,
++   "role": "Host Employee",
++   "share": 1
++  },
++  {
++   "email": 1,
++   "export": 1,
++   "print": 1,
++   "read": 1,
++   "report": 1,
++   "role": "Hospitality Manager",
++   "share": 1
++  },
++  {
++   "email": 1,
++   "export": 1,
++   "print": 1,
++   "read": 1,
++   "report": 1,
++   "role": "Facility Manager",
++   "share": 1
++  }
++ ],
++ "row_format": "Dynamic",
++ "rows_threshold_for_grid_search": 20,
++ "search_fields": "full_name,mobile_number",
++ "show_title_field_in_link": 1,
++ "sort_field": "modified",
++ "sort_order": "DESC",
++ "states": [],
++ "title_field": "full_name",
++ "track_changes": 1
++}
+diff --git a/visitormanagement/visitor_management/doctype/visitor_profile/visitor_profile.py b/visitormanagement/visitor_management/doctype/visitor_profile/visitor_profile.py
+new file mode 100644
+index 0000000..919930f
+--- /dev/null
++++ b/visitormanagement/visitor_management/doctype/visitor_profile/visitor_profile.py
+@@ -0,0 +1,10 @@
++# For license information, please see license.txt
++
++from frappe.model.document import Document
++
++
++class VisitorProfile(Document):
++	def validate(self):
++		# Expression naming assigns `name` before validate (set_new_name runs at
++		# insert line 719, validate at 724), so mirror it into the stored ID here.
++		self.visitor_id = self.name
+diff --git a/visitormanagement/visitor_management/link_queries.py b/visitormanagement/visitor_management/link_queries.py
+index d9ee03b..b9d4c4b 100644
+--- a/visitormanagement/visitor_management/link_queries.py
++++ b/visitormanagement/visitor_management/link_queries.py
+@@ -1,5 +1,5 @@
+-"""Link pickers for the masters other apps own: Employee, Supplier, Job Applicant
+-and Maintenance Visit.
++"""Link pickers for the masters other apps own: Employee, Supplier, Contact, Job
++Applicant and Maintenance Visit.
+ 
+ A VMS form has to let its users pick a host, a supplier or a candidate, but
+ those DocTypes belong to ERPNext / HRMS. Frappe's default link search needs
+@@ -20,6 +20,8 @@ by what the user may do in VMS instead:
+ - a Job Applicant is a candidate's personal record: it is offered only to those
+   who may read Job Applicants, or to the host of an invitation raised for that
+   candidate (`job_applicant_scope`);
++- a Contact is offered only from a Visitor Profile the user may read; no DocPerm
++  is granted on Contact (linking is deliberate, via visitor_contact.py);
+ - only the record name and its title are returned — never the master itself.
+ """
+ 
+@@ -38,6 +40,9 @@ LINK_CONTEXTS = {
+ 		"Conference Room Booking",
+ 	),
+ 	"Supplier": ("Visitor Pass", "Hospitality Request"),
++	# A Contact is linked deliberately from the Visitor Profile master only. The
++	# picker grants nothing on Contact; read on Visitor Profile is the capability.
++	"Contact": ("Visitor Profile",),
+ 	"Job Applicant": ("Visitor Pass", "Visitor Invitation"),
+ 	"Maintenance Visit": ("Visitor Pass",),
+ }
+@@ -51,6 +56,7 @@ DEFAULT_CONTEXT = "Visitor Pass"
+ TITLE_FIELDS = {
+ 	"Employee": "employee_name",
+ 	"Supplier": "supplier_name",
++	"Contact": "full_name",
+ 	"Job Applicant": "applicant_name",
+ 	"Maintenance Visit": "customer_name",
+ }
+@@ -60,6 +66,9 @@ TITLE_FIELDS = {
+ FILTERABLE_FIELDS = {
+ 	"Employee": {"name", "status", "user_id", "department", "company", "designation"},
+ 	"Supplier": {"name", "disabled", "supplier_group"},
++	# Deliberately narrow: no email/mobile filter here, so the picker cannot be
++	# used to enumerate Contacts by a known address or phone number.
++	"Contact": {"name", "full_name", "status"},
+ 	"Job Applicant": {"name", "status", "job_title"},
+ 	"Maintenance Visit": {"name", "docstatus", "customer", "completion_status"},
+ }
+diff --git a/visitormanagement/visitor_management/org_context.py b/visitormanagement/visitor_management/org_context.py
+new file mode 100644
+index 0000000..02ded72
+--- /dev/null
++++ b/visitormanagement/visitor_management/org_context.py
+@@ -0,0 +1,44 @@
++"""Host organisation context, resolved under the same restricted rules as link pickers.
++
++V4 integration needs the host's company, department and login from an Employee,
++but the app never holds READ on Employee (that would expose salary, bank and ID
++data). So the lookup reuses link_queries' authorize + is_visible: the caller must
++be able to read the VMS form that links the Employee, and the Employee must be
++one the picker would offer them. Only the three fields needed are returned.
++"""
++
++import frappe
++from frappe import _
++
++from visitormanagement.visitor_management.link_queries import authorize, is_visible
++
++DEFAULT_CONTEXT = "Visitor Pass"
++EMPLOYEE_FIELDS = ("company", "department", "user_id")
++
++
++def _deny(message):
++	frappe.throw(message, frappe.PermissionError)
++
++
++def resolve_host_context(employee_name, reference_doctype=None):
++	"""Return {employee, company, department, user} for a host, or {} if not visible."""
++	if frappe.session.user == "Guest":
++		_deny(_("Guests cannot look up host context."))
++	if not isinstance(employee_name, str) or not employee_name:
++		return {}
++	authorize("Employee", reference_doctype or DEFAULT_CONTEXT)
++	if not is_visible("Employee", employee_name):
++		return {}
++	values = frappe.db.get_value("Employee", employee_name, list(EMPLOYEE_FIELDS), as_dict=True) or {}
++	return {
++		"employee": employee_name,
++		"company": values.get("company"),
++		"department": values.get("department"),
++		"user": values.get("user_id"),
++	}
++
++
++@frappe.whitelist()
++def get_host_context(employee_name, reference_doctype=None):
++	"""Whitelisted entry point, guarded exactly like the other link endpoints."""
++	return resolve_host_context(employee_name, reference_doctype)
+diff --git a/visitormanagement/visitor_management/portal.py b/visitormanagement/visitor_management/portal.py
+index 95f9442..0841e0b 100644
+--- a/visitormanagement/visitor_management/portal.py
++++ b/visitormanagement/visitor_management/portal.py
+@@ -41,6 +41,7 @@ from visitormanagement.visitor_management.doctype.visitor_invitation.visitor_inv
+ 	OPEN_STATUSES,
+ 	existing_pass_for,
+ 	get_valid_invitation_by_token,
++	visitor_profile_for_pass,
+ )
+ from visitormanagement.visitor_management.validators import (
+ 	id_proof_error_message,
+@@ -657,6 +658,11 @@ def _build_visitor_pass_values(
+ 		"request_channel": "Portal",
+ 		"visitor_invitation": invitation.name if invitation else None,
+ 	}
++	# A returning visitor chosen on the invitation is linked to the pass, so the
++	# pass snapshots the same identity instead of creating a second one.
++	profile = visitor_profile_for_pass(invitation)
++	if profile:
++		values["visitor_profile"] = profile
+ 	# A candidate invited from their Job Applicant is linked to it, so the pass
+ 	# shows the position they applied for (VisitorPass fills position_applied).
+ 	if invitation is not None and invitation.get("reference_job_applicant"):
 diff --git a/visitormanagement/visitor_management/sidebar/visitor_management/visitor_management.json b/visitormanagement/visitor_management/sidebar/visitor_management/visitor_management.json
 new file mode 100644
-index 0000000..3f0bd6c
+index 0000000..e2b63b3
 --- /dev/null
 +++ b/visitormanagement/visitor_management/sidebar/visitor_management/visitor_management.json
-@@ -0,0 +1,444 @@
+@@ -0,0 +1,460 @@
 +{
 + "app": "visitormanagement",
 + "creation": "2026-11-15 01:20:26.336188",
@@ -556,9 +1282,25 @@ index 0000000..3f0bd6c
 +   "open_in_new_tab": 0,
 +   "show_arrow": 0,
 +   "type": "Link"
++  },
++  {
++   "added": 0,
++   "child": 1,
++   "collapsible": 0,
++   "hidden": 0,
++   "icon": "user-round",
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Visitor Profile",
++   "link_to": "Visitor Profile",
++   "link_type": "DocType",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link"
 +  }
 + ],
-+ "modified": "2026-11-15 01:20:26.336188",
++ "modified": "2026-11-17 00:00:00.000000",
 + "modified_by": "Administrator",
 + "module": "Visitor Management",
 + "name": "Visitor Management",
@@ -566,3 +1308,1320 @@ index 0000000..3f0bd6c
 + "standard": 1,
 + "title": "Visitor Management"
 +}
+diff --git a/visitormanagement/visitor_management/tests/__init__.py b/visitormanagement/visitor_management/tests/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/visitormanagement/visitor_management/tests/test_contact_link.py b/visitormanagement/visitor_management/tests/test_contact_link.py
+new file mode 100644
+index 0000000..4d9cd3e
+--- /dev/null
++++ b/visitormanagement/visitor_management/tests/test_contact_link.py
+@@ -0,0 +1,290 @@
++"""Red/green coverage for deliberate Contact linking, restricted org context and
++permission-filtered navigation. All Frappe boundaries are mocked: no DB, no site.
++"""
++
++import json
++import unittest
++from pathlib import Path
++from types import SimpleNamespace
++from unittest.mock import MagicMock, patch
++
++import frappe
++from frappe.contacts.doctype.contact.contact import Contact
++
++from visitormanagement import permissions
++from visitormanagement.visitor_management import link_queries, org_context, visitor_contact
++
++APP = Path(__file__).resolve().parents[2]
++
++
++class FakeDoc:
++	"""Just enough of a Document for the two link actions."""
++
++	def __init__(self, **fields):
++		self.__dict__.update(fields)
++		self.saved = False
++
++	def get(self, key, default=None):
++		return self.__dict__.get(key, default)
++
++	def set(self, key, value):
++		setattr(self, key, value)
++
++	def save(self):
++		self.saved = True
++
++
++class FakeContact(FakeDoc):
++	"""Document double whose insert() runs the real Frappe 16 field derivation."""
++
++	def __init__(self, **fields):
++		super().__init__(**fields)
++		self.email_ids = []
++		self.phone_nos = []
++		self.phone = None
++		self.email_id = None
++		self.mobile_no = None
++
++	def append(self, table, row):
++		getattr(self, table).append(frappe._dict(row))
++
++	def insert(self):
++		# Contact.validate() clears email_id/mobile_no then rebuilds them from
++		# child rows. Call the real methods with no DB or site bound.
++		self.email_id = ""
++		self.mobile_no = ""
++		Contact.set_primary_email(self)
++		Contact.set_primary(self, "phone")
++		Contact.set_primary(self, "mobile_no")
++		self.saved = True
++
++
++class BoundaryTest(unittest.TestCase):
++	"""A bare unittest has no bound frappe.local: stub the session, db and throw."""
++
++	def setUp(self):
++		self.db = SimpleNamespace(exists=MagicMock(return_value=True), get_value=MagicMock(return_value={}))
++		for patcher in (
++			patch.object(frappe, "session", SimpleNamespace(user="tester@example.com")),
++			patch.object(frappe, "db", self.db),
++			patch.object(
++				frappe,
++				"throw",
++				side_effect=lambda message, exc=None: (_ for _ in ()).throw(PermissionError(message)),
++			),
++		):
++			patcher.start()
++			self.addCleanup(patcher.stop)
++
++
++class TestCreateContactFromProfile(BoundaryTest):
++	def _profile(self, **extra):
++		fields = {
++			"name": "VPROF-2026.-00001",
++			"full_name": "Ada Lovelace",
++			"mobile_number": "+91 99999 88888",
++			"email_id": "ada@example.com",
++			"contact": None,
++		}
++		fields.update(extra)
++		return FakeDoc(**fields)
++
++	def test_creates_only_contact_with_approved_fields(self):
++		profile = self._profile()
++		contact = FakeContact(name="Ada Lovelace")
++		new_doc = MagicMock(return_value=contact)
++		with (
++			patch.object(visitor_contact.frappe, "has_permission", return_value=True),
++			patch.object(visitor_contact.frappe, "get_doc", return_value=profile),
++			patch.object(visitor_contact.frappe, "get_all", return_value=[]),
++			patch.object(visitor_contact.frappe, "new_doc", new_doc),
++		):
++			result = visitor_contact.create_contact_from_profile(profile.name)
++
++		# One Contact, and nothing else — never a party or a User.
++		new_doc.assert_called_once_with("Contact")
++		self.assertEqual(contact.first_name, "Ada")
++		self.assertEqual(contact.last_name, "Lovelace")
++		# Real child rows, not just the derived read-only fields.
++		self.assertEqual(len(contact.email_ids), 1)
++		self.assertEqual(contact.email_ids[0].email_id, "ada@example.com")
++		self.assertEqual(contact.email_ids[0].is_primary, 1)
++		self.assertEqual(len(contact.phone_nos), 1)
++		self.assertEqual(contact.phone_nos[0].phone, "+91 99999 88888")
++		self.assertEqual(contact.phone_nos[0].is_primary_mobile_no, 1)
++		# insert() cleared and re-derived both from those rows.
++		self.assertEqual(contact.email_id, "ada@example.com")
++		self.assertEqual(contact.mobile_no, "+91 99999 88888")
++		self.assertEqual(result["status"], "created")
++		self.assertEqual(profile.contact, contact.name)
++		self.assertTrue(profile.saved)
++
++	def test_already_linked_profile_is_not_duplicated(self):
++		profile = self._profile(contact="Ada Lovelace")
++		new_doc = MagicMock()
++		with (
++			patch.object(visitor_contact.frappe, "has_permission", return_value=True),
++			patch.object(visitor_contact.frappe, "get_doc", return_value=profile),
++			patch.object(visitor_contact.frappe, "new_doc", new_doc),
++		):
++			result = visitor_contact.create_contact_from_profile(profile.name)
++
++		new_doc.assert_not_called()
++		self.assertEqual(result["status"], "already_linked")
++		self.assertEqual(result["contact"], "Ada Lovelace")
++
++	def test_duplicate_is_reported_not_merged(self):
++		profile = self._profile()
++		contact = FakeContact(name="Ada Lovelace")
++		with (
++			patch.object(visitor_contact.frappe, "has_permission", return_value=True),
++			patch.object(visitor_contact.frappe, "get_doc", return_value=profile),
++			patch.object(
++				visitor_contact.frappe,
++				"get_all",
++				return_value=[SimpleNamespace(name="C-OLD", full_name="Ada Lovelace")],
++			),
++			patch.object(visitor_contact.frappe, "new_doc", MagicMock(return_value=contact)),
++		):
++			result = visitor_contact.create_contact_from_profile(profile.name)
++
++		self.assertEqual(result["warning"], [{"name": "C-OLD", "full_name": "Ada Lovelace"}])
++
++
++class TestLinkPermission(BoundaryTest):
++	def test_link_requires_contact_write(self):
++		def has_permission(doctype, ptype):
++			return not (doctype == "Contact" and ptype == "write")
++
++		with patch.object(visitor_contact.frappe, "has_permission", side_effect=has_permission):
++			with self.assertRaises(PermissionError):
++				visitor_contact.link_existing_contact("VPROF-2026.-00001", "C-001")
++
++
++class TestRestrictedLinkQuery(BoundaryTest):
++	def test_contact_context_and_fields_are_narrow(self):
++		self.assertEqual(link_queries.LINK_CONTEXTS["Contact"], ("Visitor Profile",))
++		self.assertEqual(link_queries.TITLE_FIELDS["Contact"], "full_name")
++		self.assertNotIn("email_id", link_queries.FILTERABLE_FIELDS["Contact"])
++
++	def test_search_returns_only_name_and_display_name(self):
++		get_all = MagicMock(return_value=[["C-001", "Ada Lovelace"]])
++		with (
++			patch.object(link_queries, "authorize"),
++			patch.object(link_queries, "_scope_filters", return_value=[]),
++			patch.object(link_queries, "_user_permission_filters", return_value=[]),
++			patch.object(link_queries.frappe, "get_all", get_all),
++		):
++			rows = link_queries.search(
++				"Contact", "ada", "name", 0, 10, None, reference_doctype="Visitor Profile"
++			)
++
++		self.assertEqual(rows, [["C-001", "Ada Lovelace"]])
++		kwargs = get_all.call_args.kwargs
++		self.assertEqual(kwargs["fields"], ["name", "full_name"])
++		self.assertTrue(all(len(row) == 2 for row in rows))
++
++	def test_contact_cannot_be_picked_from_another_form(self):
++		with patch.object(visitor_contact.frappe, "has_permission", return_value=True):
++			with self.assertRaises(PermissionError):
++				link_queries.authorize("Contact", "Visitor Pass")
++
++
++class TestGuestDenied(BoundaryTest):
++	def test_all_new_endpoints_refuse_guest(self):
++		with patch.object(frappe, "session", SimpleNamespace(user="Guest")):
++			for call in (
++				lambda: visitor_contact.link_existing_contact("VPROF-1", "C-1"),
++				lambda: visitor_contact.create_contact_from_profile("VPROF-1"),
++				lambda: org_context.get_host_context("EMP-1"),
++			):
++				with self.subTest(call=call), self.assertRaises(PermissionError):
++					call()
++
++	def test_permission_query_and_hook_deny_guest(self):
++		with patch.object(frappe, "session", SimpleNamespace(user="Guest")):
++			self.assertEqual(permissions.get_visitor_profile_permission_query_conditions(), "1=0")
++			self.assertFalse(permissions.has_visitor_profile_permission(FakeDoc(name="VPROF-1")))
++
++
++class TestOrgContext(BoundaryTest):
++	def test_uses_restricted_lookup_and_minimal_fields(self):
++		self.db.get_value.return_value = {
++			"company": "ACME",
++			"department": "Operations",
++			"user_id": "host@example.com",
++		}
++		authorize = MagicMock()
++		is_visible = MagicMock(return_value=True)
++		with (
++			patch.object(org_context, "authorize", authorize),
++			patch.object(org_context, "is_visible", is_visible),
++		):
++			result = org_context.resolve_host_context("EMP-001")
++
++		authorize.assert_called_once_with("Employee", "Visitor Pass")
++		is_visible.assert_called_once_with("Employee", "EMP-001")
++		self.assertEqual(self.db.get_value.call_args.args[2], ["company", "department", "user_id"])
++		self.assertEqual(
++			result,
++			{
++				"employee": "EMP-001",
++				"company": "ACME",
++				"department": "Operations",
++				"user": "host@example.com",
++			},
++		)
++
++
++class TestRealContactDerivation(unittest.TestCase):
++	def test_child_rows_rebuild_derived_fields_without_db(self):
++		"""No-DB check: real Frappe set_primary keeps email/mobile when rows exist."""
++		contact = object.__new__(Contact)
++		contact.email_id = ""
++		contact.mobile_no = ""
++		contact.phone = ""
++		contact.email_ids = [frappe._dict(email_id="ada@example.com", is_primary=1)]
++		contact.phone_nos = [
++			frappe._dict(phone="+91 99999 88888", is_primary_mobile_no=1, is_primary_phone=0)
++		]
++		Contact.set_primary_email(contact)
++		Contact.set_primary(contact, "phone")
++		Contact.set_primary(contact, "mobile_no")
++		self.assertEqual(contact.email_id, "ada@example.com")
++		self.assertEqual(contact.mobile_no, "+91 99999 88888")
++
++
++class TestNavigationWiring(unittest.TestCase):
++	def test_hooks_compose_without_dropping_existing_entries(self):
++		source = (APP / "hooks.py").read_text(encoding="utf-8")
++		for method in (
++			"get_visitor_pass_permission_query_conditions",
++			"get_visitor_invitation_permission_query_conditions",
++			"get_hospitality_request_permission_query_conditions",
++			"get_conference_room_booking_permission_query_conditions",
++			"get_visitor_profile_permission_query_conditions",
++		):
++			self.assertIn(method, source)
++		for method in (
++			"has_visitor_pass_permission",
++			"has_visitor_invitation_permission",
++			"has_hospitality_request_permission",
++			"has_conference_room_booking_permission",
++			"has_visitor_profile_permission",
++		):
++			self.assertIn(method, source)
++
++	def test_visitor_profile_linked_under_setup(self):
++		for relative in (
++			"visitor_management/workspace/visitor_management/visitor_management.json",
++			"visitor_management/sidebar/visitor_management/visitor_management.json",
++		):
++			with self.subTest(path=relative):
++				data = json.loads((APP / relative).read_text(encoding="utf-8"))
++				entries = data["links"] if "links" in data else data["items"]
++				self.assertTrue(any(e.get("link_to") == "Visitor Profile" for e in entries))
++				self.assertEqual(data["modified"], "2026-11-17 00:00:00.000000")
++
++
++if __name__ == "__main__":
++	unittest.main()
+diff --git a/visitormanagement/visitor_management/tests/test_visitor_profile_schema.py b/visitormanagement/visitor_management/tests/test_visitor_profile_schema.py
+new file mode 100644
+index 0000000..e0b4440
+--- /dev/null
++++ b/visitormanagement/visitor_management/tests/test_visitor_profile_schema.py
+@@ -0,0 +1,223 @@
++"""Artifact-level checks for the Visitor Profile master and its additive links.
++
++No DB, no site, no Frappe import: only the committed DocType JSON is inspected.
++"""
++
++import json
++import unittest
++from pathlib import Path
++
++DOCTYPES = Path(__file__).resolve().parents[1] / "doctype"
++
++PROFILE_PATH = "visitor_profile/visitor_profile.json"
++
++# field_order captured before the additive Visitor Profile links were inserted.
++BASELINE_FIELDS = {
++	"visitor_pass/visitor_pass.json": (
++		"overview_tab", "section_decision", "rejection_reason", "section_break_q9pi",
++		"visitor_type", "visitor_type_layout", "entry_type", "existing_visitor_pass",
++		"custom_nationality", "custom_visa_copy", "column_break_request_snapshot",
++		"status", "workflow_state", "request_channel", "visitor_invitation",
++		"section_break_identity_details", "visitor_full_name", "visitor_summary",
++		"mobile_number", "mobile_digits", "email_id", "company__organisation",
++		"column_break_identity_details", "id_proof_type", "id_proof_masked",
++		"id_proof_number", "id_proof_key", "id_proof_source", "id_proof_scan",
++		"visitor_photo", "visit_plan_tab", "section_break_visit_plan",
++		"purpose_of_visit", "person_to_visit", "host_name", "host_department",
++		"host_email", "column_break_visit_plan", "visit_date", "expected_checkin",
++		"expected_checkout", "vehicle_number", "group_visit_section",
++		"is_group_visit", "group_size", "group_members", "visit_type_details_tab",
++		"section_break_customer", "crm_reference_type", "crm_lead_opportunity",
++		"visit_category", "sales_executive", "column_break_customer",
++		"products_discussed", "meeting_outcome", "followup_date", "meeting_minutes",
++		"section_break_contractor", "contractor_link", "work_order_ref",
++		"column_break_contractor", "tools_list", "multi_day_pass", "pass_valid_until",
++		"section_break_candidate", "job_applicant_link", "position_applied",
++		"candidate_interview_type", "column_break_candidate", "interview_panel",
++		"section_break_supplier_details", "supplier_link", "supplier_visit_mode",
++		"meeting_subject", "column_break_supplier", "nda_required",
++		"documents_shared", "section_break_vip_details", "vip_category",
++		"mdceo_notified", "column_break_vip", "interpreter_required",
++		"interpreter_language", "protocol_notes", "last_vip_notification_stage",
++		"last_workflow_notification_stage", "gate_badge_tab", "section_break_khxo",
++		"meal_required", "meal_type", "assigned_meal_slots", "hospitality_type",
++		"number_of_people", "special_diet", "refreshments_required",
++		"column_break_hospitality", "conference_room", "service_time",
++		"food_dept_staff_assigned", "food_status", "hospitality_notes",
++		"hospitality_request", "arrangements_section", "cab_required",
++		"hotel_required", "factory_tour_required", "arrangements_col_break",
++		"buggy_required", "greeting_required", "hospitality_overall_status",
++		"section_break_gqft", "badge_number", "badge_colour", "approval_date",
++		"approved_by", "submitted_for_approval_by", "routed_approver",
++		"current_approvers", "pending_since", "approval_reminder_sent_on",
++		"column_break_badge", "qr_code_image", "qr_token", "gate_verified_photo",
++		"gate_verified_on", "gate_verified_by", "items_verification_status",
++		"actual_checkin", "actual_checkout", "no_show", "current_location",
++		"item_verification_status", "items_verified", "all_items_verified",
++		"items_tab", "section_break_gaxf", "items_carried", "visitor_items",
++		"amended_from",
++	),
++	"visitor_invitation/visitor_invitation.json": (
++		"sec_visitor", "visitor_type", "visitor_email", "col_visitor",
++		"visitor_full_name", "visitor_mobile", "sec_visit", "host_employee",
++		"visit_date", "col_visit", "expected_checkin", "expected_checkout",
++		"sec_purpose", "purpose_of_visit", "sec_hospitality", "meal_required",
++		"meal_type", "assigned_meal_slots", "col_hospitality", "hospitality_type",
++		"refreshments_required", "conference_room", "sec_tracking",
++		"invitation_status", "invitation_sent_on", "invitation_expires_on",
++		"link_opened_on", "col_tracking", "form_saved_on", "form_submitted_on",
++		"created_by_user", "portal_submission_url", "sec_links", "visitor_pass",
++		"invitation_token", "col_links", "reference_job_applicant",
++	),
++	"visitor_group_member/visitor_group_member.json": (
++		"visitor_name", "mobile_number", "id_proof_type", "id_proof_masked",
++		"id_proof_number", "id_proof_key", "checked_in", "badge_number",
++		"checked_in_on", "check_in_log", "remarks",
++	),
++}
++
++BASELINE_ROLES = {
++	"visitor_pass/visitor_pass.json": {
++		"System Manager", "Sales Manager", "HR Manager", "HOD", "CEO", "Security",
++		"Employee", "Host Employee", "Hospitality Manager", "Facility Manager",
++	},
++	"visitor_invitation/visitor_invitation.json": {
++		"System Manager", "Employee", "Sales Manager", "HR Manager",
++	},
++	"visitor_group_member/visitor_group_member.json": set(),
++}
++
++# The new link sits immediately after this field in each target's field_order.
++INSERTED_AFTER = {
++	"visitor_pass/visitor_pass.json": "visitor_full_name",
++	"visitor_invitation/visitor_invitation.json": "visitor_full_name",
++	"visitor_group_member/visitor_group_member.json": "visitor_name",
++}
++
++
++def load_doc(relative_path):
++	with (DOCTYPES / relative_path).open(encoding="utf-8") as handle:
++		return json.load(handle)
++
++
++def get_field(doc, fieldname):
++	return next((f for f in doc["fields"] if f.get("fieldname") == fieldname), None)
++
++
++class TestVisitorProfileSchema(unittest.TestCase):
++	@classmethod
++	def setUpClass(cls):
++		cls.doc = load_doc(PROFILE_PATH)
++
++	def test_regular_editable_doctype(self):
++		for key in ("issingle", "istable", "is_submittable", "is_tree", "is_virtual"):
++			self.assertFalse(self.doc.get(key), f"{key} must be unset")
++		self.assertEqual(self.doc["module"], "Visitor Management")
++		self.assertEqual(self.doc["name"], "Visitor Profile")
++		self.assertTrue(self.doc.get("autoname"))
++
++	def test_title_and_required_identity_fields(self):
++		self.assertEqual(self.doc["title_field"], "full_name")
++		expected = {
++			"visitor_id": ("Data", None),
++			"full_name": ("Data", None),
++			"mobile_number": ("Phone", None),
++			"email_id": ("Data", "Email"),
++			"nationality": ("Link", "Country"),
++			"contact": ("Link", "Contact"),
++			"disabled": ("Check", None),
++		}
++		for fieldname, (fieldtype, options) in expected.items():
++			field = get_field(self.doc, fieldname)
++			self.assertIsNotNone(field, f"missing field {fieldname}")
++			self.assertEqual(field["fieldtype"], fieldtype, fieldname)
++			self.assertEqual(field.get("options"), options, fieldname)
++		self.assertTrue(get_field(self.doc, "full_name")["reqd"])
++		self.assertTrue(get_field(self.doc, "visitor_id")["unique"])
++		self.assertIn("visitor_id", self.doc["field_order"])
++
++	def test_contact_is_link_only(self):
++		contact = get_field(self.doc, "contact")
++		self.assertEqual(
++			contact["description"], "Optional. Link deliberately; never created automatically."
++		)
++
++	def test_permissions_match_visitor_pass_roles(self):
++		roles = {p["role"] for p in self.doc["permissions"]}
++		self.assertEqual(roles, BASELINE_ROLES["visitor_pass/visitor_pass.json"])
++		self.assertFalse(any(p.get("submit") or p.get("cancel") for p in self.doc["permissions"]))
++
++
++class TestAdditiveVisitorProfileLinks(unittest.TestCase):
++	def test_link_fields_exist_and_are_placed(self):
++		for path, anchor in INSERTED_AFTER.items():
++			with self.subTest(path=path):
++				doc = load_doc(path)
++				field = get_field(doc, "visitor_profile")
++				self.assertIsNotNone(field, f"missing visitor_profile in {path}")
++				self.assertEqual(field["fieldtype"], "Link")
++				self.assertEqual(field["options"], "Visitor Profile")
++				self.assertEqual(field["label"], "Visitor Profile")
++				order = doc["field_order"]
++				self.assertEqual(order[order.index(anchor) + 1], "visitor_profile")
++				self.assertEqual(order.count("visitor_profile"), 1)
++
++	def test_visitor_pass_link_is_searchable(self):
++		field = get_field(load_doc("visitor_pass/visitor_pass.json"), "visitor_profile")
++		self.assertEqual(field.get("in_list_view"), 1)
++		self.assertEqual(field.get("search_index"), 1)
++
++	def test_no_existing_field_or_permission_removed(self):
++		for path, original_fields in BASELINE_FIELDS.items():
++			with self.subTest(path=path):
++				doc = load_doc(path)
++				current = set(doc["field_order"])
++				self.assertTrue(set(original_fields) <= current, sorted(set(original_fields) - current))
++				self.assertTrue(
++					set(original_fields) <= {f.get("fieldname") for f in doc["fields"]}
++				)
++				self.assertEqual(
++					BASELINE_ROLES[path], {p["role"] for p in doc["permissions"]}
++				)
++
++	def test_validate_mirrors_name_into_visitor_id(self):
++		"""The ID mirror must run in validate (after set_new_name), not before_insert."""
++		import importlib.util
++		import sys
++		import types
++
++		# Minimal frappe shim: Document base whose validate we can observe.
++		frappe = types.ModuleType("frappe")
++		model = types.ModuleType("frappe.model")
++		document_mod = types.ModuleType("frappe.model.document")
++
++		class Document:
++			pass
++
++		document_mod.Document = Document
++		model.document = document_mod
++		frappe.model = model
++		saved = {name: sys.modules.get(name) for name in ("frappe", "frappe.model", "frappe.model.document")}
++		sys.modules.update(
++			{"frappe": frappe, "frappe.model": model, "frappe.model.document": document_mod}
++		)
++		try:
++			controller = DOCTYPES / "visitor_profile" / "visitor_profile.py"
++			spec = importlib.util.spec_from_file_location("visitor_profile_under_test", controller)
++			module = importlib.util.module_from_spec(spec)
++			spec.loader.exec_module(module)
++			profile = module.VisitorProfile()
++			profile.name = "VPROF-2026.-00001"
++			profile.validate()
++			self.assertEqual("VPROF-2026.-00001", profile.visitor_id)
++			self.assertFalse(hasattr(module.VisitorProfile, "before_insert"))
++		finally:
++			for name, value in saved.items():
++				if value is None:
++					sys.modules.pop(name, None)
++				else:
++					sys.modules[name] = value
++
++
++if __name__ == "__main__":
++	unittest.main()
+diff --git a/visitormanagement/visitor_management/tests/test_visitor_search.py b/visitormanagement/visitor_management/tests/test_visitor_search.py
+new file mode 100644
+index 0000000..7cfae1d
+--- /dev/null
++++ b/visitormanagement/visitor_management/tests/test_visitor_search.py
+@@ -0,0 +1,477 @@
++"""No-DB checks for repeat-visitor search and Visitor Pass identity snapshot.
++
++Frappe and the app's own modules are shimmed in sys.modules, the same technique
++used by test_visitor_profile_schema.py — nothing here needs a site or a database.
++"""
++
++import importlib.util
++import json
++import sys
++import types
++import unittest
++from pathlib import Path
++from unittest import mock
++
++APP = Path(__file__).resolve().parents[1]
++
++
++class _Row(dict):
++    """Stands in for frappe._dict: mapping access plus attribute access."""
++
++    def __getattr__(self, key):
++        try:
++            return self[key]
++        except KeyError:
++            raise AttributeError(key)
++
++    def __setattr__(self, key, value):
++        self[key] = value
++
++
++def _module(name, package=False):
++    mod = types.ModuleType(name)
++    if package:
++        mod.__path__ = []
++    return mod
++
++
++def _first_arg(*args, **kwargs):
++    return args[0] if args else None
++
++
++def _fill_from_link(doc, link_fieldname, doctype, mapping):
++    """The real link_details.fill_from_link shape, over the shimmed frappe.db."""
++    name = doc.get(link_fieldname)
++    if not name:
++        return
++    values = sys.modules["frappe"].db.get_value(
++        doctype, name, list(mapping.values()), as_dict=True
++    ) or {}
++    for fieldname, source in mapping.items():
++        doc.set(fieldname, values.get(source))
++
++
++def _build_shims():
++    shims = {}
++
++    frappe = _module("frappe", package=True)
++    frappe._ = lambda message: message
++    frappe.PermissionError = PermissionError
++    frappe.ValidationError = ValueError
++    frappe.session = types.SimpleNamespace(user="reception@example.com")
++    frappe.flags = types.SimpleNamespace()
++    frappe.form_dict = {}
++    frappe.whitelist = lambda *a, **k: (lambda fn: fn)
++    frappe.validate_and_sanitize_search_inputs = lambda fn: fn
++
++    def throw(message, exc=None, **kwargs):
++        raise (exc or frappe.ValidationError)(message)
++
++    frappe.throw = throw
++    frappe.get_roles = mock.Mock(return_value=["Employee"])
++    frappe.has_permission = mock.Mock(return_value=True)
++    frappe.get_all = mock.Mock(return_value=[])
++    frappe.get_doc = mock.Mock()
++    frappe.msgprint = mock.Mock()
++    frappe.db = types.SimpleNamespace(
++        get_value=mock.Mock(return_value=None),
++        exists=mock.Mock(return_value=True),
++        set_value=mock.Mock(),
++    )
++    shims["frappe"] = frappe
++
++    model = _module("frappe.model", package=True)
++    document_mod = _module("frappe.model.document")
++
++    class Document:
++        pass
++
++    document_mod.Document = Document
++    naming = _module("frappe.model.naming")
++    naming.getseries = mock.Mock()
++    model.document = document_mod
++    model.naming = naming
++    model.no_value_fields = ()
++    shims["frappe.model"] = model
++    shims["frappe.model.document"] = document_mod
++    shims["frappe.model.naming"] = naming
++    workflow_mod = _module("frappe.model.workflow")
++    workflow_mod.apply_workflow = lambda *a, **k: None
++    shims["frappe.model.workflow"] = workflow_mod
++
++    rate_limiter = _module("frappe.rate_limiter")
++    rate_limiter.rate_limit = lambda *a, **k: (lambda fn: fn)
++    shims["frappe.rate_limiter"] = rate_limiter
++
++    utils = _module("frappe.utils")
++    for name in (
++        "add_days", "cint", "date_diff", "formatdate", "format_date", "format_time",
++        "get_datetime", "get_link_to_form", "get_time", "get_timedelta", "get_url",
++        "getdate", "now_datetime", "strip_html", "today", "validate_email_address",
++        "escape_html", "cstr", "format",
++    ):
++        setattr(utils, name, mock.Mock(side_effect=_first_arg))
++    shims["frappe.utils"] = utils
++
++    qrcode = _module("qrcode")
++    qrcode.QRCode = mock.Mock()
++    shims["qrcode"] = qrcode
++
++    base = "visitormanagement.visitor_management"
++    for parent in (
++        "visitormanagement",
++        base,
++        base + ".doctype",
++        base + ".doctype.visitor_invitation",
++    ):
++        if parent not in sys.modules:
++            shims[parent] = _module(parent, package=True)
++
++    def add(short, **attrs):
++        name = f"{base}.{short}"
++        mod = _module(name)
++        for key, value in attrs.items():
++            setattr(mod, key, value)
++        shims[name] = mod
++        return mod
++
++    noop = lambda *a, **k: None
++    add("approval_tasks")
++    add(
++        "phone",
++        validate_mobile=lambda value, *a, **k: value,
++        format_for_storage=lambda value, *a, **k: value,
++    )
++    add("settings", home_country=lambda: "India", feature_on=noop, blacklist_action=noop)
++    add("id_numbers", save_masked_version=noop, set_shown_id=noop, shown_id=noop, take_typed_id=noop)
++    add(
++        "lifecycle",
++        call_off_pass_arrangements=noop,
++        derive_hospitality_meal_plan=lambda *a, **k: {},
++        ensure_hospitality_request=noop,
++        normalize_visitor_pass=noop,
++    )
++    add("link_details", fill_from_link=_fill_from_link)
++    add("mail", esc=noop, send_in_background=noop, send_checked=noop)
++    add("uploads", adopt_stray_uploads=noop, copy_file_row=noop, share_files_from_source_pass=noop)
++    add(
++        "validators",
++        _canonical_type=lambda value: value,
++        foreign_national_id_types=noop,
++        id_proof_error_message=noop,
++        is_masked_id=lambda value: False,
++        is_valid_for_foreign_nationals=noop,
++        mask_id_number=noop,
++        normalise_id_number=noop,
++        validate_id=noop,
++    )
++    add("portal_upload", ALLOWED_EXTENSIONS=(), MAX_BYTES=0, SIGNATURES=())
++    add(
++        "workflow_builder",
++        ACTION_REJECT="Reject",
++        ACTION_SUBMIT="Submit",
++        APPROVED_STATES=("Approved",),
++        DRAFT="Draft",
++        GATE_ROLE="Security",
++        REJECTED="Rejected",
++        WALK_IN_CHANNEL="Walk-In",
++        WITHDRAWN="Withdrawn",
++        lane_for_role=noop,
++        pending_lanes=lambda: ("Pending",),
++    )
++    return shims
++
++
++def _load(name, path):
++    spec = importlib.util.spec_from_file_location(name, path)
++    module = importlib.util.module_from_spec(spec)
++    sys.modules[name] = module
++    spec.loader.exec_module(module)
++    return module
++
++
++# Every method validate() calls, except the snapshot under test. Stubbing them
++# lets us run the real validate() body without a Document, meta, or database.
++PASS_METHOD_STUBS = (
++    "_refuse_generic_web_form_save", "_clear_carried_over_visit",
++    "_keep_server_owned_fields", "_keep_request_channel",
++    "_refuse_gate_pass_outside_walk_in", "_force_draft_for_untrusted_creation",
++    "_track_submission_for_approval", "_take_typed_id_numbers",
++    "_lock_details_while_pending", "_sanitize_free_text", "_fill_from_linked_records",
++    "_validate_visitor_type_active", "_validate_mobile_number",
++    "_sync_status_with_workflow", "_clear_fields_from_other_layouts",
++    "_align_workflow_lane_with_visitor_type", "_take_rejection_reason",
++    "_assert_decided_by_current_approver", "_route_approval",
++    "_require_fields_the_form_requires", "_validate_group_members",
++    "_warn_conference_room_busy", "_require_documents_to_leave_draft",
++    "_require_meal_type_to_send", "_settle_executive_notification",
++    "_validate_not_blacklisted", "_validate_schedule", "_validate_formats",
++    "_validate_host_active", "_set_id_proof_keys", "_validate_duplicate_pass",
++    "_validate_visit_duration", "_set_shown_id_numbers",
++)
++
++
++class TestVisitorSearch(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls._shims = _build_shims()
++        cls._patcher = mock.patch.dict(sys.modules, cls._shims, clear=False)
++        cls._patcher.start()
++        cls.frappe = sys.modules["frappe"]
++        cls.search = _load("visitor_search_under_test", APP / "visitor_search.py")
++        cls.pass_module = _load(
++            "visitor_pass_under_test", APP / "doctype/visitor_pass/visitor_pass.py"
++        )
++        invitation_name = (
++            "visitormanagement.visitor_management.doctype.visitor_invitation.visitor_invitation"
++        )
++        cls.invitation = _load(
++            invitation_name, APP / "doctype/visitor_invitation/visitor_invitation.py"
++        )
++        invitation_parent = sys.modules.get(
++            "visitormanagement.visitor_management.doctype.visitor_invitation"
++        )
++        if invitation_parent is not None:
++            invitation_parent.visitor_invitation = cls.invitation
++        cls.portal = _load("portal_under_test", APP / "portal.py")
++        cls.walk_in = _load("walk_in_under_test", APP / "walk_in.py")
++
++    @classmethod
++    def tearDownClass(cls):
++        base = "visitormanagement.visitor_management"
++        parent = sys.modules.get(base)
++        if parent is not None:
++            for name, shim in cls._shims.items():
++                if name.startswith(base + "."):
++                    short = name[len(base) + 1 :]
++                    if getattr(parent, short, None) is shim:
++                        delattr(parent, short)
++        invitation_parent = sys.modules.get(
++            "visitormanagement.visitor_management.doctype.visitor_invitation"
++        )
++        if invitation_parent is not None and getattr(invitation_parent, "visitor_invitation", None) is cls.invitation:
++            delattr(invitation_parent, "visitor_invitation")
++        cls._patcher.stop()
++
++    def setUp(self):
++        self.frappe.session.user = "reception@example.com"
++        self.frappe.get_roles.return_value = ["Employee"]
++        self.frappe.has_permission.return_value = True
++        self.frappe.get_all.reset_mock()
++        self.frappe.get_all.return_value = []
++        self.frappe.db.get_value.reset_mock()
++        self.frappe.db.get_value.side_effect = None
++        self.frappe.db.get_value.return_value = None
++        self.frappe.get_doc.reset_mock()
++        self.frappe.get_doc.return_value = None
++        self.frappe.db.set_value.reset_mock()
++
++    def _row(self, index=1, mobile="+91-9845012345", contact=None):
++        return _Row(
++            name=f"VPROF-2026.-{index:05d}",
++            full_name=f"Visitor {index}",
++            mobile_number=mobile,
++            visitor_id=f"VPROF-2026.-{index:05d}",
++            contact=contact,
++        )
++
++    def test_guest_denied(self):
++        self.frappe.session.user = "Guest"
++        with self.assertRaises(PermissionError):
++            self.search.search_visitors("asha")
++        self.frappe.get_all.assert_not_called()
++
++    def test_unauthorised_role_denied(self):
++        self.frappe.get_roles.return_value = ["Hospitality Manager"]
++        with self.assertRaises(PermissionError):
++            self.search.search_visitors("asha")
++        self.frappe.get_all.assert_not_called()
++
++    def test_no_visitor_pass_permission_denied(self):
++        self.frappe.has_permission.return_value = False
++        with self.assertRaises(PermissionError):
++            self.search.search_visitors("asha")
++
++    def test_minimum_query_length(self):
++        self.assertEqual([], self.search.search_visitors("as"))
++        self.assertEqual([], self.search.search_visitors("   "))
++        self.frappe.get_all.assert_not_called()
++
++    def test_masked_output_has_no_full_ids_and_only_minimal_fields(self):
++        raw_mobile = "+91-9845012345"
++        secret_id = "AADHAAR123456789"
++        row = self._row(mobile=raw_mobile, contact="CONTACT-001")
++        row.id_proof_number = secret_id  # never requested, must not leak
++        self.frappe.get_all.return_value = [row]
++        self.frappe.db.get_value.side_effect = (
++            lambda doctype, name, field: "Asha Contact" if doctype == "Contact" else None
++        )
++
++        result = self.search.search_visitors("visitor")
++        blob = json.dumps(result)
++        self.assertNotIn(raw_mobile, blob)
++        self.assertNotIn("9845012345", blob)
++        self.assertNotIn(secret_id, blob)
++        self.assertEqual("+********2345", result[0]["mobile_number"])
++        self.assertEqual("Asha Contact", result[0]["contact_name"])
++        self.assertEqual(
++            {"name", "full_name", "mobile_number", "visitor_id", "contact_name"},
++            set(result[0]),
++        )
++
++    def test_result_cap(self):
++        self.frappe.get_all.return_value = [
++            self._row(index=i) for i in range(self.search.MAX_RESULTS + 5)
++        ]
++        result = self.search.search_visitors("visitor")
++        self.assertEqual(self.search.MAX_RESULTS, len(result))
++        self.assertEqual(
++            self.search.MAX_RESULTS,
++            self.frappe.get_all.call_args.kwargs["limit_page_length"],
++        )
++
++    def _fake_pass(self, profile, is_new=True, changed=False):
++        cls = self.pass_module.VisitorPass
++        doc = object.__new__(cls)
++        doc.visitor_profile = profile
++        doc.custom_nationality = "India"
++        doc.company__organisation = None
++        doc.visitor_full_name = "Typed Name"
++        doc.mobile_number = "9999999999"
++        doc.email_id = "typed@example.com"
++        doc.group_members = [
++            types.SimpleNamespace(visitor_name="Member One", visitor_profile="VPROF-MEMBER")
++        ]
++        doc.is_new = lambda: is_new
++        doc.has_value_changed = lambda field: changed and field == "visitor_profile"
++        doc.get = lambda key, default=None: getattr(doc, key, default)
++        doc.set = lambda key, value: setattr(doc, key, value)
++        doc.flags = types.SimpleNamespace()
++        for name in PASS_METHOD_STUBS:
++            setattr(doc, name, lambda *a, **k: None)
++        doc._is_withdrawal = lambda: False
++        return doc
++
++    def test_validate_snapshots_profile_on_new_pass(self):
++        self.frappe.db.get_value.return_value = {
++            "name": "VPROF-2026.-00001",
++            "full_name": "Asha Rao",
++            "mobile_number": "+91-9845012345",
++            "email_id": "asha@example.com",
++            "visitor_id": "VPROF-2026.-00001",
++        }
++        doc = self._fake_pass("VPROF-2026.-00001")
++        self.pass_module.VisitorPass.validate(doc)
++
++        self.assertEqual("Asha Rao", doc.visitor_full_name)
++        self.assertEqual("+91-9845012345", doc.mobile_number)
++        self.assertEqual("asha@example.com", doc.email_id)
++        self.assertIsNone(doc.company__organisation)  # profile has no company field
++        self.assertEqual("VPROF-MEMBER", doc.group_members[0].visitor_profile)
++        self.assertEqual(
++            ("Visitor Profile", "VPROF-2026.-00001", ["full_name", "mobile_number", "email_id"]),
++            self.frappe.db.get_value.call_args.args,
++        )
++
++    def test_validate_keeps_manual_entry_without_profile(self):
++        doc = self._fake_pass(None)
++        doc.visitor_full_name = "Walk-In Person"
++        self.pass_module.VisitorPass.validate(doc)
++        self.assertEqual("Walk-In Person", doc.visitor_full_name)
++        self.frappe.db.get_value.assert_not_called()
++
++    def test_validate_does_not_rewrite_snapshot_on_later_profile_edit(self):
++        doc = self._fake_pass("VPROF-2026.-00001", is_new=False, changed=False)
++        doc.visitor_full_name = "Snapshot Taken Last Visit"
++        self.pass_module.VisitorPass.validate(doc)
++        self.assertEqual("Snapshot Taken Last Visit", doc.visitor_full_name)
++        self.frappe.db.get_value.assert_not_called()
++
++    def test_walk_in_creates_profile_only_on_explicit_confirmation(self):
++        doc = _Row(
++            visitor_profile=None,
++            visitor_full_name="New Walk-In",
++            mobile_number="+91-9845012345",
++        )
++        self.walk_in._register_visitor_profile(doc, {})
++        self.frappe.get_doc.assert_not_called()
++        self.frappe.db.get_value.assert_not_called()
++        self.frappe.db.set_value.assert_not_called()
++        self.assertIsNone(doc.visitor_profile)
++
++        profile = mock.Mock()
++        profile.name = "VPROF-2026.-00002"
++        profile.insert.return_value = profile
++        self.frappe.get_doc.return_value = profile
++        self.walk_in._register_visitor_profile(doc, {"register_new_profile": 1})
++        self.assertEqual(1, self.frappe.get_doc.call_count)
++        self.assertEqual(
++            {
++                "doctype": "Visitor Profile",
++                "full_name": "New Walk-In",
++                "mobile_number": "+91-9845012345",
++            },
++            self.frappe.get_doc.call_args.args[0],
++        )
++        profile.insert.assert_called_once_with(ignore_permissions=True)
++        self.assertEqual("VPROF-2026.-00002", doc.visitor_profile)
++        self.frappe.db.get_value.assert_not_called()
++        self.frappe.db.set_value.assert_not_called()
++
++    def test_invitation_profile_carried_to_generated_pass_values(self):
++        invitation = _Row(
++            name="INV-0001",
++            visitor_profile="VPROF-ACTIVE",
++            visitor_type="Customer",
++            visitor_email="asha@example.com",
++            visitor_mobile="+91-9845012345",
++            visitor_full_name="Asha Rao",
++            visit_date="2026-11-18",
++            expected_checkin="10:00:00",
++            expected_checkout="11:00:00",
++            purpose_of_visit="Meeting",
++        )
++        data = {
++            "visitor_full_name": "Asha Rao",
++            "mobile_number": "9845012345",
++            "email_id": "asha@example.com",
++            "visit_date": "2026-11-18",
++            "expected_checkin": "10:00",
++            "expected_checkout": "11:00",
++            "person_to_visit": "HR-EMP-00057",
++            "purpose_of_visit": "Meeting",
++            "visitor_type": "Customer",
++            "id_proof_type": "PAN Card",
++            "id_proof_number": "ABCDE1234F",
++        }
++
++        def build():
++            return self.portal._build_visitor_pass_values(
++                data,
++                "HR-EMP-00057",
++                None,
++                None,
++                invitation=invitation,
++                nationality="India",
++                visa_url=None,
++            )
++
++        active = build()
++        self.assertEqual("VPROF-ACTIVE", active.get("visitor_profile"))
++        self.frappe.db.get_value.assert_called_with(
++            "Visitor Profile", "VPROF-ACTIVE", "disabled"
++        )
++        self.assertNotIn("invitation_token", active)
++
++        self.frappe.db.get_value.reset_mock()
++        self.frappe.db.get_value.return_value = 1
++        disabled = build()
++        self.assertIsNone(disabled.get("visitor_profile"))
++
++    def test_search_filters_out_disabled_profiles(self):
++        self.search.search_visitors("visitor")
++        self.assertEqual(0, self.frappe.get_all.call_args.kwargs["filters"]["disabled"])
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/visitormanagement/visitor_management/visitor_contact.py b/visitormanagement/visitor_management/visitor_contact.py
+new file mode 100644
+index 0000000..dc693ee
+--- /dev/null
++++ b/visitormanagement/visitor_management/visitor_contact.py
+@@ -0,0 +1,124 @@
++"""Deliberate Contact linking for the Visitor Profile master.
++
++The `contact` field on Visitor Profile is a plain Link: this module is the only
++way VMS writes it. The two actions here are explicit, auditable user decisions.
++They never create a Customer, Supplier, Lead or User, and they never merge an
++existing Contact — a possible match is reported as a warning for a human to
++resolve. Access is decided by what the user may do in VMS and on Contact; no
++DocPerm is granted on any master (see link_queries.py).
++"""
++
++import frappe
++from frappe import _
++
++PROFILE_DOCTYPE = "Visitor Profile"
++CONTACT_DOCTYPE = "Contact"
++
++# The only profile fields copied onto a new Contact. `full_name` is split into
++# first_name/last_name by _split_name; everything else on the profile is ignored.
++PROFILE_MOBILE_FIELD = "mobile_number"
++PROFILE_EMAIL_FIELD = "email_id"
++
++
++def _deny(message):
++	frappe.throw(message, frappe.PermissionError)
++
++
++def _require_session():
++	if frappe.session.user == "Guest":
++		_deny(_("Guests cannot link visitors to Contacts."))
++
++
++def _get_writable_profile(profile):
++	_require_session()
++	if not isinstance(profile, str) or not profile:
++		_deny(_("A Visitor Profile is required."))
++	# Permission before existence: an unauthorised caller learns nothing about
++	# which names exist. With no doc, Frappe checks role permissions only; the
++	# has_permission hook still guards the eventual save().
++	if not frappe.has_permission(PROFILE_DOCTYPE, "write"):
++		_deny(_("You need write access to Visitor Profile to link a Contact."))
++	if not frappe.db.exists(PROFILE_DOCTYPE, profile):
++		frappe.throw(_("Visitor Profile {0} does not exist.").format(profile), frappe.DoesNotExistError)
++	return frappe.get_doc(PROFILE_DOCTYPE, profile)
++
++
++def _split_name(full_name):
++	parts = (full_name or "").split()
++	return parts[0] if parts else "", " ".join(parts[1:])
++
++
++def _possible_duplicates(values):
++	"""Names of Contacts already using this email or mobile. Read-only; never merged."""
++	conditions = []
++	if values.get("email_id"):
++		conditions.append([CONTACT_DOCTYPE, "email_id", "=", values["email_id"]])
++	if values.get("mobile_no"):
++		conditions.append([CONTACT_DOCTYPE, "mobile_no", "=", values["mobile_no"]])
++	if not conditions:
++		return []
++	rows = frappe.get_all(
++		CONTACT_DOCTYPE,
++		or_filters=conditions,
++		fields=["name", "full_name"],
++		limit=5,
++		order_by=None,
++	)
++	return [{"name": row.name, "full_name": row.full_name} for row in rows]
++
++
++@frappe.whitelist()
++def link_existing_contact(profile, contact):
++	"""Set Visitor Profile.contact to an existing Contact the caller may write."""
++	_require_session()
++	# Contact read+write is the capability: a host who can use VMS but cannot
++	# write Contacts must not attach one to a profile.
++	if not frappe.has_permission(CONTACT_DOCTYPE, "read") or not frappe.has_permission(
++		CONTACT_DOCTYPE, "write"
++	):
++		_deny(_("You need read and write access to Contact to link one."))
++	doc = _get_writable_profile(profile)
++	if not isinstance(contact, str) or not contact:
++		_deny(_("A Contact is required."))
++	if not frappe.db.exists(CONTACT_DOCTYPE, contact):
++		frappe.throw(_("Contact {0} does not exist.").format(contact), frappe.DoesNotExistError)
++	doc.contact = contact
++	doc.save()
++	return {"profile": doc.name, "contact": contact}
++
++
++@frappe.whitelist()
++def create_contact_from_profile(profile):
++	"""Create one Contact from the profile's approved identity fields only."""
++	_require_session()
++	doc = _get_writable_profile(profile)
++	if not frappe.has_permission(CONTACT_DOCTYPE, "read") or not frappe.has_permission(
++		CONTACT_DOCTYPE, "create"
++	):
++		_deny(_("You need create access to Contact."))
++	# A profile already linked is done. Never create a second Contact for it.
++	if doc.get("contact"):
++		return {"profile": doc.name, "status": "already_linked", "contact": doc.contact, "warning": None}
++
++	first_name, last_name = _split_name(doc.get("full_name"))
++	values = {"first_name": first_name, "last_name": last_name}
++	if doc.get(PROFILE_MOBILE_FIELD):
++		values["mobile_no"] = doc.get(PROFILE_MOBILE_FIELD)
++	if doc.get(PROFILE_EMAIL_FIELD):
++		values["email_id"] = doc.get(PROFILE_EMAIL_FIELD)
++
++	warning = _possible_duplicates(values)
++	contact = frappe.new_doc(CONTACT_DOCTYPE)
++	contact.set("first_name", first_name)
++	contact.set("last_name", last_name)
++	# In Frappe 16 email_id/mobile_no are read-only fields derived by
++	# Contact.validate() from these child rows; with no rows it clears both.
++	if values.get("email_id"):
++		contact.append("email_ids", {"email_id": values["email_id"], "is_primary": 1})
++	if values.get("mobile_no"):
++		contact.append("phone_nos", {"phone": values["mobile_no"], "is_primary_mobile_no": 1})
++	contact.insert()  # Contact create permission is checked by Frappe here too.
++
++	doc.contact = contact.name
++	doc.save()
++	return {"profile": doc.name, "status": "created", "contact": contact.name, "warning": warning}
+diff --git a/visitormanagement/visitor_management/visitor_search.py b/visitormanagement/visitor_management/visitor_search.py
+new file mode 100644
+index 0000000..2a388f5
+--- /dev/null
++++ b/visitormanagement/visitor_management/visitor_search.py
+@@ -0,0 +1,82 @@
++"""Repeat-visitor lookup for staff forms.
++
++Only the fields needed to recognise a person at a desk are returned: name, full
++name, masked mobile, stable visitor id, and (when linked) the Contact's name.
++No ID proof, no security flags, no visit history. The lookup is staff-only and
++the query is bounded so it cannot be used to enumerate the profile master.
++"""
++
++import re
++
++import frappe
++from frappe import _
++
++# Reception is "Front Office Executive" on this site (see visitor_invitation.py).
++VMS_ROLES = frozenset({"Employee", "Front Office Executive", "Security", "System Manager"})
++MIN_QUERY_LEN = 3
++MAX_RESULTS = 10
++
++SEARCH_FIELDS = ("name", "full_name", "mobile_number", "visitor_id", "contact")
++
++
++def authorize_search():
++    """Raise PermissionError unless a signed-in VMS staff user may look up visitors."""
++    user = frappe.session.user
++    if not user or user == "Guest":
++        frappe.throw(_("Sign in to look up visitors."), frappe.PermissionError)
++    if user != "Administrator" and not VMS_ROLES.intersection(frappe.get_roles(user)):
++        frappe.throw(_("You are not allowed to look up visitors."), frappe.PermissionError)
++    if not frappe.has_permission("Visitor Pass", "read"):
++        frappe.throw(
++            _("You need access to Visitor Pass to look up visitors."), frappe.PermissionError
++        )
++
++
++def mask_mobile(value):
++    """Show only the last four digits; never return a full mobile number."""
++    digits = re.sub(r"\D", "", value or "")
++    if not digits:
++        return ""
++    if len(digits) <= 4:
++        return "*" * len(digits)
++    return "+" + "*" * (len(digits) - 4) + digits[-4:]
++
++
++def _contact_name(contact):
++    """Human name of the optionally linked Contact, never the Contact ID itself."""
++    return frappe.db.get_value("Contact", contact, "first_name") or None
++
++
++@frappe.whitelist()
++def search_visitors(txt: str | None = None) -> list[dict]:
++    """Find existing Visitor Profiles from a bounded, masked, staff-only search."""
++    authorize_search()
++    needle = (txt or "").strip()
++    if len(needle) < MIN_QUERY_LEN:
++        return []
++
++    rows = frappe.get_all(
++        "Visitor Profile",
++        filters={"disabled": 0},
++        or_filters=[
++            ["full_name", "like", f"%{needle}%"],
++            ["visitor_id", "like", f"%{needle}%"],
++            ["mobile_number", "like", f"%{needle}%"],
++        ],
++        fields=list(SEARCH_FIELDS),
++        order_by="full_name asc",
++        limit_page_length=MAX_RESULTS,
++    )
++
++    result = []
++    for row in (rows or [])[:MAX_RESULTS]:
++        item = {
++            "name": row.get("name"),
++            "full_name": row.get("full_name"),
++            "mobile_number": mask_mobile(row.get("mobile_number")),
++            "visitor_id": row.get("visitor_id") or row.get("name"),
++        }
++        if row.get("contact"):
++            item["contact_name"] = _contact_name(row.get("contact"))
++        result.append(item)
++    return result
+diff --git a/visitormanagement/visitor_management/walk_in.py b/visitormanagement/visitor_management/walk_in.py
+index 1b6ac91..f364ee6 100644
+--- a/visitormanagement/visitor_management/walk_in.py
++++ b/visitormanagement/visitor_management/walk_in.py
+@@ -18,6 +18,7 @@ from frappe import _
+ from frappe.model.workflow import apply_workflow
+ from frappe.utils import cint, cstr, get_time, now_datetime, strip_html, today
+ 
++from visitormanagement.visitor_management import phone as vms_phone
+ from visitormanagement.visitor_management import settings as vms_settings
+ from visitormanagement.visitor_management.workflow_builder import ACTION_SUBMIT, GATE_ROLE, WALK_IN_CHANNEL
+ 
+@@ -29,6 +30,7 @@ WALK_IN_ROUTE = "/desk/visitor-pass?walk_in=1"
+ # typed into id_proof_masked, as on the full form (id_numbers.take_typed_id).
+ WALK_IN_FIELDS = (
+ 	"visitor_type",
++	"visitor_profile",
+ 	"visitor_full_name",
+ 	"mobile_number",
+ 	"company__organisation",
+@@ -54,6 +56,24 @@ UPLOAD_FIELDS = ("visitor_photo", "id_proof_scan")
+ DEFAULT_STAY = datetime.timedelta(hours=2)
+ LAST_MINUTE = datetime.time(23, 59)
+ 
++# Explicit staff confirmation on the short form. Without it a walk-in never
++# creates a profile: a guard taking a pass is not the same as registering a person.
++REGISTER_PROFILE_FLAG = "register_new_profile"
++
++
++def _register_visitor_profile(doc, values):
++    """Link the selected profile, or create one only when staff asked for it."""
++    if doc.get("visitor_profile") or not cint(values.get(REGISTER_PROFILE_FLAG)):
++        return
++    profile = frappe.get_doc(
++        {
++            "doctype": "Visitor Profile",
++            "full_name": doc.get("visitor_full_name"),
++            "mobile_number": vms_phone.format_for_storage(doc.get("mobile_number")),
++        }
++    ).insert(ignore_permissions=True)
++    doc.visitor_profile = profile.name
++
+ 
+ def _switched_on():
+ 	return vms_settings.feature_on("enable_walk_in_registration")
+@@ -120,6 +140,7 @@ def create_walk_in_pass(values: str | dict) -> dict:
+ 	doc.entry_type = "New"
+ 	doc.visit_date = today()
+ 	doc.expected_checkin, doc.expected_checkout = _visit_times()
++	_register_visitor_profile(doc, values)
+ 	doc.insert()
+ 	_attach_uploads(doc, files)
+ 
+diff --git a/visitormanagement/visitor_management/workspace/visitor_management/visitor_management.json b/visitormanagement/visitor_management/workspace/visitor_management/visitor_management.json
+index ffaff1d..2cb6921 100644
+--- a/visitormanagement/visitor_management/workspace/visitor_management/visitor_management.json
++++ b/visitormanagement/visitor_management/workspace/visitor_management/visitor_management.json
+@@ -176,7 +176,7 @@
+    "hidden": 0,
+    "is_query_report": 0,
+    "label": "Reports & Setup",
+-   "link_count": 8,
++   "link_count": 9,
+    "onboard": 0,
+    "type": "Card Break"
+   },
+@@ -267,9 +267,20 @@
+    "link_type": "DocType",
+    "onboard": 0,
+    "type": "Link"
++  },
++  {
++   "dependencies": "",
++   "hidden": 0,
++   "is_query_report": 0,
++   "label": "Visitor Profile",
++   "link_count": 0,
++   "link_to": "Visitor Profile",
++   "link_type": "DocType",
++   "onboard": 0,
++   "type": "Link"
+   }
+  ],
+- "modified": "2026-10-16 13:00:00.000000",
++ "modified": "2026-11-17 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "Visitor Management",
+  "name": "Visitor Management",

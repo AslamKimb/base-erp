@@ -34,7 +34,9 @@
       "name": "erpnext",
       "repository": "https://github.com/frappe/erpnext.git",
       "ref": "version-16",
-      "commit": "8e10a348daaa93853de8c36dc55ec789a440c219"
+      "commit": "8e10a348daaa93853de8c36dc55ec789a440c219",
+      "patch": "dev/patches/erpnext-approvals-v16.patch",
+      "patch_sha256": "8ac143485ed475534ef3957a1ab40dcd3972dbb946caaf3dabffeef1811e5c9c"
     },
     {
       "name": "hrms",

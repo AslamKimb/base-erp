@@ -34,6 +34,55 @@ the `qms/public/images/qms-logo.svg` mark; changing any of them needs a cache cl
 restart. Call audio is stored as private *File* rows attached to the *Queue Call*, so
 `bench backup --with-files` carries it and guests receive 403 for the audio URL.
 
+## Document approvals
+
+`dev/patches/erpnext-approvals-v16.patch` (sha256 locked in `dev/versions.json`) adds the
+`Approvals` module, its eight DocTypes, the Pending Approvals page, workspace and sidebar,
+and the wildcard reference-form handler. `bench migrate` seeds Material Request as the first
+governed type, installs the four read-only projection fields, and adds the uniqueness and
+queue indexes. `bench build` is required after pulling the patch because the page and form
+handler are bundled assets.
+
+Add a doctype to *Approval Settings* to govern it. Saving an enabled rule installs the
+projection fields and creates them read-only; the doctype must be submittable and must not
+already own an `approval_*` field. The seeded Material Request rule can be disabled but never
+deleted, and disabling it does not release drafts already in a cycle. Request Approval is
+explicit: a draft has no cycle until the requester asks. A manager then assigns one approver
+(sequential or parallel, at most 100); approvers act from the document or from
+`/desk/pending-approvals`. Rejection needs remarks; the same rejector can withdraw it and
+approve, and submission stays blocked until the cycle is Approved. Editing the reference (or
+its approver list) invalidates the cycle and requires a new request. Manager force-approve
+requires a reason and records an override event instead of inventing an approver decision.
+
+Notifications are written to *Approval Notification Delivery* after commit, deduplicated by
+event and recipient, and retried by the scheduler. In-app logs work without mail; email needs
+a default outgoing *Email Account*, otherwise the delivery rows record the failure and the
+decision stands. The audit rows in *Approval Log* are append-only, including across cycles,
+amend and cancel; renaming or deleting a reference with history is blocked.
+
+### Approvals tests and probes
+
+The shipped test layer lives in `erpnext/approvals/tests/` — unit (13), DB integration (13)
+and API/security (2, skipped unless `APPROVALS_TEST_BASE_URL` is set). Run one layer with the
+bench wrapper:
+
+```powershell
+docker compose exec -T -e APPROVALS_TEST_BASE_URL=http://127.0.0.1:8000 `
+	-e APPROVALS_TEST_HOST=base-erp.localhost frappe `
+	bash /workspace/base-erp/dev/_bench.sh run-tests --app erpnext `
+	--module erpnext.approvals.tests.test_unit
+```
+
+(`test_integration` and `test_api` likewise. The API tests create their own web users; take a
+`bench backup` first.) Outside tests, three read-only checks cover the running site:
+`dev/verify_approvals.py` (17 runtime checks via bench execute), `dev/_ui_probe.py` (real-Desk
+Playwright probe, screenshots + `report.json` under `.local/ui-proof/`), and the patch replay
+proof `dev/_replay_check.py` (applies the locked patch to a pristine worktree at the pinned
+commit and byte-compares all 38 files). The UI probe reads credentials from the environment:
+`APPROVALS_UI_ADMIN_PASSWORD`, `APPROVALS_UI_APPROVER_PASSWORD`, and the fixture
+`.local/ui-fixture.json`. After editing any page/form JS, run `bench build --app erpnext`
+before probing.
+
 The three module sidebars (*Queue Management System*, *Visitor Management*, *Conference Room*)
 are v16 `Sidebar` rows shipped as JSON under each app's module folder, and `bench migrate`
 imports them. `reload-doc` skips a sidebar whose file `modified` is not newer than the stored

@@ -3,6 +3,9 @@
 # this machine, and `docker compose up` does not exist for containers that were
 # never created, so both are handled here.
 $ErrorActionPreference = 'Stop'
+# A failed `docker info` during engine boot is expected; do not turn native
+# stderr into a terminating error before the wait loop can run.
+$PSNativeCommandUseErrorActionPreference = $false
 $project = Split-Path $PSScriptRoot -Parent
 $log = Join-Path $project '.local\autostart.log'
 $docker = 'C:\Program Files\Docker\Docker\resources\bin\docker.exe'

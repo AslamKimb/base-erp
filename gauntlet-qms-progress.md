@@ -4,14 +4,14 @@
 - Goal: QMS Service becomes a validated ticket destination; queue entry stays independent by default; a per-Service `Require Visitor Check-In` option requires a valid, currently checked-in Visitor Pass, enforced server-side (Desk, API, kiosk). Queue actions never change visitor check-in/out state. ERPNext masters (Company, Branch, Department, Contact, Customer/Supplier, Employee) are reused without auto-creation; existing QMS history and legacy `Departmennt` routing are preserved.
 - Quality bar: independent critic PASS per module; frozen interface contract honored; additive schema with defaults that do not break existing records; single shared server-side admission + lifecycle path covering both `queue.py` and `office.py`; POST-only authorized actions with valid state transitions; stable Queue-document identifiers; atomic numbering/assignment; serialization against VMS checkout; explicit permission matrix applied to reads/realtime/exports; privacy-safe displays and printing; executable non-vacuous tests; byte-identical patch replay + hash lock; whole-system critic PASS; real `base-erp.localhost:8001` migration + Desk proof after verified off-D: backup.
 - Constraints: Docker Bench Frappe 16.56.0, site `base-erp.localhost` only, developer mode on, NO new sites, testing URL `http://base-erp.localhost:8001`. Source apps live in gitignored `.local/bench`; delivery via pinned patches in main repo. Preserve unrelated records. No destructive rename/merge of `Departmennt`; no guessed Service→legacy mappings. Builders must NOT migrate, touch the live site, run browser/Docker actions, commit, or push.
-- Overall state: PASSED (with one explicitly blocked real-DB sub-check)
+- Overall state: PASSED
 - Current wave: complete
-- Required modules: 6 / 6 PASSED + M7 live application PASSED
+- Required modules: 6 / 6 PASSED + M7 live application PASSED + RF residual fixes PASSED
 - Active: none
-- Blocked: none (positive real-DB check-in admission remains UNVERIFIED — site had zero Visitor Passes; no state fabricated; logic covered by 46 tests incl. real gate_timing)
+- Blocked: none
 - Backup gate: VERIFIED — 20261118_004621 backup (db 3.7MiB + public files + private files + site config), copied off D: to `C:\Users\user\AppData\Local\Temp\opencode\base-erp-backup-20261118-qms`, 4/4 SHA-256 matches host↔container
-- Delivery patch gate: PASSED — qms 57 files sha ffb7ad27... replay 57/57; visitor 25 files sha 1dd5bd39... replay 25/25; both hash locks match
-- Test suite: 46/46 OK
+- Delivery patch gate: PASSED — qms 59 files sha 81229427... replay 59/59; visitor 25 files sha 1dd5bd39... replay 25/25; both hash locks match
+- Test suite: 59/59 OK
 - Whole-system gate: PASSED (independent critic; real DB/runtime deferred to M7)
 - Migration gate: APPLIED + VERIFIED (all new columns in tabQueue/tabService; get_queue_list API 200; dashboard no longer throws 1054)
 - Desk gate: PASSED (10 screenshots, 0 HTTP ≥400, 0 QMS/Visitor console/page errors, 0 qrserver requests)
@@ -62,12 +62,14 @@ Controllers `queue.py` and `office.py` delegate all actions to `operations`; thi
 
 | ID | Output | Depends on | Quality gate | Owner | Round | Status | Last verdict | Evidence | Next action |
 |---|---|---|---|---|---:|---|---|---|---|
-| RF1 | Bare `operations.call` emits audio; namespace-wide ticket-number lock | None | exactly one audio on every call path; two Services sharing one legacy department cannot collide; tests + critic PASS | Builder | 1 | CRITIC | None | Departmennt FOR UPDATE assumes row exists (missing row would not serialize) | 56/56 tests; 3 mutation proofs; py_compile OK; audio only in core; same-row lock asserted for shared legacy department | Await fresh critic |
-| RF2 | Real-DB positive checked-in Visitor Pass admission proof | None (test fixtures allowed, mandatory cleanup) | genuine checked-in pass admits on required Service, stamps evidence, leaves VMS state unchanged, all fixtures deleted | Runtime verifier | 1 | FIX | FAIL | Positive path succeeds with explicit name+valid phone; bare minimal signature fails: MandatoryError(customer_name) and invalid default customer_phone "+251-". Genuine SecurityLog Check-In drove pass to Checked-In; evidence/state independence/cleanup all PASS | Fix schema defects, then re-run real-DB proof |
-| RF3 | Re-critic + patch/hash regeneration + final push | RF1, RF2 | fresh critic PASS, replay byte-identical, locks match, commit pushed | Lead | 1 | BLOCKED | None | None | Await RF1/RF2 |
+| RF1 | Bare `operations.call` emits audio; namespace-wide ticket-number lock | None | exactly one audio on every call path; two Services sharing one legacy department cannot collide; tests + critic PASS | Builder | 1 | PASSED | PASS | None (Link integrity covers nonexistent Departmennt) | Fresh critic PASS: audio only in three core sites, Departmennt FOR UPDATE same-row proof, 59/59, mutation proofs | Done |
+| RF2 | Real-DB positive checked-in Visitor Pass admission proof + schema defect fixes | None | genuine checked-in pass admits on required Service via minimal signature, stamps evidence, leaves VMS state unchanged, all fixtures deleted | Runtime verifier | 2 | PASSED | PASS | None | Real DB: genuine SecurityLog Check-In, minimal `join_queue(service, visitor_pass)` OK, evidence exact, VMS unchanged, no auto masters, completion does not check out; two schema defects found and fixed then re-verified; all counts back to baseline | Done |
+| RF3 | Re-critic + patch/hash regeneration + final push | RF1, RF2 | fresh critic PASS, replay byte-identical, locks match, commit pushed | Lead | 1 | PASSED | PASS | None | qms patch 59 files sha 81229427... replay 59/59; both locks match; commits 030e37a + a2d4e52 pushed to origin/main; proxy cleaned up | Done |
 
 ### RF Dependency DAG
 `RF1 || RF2 -> RF3`
+
+| 2026-11-17T23:50:00Z | ALL | RESIDUALS CLOSED + PUSHED | All three user-rejected residuals fixed: core audio on every call path; Departmennt namespace lock; optional identity fields with invalid phone default removed. Real DB: minimal pass-only admission with genuine gate check-in PASS, evidence stamped, VMS unchanged, fixtures deleted to baseline. Fresh critic PASS, 59/59, qms patch 59/59 replay, hash locks match. Commits `030e37a` + `a2d4e52` pushed to origin/main via temporary local proxy (local DNS broken; proxy removed). | **RUN COMPLETE — no residuals** |
 
 ## Event Log
 

@@ -1159,7 +1159,7 @@ index fb84b05..69ffa46
 diff --git a/qms/queue_management_system/doctype/queue/queue.json b/qms/queue_management_system/doctype/queue/queue.json
 old mode 100755
 new mode 100644
-index 2f3bd73..45b520a
+index 2f3bd73..a88e43c
 --- a/qms/queue_management_system/doctype/queue/queue.json
 +++ b/qms/queue_management_system/doctype/queue/queue.json
 @@ -21,7 +21,25 @@
@@ -1189,7 +1189,23 @@ index 2f3bd73..45b520a
   ],
   "fields": [
    {
-@@ -63,7 +81,8 @@
+@@ -49,21 +67,21 @@
+    "fieldtype": "Data",
+    "in_list_view": 1,
+    "label": "Customer Name",
+-   "reqd": 1
++   "reqd": 0
+   },
+   {
+-   "default": "+251-",
+    "fieldname": "customer_phone",
+    "fieldtype": "Phone",
+    "in_list_view": 1,
+    "label": "Customer Phone",
+-   "reqd": 1
++   "reqd": 0
+   },
+   {
     "fieldname": "status",
     "fieldtype": "Select",
     "label": "Status",
@@ -1199,7 +1215,7 @@ index 2f3bd73..45b520a
    },
    {
     "fieldname": "column_break_pgyu",
-@@ -130,6 +149,109 @@
+@@ -130,6 +148,109 @@
     "label": "Department",
     "options": "Departmennt",
     "reqd": 1
@@ -1312,10 +1328,10 @@ index 2f3bd73..45b520a
 diff --git a/qms/queue_management_system/doctype/queue/queue.py b/qms/queue_management_system/doctype/queue/queue.py
 old mode 100755
 new mode 100644
-index ed28450..2ca895a
+index ed28450..e70dd1d
 --- a/qms/queue_management_system/doctype/queue/queue.py
 +++ b/qms/queue_management_system/doctype/queue/queue.py
-@@ -2,289 +2,87 @@
+@@ -2,289 +2,85 @@
  # For license information, please see license.txt
  
  import frappe
@@ -1325,7 +1341,7 @@ index ed28450..2ca895a
 -from gtts import gTTS
 +from frappe.utils import nowdate
  
-+from qms.queue_management_system import audio, operations
++from qms.queue_management_system import operations
  
  
  class Queue(Document):
@@ -1512,9 +1528,7 @@ index ed28450..2ca895a
 -        },
 -    )
 -
-+    doc = operations.call(_resolve_name(name, department))
-+    audio.publish_audio(doc)
-+    return doc
++    return operations.call(_resolve_name(name, department))
  
  
  @frappe.whitelist()
@@ -1814,10 +1828,10 @@ old mode 100755
 new mode 100644
 diff --git a/qms/queue_management_system/operations.py b/qms/queue_management_system/operations.py
 new file mode 100644
-index 0000000..bcac904
+index 0000000..a64f5c6
 --- /dev/null
 +++ b/qms/queue_management_system/operations.py
-@@ -0,0 +1,471 @@
+@@ -0,0 +1,479 @@
 +"""Shared, POST-only queue operations for QMS.
 +
 +Controllers are rewired to these functions in M4. This module never touches
@@ -1910,7 +1924,11 @@ index 0000000..bcac904
 +
 +
 +def _allocate_ticket_number(legacy_department):
-+	"""Next 3-digit number for this legacy department + date, after the Service lock."""
++	"""Next 3-digit number for this legacy department + date, after both locks."""
++	# Namespace lock: every Service mapped to this legacy department shares one
++	# numbering stream, so a Service-row lock alone cannot serialize them. This
++	# SELECT ... FOR UPDATE is held by the transaction through the Queue insert.
++	frappe.db.get_value("Departmennt", legacy_department, "name", for_update=True)
 +	rows = frappe.get_all(
 +		"Queue",
 +		filters={"department": legacy_department, "date": nowdate()},
@@ -2096,7 +2114,11 @@ index 0000000..bcac904
 +			)
 +		office = frappe.get_doc("Office", candidates[0].get("name") or candidates[0].name)
 +		_authorize("Office", "write", doc=office)
-+	return _assign(doc, office)
++	doc = _assign(doc, office)
++	# Lazy resolve avoids an import cycle with the controller wrappers. Audio is
++	# best-effort and already isolates its own failures; never skip the return.
++	frappe.get_attr("qms.queue_management_system.audio.publish_audio")(doc)
++	return doc
 +
 +
 +@frappe.whitelist(methods=["POST"])
@@ -2695,6 +2717,303 @@ index 0000000..437035a
 diff --git a/qms/queue_management_system/tests/__init__.py b/qms/queue_management_system/tests/__init__.py
 new file mode 100644
 index 0000000..e69de29
+diff --git a/qms/queue_management_system/tests/test_call_audio_and_numbering.py b/qms/queue_management_system/tests/test_call_audio_and_numbering.py
+new file mode 100644
+index 0000000..b3d3117
+--- /dev/null
++++ b/qms/queue_management_system/tests/test_call_audio_and_numbering.py
+@@ -0,0 +1,291 @@
++"""No-DB proof of the two QMS residuals.
++
++1. Every call path emits exactly one ``queue_call_audio`` event, including the
++   bare ``operations.call`` (the Desk wrapper no longer emits a second one).
++2. Ticket numbers are allocated under a lock on the legacy Departmennt row, so
++   two Services mapped to the same department serialize on the SAME row.
++
++Only the frappe boundary (db, get_attr, publish_realtime, time) is mocked. There
++is no site, database or browser here.
++"""
++
++import unittest
++from types import SimpleNamespace
++from unittest.mock import Mock, patch
++
++from qms.queue_management_system import audio, operations
++from qms.queue_management_system.doctype.office import office
++from qms.queue_management_system.doctype.queue import queue
++
++AUDIO_PATH = "qms.queue_management_system.audio.publish_audio"
++
++
++class Boom(Exception):
++	"""What frappe.throw raises in these tests."""
++
++
++class Doc(dict):
++	"""Minimal Document: dict storage plus attribute access."""
++
++	def __getattr__(self, key):
++		try:
++			return self[key]
++		except KeyError:
++			raise AttributeError(key) from None
++
++	def __setattr__(self, key, value):
++		self[key] = value
++
++	def insert(self):
++		self["inserted"] = True
++		return self
++
++	def save(self, *args, **kwargs):
++		self["saved"] = True
++		return self
++
++
++def _make_frappe():
++	stub = SimpleNamespace()
++	stub.session = SimpleNamespace(user="operator@example.com")
++	stub.PermissionError = Boom
++	stub.throw = Mock(side_effect=Boom)
++	stub.has_permission = Mock(return_value=True)
++	stub.publish_realtime = Mock()
++	stub.log_error = Mock()
++
++	def _get_attr(path):
++		if path == AUDIO_PATH:
++			return audio.publish_audio  # real function; only its frappe is stubbed
++		return Mock()
++
++	stub.get_attr = Mock(side_effect=_get_attr)
++
++	store = {}
++
++	def _get_doc(doctype, name):
++		try:
++			return store[(doctype, name)]
++		except KeyError:
++			raise Boom("not found: {0} {1}".format(doctype, name)) from None
++
++	stub.get_doc = Mock(side_effect=_get_doc)
++	stub.store = store
++
++	created = []
++
++	def _new_doc(doctype):
++		doc = Doc(doctype=doctype)
++		created.append(doc)
++		return doc
++
++	stub.new_doc = Mock(side_effect=_new_doc)
++	stub.created = created
++
++	routes = {}
++
++	def _get_all(doctype, **kwargs):
++		return list(routes.get(doctype, []))
++
++	stub.get_all = Mock(side_effect=_get_all)
++	stub.routes = routes
++
++	stub.services = {}
++	stub.audio_files = {}
++
++	def _get_value(doctype, name, fieldname=None, *args, **kwargs):
++		if doctype == "Service":
++			return stub.services.get(name)
++		if doctype == "Queue Call":
++			return stub.audio_files.get(name)
++		if doctype == "Departmennt":
++			return name
++		return None
++
++	stub.db = SimpleNamespace(
++		exists=Mock(return_value=True),
++		get_value=Mock(side_effect=_get_value),
++		set_value=Mock(),
++	)
++	return stub
++
++
++class QmsResidualTest(unittest.TestCase):
++	def setUp(self):
++		self.frappe = _make_frappe()
++		self.patchers = [
++			patch.object(operations, "frappe", self.frappe),
++			patch.object(queue, "frappe", self.frappe),
++			patch.object(office, "frappe", self.frappe),
++			patch.object(audio, "frappe", self.frappe),
++			patch.object(operations, "now", return_value="2026-11-18 10:00:00"),
++			patch.object(operations, "nowdate", return_value="2026-11-18"),
++			patch.object(operations, "nowtime", return_value="10:00:00"),
++			patch.object(audio, "gTTS"),
++			patch.object(audio, "save_file"),
++		]
++		for patcher in self.patchers:
++			patcher.start()
++			self.addCleanup(patcher.stop)
++
++	# --- helpers ---------------------------------------------------------
++
++	def _arrange_call(self):
++		"""A Waiting ticket, an Available Office, and a reusable audio file."""
++		ticket = Doc(
++			name="Q1", status="Waiting", ticket_number="001",
++			department="LEG", service="S1", assigned_office=None,
++		)
++		self.frappe.store[("Queue", "Q1")] = ticket
++		self.frappe.store[("Office", "O1")] = Doc(
++			name="O1", service="S1", status="Available", assigned_ticket=None
++		)
++		self.frappe.routes["Office"] = [self.frappe.store[("Office", "O1")]]
++		self.frappe.routes["Queue"] = [Doc(name="Q1")]
++		self.frappe.routes["Queue Call"] = [Doc(name="QC-1")]
++		self.frappe.store[("Queue Call", "QC-1")] = Doc(
++			name="QC-1", ticket_id="Q1", number_of_calls=1
++		)
++		self.frappe.audio_files["QC-1"] = "/files/a.mp3"
++		return ticket
++
++	def _audio_events(self):
++		return [
++			c for c in self.frappe.publish_realtime.call_args_list
++			if c.kwargs.get("event") == "queue_call_audio"
++		]
++
++	def _assert_one_audio(self):
++		events = self._audio_events()
++		self.assertEqual(len(events), 1)
++		message = events[0].kwargs["message"]
++		self.assertEqual(set(message), {"ticket_number", "audio_file"})
++		self.assertEqual(message["ticket_number"], "001")
++		self.assertEqual(message["audio_file"], "/files/a.mp3")
++		self.assertTrue(events[0].kwargs["after_commit"])
++		self.assertEqual(events[0].kwargs["user"], "operator@example.com")
++
++	def _assert_one_dispatch(self):
++		calls = [
++			c for c in self.frappe.get_attr.call_args_list
++			if c.args and c.args[0] == AUDIO_PATH
++		]
++		self.assertEqual(len(calls), 1)
++
++	def _service(self, name, legacy):
++		return Doc(
++			name=name, disabled=0, company="C", branch="B",
++			erp_department="E", legacy_department=legacy,
++		)
++
++	def _dep_locks(self):
++		return [
++			c for c in self.frappe.db.get_value.call_args_list
++			if c.args and c.args[0] == "Departmennt"
++		]
++
++	# --- residual 1: one audio event on EVERY call path -------------------
++
++	def test_bare_operations_call_emits_one_audio_event(self):
++		# Mutation proof: delete the publish_audio line from operations.call and
++		# this test sees zero events and fails.
++		self._arrange_call()
++		result = operations.call("Q1")
++		self.assertEqual(result.status, "Called")
++		self.assertEqual(result.assigned_office, "O1")
++		self._assert_one_audio()
++		self._assert_one_dispatch()
++
++	def test_queue_call_wrapper_emits_one_audio_event(self):
++		# Mutation proof: re-add audio.publish_audio(doc) to queue.call and this
++		# test sees two events/dispatch targets and fails.
++		self._arrange_call()
++		result = queue.call(None, "Q1")
++		self.assertEqual(result.status, "Called")
++		self._assert_one_audio()
++		self._assert_one_dispatch()
++
++	def test_operations_call_next_emits_one_audio_event(self):
++		self._arrange_call()
++		result = operations.call_next("O1")
++		self.assertEqual(result.status, "Called")
++		self._assert_one_audio()
++		self._assert_one_dispatch()
++
++	def test_office_call_next_emits_one_audio_event(self):
++		self._arrange_call()
++		result = office.call_next(None, "O1")
++		self.assertEqual(result.status, "Called")
++		self._assert_one_audio()
++		self._assert_one_dispatch()
++
++	def test_operations_call_again_emits_one_audio_event(self):
++		self._arrange_call()
++		result = operations.call_again("Q1")
++		self.assertEqual(result.status, "Waiting")
++		self._assert_one_audio()
++		self._assert_one_dispatch()
++
++	def test_queue_call_again_emits_one_audio_event(self):
++		self._arrange_call()
++		result = queue.call_again("Q1")
++		self.assertEqual(result.status, "Waiting")
++		self._assert_one_audio()
++		self._assert_one_dispatch()
++
++	def test_audio_failure_still_commits_the_call(self):
++		self._arrange_call()
++		self.frappe.audio_files["QC-1"] = None
++		audio.gTTS.side_effect = RuntimeError("TTS unavailable")
++		result = operations.call("Q1")
++		self.assertEqual(result.status, "Called")
++		self.assertEqual(result.assigned_office, "O1")
++		self.assertEqual(self._audio_events(), [])
++		self.assertTrue(self.frappe.log_error.called)
++
++	def test_no_available_office_still_throws_without_audio(self):
++		self._arrange_call()
++		self.frappe.routes["Office"] = []
++		with self.assertRaises(Boom):
++			operations.call("Q1")
++		self.assertEqual(self._audio_events(), [])
++
++	# --- residual 2: namespace-wide Departmennt lock ----------------------
++
++	def test_join_queue_locks_legacy_department_with_for_update(self):
++		# Mutation proof: drop for_update=True and the arg assertion fails
++		# (this checks the lock arguments, not merely a call count).
++		self.frappe.services["S1"] = self._service("S1", "LEG-9")
++		operations.join_queue("S1", customer_name="A")
++		locks = self._dep_locks()
++		self.assertEqual(len(locks), 1)
++		self.assertEqual(locks[0].args[1], "LEG-9")
++		self.assertTrue(locks[0].kwargs.get("for_update") is True)
++		# The existing Service lock is still taken, also FOR UPDATE.
++		service_locks = [
++			c for c in self.frappe.db.get_value.call_args_list
++			if c.args and c.args[0] == "Service"
++		]
++		self.assertEqual(len(service_locks), 1)
++		self.assertTrue(service_locks[0].kwargs.get("for_update") is True)
++
++	def test_two_services_sharing_a_department_lock_the_same_row(self):
++		self.frappe.services["S1"] = self._service("S1", "LEG-SHARED")
++		self.frappe.services["S2"] = self._service("S2", "LEG-SHARED")
++		operations.join_queue("S1", customer_name="A")
++		operations.join_queue("S2", customer_name="B")
++		locks = self._dep_locks()
++		self.assertEqual(len(locks), 2)
++		for lock in locks:
++			self.assertEqual(lock.args[1], "LEG-SHARED")
++			self.assertTrue(lock.kwargs.get("for_update") is True)
++		# Numbering is still legacy-department/day namespaced and 3-digit.
++		self.assertEqual(len(self.frappe.created), 2)
++		for ticket in self.frappe.created:
++			self.assertEqual(ticket.doctype, "Queue")
++			self.assertEqual(ticket.department, "LEG-SHARED")
++			self.assertRegex(ticket.ticket_number, r"^\d{3}$")
++
++
++if __name__ == "__main__":
++	unittest.main()
 diff --git a/qms/queue_management_system/tests/test_controller_wrappers.py b/qms/queue_management_system/tests/test_controller_wrappers.py
 new file mode 100644
 index 0000000..a16951a
@@ -3309,6 +3628,56 @@ index 0000000..3b4eb80
 +
 +if __name__ == "__main__":
 +	unittest.main()
+diff --git a/qms/queue_management_system/tests/test_queue_field_schema.py b/qms/queue_management_system/tests/test_queue_field_schema.py
+new file mode 100644
+index 0000000..65e2ab5
+--- /dev/null
++++ b/qms/queue_management_system/tests/test_queue_field_schema.py
+@@ -0,0 +1,44 @@
++"""No-DB guard: Queue admission fields must not block pass-only join_queue.
++
++Frappe rejects ``default="+251-"`` on a Phone field and raises MandatoryError
++for ``reqd: 1`` identity fields. ``join_queue(service, visitor_pass)`` supplies
++neither name nor phone, so both fields must stay present but optional.
++"""
++
++import json
++import os
++import unittest
++
++FIELD_PATH = os.path.join(
++    os.path.dirname(__file__), "..", "doctype", "queue", "queue.json"
++)
++
++
++class QueueFieldSchemaTest(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        with open(FIELD_PATH, encoding="utf-8") as handle:
++            cls.fields = {
++                field["fieldname"]: field
++                for field in json.load(handle)["fields"]
++            }
++
++    def test_identity_fields_are_optional(self):
++        for name in ("customer_name", "customer_phone"):
++            self.assertIn(name, self.fields)
++            self.assertEqual(self.fields[name]["reqd"], 0)
++
++    def test_customer_phone_has_no_invalid_default(self):
++        self.assertNotIn("default", self.fields["customer_phone"])
++
++    def test_fieldtype_label_and_list_membership_are_preserved(self):
++        self.assertEqual(self.fields["customer_name"]["fieldtype"], "Data")
++        self.assertEqual(self.fields["customer_name"]["label"], "Customer Name")
++        self.assertEqual(self.fields["customer_name"]["in_list_view"], 1)
++        self.assertEqual(self.fields["customer_phone"]["fieldtype"], "Phone")
++        self.assertEqual(self.fields["customer_phone"]["label"], "Customer Phone")
++        self.assertEqual(self.fields["customer_phone"]["in_list_view"], 1)
++
++
++if __name__ == "__main__":
++    unittest.main()
 diff --git a/qms/queue_management_system/tests/test_real_gate_timing.py b/qms/queue_management_system/tests/test_real_gate_timing.py
 new file mode 100644
 index 0000000..6ea1954

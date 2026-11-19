@@ -51,22 +51,25 @@ old mode 100755
 new mode 100644
 diff --git a/qms/department_access.py b/qms/department_access.py
 new file mode 100644
-index 0000000..312bf77
+index 0000000..b1e1b1a
 --- /dev/null
 +++ b/qms/department_access.py
-@@ -0,0 +1,405 @@
+@@ -0,0 +1,416 @@
 +# Copyright (c) 2026, Samuael Ketema and contributors
 +# For license information, please see license.txt
 +"""Department-scoped access policy for QMS.
 +
-+Deny by default. Only an explicit membership on an enabled
-+``Queue Department Access`` row grants a capability. System Manager and
-+Administrator are global recovery identities.
++The QMS ``Departmennt`` owns membership: active ``Queue Department Member``
++child rows under ``Departmennt.members`` grant a capability to a user. The
++department identifier used everywhere is ``Departmennt.name``. ERPNext
++Department is optional context and may only narrow an already-granted QMS
++department, never grant one. Deny by default; Administrator and System Manager
++are global recovery identities. ``Queue Department Access`` is never read.
 +"""
 +
 +import frappe
 +
-+_ACCESS_DOCTYPE = "Queue Department Access"
++_DEPARTMENT_DOCTYPE = "Departmennt"
 +_MEMBER_DOCTYPE = "Queue Department Member"
 +
 +_CAPABILITY_FIELD = {
@@ -153,6 +156,20 @@ index 0000000..312bf77
 +	return _truthy(_field(member, field))
 +
 +
++def _enabled_departments():
++	"""Enabled QMS departments as ``{name: row}``; never reads access config."""
++	rows = frappe.get_all(
++		_DEPARTMENT_DOCTYPE,
++		fields=["name", "erp_department", "disabled"],
++		ignore_permissions=True,
++	)
++	return {
++		_field(row, "name"): row
++		for row in rows
++		if _field(row, "name") and not _truthy(_field(row, "disabled"))
++	}
++
++
 +def _up_values(user, allow):
 +	rows = frappe.get_all(
 +		"User Permission",
@@ -163,44 +180,51 @@ index 0000000..312bf77
 +	return [value for value in rows if value]
 +
 +
-+def _restrict_by_user_permissions(departments, companies, user):
-+	"""User Permissions may narrow, never widen, the membership result."""
++def _department_company(erp_department):
++	if not erp_department:
++		return None
++	return frappe.db.get_value("Department", erp_department, "company")
++
++
++def _restrict_by_user_permissions(departments, dept_rows, user):
++	"""ERPNext User Permissions may narrow, never widen, QMS membership.
++
++	Only a Departmennt with ``erp_department`` set is subject to narrowing; a
++	department without that link is granted by QMS membership alone.
++	"""
 +	dept_perms = _up_values(user, "Department")
-+	if dept_perms:
-+		departments = [d for d in departments if d in dept_perms]
 +	company_perms = _up_values(user, "Company")
-+	if company_perms:
-+		departments = [d for d in departments if companies.get(d) in company_perms]
-+	return departments
++	result = []
++	for department in departments:
++		erp_department = _field(dept_rows.get(department), "erp_department")
++		if not erp_department:
++			result.append(department)
++			continue
++		if dept_perms and erp_department not in dept_perms:
++			continue
++		if company_perms and _department_company(erp_department) not in company_perms:
++			continue
++		result.append(department)
++	return result
 +
 +
 +def allowed_departments(user=None, capability="view"):
-+	"""Distinct ERPNext Departments the user may use for ``capability``."""
++	"""Departmennt names the user may use for ``capability`` (default deny)."""
 +	user = user or frappe.session.user
 +	field = _capability_field(capability)
-+	if not field:
++	if not field or not user or user == "Guest":
++		return []
++	dept_rows = _enabled_departments()
++	if not dept_rows:
 +		return []
 +	if _is_global(user):
-+		rows = frappe.get_all("Department", pluck="name", ignore_permissions=True)
-+		return sorted({row for row in rows if row})
++		return sorted(dept_rows)
 +
-+	access_rows = frappe.get_all(
-+		_ACCESS_DOCTYPE,
-+		filters={"enabled": 1},
-+		fields=["name", "department", "company"],
-+		ignore_permissions=True,
-+	)
-+	if not access_rows:
-+		return []
-+
-+	names = [row.name for row in access_rows if _field(row, "name")]
-+	if not names:
-+		return []
 +	members = frappe.get_all(
 +		_MEMBER_DOCTYPE,
 +		filters={
-+			"parent": ["in", names],
-+			"parenttype": _ACCESS_DOCTYPE,
++			"parent": ["in", list(dept_rows)],
++			"parenttype": _DEPARTMENT_DOCTYPE,
 +			"parentfield": "members",
 +		},
 +		fields=[
@@ -209,76 +233,54 @@ index 0000000..312bf77
 +		],
 +		ignore_permissions=True,
 +	)
-+	by_name = {row.name: row for row in access_rows}
-+	departments = set()
-+	companies = {}
-+	for member in members:
-+		if _field(member, "user") != user or not _member_grants(member, field):
-+			continue
-+		access = by_name.get(_field(member, "parent"))
-+		department = _field(access, "department")
-+		if not department:
-+			continue
-+		departments.add(department)
-+		if _field(access, "company"):
-+			companies[department] = _field(access, "company")
-+
-+	result = _restrict_by_user_permissions(sorted(departments), companies, user)
++	granted = {
++		_field(member, "parent")
++		for member in members
++		if _field(member, "user") == user
++		and _member_grants(member, field)
++		and _field(member, "parent") in dept_rows
++	}
++	result = _restrict_by_user_permissions(sorted(granted), dept_rows, user)
 +	return sorted(set(result))
 +
 +
 +def allowed_legacy_departments(user=None, capability="view"):
-+	"""Legacy Departmennt labels reachable through enabled Services."""
-+	user = user or frappe.session.user
-+	field = _capability_field(capability)
-+	if not field:
-+		return []
-+	filters = {"disabled": 0}
-+	if not _is_global(user):
-+		allowed = allowed_departments(user, capability)
-+		if not allowed:
-+			return []
-+		filters["erp_department"] = ["in", allowed]
-+	rows = frappe.get_all(
-+		"Service",
-+		filters=filters,
-+		fields=["legacy_department"],
-+		ignore_permissions=True,
-+	)
-+	return sorted({_field(row, "legacy_department") for row in rows if _field(row, "legacy_department")})
++	"""Compatibility alias: QMS department names are the legacy identifiers."""
++	return allowed_departments(user=user, capability=capability)
 +
 +
 +def department_for_doc(doc):
-+	"""Resolve the authoritative ERPNext Department for a supported doc."""
++	"""Resolve the authoritative QMS Departmennt name for a supported doc."""
 +	if doc is None:
 +		return None
 +	doctype = _field(doc, "doctype")
 +	if doctype == "Queue":
-+		department = _field(doc, "erp_department")
-+		return department or _service_department(_field(doc, "service"))
++		return _field(doc, "department")
 +	if doctype == "Service":
-+		return _field(doc, "erp_department")
++		return _field(doc, "legacy_department")
 +	if doctype == "Office":
 +		return _service_department(_field(doc, "service"))
 +	if doctype == "Queue Call":
 +		return _queue_department(_field(doc, "ticket_id"))
++	if doctype == "Departmennt":
++		return _field(doc, "name")
 +	return None
 +
 +
 +def _service_department(service):
 +	if not service:
 +		return None
-+	return frappe.db.get_value("Service", service, "erp_department") or None
++	return frappe.db.get_value("Service", service, "legacy_department") or None
 +
 +
 +def _queue_department(ticket):
 +	if not ticket:
 +		return None
-+	return frappe.db.get_value("Queue", ticket, "erp_department") or None
++	return frappe.db.get_value("Queue", ticket, "department") or None
 +
 +
 +def assert_department_access(doctype, ptype="read", doc=None, department=None, capability=None, user=None):
-+	"""Throw PermissionError unless the user holds the requested capability."""
++	"""Throw PermissionError unless the user holds the capability on a QMS department."""
 +	user = user or frappe.session.user
 +	if _is_global(user):
 +		return
@@ -288,8 +290,12 @@ index 0000000..312bf77
 +		_deny(doctype, department)
 +
 +	if department is None and doc is not None:
-+		# row-like objects from get_all() carry no doctype; the ERPNext field is authoritative
-+		department = department_for_doc(doc) or _field(doc, "erp_department")
++		# row-like objects from get_all() carry no doctype; QMS fields are authoritative
++		department = (
++			department_for_doc(doc)
++			or _field(doc, "department")
++			or _field(doc, "legacy_department")
++		)
 +	if not department:
 +		_deny(doctype)
 +
@@ -302,7 +308,7 @@ index 0000000..312bf77
 +	row = _service_row(service)
 +	if not row:
 +		_deny("Service")
-+	department = _field(row, "erp_department")
++	department = _field(row, "legacy_department")
 +	assert_department_access("Service", capability=capability, department=department)
 +	return row
 +
@@ -316,23 +322,11 @@ index 0000000..312bf77
 +
 +
 +def queue_query_condition(user=None):
-+	"""SQL fragment scoping ``tabQueue`` to the caller's departments."""
++	"""SQL fragment scoping ``tabQueue`` to the caller's QMS departments."""
 +	user = user or frappe.session.user
 +	if _is_global(user):
 +		return "1=1"
-+	allowed = allowed_departments(user, "view")
-+	if not allowed:
-+		return "0=1"
-+
-+	escaped = ", ".join(frappe.db.escape(value) for value in allowed)
-+	condition = "(tabQueue.erp_department in ({0})".format(escaped)
-+	legacy = allowed_legacy_departments(user, "view")
-+	if legacy:
-+		legacy_sql = ", ".join(frappe.db.escape(value) for value in legacy)
-+		condition += (
-+			" or (tabQueue.erp_department is null and tabQueue.department in ({0}))"
-+		).format(legacy_sql)
-+	return condition + ")"
++	return _in_condition("tabQueue.department", allowed_departments(user, "view"))
 +
 +
 +def _in_condition(column, values):
@@ -345,11 +339,11 @@ index 0000000..312bf77
 +
 +
 +def service_query_condition(user=None):
-+	"""SQL fragment scoping ``tabService`` to the caller's view departments."""
++	"""SQL fragment scoping ``tabService`` to the caller's QMS departments."""
 +	user = user or frappe.session.user
 +	if _is_global(user):
 +		return "1=1"
-+	return _in_condition("tabService.erp_department", allowed_departments(user, "view"))
++	return _in_condition("tabService.legacy_department", allowed_departments(user, "view"))
 +
 +
 +def office_query_condition(user=None):
@@ -362,7 +356,7 @@ index 0000000..312bf77
 +		return "0=1"
 +	services = frappe.get_all(
 +		"Service",
-+		filters={"disabled": 0, "erp_department": ["in", allowed]},
++		filters={"disabled": 0, "legacy_department": ["in", allowed]},
 +		pluck="name",
 +		ignore_permissions=True,
 +	)
@@ -379,7 +373,7 @@ index 0000000..312bf77
 +		return "0=1"
 +	queues = frappe.get_all(
 +		"Queue",
-+		filters={"erp_department": ["in", allowed]},
++		filters={"department": ["in", allowed]},
 +		pluck="name",
 +		ignore_permissions=True,
 +	)
@@ -387,11 +381,11 @@ index 0000000..312bf77
 +
 +
 +def departmennt_query_condition(user=None):
-+	"""SQL fragment scoping ``tabDepartmennt`` to reachable legacy labels."""
++	"""SQL fragment scoping ``tabDepartmennt`` to the caller's QMS departments."""
 +	user = user or frappe.session.user
 +	if _is_global(user):
 +		return "1=1"
-+	return _in_condition("tabDepartmennt.name", allowed_legacy_departments(user, "view"))
++	return _in_condition("tabDepartmennt.name", allowed_departments(user, "view"))
 +
 +
 +def has_permission(doc, ptype, user=None):
@@ -406,7 +400,7 @@ index 0000000..312bf77
 +		department = _field(doc, "name")
 +		if not department or not capability:
 +			return False
-+		return department in allowed_legacy_departments(user, capability)
++		return department in allowed_departments(user, capability)
 +
 +	department = department_for_doc(doc)
 +	if not department:
@@ -420,46 +414,63 @@ index 0000000..312bf77
 +
 +@frappe.whitelist()
 +def get_allowed_services(capability="register"):
++	"""Enabled Services mapped to a QMS department the caller may register into."""
 +	user = _authorize()
 +	if not _capability_field(capability):
 +		return []
-+	filters = {"disabled": 0}
-+	if not _is_global(user):
-+		allowed = allowed_departments(user, capability)
-+		if not allowed:
-+			return []
-+		filters["erp_department"] = ["in", allowed]
++	allowed = allowed_departments(user, capability)
++	if not allowed:
++		return []
 +	rows = frappe.get_all(
-+		"Service", filters=filters,
-+		fields=_SERVICE_FIELDS, ignore_permissions=True,
++		"Service",
++		filters={"disabled": 0, "legacy_department": ["in", allowed]},
++		fields=_SERVICE_FIELDS,
++		ignore_permissions=True,
 +	)
-+	return [
-+		{
-+			"name": _field(row, "name"),
-+			"title": _field(row, "name1") or _field(row, "title") or _field(row, "name"),
-+			"department": _field(row, "erp_department"),
-+		}
-+		for row in rows
-+	]
++	return [_service_option(row) for row in rows]
++
++
++def _service_option(row):
++	return {
++		"name": _field(row, "name"),
++		"title": _field(row, "name1") or _field(row, "title") or _field(row, "name"),
++		"department": _field(row, "legacy_department"),
++	}
 +
 +
 +@frappe.whitelist()
 +def get_service_context(service):
++	"""Routing context for one Service, scoped by QMS department membership."""
 +	_authorize()
 +	row = _service_row(service)
 +	if not row:
 +		_deny("Service")
 +	assert_service_access(row, "view")
-+	department = _field(row, "erp_department")
 +	return {
 +		"service": _field(row, "name"),
-+		"department": department,
++		"department": _field(row, "legacy_department"),
 +		"company": _field(row, "company"),
 +		"branch": _field(row, "branch"),
-+		"erp_department": department,
-+		"legacy_department": _field(row, "legacy_department"),
++		"erp_department": _field(row, "erp_department"),
 +		"disabled": _field(row, "disabled") or 0,
 +	}
++
++
++@frappe.whitelist()
++def get_transfer_services():
++	"""Directory of every enabled, mapped Service for authenticated callers.
++
++	This is a directory only: it reads no Queue rows and grants no department
++	membership, so the caller still needs transfer rights on the source ticket.
++	"""
++	_authorize()
++	rows = frappe.get_all(
++		"Service",
++		filters={"disabled": 0},
++		fields=_SERVICE_FIELDS,
++		ignore_permissions=True,
++	)
++	return [_service_option(row) for row in rows if _field(row, "legacy_department")]
 diff --git a/qms/hooks.py b/qms/hooks.py
 old mode 100755
 new mode 100644
@@ -530,21 +541,23 @@ old mode 100755
 new mode 100644
 diff --git a/qms/notification_scope.py b/qms/notification_scope.py
 new file mode 100644
-index 0000000..bc4fe5c
+index 0000000..690d83d
 --- /dev/null
 +++ b/qms/notification_scope.py
-@@ -0,0 +1,88 @@
+@@ -0,0 +1,95 @@
 +# Copyright (c) 2026, Samuael Ketema and contributors
 +# For license information, please see license.txt
 +"""Recipient scoping for QMS realtime notifications.
 +
-+Recipients come from the same enabled department-access membership used by the
-+rest of QMS, plus global recovery identities. This module never writes.
++Recipients come from the QMS ``Departmennt.members`` of that department
++(viewers and administrators) plus global recovery identities. ERPNext
++Department and ``Queue Department Access`` play no part here. This module
++never writes.
 +"""
 +
 +import frappe
 +
-+_ACCESS_DOCTYPE = "Queue Department Access"
++_DEPARTMENT_DOCTYPE = "Departmennt"
 +_MEMBER_DOCTYPE = "Queue Department Member"
 +
 +
@@ -581,25 +594,30 @@ index 0000000..bc4fe5c
 +
 +
 +def _department_recipients(department):
++	"""Viewers of an enabled QMS Departmennt; membership owns this decision."""
 +	if not department:
 +		return set()
-+	access_rows = frappe.get_all(
-+		_ACCESS_DOCTYPE,
-+		filters={"enabled": 1, "department": department},
-+		fields=["name"],
++	dept_rows = frappe.get_all(
++		_DEPARTMENT_DOCTYPE,
++		filters={"name": department},
++		fields=["name", "disabled"],
 +		ignore_permissions=True,
 +	)
-+	names = [_field(row, "name") for row in access_rows if _field(row, "name")]
-+	if not names:
++	active = [
++		_field(row, "name")
++		for row in dept_rows
++		if not _truthy(_field(row, "disabled"))
++	]
++	if not active:
 +		return set()
 +	members = frappe.get_all(
 +		_MEMBER_DOCTYPE,
 +		filters={
-+			"parent": ["in", names],
-+			"parenttype": _ACCESS_DOCTYPE,
++			"parent": ["in", active],
++			"parenttype": _DEPARTMENT_DOCTYPE,
 +			"parentfield": "members",
 +		},
-+		fields=["user", "can_view", "can_administer"],
++		fields=["parent", "user", "can_view", "can_administer"],
 +		ignore_permissions=True,
 +	)
 +	return {
@@ -612,7 +630,7 @@ index 0000000..bc4fe5c
 +
 +
 +def publish_to_department(event, message, department, exclude_user=None):
-+	"""Publish to department viewers and global admins only; never broaden."""
++	"""Publish to QMS department viewers and global admins only; never broaden."""
 +	if not department:
 +		return
 +	recipients = _department_recipients(department) | _global_administrators()
@@ -625,10 +643,10 @@ index 0000000..bc4fe5c
 diff --git a/qms/patches.txt b/qms/patches.txt
 old mode 100755
 new mode 100644
-index f15c3a9..0d56621
+index f15c3a9..c7721a5
 --- a/qms/patches.txt
 +++ b/qms/patches.txt
-@@ -1,6 +1,10 @@
+@@ -1,6 +1,11 @@
  [pre_model_sync]
  # Patches added in this section will be executed before doctypes are migrated
  # Read docs to understand patches: https://frappeframework.com/docs/v14/user/en/database-migrations
@@ -641,6 +659,7 @@ index f15c3a9..0d56621
 +qms.patches.v16.create_queue_roles
 +qms.patches.v16.backfill_queue_department
 +qms.patches.v16.grant_queue_dashboard_page_access
++qms.patches.v16.copy_legacy_queue_access
 \ No newline at end of file
 diff --git a/qms/patches/__init__.py b/qms/patches/__init__.py
 new file mode 100644
@@ -715,6 +734,122 @@ index 0000000..973f16d
 +        frappe.db.set_value(
 +            _DOCTYPE, name, "erp_department", department, update_modified=False
 +        )
+diff --git a/qms/patches/v16/copy_legacy_queue_access.py b/qms/patches/v16/copy_legacy_queue_access.py
+new file mode 100644
+index 0000000..a5cba79
+--- /dev/null
++++ b/qms/patches/v16/copy_legacy_queue_access.py
+@@ -0,0 +1,110 @@
++# Copyright (c) 2026, Samuael Ketema and contributors
++# For license information, please see license.txt
++"""Additive, idempotent migration of legacy Queue Department Access members.
++
++For every enabled legacy ``Queue Department Access`` row the target QMS
++``Departmennt`` is derived only through enabled ``Service`` rows whose
++``erp_department`` equals the access row's department and that carry a
++``legacy_department``. Exactly one distinct legacy department is authoritative;
++zero or several are ambiguous and are skipped with a warning. Nothing is guessed
++or renamed and no record is removed: only ``Departmennt.members`` is appended to,
++deduplicated by user, and legacy access rows are read-only.
++"""
++
++import frappe
++
++_ACCESS_DOCTYPE = "Queue Department Access"
++_SERVICE_DOCTYPE = "Service"
++_DEPARTMENT_DOCTYPE = "Departmennt"
++_MEMBER_DOCTYPE = "Queue Department Member"
++_LOG = "qms.copy_legacy_queue_access"
++
++_CAPABILITY_FIELDS = (
++	"can_view",
++	"can_register",
++	"can_operate",
++	"can_transfer",
++	"can_administer",
++)
++
++
++def _truthy(value):
++	if isinstance(value, str):
++		return value.strip().lower() in {"1", "true", "yes"}
++	return bool(value)
++
++
++def resolve_legacy_department(values):
++	"""Return ``(department, reason)`` for raw Service.legacy_department values.
++
++	One distinct non-empty value is authoritative. Zero values are ``unmapped``
++	and several distinct values are ``ambiguous``: neither may be written.
++	"""
++	distinct = {str(value).strip() for value in values or [] if value and str(value).strip()}
++	if not distinct:
++		return None, "unmapped"
++	if len(distinct) > 1:
++		return None, "ambiguous"
++	return distinct.pop(), None
++
++
++def _copy_members(access_name, target):
++	doc = frappe.get_doc(_DEPARTMENT_DOCTYPE, target)
++	known = {row.get("user") for row in (doc.get("members") or []) if row.get("user")}
++	members = frappe.get_all(
++		_MEMBER_DOCTYPE,
++		filters={
++			"parent": access_name,
++			"parenttype": _ACCESS_DOCTYPE,
++			"parentfield": "members",
++		},
++		fields=["user", *_CAPABILITY_FIELDS],
++		ignore_permissions=True,
++	)
++	changed = False
++	for member in members:
++		user = member.get("user")
++		if not user or user in known:
++			continue
++		row = {"doctype": _MEMBER_DOCTYPE, "user": user}
++		for field in _CAPABILITY_FIELDS:
++			row[field] = member.get(field) or 0
++		doc.append("members", row)
++		known.add(user)
++		changed = True
++	if changed:
++		doc.save(ignore_permissions=True)
++
++
++def execute():
++	access_rows = frappe.get_all(
++		_ACCESS_DOCTYPE,
++		filters={"enabled": 1},
++		fields=["name", "department", "enabled"],
++		ignore_permissions=True,
++	)
++	for access in access_rows:
++		name = access.get("name")
++		department = access.get("department")
++		if not name or not department or not _truthy(access.get("enabled")):
++			continue
++		services = frappe.get_all(
++			_SERVICE_DOCTYPE,
++			filters={"erp_department": department, "disabled": 0},
++			fields=["name", "legacy_department", "disabled"],
++			ignore_permissions=True,
++		)
++		values = [
++			service.get("legacy_department")
++			for service in services
++			if not _truthy(service.get("disabled")) and service.get("legacy_department")
++		]
++		target, reason = resolve_legacy_department(values)
++		if reason:
++			frappe.logger(_LOG).warning(
++				"Queue Department Access {0}: department {1} {2}; members not copied".format(
++					name, department, reason
++				)
++			)
++			continue
++		_copy_members(name, target)
 diff --git a/qms/patches/v16/create_queue_roles.py b/qms/patches/v16/create_queue_roles.py
 new file mode 100644
 index 0000000..91e48cc
@@ -892,10 +1027,10 @@ old mode 100755
 new mode 100644
 diff --git a/qms/queue_management_system/audio.py b/qms/queue_management_system/audio.py
 new file mode 100644
-index 0000000..8eff563
+index 0000000..87cf9a9
 --- /dev/null
 +++ b/qms/queue_management_system/audio.py
-@@ -0,0 +1,78 @@
+@@ -0,0 +1,77 @@
 +"""Best-effort call audio for QMS.
 +
 +Audio generation and private-File attachment must never roll back a committed
@@ -965,9 +1100,8 @@ index 0000000..8eff563
 +				after_commit=True,
 +			)
 +			return
-+		department = doc.get("erp_department") if doc.get("erp_department") else frappe.get_attr(
-+			"qms.department_access.department_for_doc"
-+		)(doc)
++		# Notify the QMS Departmennt that owns the ticket, never ERP context.
++		department = frappe.get_attr("qms.department_access.department_for_doc")(doc)
 +		publisher("queue_call_audio", message, department)
 +	except Exception:
 +		try:
@@ -978,10 +1112,10 @@ diff --git a/qms/queue_management_system/doctype/__init__.py b/qms/queue_managem
 old mode 100755
 new mode 100644
 diff --git a/qms/queue_management_system/doctype/departmennt/departmennt.js b/qms/queue_management_system/doctype/departmennt/departmennt.js
-index d9051b8..9e78bca 100644
+index d9051b8..4adbd3d 100644
 --- a/qms/queue_management_system/doctype/departmennt/departmennt.js
 +++ b/qms/queue_management_system/doctype/departmennt/departmennt.js
-@@ -1,205 +1,150 @@
+@@ -1,205 +1,165 @@
  // Copyright (c) 2025, Samuael Ketema and contributors
  // For license information, please see license.txt
  
@@ -995,6 +1129,17 @@ index d9051b8..9e78bca 100644
 -			initializeQueueList(frm);
 -		}
 +		currentForm = frm;
++		// Help notes only: access is owned by QMS department membership, never ERPNext Department.
++		frm.set_df_property(
++			"members",
++			"description",
++			__("Members control who can view, register and operate this department's queue.")
++		);
++		frm.set_df_property(
++			"erp_department",
++			"description",
++			__("Optional ERPNext Department for reference only. It is not an access requirement; access is controlled by Members.")
++		);
 +		if (frm.doc.name) fetchQueueList(frm);
  	},
  });
@@ -1178,19 +1323,18 @@ index d9051b8..9e78bca 100644
  
 -// Fetch available departments from the Departmennt doctype
 -function fetchDepartments(callback) {
-+// Destination services come only from the scoped operate projection.
-+function fetchEnabledServices(callback) {
++// Transfer destinations are a directory of all enabled, mapped QMS Services.
++// Source transfer rights are still enforced server-side; these are not tickets.
++function fetchTransferServices(callback) {
  	frappe.call({
 -		method: "frappe.client.get_list",
 -		args: {
 -			doctype: "Departmennt",
 -			fields: ["name"]
-+		method: "qms.department_access.get_allowed_services",
-+		args: { capability: "operate" },
++		method: "qms.department_access.get_transfer_services",
 +		callback: (response) => {
 +			const rows = Array.isArray(response.message) ? response.message : [];
-+			const services = rows.map((row) => row.name).filter(Boolean);
-+			callback(services);
++			callback(rows.filter((row) => row && row.name && row.department));
  		},
 -		callback: function(response) {
 -			if (response.message) {
@@ -1219,17 +1363,22 @@ index d9051b8..9e78bca 100644
 -		'Select Department to Transfer',
 -		'Submit');
 +function openTransferPrompt(docname) {
-+	fetchEnabledServices((services) => {
++	fetchTransferServices((services) => {
 +		if (!services.length) {
 +			frappe.msgprint(__("No Service is available for transfer on your account."));
 +			return;
 +		}
-+		// Options are escaped for display, then mapped back to the real name.
-+		const byLabel = Object.fromEntries(services.map((name) => [esc(name), name]));
++		// Options show the Service name and destination QMS department, escaped for display,
++		// then map back to the real Service name for the submit payload.
++		const byLabel = {};
++		services.forEach((service) => {
++			const label = esc(service.name) + " — " + esc(service.department);
++			byLabel[label] = service.name;
++		});
 +		frappe.prompt(
 +			[
 +				{
-+					label: __("Service"),
++					label: __("Service and Destination Department"),
 +					fieldname: "service",
 +					fieldtype: "Select",
 +					options: Object.keys(byLabel).join("\n"),
@@ -1290,10 +1439,54 @@ index d9051b8..9e78bca 100644
  	});
  }
 diff --git a/qms/queue_management_system/doctype/departmennt/departmennt.json b/qms/queue_management_system/doctype/departmennt/departmennt.json
-index a1c82d8..0cbfa15 100644
+index a1c82d8..7137781 100644
 --- a/qms/queue_management_system/doctype/departmennt/departmennt.json
 +++ b/qms/queue_management_system/doctype/departmennt/departmennt.json
-@@ -73,6 +73,14 @@
+@@ -12,13 +12,16 @@
+   "office_number",
+   "column_break_ezyf",
+   "parent_department",
+-  "is_parent"
++  "is_parent",
++  "disabled",
++  "erp_department",
++  "members"
+  ],
+  "fields": [
+   {
+    "fieldname": "html_ujvh",
+    "fieldtype": "HTML",
+-   "options": "<link rel=\"stylesheet\" href=\"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css\">\n\n<div class=\"container mt-4\">\n    <h2 class=\"mb-3 text-center\">Queue List</h2>\n    <table class=\"table table-bordered table-hover shadow-sm\">\n        <thead class=\"table-dark text-center\">\n            <tr>\n                <th>Ticket #</th>\n                <th>Department</th>\n                <th>Priority</th>\n                <th>Status</th>\n                <th>Date</th>\n                <th>Action</th>\n            </tr>\n        </thead>\n        <tbody id=\"queue-table-body\"></tbody>\n    </table>\n</div>\n"
++   "options": "<div class=\"container mt-4\">\n    <h2 class=\"mb-3 text-center\">Queue List</h2>\n    <table class=\"table table-bordered table-hover shadow-sm\">\n        <thead class=\"table-dark text-center\">\n            <tr>\n                <th>Ticket #</th>\n                <th>Service</th>\n                <th>Priority</th>\n                <th>Status</th>\n                <th>Date</th>\n                <th>Action</th>\n            </tr>\n        </thead>\n        <tbody id=\"queue-table-body\"></tbody>\n    </table>\n</div>\n"
+   },
+   {
+    "fieldname": "section_break_iswe",
+@@ -50,6 +53,24 @@
+    "fieldname": "is_parent",
+    "fieldtype": "Check",
+    "label": "Is parent"
++  },
++  {
++   "default": "0",
++   "fieldname": "disabled",
++   "fieldtype": "Check",
++   "label": "Disabled"
++  },
++  {
++   "fieldname": "erp_department",
++   "fieldtype": "Link",
++   "label": "ERPNext Department",
++   "options": "Department"
++  },
++  {
++   "fieldname": "members",
++   "fieldtype": "Table",
++   "label": "Members",
++   "options": "Queue Department Member"
+   }
+  ],
+  "grid_page_length": 50,
+@@ -73,6 +94,15 @@
     "role": "System Manager",
     "share": 1,
     "write": 1
@@ -1304,10 +1497,29 @@ index a1c82d8..0cbfa15 100644
 +  },
 +  {
 +   "read": 1,
-+   "role": "Queue Department Administrator"
++   "role": "Queue Department Administrator",
++   "write": 1
    }
   ],
   "row_format": "Dynamic",
+diff --git a/qms/queue_management_system/doctype/departmennt/departmennt.py b/qms/queue_management_system/doctype/departmennt/departmennt.py
+index 623c77b..879cdfd 100644
+--- a/qms/queue_management_system/doctype/departmennt/departmennt.py
++++ b/qms/queue_management_system/doctype/departmennt/departmennt.py
+@@ -1,9 +1,11 @@
+ # Copyright (c) 2025, Samuael Ketema and contributors
+ # For license information, please see license.txt
+ 
+-# import frappe
++import frappe
+ from frappe.model.document import Document
+ 
+ 
+ class Departmennt(Document):
+-	pass
++	def validate(self):
++		if self.erp_department and not frappe.db.exists("Department", self.erp_department):
++			frappe.throw(f"ERPNext Department {self.erp_department} does not exist")
 diff --git a/qms/queue_management_system/doctype/office/__init__.py b/qms/queue_management_system/doctype/office/__init__.py
 old mode 100755
 new mode 100644
@@ -1730,7 +1942,7 @@ new mode 100644
 diff --git a/qms/queue_management_system/doctype/queue/queue.js b/qms/queue_management_system/doctype/queue/queue.js
 old mode 100755
 new mode 100644
-index fb84b05..735970d
+index fb84b05..05bf576
 --- a/qms/queue_management_system/doctype/queue/queue.js
 +++ b/qms/queue_management_system/doctype/queue/queue.js
 @@ -1,198 +1,130 @@
@@ -1957,7 +2169,7 @@ index fb84b05..735970d
 +				company: ctx.company || null,
 +				branch: ctx.branch || null,
 +				erp_department: ctx.erp_department || null,
-+				department: ctx.legacy_department || null,
++				department: ctx.department || null,
 +			});
  		},
  	});
@@ -3084,10 +3296,10 @@ old mode 100755
 new mode 100644
 diff --git a/qms/queue_management_system/operations.py b/qms/queue_management_system/operations.py
 new file mode 100644
-index 0000000..de48c2a
+index 0000000..b57451e
 --- /dev/null
 +++ b/qms/queue_management_system/operations.py
-@@ -0,0 +1,640 @@
+@@ -0,0 +1,639 @@
 +"""Shared, POST-only queue operations for QMS.
 +
 +Controllers are rewired to these functions in M4. This module never touches
@@ -3193,20 +3405,21 @@ index 0000000..de48c2a
 +	if not service:
 +		frappe.throw(_("Select a service before creating a queue ticket."))
 +	routing = routing or _service_routing(service)
-+	erp_department = routing.get("erp_department")
 +	legacy_department = routing.get("legacy_department")
-+	if not erp_department or not legacy_department:
++	if not legacy_department:
 +		frappe.throw(
-+			_("Service {0} has incomplete department routing; cannot prepare ticket.").format(service)
++			_("Service {0} has no QMS department mapping; cannot prepare ticket.").format(service)
 +		)
++	erp_department = routing.get("erp_department")
 +
 +	if new_doc:
-+		_department_access("Service", ptype="create", department=erp_department, capability="register")
 +		doc.service = service
++		doc.department = legacy_department
 +		doc.erp_department = erp_department
 +		doc.company = routing.get("company")
 +		doc.branch = routing.get("branch")
-+		doc.department = legacy_department
++		# Access resolves through department_for_doc(doc): Queue -> QMS department.
++		_department_access("Service", ptype="create", doc=doc, capability="register")
 +		doc.status = "Waiting"
 +		doc.date = nowdate()
 +		doc.time = nowtime()
@@ -3214,11 +3427,11 @@ index 0000000..de48c2a
 +		if not doc.get("ticket_number"):
 +			doc.ticket_number = _allocate_ticket_number(legacy_department)
 +	else:
-+		_department_access("Queue", ptype="write", doc=doc, department=erp_department, capability="operate")
++		doc.department = legacy_department
 +		doc.erp_department = erp_department
 +		doc.company = routing.get("company")
 +		doc.branch = routing.get("branch")
-+		doc.department = legacy_department
++		_department_access("Queue", ptype="write", doc=doc, capability="operate")
 +
 +	_assert_admission(doc)
 +	setattr(doc, _PREPARED_FLAG, True)
@@ -3226,9 +3439,7 @@ index 0000000..de48c2a
 +
 +
 +def _scope_department(doc):
-+	erp_department = doc.get("erp_department") if doc is not None else None
-+	if erp_department:
-+		return erp_department
++	"""Notification scope is always the QMS Departmennt name, never ERP context."""
 +	return frappe.get_attr("qms.department_access.department_for_doc")(doc)
 +
 +
@@ -3659,10 +3870,10 @@ index 0000000..de48c2a
 +			)
 +		routing = rows[0]
 +
-+	target_erp = routing.get("erp_department")
 +	target_legacy = routing.get("legacy_department")
-+	if not target_erp or not target_legacy:
-+		frappe.throw(_("Destination service has incomplete department routing; cannot transfer."))
++	if not target_legacy:
++		frappe.throw(_("Destination service has no QMS department mapping; cannot transfer."))
++	target_erp = routing.get("erp_department")  # optional context only
 +	target_service = routing.get("name") or service
 +
 +	# Destination membership is deliberately not checked: the actor only needs
@@ -3736,10 +3947,10 @@ old mode 100755
 new mode 100644
 diff --git a/qms/queue_management_system/page/queue_dashboard/queue_dashboard.css b/qms/queue_management_system/page/queue_dashboard/queue_dashboard.css
 new file mode 100644
-index 0000000..587c982
+index 0000000..bbdb2c2
 --- /dev/null
 +++ b/qms/queue_management_system/page/queue_dashboard/queue_dashboard.css
-@@ -0,0 +1,68 @@
+@@ -0,0 +1,74 @@
 +.queue-dashboard {
 +	max-width: 720px;
 +	margin: 0 auto;
@@ -3750,61 +3961,67 @@ index 0000000..587c982
 +#queue-items {
 +	display: flex;
 +	flex-direction: column;
-+	gap: 10px;
++	gap: 12px;
 +}
-+#queue-items:empty::after {
-+	content: "No tickets have been called yet.";
-+	display: block;
-+	padding: 32px 0;
-+	color: var(--text-muted);
-+	text-align: center;
-+}
++
++/* One card per Queue row. */
 +.queue-item {
-+	display: flex;
-+	justify-content: space-between;
-+	align-items: center;
-+	gap: 24px;
 +	padding: 14px 18px;
 +	background: var(--card-bg);
 +	border: 1px solid var(--border-color);
 +	border-radius: var(--border-radius-md);
-+	transition: border-color 0.15s ease;
++	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
++	transition: border-color 0.15s ease, box-shadow 0.15s ease;
 +}
 +.queue-item:hover {
 +	border-color: var(--primary);
++	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 +}
-+.ticket-info,
-+.department-info {
++
++/* Label/value pairs rendered by addValue(). */
++.queue-field {
 +	display: flex;
-+	flex-direction: column;
-+	gap: 2px;
++	align-items: baseline;
++	justify-content: space-between;
++	gap: 16px;
++	padding: 5px 0;
 +}
-+.department-info {
-+	text-align: right;
++.queue-field + .queue-field {
++	border-top: 1px solid var(--border-color);
 +}
-+.ticket-label,
-+.department-label {
++.queue-label {
++	flex: 0 0 auto;
 +	color: var(--text-muted);
 +	font-size: var(--text-sm);
 +}
-+.ticket-value {
-+	color: var(--text-color);
-+	font-size: var(--text-2xl);
-+	font-weight: 600;
-+	font-variant-numeric: tabular-nums;
-+}
-+.department-value {
++.queue-value {
 +	color: var(--text-color);
 +	font-size: var(--text-base);
 +	font-weight: 500;
++	text-align: right;
++	overflow-wrap: anywhere;
++	font-variant-numeric: tabular-nums;
 +}
++
++/* statusRow() writes its message straight onto .queue-item. */
++.queue-empty,
++.queue-error {
++	padding: 24px 18px;
++	text-align: center;
++	color: var(--text-muted);
++}
++.queue-error {
++	color: var(--danger, #b52b2b);
++	border-color: var(--danger, #b52b2b);
++}
++
 +@media (max-width: 480px) {
-+	.queue-item {
++	.queue-field {
 +		flex-direction: column;
 +		align-items: flex-start;
-+		gap: 8px;
++		gap: 2px;
 +	}
-+	.department-info {
++	.queue-value {
 +		text-align: left;
 +	}
 +}
@@ -3995,10 +4212,10 @@ index b5b8d50..8e04618 100644
 +}
 diff --git a/qms/queue_management_system/sidebar/queue_management_system/queue_management_system.json b/qms/queue_management_system/sidebar/queue_management_system/queue_management_system.json
 new file mode 100644
-index 0000000..3b20108
+index 0000000..437035a
 --- /dev/null
 +++ b/qms/queue_management_system/sidebar/queue_management_system/queue_management_system.json
-@@ -0,0 +1,160 @@
+@@ -0,0 +1,144 @@
 +{
 + "app": "qms",
 + "creation": "2026-11-15 01:20:26.214116",
@@ -4129,22 +4346,6 @@ index 0000000..3b20108
 +   "keep_closed": 0,
 +   "label": "Office",
 +   "link_to": "Office",
-+   "link_type": "DocType",
-+   "open_in_new_tab": 0,
-+   "show_arrow": 0,
-+   "type": "Link"
-+  },
-+  {
-+   "added": 0,
-+   "child": 1,
-+   "collapsible": 0,
-+   "hidden": 0,
-+   "icon": "shield-check",
-+   "indent": 0,
-+   "is_default_module": 0,
-+   "keep_closed": 0,
-+   "label": "Queue Department Access",
-+   "link_to": "Queue Department Access",
 +   "link_type": "DocType",
 +   "open_in_new_tab": 0,
 +   "show_arrow": 0,
@@ -5096,11 +5297,16 @@ index 0000000..a16951a
 +    unittest.main()
 diff --git a/qms/queue_management_system/tests/test_department_access.py b/qms/queue_management_system/tests/test_department_access.py
 new file mode 100644
-index 0000000..bcfd1e4
+index 0000000..8a0a34a
 --- /dev/null
 +++ b/qms/queue_management_system/tests/test_department_access.py
-@@ -0,0 +1,431 @@
-+"""No-DB, mock-based tests for the shared department access policy."""
+@@ -0,0 +1,506 @@
++"""No-DB, mock-based tests for the QMS-owned department access policy.
++
++Membership is owned by ``Departmennt.members`` child rows under a QMS
++``Departmennt``. ``Queue Department Access`` is inert legacy data: the fake
++Frappe raises if runtime code ever reads it. No site, DB, migration or browser.
++"""
 +
 +import sys
 +import types
@@ -5152,31 +5358,58 @@ index 0000000..bcfd1e4
 +        return getattr(obj, key, None)
 +
 +
++def _as_list(value):
++    if isinstance(value, list) and value and value[0] == "in":
++        return value[1]
++    return value or []
++
++
 +def _pluck(rows, field):
 +    if not field:
 +        return rows
 +    return [_v(row, field) for row in rows]
 +
 +
-+def make_frappe(access, members, services, docs, roles, user_permissions, departments, user):
++def make_frappe(departments, members, services, docs, roles, user_permissions, companies, user):
++    writes = []
++
 +    def get_all(doctype, filters=None, fields=None, **kwargs):
 +        filters = filters or {}
 +        if doctype == "Queue Department Access":
-+            rows = [row for row in access if _v(row, "enabled")]
++            raise AssertionError("runtime must never read Queue Department Access")
++        if doctype == "Departmennt":
++            rows = list(departments)
++            if "name" in filters:
++                rows = [row for row in rows if _v(row, "name") == filters["name"]]
 +        elif doctype == "Queue Department Member":
-+            parents = filters.get("parent") or []
-+            if isinstance(parents, list) and parents and parents[0] == "in":
-+                parents = parents[1]
-+            rows = [row for row in members if _v(row, "parent") in parents]
++            if (
++                filters.get("parenttype") != "Departmennt"
++                or filters.get("parentfield") != "members"
++            ):
++                raise AssertionError("members must be read under Departmennt.members")
++            parents = _as_list(filters.get("parent"))
++            rows = [
++                row for row in members
++                if _v(row, "parent") in parents
++                and _v(row, "parenttype") == "Departmennt"
++                and _v(row, "parentfield") == "members"
++            ]
 +        elif doctype == "Service":
 +            rows = [row for row in services if not _v(row, "disabled")]
-+            dep = filters.get("erp_department")
-+            if isinstance(dep, list) and dep and dep[0] == "in":
-+                rows = [row for row in rows if _v(row, "erp_department") in dep[1]]
++            legacy = filters.get("legacy_department")
++            if legacy is not None:
++                rows = [row for row in rows if _v(row, "legacy_department") in _as_list(legacy)]
++        elif doctype == "Queue":
++            rows = [row for (dtype, _name), row in docs.items() if dtype == "Queue"]
++            department = filters.get("department")
++            if department is not None:
++                rows = [row for row in rows if _v(row, "department") in _as_list(department)]
 +        elif doctype == "User Permission":
-+            rows = [row for row in user_permissions if _v(row, "allow") == filters.get("allow")]
-+        elif doctype == "Department":
-+            rows = [Doc(name=name) for name in departments]
++            rows = [
++                row for row in user_permissions
++                if _v(row, "allow") == filters.get("allow")
++                and _v(row, "user") == filters.get("user")
++            ]
 +        else:
 +            rows = []
 +        return _pluck(rows, kwargs.get("pluck"))
@@ -5186,6 +5419,8 @@ index 0000000..bcfd1e4
 +            doc = next((row for row in services if _v(row, "name") == name), None)
 +        elif doctype == "Queue":
 +            doc = docs.get(("Queue", name))
++        elif doctype == "Department":
++            return companies.get(name) if fieldname == "company" else None
 +        else:
 +            doc = None
 +        if doc is None:
@@ -5200,6 +5435,9 @@ index 0000000..bcfd1e4
 +    def throw(message, exc=None, **kwargs):
 +        raise (exc or Deny)(message)
 +
++    def set_value(*args, **kwargs):
++        writes.append((args, kwargs))
++
 +    return types.SimpleNamespace(
 +        session=types.SimpleNamespace(user=user),
 +        PermissionError=Deny,
@@ -5207,23 +5445,24 @@ index 0000000..bcfd1e4
 +        get_all=get_all,
 +        get_roles=lambda name: roles.get(name, []),
 +        has_permission=Mock(return_value=True),
-+        db=types.SimpleNamespace(get_value=get_value, escape=escape),
++        db=types.SimpleNamespace(get_value=get_value, escape=escape, set_value=set_value),
++        writes=writes,
 +    )
 +
 +
 +class DepartmentAccessTest(unittest.TestCase):
 +    def setUp(self):
-+        self.access = []
++        self.departments = []
 +        self.members = []
 +        self.services = []
 +        self.docs = {}
 +        self.roles = {}
 +        self.user_permissions = []
-+        self.departments = ["HR", "FIN", "OPS"]
++        self.companies = {}
++        self.access = []  # inert legacy rows: runtime must never read them
 +        self.frappe = make_frappe(
-+            self.access, self.members, self.services, self.docs,
-+            self.roles, self.user_permissions, self.departments,
-+            "op@example.com",
++            self.departments, self.members, self.services, self.docs,
++            self.roles, self.user_permissions, self.companies, "op@example.com",
 +        )
 +        patcher = patch.object(da, "frappe", self.frappe)
 +        patcher.start()
@@ -5234,9 +5473,15 @@ index 0000000..bcfd1e4
 +        self.access.append(row)
 +        return row
 +
-+    def add_member(self, parent, user="op@example.com", **flags):
++    def add_dept(self, name, erp_department=None, disabled=0):
++        row = Doc(name=name, erp_department=erp_department, disabled=disabled)
++        self.departments.append(row)
++        return row
++
++    def add_member(self, parent, user="op@example.com", ptype="Departmennt",
++                   parentfield="members", **flags):
 +        row = Doc(
-+            parent=parent, parenttype="Queue Department Access", parentfield="members",
++            parent=parent, parenttype=ptype, parentfield=parentfield,
 +            user=user, can_view=0, can_register=0, can_operate=0,
 +            can_transfer=0, can_administer=0,
 +        )
@@ -5244,7 +5489,7 @@ index 0000000..bcfd1e4
 +        self.members.append(row)
 +        return row
 +
-+    def add_service(self, name="S1", erp_department="HR", legacy_department="LEG",
++    def add_service(self, name="S1", legacy_department="HR", erp_department=None,
 +                    disabled=0, name1=None, company="ACME", branch="B1"):
 +        row = Doc(
 +            doctype="Service", name=name, name1=name1 or name,
@@ -5260,30 +5505,45 @@ index 0000000..bcfd1e4
 +        self.assertEqual(da.allowed_departments(), [])
 +        with self.assertRaises(Deny):
 +            da.assert_department_access("Queue", department="HR")
-+        service = Doc(doctype="Service", erp_department="HR")
++        service = Doc(doctype="Service", legacy_department="HR")
 +        self.assertFalse(da.has_permission(service, "read"))
 +        self.assertEqual(da.allowed_legacy_departments(), [])
 +        self.assertEqual(da.queue_query_condition(), "0=1")
++        self.assertEqual(self.frappe.writes, [])
 +
 +    def test_default_deny_not_bypassed_by_existing_department(self):
-+        self.add_access()
-+        self.add_member("A-HR", can_administer=1)
-+        # "FIN" exists in ERPNext but no membership grants it.
++        self.add_dept("HR")
++        self.add_dept("FIN")
++        self.add_member("HR", can_administer=1)
++        # "FIN" is a real QMS department but no membership grants it.
 +        with self.assertRaises(Deny):
 +            da.assert_department_access("Queue", department="FIN")
++        self.assertEqual(da.allowed_departments(), ["HR"])
 +
 +    def test_broad_doctype_permission_is_not_a_bypass(self):
-+        self.add_access()
-+        self.add_member("A-HR", can_view=1)
++        self.add_dept("HR")
++        self.add_member("HR", can_view=1)
 +        self.frappe.has_permission.return_value = True
 +        with self.assertRaises(Deny):
-+            da.assert_department_access("Queue", department="OPS", capability="operate")
++            da.assert_department_access("Queue", department="FIN", capability="operate")
++
++    def test_legacy_access_config_rows_are_never_read(self):
++        self.add_dept("HR")
++        self.add_access(name="HR", department="HR")
++        # Same name as a real department, but parented on the inert config doctype.
++        self.add_member("HR", user="legacy@x", ptype="Queue Department Access",
++                        can_administer=1)
++        self.add_member("HR", user="op@example.com", can_view=1)
++        self.assertEqual(da.allowed_departments(), ["HR"])
++        self.assertEqual(da.allowed_departments("legacy@x"), [])
++        with self.assertRaises(AssertionError):
++            self.frappe.get_all("Queue Department Access")
 +
 +    # --- capabilities ----------------------------------------------------
 +
 +    def test_enabled_membership_grants_only_its_capability(self):
-+        self.add_access()
-+        self.add_member("A-HR", can_view=1)
++        self.add_dept("HR")
++        self.add_member("HR", can_view=1)
 +        self.assertEqual(da.allowed_departments(capability="view"), ["HR"])
 +        for capability in ("register", "operate", "transfer", "administer"):
 +            self.assertEqual(da.allowed_departments(capability=capability), [])
@@ -5292,32 +5552,32 @@ index 0000000..bcfd1e4
 +            da.assert_department_access("Queue", department="HR", capability="operate")
 +
 +    def test_can_administer_implies_every_capability(self):
-+        self.add_access()
-+        self.add_member("A-HR", can_administer=1)
++        self.add_dept("HR")
++        self.add_member("HR", can_administer=1)
 +        for capability in ("view", "register", "operate", "transfer", "administer"):
 +            with self.subTest(capability=capability):
 +                self.assertEqual(da.allowed_departments(capability=capability), ["HR"])
 +                da.assert_department_access("Queue", department="HR", capability=capability)
 +
 +    def test_can_view_does_not_imply_operate(self):
-+        self.add_access()
-+        self.add_member("A-HR", can_view=1, can_register=1)
++        self.add_dept("HR")
++        self.add_member("HR", can_view=1, can_register=1)
 +        self.assertEqual(da.allowed_departments(capability="view"), ["HR"])
 +        self.assertEqual(da.allowed_departments(capability="operate"), [])
 +
 +    def test_transfer_capability_is_distinct(self):
-+        self.add_access()
-+        self.add_member("A-HR", can_operate=1)
++        self.add_dept("HR")
++        self.add_member("HR", can_operate=1)
 +        da.assert_department_access("Queue", department="HR", capability="operate")
 +        with self.assertRaises(Deny):
 +            da.assert_department_access("Queue", department="HR", capability="transfer")
 +        self.members.clear()
-+        self.add_member("A-HR", can_transfer=1)
++        self.add_member("HR", can_transfer=1)
 +        da.assert_department_access("Queue", department="HR", capability="transfer")
 +        self.assertEqual(da.allowed_departments(capability="operate"), [])
 +
 +    def test_ptype_mapping(self):
-+        self.add_access()
++        self.add_dept("HR")
 +        expected = (
 +            ("read", "can_view"), ("create", "can_register"),
 +            ("write", "can_operate"), ("submit", "can_operate"),
@@ -5326,15 +5586,15 @@ index 0000000..bcfd1e4
 +        for ptype, field in expected:
 +            with self.subTest(ptype=ptype):
 +                self.members.clear()
-+                self.add_member("A-HR", **{field: 1})
++                self.add_member("HR", **{field: 1})
 +                da.assert_department_access("Queue", ptype=ptype, department="HR")
 +
 +    def test_read_alike_ptypes_share_department_boundary(self):
-+        self.add_access()
-+        self.add_member("A-HR", can_view=1)
++        self.add_dept("HR")
++        self.add_member("HR", can_view=1)
 +        read_alikes = ("read", "print", "email", "report", "export", "share")
-+        hr = Doc(doctype="Queue", erp_department="HR")
-+        fin = Doc(doctype="Queue", erp_department="FIN")
++        hr = Doc(doctype="Queue", department="HR")
++        fin = Doc(doctype="Queue", department="FIN")
 +        for ptype in read_alikes:
 +            with self.subTest(ptype=ptype):
 +                self.assertTrue(da.has_permission(hr, ptype))
@@ -5342,14 +5602,14 @@ index 0000000..bcfd1e4
 +                self.assertFalse(da.has_permission(hr, ptype, user="none@example.com"))
 +        # operate-only member must not gain a read-alike surface via this mapping
 +        self.members.clear()
-+        self.add_member("A-HR", can_operate=1)
++        self.add_member("HR", can_operate=1)
 +        for ptype in read_alikes:
 +            with self.subTest(operate_only=ptype):
 +                self.assertFalse(da.has_permission(hr, ptype))
 +
 +    def test_unknown_ptype_and_capability_deny(self):
-+        self.add_access()
-+        self.add_member("A-HR", can_administer=1)
++        self.add_dept("HR")
++        self.add_member("HR", can_administer=1)
 +        with self.assertRaises(Deny):
 +            da.assert_department_access("Queue", ptype="bogus_ptype", department="HR")
 +        with self.assertRaises(Deny):
@@ -5357,8 +5617,9 @@ index 0000000..bcfd1e4
 +        self.assertEqual(da.allowed_departments(capability="bogus"), [])
 +
 +    def test_disabled_access_denies(self):
-+        self.add_access(enabled=0)
-+        self.add_member("A-HR", can_administer=1, can_view=1)
++        self.add_dept("HR", disabled=1)
++        self.add_member("HR", can_administer=1, can_view=1)
++        self.add_access(name="A-HR", department="HR", enabled=1)
 +        self.assertEqual(da.allowed_departments(), [])
 +        with self.assertRaises(Deny):
 +            da.assert_department_access("Queue", department="HR")
@@ -5366,10 +5627,13 @@ index 0000000..bcfd1e4
 +    # --- global identities ------------------------------------------------
 +
 +    def test_system_manager_is_global(self):
++        self.add_dept("HR")
++        self.add_dept("FIN")
++        self.add_dept("OPS", disabled=1)
 +        self.roles["sm@example.com"] = ["System Manager"]
-+        self.assertEqual(sorted(da.allowed_departments("sm@example.com")), ["FIN", "HR", "OPS"])
++        self.assertEqual(sorted(da.allowed_departments("sm@example.com")), ["FIN", "HR"])
 +        da.assert_department_access("Queue", department="ANY", user="sm@example.com")
-+        doc = Doc(doctype="Queue", erp_department=None, service=None)
++        doc = Doc(doctype="Queue", department=None, service=None)
 +        self.assertTrue(da.has_permission(doc, "read", user="sm@example.com"))
 +        self.assertEqual(da.queue_query_condition("sm@example.com"), "1=1")
 +
@@ -5381,52 +5645,62 @@ index 0000000..bcfd1e4
 +    # --- user permissions -------------------------------------------------
 +
 +    def test_user_permissions_restrict_never_widen(self):
-+        self.add_access()
-+        self.add_access(name="A-FIN", department="FIN")
-+        self.add_member("A-HR", can_view=1)
-+        self.add_member("A-FIN", can_view=1)
-+        self.assertEqual(sorted(da.allowed_departments()), ["FIN", "HR"])
-+        self.user_permissions.append(Doc(user="op@example.com", allow="Department", for_value="FIN"))
-+        self.user_permissions.append(Doc(user="op@example.com", allow="Department", for_value="OPS"))
-+        self.assertEqual(da.allowed_departments(), ["FIN"])
-+        self.user_permissions.append(Doc(user="op@example.com", allow="Company", for_value="OTHER"))
-+        self.assertEqual(da.allowed_departments(), [])
++        self.add_dept("HR", erp_department="E-HR")
++        self.add_dept("FIN", erp_department="E-FIN")
++        self.add_dept("OPS", erp_department="E-OPS")
++        self.add_dept("OPEN")  # unlinked: never narrowed
++        for name in ("HR", "FIN", "OPS", "OPEN"):
++            self.add_member(name, can_view=1)
++        self.companies.update({"E-HR": "ACME", "E-FIN": "ACME", "E-OPS": "ACME"})
++        self.assertEqual(sorted(da.allowed_departments()), ["FIN", "HR", "OPEN", "OPS"])
++        self.user_permissions.append(Doc(user="op@example.com", allow="Department",
++                                         for_value="E-FIN"))
++        self.user_permissions.append(Doc(user="op@example.com", allow="Department",
++                                         for_value="E-OPS"))
++        self.assertEqual(sorted(da.allowed_departments()), ["FIN", "OPEN", "OPS"])
++        self.user_permissions.append(Doc(user="op@example.com", allow="Company",
++                                         for_value="OTHER"))
++        self.assertEqual(da.allowed_departments(), ["OPEN"])
 +
 +    # --- legacy departments ----------------------------------------------
 +
 +    def test_legacy_departments_mapping(self):
-+        self.add_access()
-+        self.add_member("A-HR", can_view=1)
-+        self.add_service("S1", erp_department="HR", legacy_department="LEG")
-+        self.add_service("S2", erp_department="FIN", legacy_department="LEG-FIN")
-+        self.assertEqual(da.allowed_legacy_departments(), ["LEG"])
++        self.add_dept("HR")
++        self.add_dept("FIN")
++        self.add_member("HR", can_view=1)
++        self.add_service("S1", legacy_department="LEG")
++        # The alias returns QMS department names, not Service legacy labels.
++        self.assertEqual(da.allowed_legacy_departments(), ["HR"])
++        self.assertEqual(da.allowed_legacy_departments(), da.allowed_departments())
++        self.assertNotIn("LEG", da.allowed_legacy_departments())
++        self.assertEqual(da.allowed_legacy_departments(capability="operate"), [])
 +
 +    def test_legacy_departments_exclude_disabled_and_empty(self):
-+        self.add_access()
-+        self.add_member("A-HR", can_view=1)
-+        self.add_service("S1", legacy_department="")
-+        self.add_service("S2", legacy_department="LEG-DISABLED", disabled=1)
-+        self.assertEqual(da.allowed_legacy_departments(), [])
++        self.add_dept("HR")
++        self.add_dept("FIN", disabled=1)
++        self.add_dept("")  # a nameless row is ignored
++        self.add_member("HR", can_view=1)
++        self.add_member("FIN", can_administer=1)
++        self.add_member("", can_administer=1)
++        self.assertEqual(da.allowed_legacy_departments(), ["HR"])
 +
 +    def test_legacy_department_permission_path(self):
-+        self.add_access()
-+        self.add_member("A-HR", can_view=1)
-+        self.add_service("S1", erp_department="HR", legacy_department="LEG")
-+        self.assertTrue(da.has_permission(Doc(doctype="Departmennt", name="LEG"), "read"))
++        self.add_dept("HR")
++        self.add_member("HR", can_view=1)
++        self.assertTrue(da.has_permission(Doc(doctype="Departmennt", name="HR"), "read"))
 +        self.assertFalse(da.has_permission(Doc(doctype="Departmennt", name="OTHER"), "read"))
 +
 +    # --- document resolution ---------------------------------------------
 +
 +    def test_department_for_doc_resolution(self):
-+        self.add_service("S1", erp_department="HR")
-+        self.docs[("Queue", "Q1")] = Doc(name="Q1", erp_department="FIN")
++        self.add_service("S1", legacy_department="LEG")
++        self.docs[("Queue", "Q1")] = Doc(name="Q1", department="LEG")
 +        cases = (
-+            (Doc(doctype="Queue", erp_department="HR", service="S1"), "HR"),
-+            (Doc(doctype="Queue", erp_department=None, service="S1"), "HR"),
-+            (Doc(doctype="Service", erp_department="HR"), "HR"),
-+            (Doc(doctype="Office", service="S1"), "HR"),
-+            (Doc(doctype="Queue Call", ticket_id="Q1"), "FIN"),
-+            (Doc(doctype="Departmennt", name="LEG"), None),
++            (Doc(doctype="Queue", department="HR", erp_department="E-HR"), "HR"),
++            (Doc(doctype="Service", legacy_department="LEG", erp_department="E-HR"), "LEG"),
++            (Doc(doctype="Office", service="S1"), "LEG"),
++            (Doc(doctype="Queue Call", ticket_id="Q1"), "LEG"),
++            (Doc(doctype="Departmennt", name="LEG"), "LEG"),
 +            (Doc(doctype="Unknown"), None),
 +        )
 +        for doc, expected in cases:
@@ -5434,60 +5708,62 @@ index 0000000..bcfd1e4
 +                self.assertEqual(da.department_for_doc(doc), expected)
 +
 +    def test_has_permission_uses_department_for_doc(self):
-+        self.add_access()
-+        self.add_member("A-HR", can_view=1)
-+        self.add_service("S1", erp_department="HR", legacy_department="LEG")
-+        self.docs[("Queue", "Q1")] = Doc(name="Q1", erp_department="HR")
++        self.add_dept("LEG")
++        self.add_member("LEG", can_view=1)
++        self.add_service("S1", legacy_department="LEG", erp_department="E-HR")
++        self.docs[("Queue", "Q1")] = Doc(name="Q1", department="LEG")
 +        for doc in (
-+            Doc(doctype="Queue", erp_department="HR"),
-+            Doc(doctype="Service", erp_department="HR"),
++            Doc(doctype="Queue", department="LEG"),
++            Doc(doctype="Service", legacy_department="LEG"),
 +            Doc(doctype="Office", service="S1"),
 +            Doc(doctype="Queue Call", ticket_id="Q1"),
++            Doc(doctype="Departmennt", name="LEG"),
 +        ):
 +            with self.subTest(doctype=doc.get("doctype")):
 +                self.assertTrue(da.has_permission(doc, "read"))
 +
-+    def test_row_like_doc_without_doctype_uses_erp_department(self):
-+        self.add_access()
-+        self.add_member("A-HR", can_view=1)
-+        da.assert_department_access("Queue", ptype="read", doc=Doc(erp_department="HR"))
++    def test_row_like_doc_without_doctype_uses_qms_department(self):
++        self.add_dept("HR")
++        self.add_member("HR", can_view=1)
++        da.assert_department_access("Queue", ptype="read", doc=Doc(department="HR"))
++        da.assert_department_access("Service", ptype="read", doc=Doc(legacy_department="HR"))
 +        with self.assertRaises(Deny):
-+            da.assert_department_access("Queue", ptype="read", doc=Doc(erp_department="FIN"))
++            da.assert_department_access("Queue", ptype="read", doc=Doc(department="FIN"))
 +
 +    def test_has_permission_denies_unresolvable_department(self):
-+        self.assertFalse(da.has_permission(Doc(doctype="Queue", erp_department=None, service=None), "read"))
++        self.assertFalse(
++            da.has_permission(Doc(doctype="Queue", department=None, service=None), "read")
++        )
 +        self.assertFalse(da.has_permission(Doc(doctype="Unknown"), "read"))
 +
 +    # --- SQL condition ----------------------------------------------------
 +
 +    def test_queue_query_condition_empty_list_and_global(self):
 +        self.assertEqual(da.queue_query_condition(), "0=1")
-+        self.add_access()
-+        self.add_member("A-HR", can_view=1)
++        self.add_dept("HR")
++        self.add_member("HR", can_view=1)
 +        condition = da.queue_query_condition()
-+        self.assertIn("tabQueue.erp_department in ('HR')", condition)
++        self.assertIn("tabQueue.department in ('HR')", condition)
++        self.assertNotIn("erp_department", condition)
 +        self.assertNotIn("is null", condition)
 +        self.roles["sm@example.com"] = ["System Manager"]
 +        self.assertEqual(da.queue_query_condition("sm@example.com"), "1=1")
 +
 +    def test_queue_query_condition_escapes_quotes(self):
-+        self.add_access(name="A-X", department="D'OR")
-+        self.add_member("A-X", can_view=1)
-+        self.add_service("S1", erp_department="D'OR", legacy_department="L'EG")
++        self.add_dept("D'OR")
++        self.add_member("D'OR", can_view=1)
 +        condition = da.queue_query_condition()
 +        self.assertIn("('D\\'OR')", condition)
-+        self.assertIn("('L\\'EG')", condition)
-+        self.assertIn("tabQueue.erp_department is null", condition)
-+        self.assertNotIn("in ('D'OR')", condition)
-+        self.assertNotIn("in ('L'EG')", condition)
++        self.assertNotIn("('D'OR')", condition)
++        self.assertNotIn("erp_department", condition)
 +
 +    # --- whitelisted endpoints --------------------------------------------
 +
 +    def test_assert_service_access(self):
-+        self.add_access()
-+        self.add_member("A-HR", can_register=1)
-+        self.add_service("S1", erp_department="HR")
-+        self.add_service("S2", erp_department="FIN")
++        self.add_dept("HR")
++        self.add_member("HR", can_register=1)
++        self.add_service("S1", legacy_department="HR", erp_department="E-HR")
++        self.add_service("S2", legacy_department="FIN", erp_department="E-FIN")
 +        da.assert_service_access("S1", "register")
 +        with self.assertRaises(Deny):
 +            da.assert_service_access("S1", "operate")
@@ -5497,11 +5773,11 @@ index 0000000..bcfd1e4
 +            da.assert_service_access(None, "register")
 +
 +    def test_get_allowed_services_filters_disabled_and_scopes(self):
-+        self.add_access()
-+        self.add_member("A-HR", can_register=1)
-+        self.add_service("S1", name1="Service One", erp_department="HR")
-+        self.add_service("S2", name1="Disabled", erp_department="HR", disabled=1)
-+        self.add_service("S3", name1="Other Dept", erp_department="FIN")
++        self.add_dept("HR")
++        self.add_member("HR", can_register=1)
++        self.add_service("S1", name1="Service One", legacy_department="HR")
++        self.add_service("S2", name1="Disabled", legacy_department="HR", disabled=1)
++        self.add_service("S3", name1="Other Dept", legacy_department="FIN")
 +        self.assertEqual(
 +            da.get_allowed_services(),
 +            [{"name": "S1", "title": "Service One", "department": "HR"}],
@@ -5516,14 +5792,14 @@ index 0000000..bcfd1e4
 +            da.get_service_context("S1")
 +
 +    def test_get_service_context_shape_and_access(self):
-+        self.add_access()
-+        self.add_member("A-HR", can_view=1)
-+        self.add_service("S1", name1="Service One", erp_department="HR",
-+                         legacy_department="LEG", company="ACME", branch="B1")
-+        self.add_service("S2", erp_department="FIN")
++        self.add_dept("HR")
++        self.add_member("HR", can_view=1)
++        self.add_service("S1", name1="Service One", legacy_department="HR",
++                         erp_department="E-HR", company="ACME", branch="B1")
++        self.add_service("S2", legacy_department="FIN")
 +        self.assertEqual(da.get_service_context("S1"), {
 +            "service": "S1", "department": "HR", "company": "ACME", "branch": "B1",
-+            "erp_department": "HR", "legacy_department": "LEG", "disabled": 0,
++            "erp_department": "E-HR", "disabled": 0,
 +        })
 +        with self.assertRaises(Deny):
 +            da.get_service_context("S2")
@@ -5533,17 +5809,19 @@ index 0000000..bcfd1e4
 +    unittest.main()
 diff --git a/qms/queue_management_system/tests/test_department_docperms.py b/qms/queue_management_system/tests/test_department_docperms.py
 new file mode 100644
-index 0000000..c6c06e2
+index 0000000..4e87067
 --- /dev/null
 +++ b/qms/queue_management_system/tests/test_department_docperms.py
-@@ -0,0 +1,97 @@
+@@ -0,0 +1,114 @@
 +"""No-DB guard: base DocPerm rows for the two configured QMS roles.
 +
 +Frappe 16's ``has_permission`` hook is deny-only. Without a DocPerm row a
 +Queue Operator fails base ``frappe.has_permission`` (authorize / insert /
 +get_list / print / export) even when department_access grants row-level
 +access. These rows satisfy only that base gate; department_access.py and its
-+query condition remain the row-level authority.
++query condition remain the row-level authority. QMS ``Departmennt`` is owned
++by the department: Queue Operator gets ``read`` and Queue Department
++Administrator gets ``read, write`` only.
 +"""
 +
 +import json
@@ -5559,7 +5837,7 @@ index 0000000..c6c06e2
 +    ("create", "delete", "email", "export", "print", "read", "report", "share", "write")
 +)
 +
-+# Doctype JSON path (relative to doctype/) -> exact enabled ptypes for BOTH roles.
++# Both roles share these ptypes on the doctypes they operate on.
 +GRANTS = {
 +    "queue/queue.json": frozenset(
 +        ("read", "write", "create", "print", "export", "email", "report", "share")
@@ -5567,8 +5845,15 @@ index 0000000..c6c06e2
 +    "queue_call/queue_call.json": frozenset(("read", "write", "create")),
 +    "service/service.json": frozenset(("read",)),
 +    "office/office.json": frozenset(("read", "write")),
-+    "departmennt/departmennt.json": frozenset(("read",)),
 +}
++
++# Departmennt is the ownership master: the two roles differ here.
++DEPARTMENT_PATH = "departmennt/departmennt.json"
++DEPARTMENT_ROLE_PTYPES = {
++    "Queue Operator": frozenset(("read",)),
++    "Queue Department Administrator": frozenset(("read", "write")),
++}
++ALL_PATHS = tuple(GRANTS) + (DEPARTMENT_PATH,)
 +
 +# Configuration stays System Manager only: no new role must leak in here.
 +ACCESS_CONFIG = (
@@ -5593,17 +5878,17 @@ index 0000000..c6c06e2
 +class DepartmentDocPermsTest(unittest.TestCase):
 +    @classmethod
 +    def setUpClass(cls):
-+        cls.docs = {rel: load(rel) for rel in tuple(GRANTS) + ACCESS_CONFIG}
++        cls.docs = {rel: load(rel) for rel in tuple(ALL_PATHS) + ACCESS_CONFIG}
 +
 +    def test_system_manager_block_is_unchanged_in_all_five(self):
-+        for rel in GRANTS:
++        for rel in ALL_PATHS:
 +            with self.subTest(doctype=rel):
 +                blocks = blocks_for(self.docs[rel], SYSTEM_MANAGER_ROLE)
 +                self.assertEqual(len(blocks), 1)
 +                self.assertEqual(enabled_ptypes(blocks[0]), SYSTEM_MANAGER_PTYPES)
 +
 +    def test_both_roles_present_exactly_once_in_all_five(self):
-+        for rel in GRANTS:
++        for rel in ALL_PATHS:
 +            for role in ROLES:
 +                with self.subTest(doctype=rel, role=role):
 +                    self.assertEqual(len(blocks_for(self.docs[rel], role)), 1)
@@ -5614,10 +5899,18 @@ index 0000000..c6c06e2
 +                with self.subTest(doctype=rel, role=role):
 +                    block = blocks_for(self.docs[rel], role)[0]
 +                    self.assertEqual(enabled_ptypes(block), expected)
++        for role, expected in DEPARTMENT_ROLE_PTYPES.items():
++            with self.subTest(doctype=DEPARTMENT_PATH, role=role):
++                block = blocks_for(self.docs[DEPARTMENT_PATH], role)[0]
++                self.assertEqual(enabled_ptypes(block), expected)
++        # Mutation guard: the QDA grant must not leak write or any higher ptype.
++        qda_ptypes = enabled_ptypes(blocks_for(self.docs[DEPARTMENT_PATH], ROLES[1])[0])
++        self.assertFalse(qda_ptypes & {"create", "delete", "export", "share", "report",
++                                       "print", "email"})
 +
 +    def test_no_unexpected_role_added_to_the_five(self):
 +        allowed = {SYSTEM_MANAGER_ROLE, *ROLES}
-+        for rel in GRANTS:
++        for rel in ALL_PATHS:
 +            with self.subTest(doctype=rel):
 +                actual = {perm.get("role") for perm in self.docs[rel]["permissions"]}
 +                self.assertEqual(actual, allowed)
@@ -6268,13 +6561,320 @@ index 0000000..d065c94
 +
 +if __name__ == "__main__":
 +	unittest.main()
+diff --git a/qms/queue_management_system/tests/test_legacy_access_migration.py b/qms/queue_management_system/tests/test_legacy_access_migration.py
+new file mode 100644
+index 0000000..882a907
+--- /dev/null
++++ b/qms/queue_management_system/tests/test_legacy_access_migration.py
+@@ -0,0 +1,296 @@
++"""No-DB tests for the additive legacy Queue Department Access migration.
++
++Only the frappe boundary is stubbed. The patch's own resolution and dedupe
++logic is real. No site, DB, migration, browser or live data is touched.
++"""
++
++import os
++import unittest
++from types import SimpleNamespace
++from unittest import mock
++
++from qms.patches.v16 import copy_legacy_queue_access as patch_module
++
++APP_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
++PATCHES_TXT = os.path.join(APP_ROOT, "qms", "patches.txt")
++
++CAPABILITIES = (
++    "can_view",
++    "can_register",
++    "can_operate",
++    "can_transfer",
++    "can_administer",
++)
++
++
++def _member(user, **flags):
++    row = {"user": user}
++    for field in CAPABILITIES:
++        row[field] = flags.get(field, 0)
++    return row
++
++
++class FakeDoc:
++    def __init__(self, doctype, name, members, test):
++        self.doctype = doctype
++        self.name = name
++        self._members = [dict(row) for row in members]
++        self._test = test
++
++    def get(self, key, default=None):
++        if key == "members":
++            return self._members
++        return default
++
++    def append(self, field, row):
++        if field != "members":
++            raise AssertionError("unexpected append field " + field)
++        self._members.append(dict(row))
++
++    def save(self, **kwargs):
++        if kwargs.get("ignore_permissions") is not True:
++            raise AssertionError("save must use ignore_permissions=True")
++        self._test.saves.append((self.doctype, self.name))
++
++
++class MigrationTest(unittest.TestCase):
++    def setUp(self):
++        self.access = []
++        self.services = []
++        self.members_by_parent = {}
++        self.docs = {}
++        self.saves = []
++        self.read_doctypes = []
++        self.get_doc_calls = []
++        self.logger = mock.Mock()
++        self.db = mock.Mock()
++
++    def _get_all(self, doctype, filters=None, fields=None, pluck=None, **kwargs):
++        self.read_doctypes.append(doctype)
++        filters = filters or {}
++        if doctype == "Queue Department Access":
++            return [dict(row) for row in self.access]
++        if doctype == "Service":
++            return [dict(row) for row in self.services]
++        if doctype == "Queue Department Member":
++            parent = filters.get("parent")
++            return [dict(row) for row in self.members_by_parent.get(parent, [])]
++        raise AssertionError("unexpected doctype read: " + doctype)
++
++    def _get_doc(self, doctype, name):
++        self.get_doc_calls.append((doctype, name))
++        key = (doctype, name)
++        if key not in self.docs:
++            raise AssertionError("unexpected get_doc: " + repr(key))
++        return self.docs[key]
++
++    def _run(self):
++        stub = SimpleNamespace(
++            get_all=self._get_all,
++            get_doc=self._get_doc,
++            db=self.db,
++            logger=mock.Mock(return_value=self.logger),
++        )
++        with mock.patch.object(patch_module, "frappe", stub):
++            patch_module.execute()
++        return self.logger
++
++    def _target(self, name, members=()):
++        doc = FakeDoc("Departmennt", name, members, self)
++        self.docs[("Departmennt", name)] = doc
++        return doc
++
++    def _access(self, name="A1", department="ENG", enabled=1):
++        self.access.append({"name": name, "department": department, "enabled": enabled})
++
++    def _service(self, name="S1", legacy_department="ENG-QMS", disabled=0):
++        self.services.append(
++            {"name": name, "legacy_department": legacy_department, "disabled": disabled}
++        )
++
++    def test_unique_mapping_copies_members_with_capability_flags(self):
++        self._access()
++        self._service()
++        self.members_by_parent["A1"] = [
++            _member("u1", can_view=1, can_operate=1, can_transfer=1),
++            _member("u2", can_view=1, can_administer=1),
++        ]
++        doc = self._target("ENG-QMS")
++        self._run()
++        self.assertEqual(
++            doc._members,
++            [
++                {
++                    "doctype": "Queue Department Member",
++                    "user": "u1",
++                    "can_view": 1,
++                    "can_register": 0,
++                    "can_operate": 1,
++                    "can_transfer": 1,
++                    "can_administer": 0,
++                },
++                {
++                    "doctype": "Queue Department Member",
++                    "user": "u2",
++                    "can_view": 1,
++                    "can_register": 0,
++                    "can_operate": 0,
++                    "can_transfer": 0,
++                    "can_administer": 1,
++                },
++            ],
++        )
++        self.assertEqual(self.saves, [("Departmennt", "ENG-QMS")])
++        self.logger.warning.assert_not_called()
++
++    def test_duplicate_user_is_not_copied_twice(self):
++        self._access()
++        self._service()
++        self.members_by_parent["A1"] = [
++            _member("u1", can_view=1),
++            _member("u1", can_administer=1),
++            _member("u2", can_view=1),
++        ]
++        doc = self._target("ENG-QMS", [_member("u1", can_view=1)])
++        self._run()
++        self.assertEqual([row["user"] for row in doc._members], ["u1", "u2"])
++        self.assertEqual(len(self.saves), 1)
++
++    def test_second_run_adds_nothing(self):
++        self._access()
++        self._service()
++        self.members_by_parent["A1"] = [_member("u1", can_view=1)]
++        doc = self._target("ENG-QMS")
++        self._run()
++        first = [dict(row) for row in doc._members]
++        self._run()
++        self.assertEqual(doc._members, first)
++        self.assertEqual(self.saves, [("Departmennt", "ENG-QMS")])
++
++    def test_disabled_access_is_skipped(self):
++        self._access(enabled=0)
++        self._service()
++        self.members_by_parent["A1"] = [_member("u1", can_view=1)]
++        self._run()
++        self.assertEqual(self.get_doc_calls, [])
++        self.assertEqual(self.saves, [])
++        self.assertEqual(self.read_doctypes, ["Queue Department Access"])
++
++    def test_unmapped_service_is_warned_and_skipped(self):
++        self._access()
++        self._service(legacy_department=None)
++        self._service(name="S2", legacy_department="  ")
++        self.members_by_parent["A1"] = [_member("u1", can_view=1)]
++        logger = self._run()
++        self.assertEqual(self.get_doc_calls, [])
++        self.assertEqual(self.saves, [])
++        message = logger.warning.call_args.args[0]
++        self.assertIn("A1", message)
++        self.assertIn("ENG", message)
++        self.assertIn("unmapped", message)
++
++    def test_ambiguous_mapping_is_warned_and_skipped(self):
++        self._access()
++        self._service(legacy_department="ENG-QMS")
++        self._service(name="S2", legacy_department="HR-QMS")
++        self.members_by_parent["A1"] = [_member("u1", can_view=1)]
++        logger = self._run()
++        self.assertEqual(self.get_doc_calls, [])
++        self.assertEqual(self.saves, [])
++        message = logger.warning.call_args.args[0]
++        self.assertIn("A1", message)
++        self.assertIn("ambiguous", message)
++
++    def test_identical_duplicate_services_are_not_ambiguous(self):
++        self._access()
++        self._service()
++        self._service(name="S2", legacy_department=" ENG-QMS ")
++        self.members_by_parent["A1"] = [_member("u1", can_view=1)]
++        doc = self._target("ENG-QMS")
++        self._run()
++        self.assertEqual([row["user"] for row in doc._members], ["u1"])
++        self.logger.warning.assert_not_called()
++
++    def test_disabled_service_is_not_a_mapping_source(self):
++        self._access()
++        self._service(disabled=1)
++        self.members_by_parent["A1"] = [_member("u1", can_view=1)]
++        logger = self._run()
++        self.assertEqual(self.saves, [])
++        self.assertIn("unmapped", logger.warning.call_args.args[0])
++
++    def test_rows_without_user_are_ignored(self):
++        self._access()
++        self._service()
++        self.members_by_parent["A1"] = [
++            {"user": "", "can_view": 1},
++            {"user": None, "can_view": 1},
++            _member("u1", can_view=1),
++        ]
++        doc = self._target("ENG-QMS")
++        self._run()
++        self.assertEqual([row["user"] for row in doc._members], ["u1"])
++
++    def test_legacy_access_rows_are_never_written(self):
++        self._access()
++        self._service()
++        self.members_by_parent["A1"] = [_member("u1", can_view=1)]
++        self._target("ENG-QMS")
++        self._run()
++        self.assertTrue(all(dt == "Departmennt" for dt, _ in self.get_doc_calls))
++        self.assertTrue(all(dt == "Departmennt" for dt, _ in self.saves))
++        self.assertEqual(self.db.mock_calls, [])
++        self.assertEqual(self.members_by_parent["A1"], [_member("u1", can_view=1)])
++
++    def test_no_vms_or_other_doctypes_touched(self):
++        self._access()
++        self._service()
++        self.members_by_parent["A1"] = [_member("u1", can_view=1)]
++        self._target("ENG-QMS")
++        self._run()
++        self.assertEqual(
++            set(self.read_doctypes),
++            {"Queue Department Access", "Service", "Queue Department Member"},
++        )
++
++    def test_patch_is_registered_under_post_model_sync(self):
++        with open(PATCHES_TXT, encoding="utf-8") as handle:
++            text = handle.read()
++        post = text.split("[post_model_sync]", 1)[1]
++        pre = text.split("[pre_model_sync]", 1)[1].split("[post_model_sync]", 1)[0]
++        self.assertIn("qms.patches.v16.copy_legacy_queue_access", post)
++        self.assertNotIn("copy_legacy_queue_access", pre)
++        for entry in (
++            "qms.patches.v16.ensure_queue_roles",
++            "qms.patches.v16.create_queue_roles",
++            "qms.patches.v16.backfill_queue_department",
++            "qms.patches.v16.grant_queue_dashboard_page_access",
++        ):
++            self.assertIn(entry, text)
++
++    def test_patch_source_never_deletes(self):
++        with open(patch_module.__file__, encoding="utf-8") as handle:
++            source = handle.read()
++        self.assertNotIn("delete", source.lower())
++
++
++class ResolveLegacyDepartmentTest(unittest.TestCase):
++    def test_single_value_is_authoritative_after_trimming(self):
++        self.assertEqual(
++            patch_module.resolve_legacy_department([" ENG-QMS "]), ("ENG-QMS", None)
++        )
++
++    def test_empty_values_are_unmapped(self):
++        self.assertEqual(patch_module.resolve_legacy_department([]), (None, "unmapped"))
++        self.assertEqual(
++            patch_module.resolve_legacy_department([None, "", "  "]), (None, "unmapped")
++        )
++
++    def test_distinct_values_are_ambiguous(self):
++        self.assertEqual(
++            patch_module.resolve_legacy_department(["ENG-QMS", "HR-QMS"]), (None, "ambiguous")
++        )
++
++
++if __name__ == "__main__":
++    unittest.main()
 diff --git a/qms/queue_management_system/tests/test_notification_scope.py b/qms/queue_management_system/tests/test_notification_scope.py
 new file mode 100644
-index 0000000..4a52ac5
+index 0000000..d3aee12
 --- /dev/null
 +++ b/qms/queue_management_system/tests/test_notification_scope.py
-@@ -0,0 +1,251 @@
-+"""No-DB, mock-based tests for notification recipient scoping and app permission."""
+@@ -0,0 +1,295 @@
++"""No-DB, mock-based tests for notification recipient scoping and app permission.
++
++Recipients come from QMS ``Departmennt.members`` (viewers/administrators) plus
++global admins. ``Queue Department Access`` is inert legacy data: the fake
++Frappe raises if it is read. No site, DB, migration or browser.
++"""
 +
 +import sys
 +import types
@@ -6328,26 +6928,35 @@ index 0000000..4a52ac5
 +    return [_v(row, field) for row in rows]
 +
 +
-+def make_notification_frappe(access, members, system_managers):
++def _as_list(value):
++    if isinstance(value, list) and value and value[0] == "in":
++        return value[1]
++    return value or []
++
++
++def make_notification_frappe(departments, members, system_managers):
 +    publish = Mock()
++    writes = []
 +
 +    def get_all(doctype, filters=None, fields=None, **kwargs):
 +        filters = filters or {}
 +        if doctype == "Queue Department Access":
-+            rows = list(access)
-+            if "enabled" in filters:
-+                rows = [row for row in rows if _v(row, "enabled") == filters["enabled"]]
-+            department = filters.get("department")
-+            if department:
-+                rows = [row for row in rows if _v(row, "department") == department]
++            raise AssertionError("runtime must never read Queue Department Access")
++        if doctype == "Departmennt":
++            rows = list(departments)
++            if "name" in filters:
++                rows = [row for row in rows if _v(row, "name") == filters["name"]]
 +        elif doctype == "Queue Department Member":
-+            parents = filters.get("parent") or []
-+            if isinstance(parents, list) and parents and parents[0] == "in":
-+                parents = parents[1]
++            if (
++                filters.get("parenttype") != "Departmennt"
++                or filters.get("parentfield") != "members"
++            ):
++                raise AssertionError("members must be read under Departmennt.members")
++            parents = _as_list(filters.get("parent"))
 +            rows = [
 +                row for row in members
 +                if _v(row, "parent") in parents
-+                and _v(row, "parenttype") == "Queue Department Access"
++                and _v(row, "parenttype") == "Departmennt"
 +                and _v(row, "parentfield") == "members"
 +            ]
 +        elif doctype == "Has Role":
@@ -6356,29 +6965,44 @@ index 0000000..4a52ac5
 +            rows = []
 +        return _pluck(rows, kwargs.get("pluck"))
 +
-+    return types.SimpleNamespace(get_all=get_all, publish_realtime=publish), publish
++    def set_value(*args, **kwargs):
++        writes.append((args, kwargs))
++
++    return types.SimpleNamespace(
++        get_all=get_all,
++        publish_realtime=publish,
++        db=types.SimpleNamespace(set_value=set_value),
++    ), publish, writes
 +
 +
 +class NotificationScopeTest(unittest.TestCase):
 +    def setUp(self):
-+        self.access = []
++        self.departments = []
 +        self.members = []
 +        self.system_managers = []
-+        frappe_mock, self.publish = make_notification_frappe(
-+            self.access, self.members, self.system_managers
++        self.access = []  # inert legacy rows
++        frappe_mock, self.publish, self.writes = make_notification_frappe(
++            self.departments, self.members, self.system_managers
 +        )
 +        patcher = patch.object(ns, "frappe", frappe_mock)
 +        patcher.start()
 +        self.addCleanup(patcher.stop)
++        self.frappe = frappe_mock
 +
 +    def add_access(self, name="A-HR", department="HR", enabled=1):
 +        row = Doc(name=name, department=department, enabled=enabled)
 +        self.access.append(row)
 +        return row
 +
-+    def add_member(self, parent, user, can_view=0, can_register=0, can_administer=0):
++    def add_dept(self, name, disabled=0):
++        row = Doc(name=name, disabled=disabled)
++        self.departments.append(row)
++        return row
++
++    def add_member(self, parent, user, ptype="Departmennt", \
++                   can_view=0, can_register=0, can_administer=0):
 +        row = Doc(
-+            parent=parent, parenttype="Queue Department Access", parentfield="members",
++            parent=parent, parenttype=ptype, parentfield="members",
 +            user=user, can_view=can_view, can_register=can_register,
 +            can_administer=can_administer,
 +        )
@@ -6389,9 +7013,9 @@ index 0000000..4a52ac5
 +        return [call.kwargs["user"] for call in self.publish.call_args_list]
 +
 +    def test_viewers_and_global_admins_only(self):
-+        self.add_access()
-+        self.add_member("A-HR", "viewer@x", can_view=1)
-+        self.add_member("A-HR", "admin@x", can_administer=1)
++        self.add_dept("HR")
++        self.add_member("HR", "viewer@x", can_view=1)
++        self.add_member("HR", "admin@x", can_administer=1)
 +        self.system_managers.append("sm@x")
 +
 +        ns.publish_to_department("qms_update", {"ticket": "T1"}, "HR")
@@ -6405,8 +7029,8 @@ index 0000000..4a52ac5
 +        self.assertEqual(self.publish.call_count, 4)
 +
 +    def test_member_who_is_also_system_manager_is_not_duplicated(self):
-+        self.add_access()
-+        self.add_member("A-HR", "sm@x", can_view=1)
++        self.add_dept("HR")
++        self.add_member("HR", "sm@x", can_view=1)
 +        self.system_managers.append("sm@x")
 +
 +        ns.publish_to_department("qms_update", "msg", "HR")
@@ -6416,8 +7040,8 @@ index 0000000..4a52ac5
 +        self.assertEqual(len(users), len(set(users)))
 +
 +    def test_excluded_user_is_removed(self):
-+        self.add_access()
-+        self.add_member("A-HR", "viewer@x", can_view=1)
++        self.add_dept("HR")
++        self.add_member("HR", "viewer@x", can_view=1)
 +        self.system_managers.append("sm@x")
 +
 +        ns.publish_to_department("qms_update", "msg", "HR", exclude_user="viewer@x")
@@ -6427,13 +7051,15 @@ index 0000000..4a52ac5
 +        self.assertEqual(set(users), {"sm@x", "Administrator"})
 +
 +    def test_disabled_row_and_non_view_members_are_excluded(self):
-+        # Mutation guard: dropping the can_view/can_administer filter or the
-+        # "enabled" filter would pull these users in and fail this test.
-+        self.add_access("A-HR", "HR", enabled=1)
++        # Mutation guard: dropping the can_view/can_administer filter, the
++        # Departmennt parent filters, or the enabled check pulls these users in.
++        self.add_dept("HR")
++        self.add_dept("HR-OFF", disabled=1)
 +        self.add_access("A-HR-OFF", "HR", enabled=0)
-+        self.add_member("A-HR", "viewer@x", can_view=1)
-+        self.add_member("A-HR", "register@x", can_register=1)
-+        self.add_member("A-HR-OFF", "ghost@x", can_view=1)
++        self.add_member("HR", "viewer@x", can_view=1)
++        self.add_member("HR", "register@x", can_register=1)
++        self.add_member("HR-OFF", "ghost@x", can_view=1)
++        self.add_member("HR", "legacy@x", ptype="Queue Department Access", can_view=1)
 +
 +        ns.publish_to_department("qms_update", "msg", "HR")
 +
@@ -6441,19 +7067,20 @@ index 0000000..4a52ac5
 +        self.assertIn("viewer@x", users)
 +        self.assertNotIn("register@x", users)
 +        self.assertNotIn("ghost@x", users)
++        self.assertNotIn("legacy@x", users)
 +
 +    def test_other_department_members_are_excluded(self):
-+        self.add_access("A-HR", "HR")
-+        self.add_access("A-FIN", "FIN")
-+        self.add_member("A-FIN", "fin@x", can_view=1)
++        self.add_dept("HR")
++        self.add_dept("FIN")
++        self.add_member("FIN", "fin@x", can_view=1)
 +
 +        ns.publish_to_department("qms_update", "msg", "HR")
 +
 +        self.assertNotIn("fin@x", self.published_users())
 +
 +    def test_no_department_publishes_nothing(self):
-+        self.add_access()
-+        self.add_member("A-HR", "viewer@x", can_view=1)
++        self.add_dept("HR")
++        self.add_member("HR", "viewer@x", can_view=1)
 +
 +        ns.publish_to_department("qms_update", "msg", None)
 +
@@ -6463,6 +7090,18 @@ index 0000000..4a52ac5
 +        # No members, no System Manager rows; excluding Administrator empties it.
 +        ns.publish_to_department("qms_update", "msg", "HR", exclude_user="Administrator")
 +        self.publish.assert_not_called()
++
++    def test_notification_never_reads_access_config_or_writes(self):
++        self.add_dept("HR")
++        self.add_member("HR", "viewer@x", can_view=1)
++        self.add_access("A-HR", "HR")
++
++        ns.publish_to_department("qms_update", "msg", "HR")
++
++        self.assertTrue(self.published_users())
++        self.assertEqual(self.writes, [])
++        with self.assertRaises(AssertionError):
++            self.frappe.get_all("Queue Department Access")
 +
 +
 +class AppPermissionTest(unittest.TestCase):
@@ -6772,6 +7411,358 @@ index 0000000..3b4eb80
 +
 +if __name__ == "__main__":
 +	unittest.main()
+diff --git a/qms/queue_management_system/tests/test_operations_qms_owner.py b/qms/queue_management_system/tests/test_operations_qms_owner.py
+new file mode 100644
+index 0000000..cd903c1
+--- /dev/null
++++ b/qms/queue_management_system/tests/test_operations_qms_owner.py
+@@ -0,0 +1,346 @@
++"""No-DB tests: operations obey QMS Departmennt ownership.
++
++Only the frappe boundary is stubbed. The local policy stand-in mirrors the
++frozen B2 contract: QMS Departmennt names are the department identifiers,
++Service.legacy_department is canonical routing, ERPNext Department is optional
++context, and notification scope receives a QMS Departmennt name.
++"""
++
++import unittest
++from types import SimpleNamespace
++from unittest.mock import Mock, patch
++
++from qms.queue_management_system import audio, operations
++from qms.queue_management_system.doctype.queue import queue
++
++
++A2_ASSERT = "qms.department_access.assert_department_access"
++A2_SERVICE = "qms.department_access.assert_service_access"
++A2_ALLOWED = "qms.department_access.allowed_departments"
++A2_DEPT_FOR_DOC = "qms.department_access.department_for_doc"
++A3_PUBLISH = "qms.notification_scope.publish_to_department"
++ADMISSION = "qms.visitor_admission.assert_admission"
++ADMISSION_VALIDATE = "qms.visitor_admission.validate_visitor_admission"
++
++_FULL = {"view", "register", "operate", "transfer"}
++
++
++class Boom(Exception):
++	"""frappe.throw / PermissionError stand-in."""
++
++
++class Doc(dict):
++	"""Minimal Document with attribute access."""
++
++	def __getattr__(self, key):
++		try:
++			return self[key]
++		except KeyError:
++			raise AttributeError(key) from None
++
++	def __setattr__(self, key, value):
++		self[key] = value
++
++	def insert(self):
++		self["inserted"] = True
++		return self
++
++	def save(self, *args, **kwargs):
++		self["saved"] = True
++		return self
++
++	def is_new(self):
++		return not bool(self.get("name"))
++
++	def has_value_changed(self, field):
++		return field in self.get("_changed", ())
++
++
++class QmsPolicy:
++	"""Access, routing and notification stand-in keyed by QMS department name."""
++
++	def __init__(self):
++		self.services = {
++			"S-RECEPTION": dict(name="S-RECEPTION", legacy_department="Reception",
++				erp_department=None, company="C1", branch="B1", disabled=0),
++			"S-FINANCE": dict(name="S-FINANCE", legacy_department="Finance",
++				erp_department=None, company="C2", branch="B2", disabled=0),
++		}
++		self.grants = {
++			"Reception": set(_FULL),
++			"Finance": set(_FULL),
++		}
++		self.access_calls = []
++		self.service_calls = []
++		self.publishes = []
++
++	def department_for_doc(self, doc):
++		if not doc:
++			return None
++		doctype = doc.get("doctype")
++		if doctype == "Queue":
++			return doc.get("department")
++		if doctype == "Service":
++			return doc.get("legacy_department")
++		return doc.get("department") or doc.get("legacy_department")
++
++	def assert_department_access(self, doctype, ptype="read", doc=None, department=None,
++			capability=None, user=None):
++		cap = capability or {"read": "view", "create": "register", "write": "operate"}.get(ptype, "view")
++		dept = department if department is not None else self.department_for_doc(doc)
++		self.access_calls.append((doctype, ptype, cap, dept))
++		if dept not in self.grants or cap not in self.grants[dept]:
++			raise Boom("denied {0}/{1}/{2}".format(doctype, cap, dept))
++
++	def assert_service_access(self, service, capability):
++		self.service_calls.append((service, capability))
++		row = self.services.get(service)
++		if not row:
++			raise Boom("no service " + str(service))
++		self.assert_department_access(
++			"Service", capability=capability, department=row["legacy_department"]
++		)
++
++	def allowed_departments(self, user=None, capability="view"):
++		return sorted(d for d, caps in self.grants.items() if capability in caps)
++
++	def publish_to_department(self, event, message, department, exclude_user=None):
++		self.publishes.append((event, dict(message), department))
++
++
++def _make_frappe(policy, docs):
++	stub = SimpleNamespace()
++	stub.session = SimpleNamespace(user="operator@example.com")
++	stub.PermissionError = Boom
++	stub.throw = Mock(side_effect=Boom)
++	stub.has_permission = Mock(return_value=True)
++	stub.publish_realtime = Mock()
++	stub.log_error = Mock()
++
++	admission = Mock(return_value={"required": False})
++	audio_dispatch = Mock()
++
++	def _get_attr(path):
++		return {
++			A2_ASSERT: policy.assert_department_access,
++			A2_SERVICE: policy.assert_service_access,
++			A2_ALLOWED: policy.allowed_departments,
++			A2_DEPT_FOR_DOC: policy.department_for_doc,
++			A3_PUBLISH: policy.publish_to_department,
++			ADMISSION: admission,
++			ADMISSION_VALIDATE: Mock(),
++			"qms.queue_management_system.audio.publish_audio": audio_dispatch,
++		}.get(path, Mock())
++
++	stub.get_attr = Mock(side_effect=_get_attr)
++
++	def _get_doc(doctype, name):
++		try:
++			return docs[(doctype, name)]
++		except KeyError:
++			raise Boom("not found " + str(name)) from None
++	stub.get_doc = Mock(side_effect=_get_doc)
++
++	created = []
++
++	def _new_doc(doctype):
++		doc = Doc(doctype=doctype)
++		created.append(doc)
++		return doc
++	stub.new_doc = Mock(side_effect=_new_doc)
++	stub.created = created
++
++	routes = {"Queue": [], "Queue Call": []}
++
++	def _get_all(doctype, **kwargs):
++		return list(routes.get(doctype, []))
++	stub.get_all = Mock(side_effect=_get_all)
++	stub.get_list = Mock(side_effect=_get_all)
++	stub.routes = routes
++
++	writes = []
++
++	def _get_value(doctype, name, fieldname=None, *args, **kwargs):
++		if doctype == "Service":
++			row = policy.services.get(name)
++			return Doc(**row) if row else None
++		if doctype == "Departmennt":
++			return name
++		return None
++
++	def _set_value(doctype, name, values, **kwargs):
++		writes.append((doctype, name, dict(values)))
++
++	stub.db = SimpleNamespace(
++		exists=Mock(return_value=True),
++		get_value=Mock(side_effect=_get_value),
++		set_value=Mock(side_effect=_set_value),
++	)
++	stub.writes = writes
++	return stub, admission, audio_dispatch
++
++
++class OperationsQmsOwnerTest(unittest.TestCase):
++	def setUp(self):
++		self.docs = {}
++		self.policy = QmsPolicy()
++		self.frappe, self.admission, self.audio_dispatch = _make_frappe(self.policy, self.docs)
++		self.patchers = [
++			patch.object(operations, "frappe", self.frappe),
++			patch.object(queue, "frappe", self.frappe),
++			patch.object(operations, "now", return_value="2026-11-19 10:00:00"),
++			patch.object(operations, "nowdate", return_value="2026-11-19"),
++			patch.object(operations, "nowtime", return_value="10:00:00"),
++		]
++		for patcher in self.patchers:
++			patcher.start()
++			self.addCleanup(patcher.stop)
++
++	def _ticket(self, name="Q1", department="Reception", status="Being Served", **extra):
++		values = dict(name=name, doctype="Queue", status=status, ticket_number="001",
++			service="S-RECEPTION", department=department, assigned_office=None)
++		values.update(extra)
++		doc = Doc(**values)
++		self.docs[("Queue", name)] = doc
++		return doc
++
++	# --- new ticket: legacy routing is canonical --------------------------
++
++	def test_new_ticket_with_legacy_only_sets_qms_department(self):
++		ticket = operations.join_queue("S-RECEPTION", customer_name="A")
++
++		self.assertTrue(ticket.inserted)
++		self.assertEqual(ticket.department, "Reception")
++		self.assertEqual(ticket.status, "Waiting")
++		self.assertEqual(ticket.ticket_number, "001")
++		self.assertFalse(ticket.get("erp_department"))
++		self.assertIn(
++			("Service", "create", "register", "Reception"), self.policy.access_calls
++		)
++		self.assertEqual(self.policy.publishes[0][2], "Reception")
++		self.assertEqual(self.policy.publishes[0][0], "queue")
++
++	def test_erpnext_link_is_optional_context_and_never_an_access_key(self):
++		self.policy.services["S-LINKED"] = dict(
++			name="S-LINKED", legacy_department="Reception", erp_department="ERP-RECEPTION",
++			company="C1", branch="B1", disabled=0,
++		)
++
++		ticket = operations.join_queue("S-LINKED", customer_name="A")
++
++		self.assertEqual(ticket.department, "Reception")
++		self.assertEqual(ticket.erp_department, "ERP-RECEPTION")
++		for _dt, _ptype, _cap, dept in self.policy.access_calls:
++			self.assertNotEqual(dept, "ERP-RECEPTION")
++
++	# --- scope of lists and actions ---------------------------------------
++
++	def test_list_is_scoped_to_qms_department(self):
++		operations.get_queue_list(department="Reception")
++
++		kwargs = self.frappe.get_list.call_args.kwargs
++		self.assertEqual(kwargs["filters"]["department"], "Reception")
++		self.assertNotIn("erp_department", kwargs["fields"])
++		self.assertNotIn("*", kwargs["fields"])
++
++		self.policy.grants["Finance"] = set()
++		with self.assertRaises(Boom):
++			operations.get_queue_list(department="Finance")
++		with self.assertRaises(Boom):
++			operations.get_queue_list(service="S-FINANCE")
++		self.assertEqual(self.policy.service_calls[-1], ("S-FINANCE", "view"))
++
++	def test_action_on_foreign_qms_department_is_denied(self):
++		self._ticket(name="Q-FIN", department="Finance")
++		self.policy.grants["Finance"] = set()
++
++		with self.assertRaises(Boom):
++			operations.skip("Q-FIN")
++
++		self.assertIn(("Queue", "write", "operate", "Finance"), self.policy.access_calls)
++		self.assertEqual(self.frappe.writes, [])
++		self.assertEqual(self.policy.publishes, [])
++
++	def test_wrapper_resolve_name_denies_foreign_ticket(self):
++		self._ticket(name="Q-FIN", department="Finance")
++		self.policy.grants["Finance"] = set()
++
++		with self.assertRaises(Boom):
++			queue._resolve_name("Q-FIN")
++
++	# --- transfer across QMS departments ----------------------------------
++
++	def test_transfer_to_other_qms_department_without_destination_membership(self):
++		self.policy.grants["Finance"] = set()
++		self._ticket()
++		self.admission.assert_called  # admission gate is wired in setUp
++
++		result = operations.transfer("Q1", service="S-FINANCE")
++
++		writes = [v for dt, name, v in self.frappe.writes if dt == "Queue" and name == "Q1"]
++		self.assertEqual(len(writes), 1)
++		payload = writes[0]
++		self.assertEqual(payload["status"], "Waiting")
++		self.assertEqual(payload["department"], "Finance")
++		self.assertIsNone(payload.get("erp_department"))
++		self.assertNotIn("legacy_department", payload)
++		self.assertEqual(result.department, "Finance")
++		self.assertEqual(result.status, "Waiting")
++		self.assertEqual(self.policy.service_calls, [])
++		self.assertNotIn(("Queue", "write", "operate", "Finance"), self.policy.access_calls)
++		self.admission.assert_called_once()
++
++	# --- realtime and audio scope -----------------------------------------
++
++	def test_realtime_publishes_to_qms_department(self):
++		self._ticket(status="Waiting")
++
++		operations.skip("Q1")
++
++		self.assertEqual(len(self.policy.publishes), 1)
++		event, message, department = self.policy.publishes[0]
++		self.assertEqual(event, "queue")
++		self.assertEqual(set(message), set(operations._PUBLIC_FIELDS))
++		self.assertEqual(department, "Reception")
++		self.frappe.publish_realtime.assert_not_called()
++
++	def test_audio_publishes_to_qms_department(self):
++		ticket = self._ticket()
++		audio_frappe = SimpleNamespace()
++		audio_frappe.session = self.frappe.session
++		audio_frappe.get_all = Mock(return_value=[Doc(name="QC-1")])
++		audio_frappe.db = SimpleNamespace(
++			get_value=Mock(return_value="/files/a.mp3"), set_value=Mock(),
++		)
++		audio_frappe.log_error = Mock()
++		audio_frappe.publish_realtime = Mock()
++		audio_frappe.get_attr = Mock(side_effect=lambda path: {
++			A3_PUBLISH: self.policy.publish_to_department,
++			A2_DEPT_FOR_DOC: self.policy.department_for_doc,
++		}.get(path, Mock()))
++
++		with patch.object(audio, "frappe", audio_frappe):
++			audio.publish_audio(ticket)
++
++		self.assertEqual(len(self.policy.publishes), 1)
++		event, message, department = self.policy.publishes[0]
++		self.assertEqual(event, "queue_call_audio")
++		self.assertEqual(set(message), {"ticket_number", "audio_file"})
++		self.assertEqual(department, "Reception")
++		audio_frappe.publish_realtime.assert_not_called()
++
++	# --- no visitor-management writes -------------------------------------
++
++	def test_no_vms_writes(self):
++		operations.join_queue("S-RECEPTION", customer_name="A")
++		self._ticket()
++		operations.transfer("Q1", service="S-FINANCE")
++
++		for doctype, _name, _values in self.frappe.writes:
++			self.assertNotIn(doctype, ("Visitor Pass", "Security Log", "Visitor"))
++		for call in self.frappe.get_doc.call_args_list:
++			self.assertNotIn(call.args[0], ("Visitor Pass", "Security Log", "Visitor"))
++
++
++if __name__ == "__main__":
++	unittest.main()
 diff --git a/qms/queue_management_system/tests/test_page_access_patch.py b/qms/queue_management_system/tests/test_page_access_patch.py
 new file mode 100644
 index 0000000..92a508a
@@ -6996,6 +7987,628 @@ index 0000000..92a508a
 +
 +if __name__ == "__main__":
 +    unittest.main()
+diff --git a/qms/queue_management_system/tests/test_qms_department_access.py b/qms/queue_management_system/tests/test_qms_department_access.py
+new file mode 100644
+index 0000000..863fee8
+--- /dev/null
++++ b/qms/queue_management_system/tests/test_qms_department_access.py
+@@ -0,0 +1,473 @@
++"""No-DB, mock-based tests for QMS-owned department access.
++
++The QMS ``Departmennt`` owns membership; ERPNext Department is optional context.
++Every read goes through a local fake Frappe. Any attempt to read
++``Queue Department Access`` or to write raises, so those are mutation proofs,
++not just assertions. No site, DB, migration or browser is involved.
++"""
++
++import sys
++import types
++import unittest
++from unittest.mock import patch
++
++try:
++    import frappe  # noqa: F401
++except ImportError:
++    _stub = types.ModuleType("frappe")
++
++    def _whitelist(*args, **kwargs):
++        if len(args) == 1 and callable(args[0]) and not kwargs:
++            return args[0]
++        return lambda fn: fn
++
++    _stub.whitelist = _whitelist
++    _stub.PermissionError = type("PermissionError", (Exception,), {})
++    _stub._ = lambda message: message
++    _stub.session = types.SimpleNamespace(user="Guest")
++    sys.modules.setdefault("frappe", _stub)
++
++from qms import department_access as da
++from qms import notification_scope as ns
++
++
++class Deny(Exception):
++    """Stands in for frappe.PermissionError."""
++
++
++class Doc(dict):
++    def __getattr__(self, key):
++        try:
++            return self[key]
++        except KeyError:
++            raise AttributeError(key) from None
++
++    def __setattr__(self, key, value):
++        self[key] = value
++
++
++def _v(obj, key):
++    if obj is None:
++        return None
++    try:
++        return obj.get(key)
++    except AttributeError:
++        return getattr(obj, key, None)
++
++
++def _as_list(value):
++    if isinstance(value, list) and value and value[0] == "in":
++        return value[1]
++    return value or []
++
++
++def _pluck(rows, field):
++    if not field:
++        return rows
++    return [_v(row, field) for row in rows]
++
++
++def _escape(value):
++    return "'" + str(value).replace("\\", "\\\\").replace("'", "\\'") + "'"
++
++
++class FakeFrappe:
++    """Only the Frappe boundary; every data source is explicit local state."""
++
++    def __init__(self, user="op@example.com"):
++        self.session = types.SimpleNamespace(user=user)
++        self.PermissionError = Deny
++        self.departments = []      # Doc(name, erp_department, disabled)
++        self.members = []          # Doc(parent, parenttype, parentfield, user, can_*)
++        self.services = {}         # name -> Doc(name, name1, ...)
++        self.queues = {}           # name -> Doc(name, department, ...)
++        self.user_permissions = [] # Doc(user, allow, for_value)
++        self.roles = {}            # user -> [roles]
++        self.system_managers = []  # Has Role parents
++        self.published = []
++        self.writes = []
++
++    def throw(self, message, exc=None, **kwargs):
++        raise (exc or Deny)(message)
++
++    def get_roles(self, name):
++        return self.roles.get(name, [])
++
++    def get_all(self, doctype, filters=None, fields=None, pluck=None, **kwargs):
++        filters = filters or {}
++        if doctype == "Queue Department Access":
++            raise AssertionError("runtime code must never read Queue Department Access")
++        if doctype == "Departmennt":
++            rows = list(self.departments)
++            if "name" in filters:
++                rows = [r for r in rows if _v(r, "name") == filters["name"]]
++        elif doctype == "Queue Department Member":
++            if filters.get("parenttype") != "Departmennt" or filters.get("parentfield") != "members":
++                raise AssertionError("members must be read under Departmennt.members")
++            parents = _as_list(filters.get("parent"))
++            rows = [r for r in self.members if _v(r, "parent") in parents]
++        elif doctype == "Service":
++            rows = [r for r in self.services.values() if not _v(r, "disabled")]
++            legacy = filters.get("legacy_department")
++            if legacy is not None:
++                rows = [r for r in rows if _v(r, "legacy_department") in _as_list(legacy)]
++        elif doctype == "Queue":
++            rows = list(self.queues.values())
++            dept = filters.get("department")
++            if dept is not None:
++                rows = [r for r in rows if _v(r, "department") in _as_list(dept)]
++        elif doctype == "User Permission":
++            rows = [
++                r for r in self.user_permissions
++                if _v(r, "allow") == filters.get("allow") and _v(r, "user") == filters.get("user")
++            ]
++        elif doctype == "Has Role":
++            rows = [Doc(parent=user) for user in self.system_managers]
++        else:
++            raise AssertionError("unexpected doctype read: " + doctype)
++        return _pluck(rows, pluck)
++
++    def _get_value(self, doctype, name, fieldname=None, *args, **kwargs):
++        if doctype == "Service":
++            doc = self.services.get(name)
++        elif doctype == "Queue":
++            doc = self.queues.get(name)
++        elif doctype == "Department":
++            return {"company": None}.get(fieldname)
++        else:
++            doc = None
++        if doc is None:
++            return None
++        if isinstance(fieldname, (list, tuple)):
++            return doc
++        return _v(doc, fieldname)
++
++    def publish_realtime(self, **kwargs):
++        self.published.append(kwargs)
++
++    def set_value(self, *args, **kwargs):
++        self.writes.append((args, kwargs))
++
++    @property
++    def db(self):
++        return types.SimpleNamespace(
++            get_value=self._get_value, escape=_escape, set_value=self.set_value
++        )
++
++
++class QmsDepartmentAccessTest(unittest.TestCase):
++    def setUp(self):
++        self.frappe = FakeFrappe()
++        self.patchers = [
++            patch.object(da, "frappe", self.frappe),
++            patch.object(ns, "frappe", self.frappe),
++        ]
++        for patcher in self.patchers:
++            patcher.start()
++            self.addCleanup(patcher.stop)
++
++    # --- fixtures ---------------------------------------------------------
++
++    def dept(self, name, erp_department=None, disabled=0):
++        row = Doc(name=name, erp_department=erp_department, disabled=disabled)
++        self.frappe.departments.append(row)
++        return row
++
++    def member(self, parent, user, ptype="Departmennt", **flags):
++        row = Doc(
++            parent=parent, parenttype=ptype, parentfield="members",
++            user=user, can_view=0, can_register=0, can_operate=0,
++            can_transfer=0, can_administer=0,
++        )
++        row.update(flags)
++        self.frappe.members.append(row)
++        return row
++
++    def service(self, name, legacy, erp_department=None, disabled=0, title=None):
++        row = Doc(
++            doctype="Service", name=name, name1=title or name,
++            legacy_department=legacy, erp_department=erp_department,
++            company="ACME", branch="B1", disabled=disabled,
++        )
++        self.frappe.services[name] = row
++        return row
++
++    # --- membership is owned by Departmennt.members -----------------------
++
++    def test_membership_comes_from_departmennt_children(self):
++        self.dept("HR")
++        self.member("HR", "op@example.com", can_view=1)
++        self.assertEqual(da.allowed_departments(), ["HR"])
++        self.assertEqual(da.allowed_departments(capability="operate"), [])
++        self.assertEqual(self.frappe.writes, [])
++        with self.assertRaises(Deny):
++            da.assert_department_access("Queue", department="HR", capability="operate")
++
++    def test_all_five_capabilities_are_distinct_and_administer_implies_all(self):
++        self.dept("HR")
++        self.member("HR", "op@example.com", can_view=1, can_transfer=1)
++        self.assertEqual(da.allowed_departments(capability="view"), ["HR"])
++        self.assertEqual(da.allowed_departments(capability="transfer"), ["HR"])
++        for other in ("register", "operate", "administer"):
++            self.assertEqual(da.allowed_departments(capability=other), [])
++        self.member("HR", "op@example.com", can_administer=1)
++        for capability in ("view", "register", "operate", "transfer", "administer"):
++            with self.subTest(capability=capability):
++                self.assertEqual(da.allowed_departments(capability=capability), ["HR"])
++
++    def test_disabled_qms_department_is_excluded(self):
++        self.dept("HR")
++        self.dept("FIN", disabled=1)
++        self.member("HR", "op@example.com", can_view=1)
++        self.member("FIN", "op@example.com", can_administer=1)
++        self.assertEqual(da.allowed_departments(), ["HR"])
++        with self.assertRaises(Deny):
++            da.assert_department_access("Queue", department="FIN")
++
++    def test_queue_department_access_rows_are_ignored(self):
++        self.dept("HR")
++        # A member row parented on the old config doctype must grant nothing,
++        # and reading that doctype at all raises in the fake.
++        self.member("QDA-HR", "op@example.com", ptype="Queue Department Access", can_administer=1)
++        self.assertEqual(da.allowed_departments(), [])
++        with self.assertRaises(AssertionError):
++            self.frappe.get_all("Queue Department Access")
++
++    def test_default_deny_guest_and_compat_alias(self):
++        self.assertEqual(da.allowed_departments(), [])
++        self.assertEqual(da.allowed_legacy_departments(), [])
++        with self.assertRaises(Deny):
++            da.assert_department_access("Queue", department="HR")
++        self.frappe.session.user = "Guest"
++        self.dept("HR")
++        self.member("HR", "Guest", can_administer=1)
++        self.assertEqual(da.allowed_departments(), [])
++        with self.assertRaises(Deny):
++            da.get_allowed_services()
++
++    # --- ERPNext link is optional context only ----------------------------
++
++    def test_erpnext_link_is_optional_for_membership(self):
++        self.dept("HR")  # no erp_department
++        self.member("HR", "op@example.com", can_view=1)
++        self.frappe.user_permissions.append(
++            Doc(user="op@example.com", allow="Department", for_value="E-OTHER")
++        )
++        self.frappe.user_permissions.append(
++            Doc(user="op@example.com", allow="Company", for_value="C-OTHER")
++        )
++        self.assertEqual(da.allowed_departments(), ["HR"])
++
++    def test_erpnext_user_permissions_narrow_only_linked_departments(self):
++        self.dept("HR", erp_department="E-HR")
++        self.dept("FIN", erp_department="E-FIN")
++        self.dept("OPS")  # unlinked: never narrowed
++        for name in ("HR", "FIN", "OPS"):
++            self.member(name, "op@example.com", can_view=1)
++        self.frappe.user_permissions.append(
++            Doc(user="op@example.com", allow="Department", for_value="E-HR")
++        )
++        self.assertEqual(da.allowed_departments(), ["HR", "OPS"])
++
++    def test_company_permission_narrows_linked_department(self):
++        self.dept("HR", erp_department="E-HR")
++        self.dept("FIN", erp_department="E-FIN")
++        for name in ("HR", "FIN"):
++            self.member(name, "op@example.com", can_view=1)
++        self.frappe.user_permissions.append(
++            Doc(user="op@example.com", allow="Company", for_value="C-HR")
++        )
++        original = self.frappe._get_value
++
++        def with_company(doctype, name, fieldname=None, *args, **kwargs):
++            if doctype == "Department":
++                return "C-HR" if name == "E-HR" else "C-FIN"
++            return original(doctype, name, fieldname, *args, **kwargs)
++
++        self.frappe._get_value = with_company
++        self.assertEqual(da.allowed_departments(), ["HR"])
++
++    def test_global_identities_get_all_enabled_departments(self):
++        self.dept("HR")
++        self.dept("FIN", disabled=1)
++        self.frappe.roles["sm@example.com"] = ["System Manager"]
++        self.assertEqual(sorted(da.allowed_departments("sm@example.com")), ["HR"])
++        self.assertEqual(da.allowed_departments("Administrator"), ["HR"])
++
++    # --- document resolution ----------------------------------------------
++
++    def test_department_for_doc_all_supported_doctypes(self):
++        self.service("S1", "LEG-HR", erp_department="E-HR")
++        self.frappe.queues["Q1"] = Doc(name="Q1", department="LEG-HR", erp_department="E-HR")
++        cases = (
++            (Doc(doctype="Queue", department="LEG-HR", erp_department="E-HR"), "LEG-HR"),
++            (Doc(doctype="Service", legacy_department="LEG-HR", erp_department="E-HR"), "LEG-HR"),
++            (Doc(doctype="Office", service="S1"), "LEG-HR"),
++            (Doc(doctype="Queue Call", ticket_id="Q1"), "LEG-HR"),
++            (Doc(doctype="Departmennt", name="LEG-HR"), "LEG-HR"),
++            (Doc(doctype="Unknown"), None),
++            (None, None),
++        )
++        for doc, expected in cases:
++            with self.subTest(doctype=_v(doc, "doctype")):
++                self.assertEqual(da.department_for_doc(doc), expected)
++
++    def test_department_for_doc_ignores_erp_department_field(self):
++        # ERPNext context must not decide the QMS department.
++        doc = Doc(doctype="Queue", erp_department="E-HR", department="LEG-HR")
++        self.assertEqual(da.department_for_doc(doc), "LEG-HR")
++
++    def test_has_permission_uses_qms_department(self):
++        self.dept("LEG-HR")
++        self.member("LEG-HR", "op@example.com", can_view=1)
++        self.service("S1", "LEG-HR")
++        self.frappe.queues["Q1"] = Doc(name="Q1", department="LEG-HR")
++        for doc in (
++            Doc(doctype="Queue", department="LEG-HR"),
++            Doc(doctype="Service", legacy_department="LEG-HR"),
++            Doc(doctype="Office", service="S1"),
++            Doc(doctype="Queue Call", ticket_id="Q1"),
++            Doc(doctype="Departmennt", name="LEG-HR"),
++        ):
++            with self.subTest(doctype=doc["doctype"]):
++                self.assertTrue(da.has_permission(doc, "read"))
++        self.assertFalse(da.has_permission(Doc(doctype="Departmennt", name="FIN"), "read"))
++
++    # --- five query conditions --------------------------------------------
++
++    def test_five_query_conditions_use_qms_columns(self):
++        self.dept("HR")
++        self.member("HR", "op@example.com", can_view=1)
++        self.service("S1", "HR")
++        self.frappe.queues["Q1"] = Doc(name="Q1", department="HR")
++        expected = (
++            (da.queue_query_condition, "tabQueue.department", "HR"),
++            (da.service_query_condition, "tabService.legacy_department", "HR"),
++            (da.office_query_condition, "tabOffice.service", "S1"),
++            (da.queue_call_query_condition, "`tabQueue Call`.ticket_id", "Q1"),
++            (da.departmennt_query_condition, "tabDepartmennt.name", "HR"),
++        )
++        for fn, column, value in expected:
++            with self.subTest(condition=fn.__name__):
++                condition = fn()
++                self.assertTrue(condition.startswith("("), condition)
++                self.assertIn(column, condition)
++                self.assertIn("('{0}')".format(value), condition)
++                self.assertNotIn("erp_department", condition)
++
++    def test_query_conditions_deny_by_default_and_blanket_for_globals(self):
++        self.frappe.roles["sm@example.com"] = ["System Manager"]
++        for fn in (
++            da.queue_query_condition, da.service_query_condition,
++            da.office_query_condition, da.queue_call_query_condition,
++            da.departmennt_query_condition,
++        ):
++            with self.subTest(condition=fn.__name__):
++                self.assertEqual(fn(), "0=1")
++                self.assertEqual(fn("Administrator"), "1=1")
++                self.assertEqual(fn("sm@example.com"), "1=1")
++
++    def test_query_conditions_escape_quotes(self):
++        self.dept("D'OR")
++        self.member("D'OR", "op@example.com", can_view=1)
++        condition = da.queue_query_condition()
++        self.assertIn("('D\\'OR')", condition)
++        self.assertNotIn("('D'OR')", condition)
++
++    # --- whitelisted service endpoints ------------------------------------
++
++    def test_get_allowed_services_filters_enabled_and_scopes_by_qms_dept(self):
++        self.dept("HR")
++        self.member("HR", "op@example.com", can_register=1)
++        self.service("S1", "HR", title="Service One")
++        self.service("S2", "HR", title="Disabled", disabled=1)
++        self.service("S3", "FIN", title="Other Dept")
++        self.assertEqual(
++            da.get_allowed_services(),
++            [{"name": "S1", "title": "Service One", "department": "HR"}],
++        )
++        self.assertEqual(da.get_allowed_services(capability="bogus"), [])
++
++    def test_get_service_context_shape_and_gate(self):
++        self.dept("HR")
++        self.member("HR", "op@example.com", can_view=1)
++        self.service("S1", "HR", erp_department="E-HR")
++        self.assertEqual(da.get_service_context("S1"), {
++            "service": "S1", "department": "HR", "company": "ACME", "branch": "B1",
++            "erp_department": "E-HR", "disabled": 0,
++        })
++        with self.assertRaises(Deny):
++            da.get_service_context("MISSING")
++
++    def test_get_transfer_services_is_unscoped_directory(self):
++        self.service("S1", "HR", title="Service One")
++        self.service("S2", "FIN", disabled=1)
++        # No membership and no queue rows: a plain authenticated caller still
++        # sees every enabled, mapped Service.
++        self.assertEqual(da.allowed_departments(), [])
++        self.assertEqual(
++            da.get_transfer_services(),
++            [{"name": "S1", "title": "Service One", "department": "HR"}],
++        )
++        self.frappe.session.user = "Guest"
++        with self.assertRaises(Deny):
++            da.get_transfer_services()
++
++    def test_assert_service_access_uses_legacy_department(self):
++        self.dept("HR")
++        self.member("HR", "op@example.com", can_register=1)
++        self.service("S1", "HR", erp_department="E-HR")
++        self.service("S2", "FIN", erp_department="E-FIN")
++        da.assert_service_access("S1", "register")
++        with self.assertRaises(Deny):
++            da.assert_service_access("S1", "operate")
++        with self.assertRaises(Deny):
++            da.assert_service_access("S2", "register")
++
++    # --- notifications ----------------------------------------------------
++
++    def test_notification_recipients_come_from_qms_department(self):
++        self.dept("HR")
++        self.dept("FIN")
++        self.dept("OFF", disabled=1)
++        self.member("HR", "viewer@example.com", can_view=1)
++        self.member("HR", "admin@example.com", can_administer=1)
++        self.member("HR", "register@example.com", can_register=1)
++        self.member("FIN", "fin@example.com", can_view=1)
++        self.member("OFF", "ghost@example.com", can_view=1)
++        self.frappe.system_managers.append("sm@example.com")
++
++        ns.publish_to_department("qms_update", {"ticket": "T1"}, "HR")
++
++        users = [call["user"] for call in self.frappe.published]
++        self.assertEqual(
++            set(users),
++            {"viewer@example.com", "admin@example.com", "sm@example.com", "Administrator"},
++        )
++        self.assertEqual(self.frappe.writes, [])
++        for call in self.frappe.published:
++            self.assertEqual(call["event"], "qms_update")
++            self.assertEqual(call["message"], {"ticket": "T1"})
++            self.assertIs(call["after_commit"], True)
++
++    def test_notification_exclusion_and_no_department(self):
++        self.dept("HR")
++        self.member("HR", "viewer@example.com", can_view=1)
++        ns.publish_to_department("qms_update", "msg", "HR", exclude_user="viewer@example.com")
++        self.assertEqual(
++            {call["user"] for call in self.frappe.published},
++            {"Administrator"},
++        )
++        self.frappe.published.clear()
++        ns.publish_to_department("qms_update", "msg", None)
++        self.assertEqual(self.frappe.published, [])
++
++    def test_notification_never_reads_access_config(self):
++        self.dept("HR")
++        self.member("HR", "viewer@example.com", can_view=1)
++        ns.publish_to_department("qms_update", "msg", "HR")
++        self.assertTrue(self.frappe.published)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/qms/queue_management_system/tests/test_qms_department_schema.py b/qms/queue_management_system/tests/test_qms_department_schema.py
+new file mode 100644
+index 0000000..9cf1abe
+--- /dev/null
++++ b/qms/queue_management_system/tests/test_qms_department_schema.py
+@@ -0,0 +1,137 @@
++"""No-DB guard: QMS Departmennt owns membership; ERPNext Department is optional context.
++
++Reads only the checked-in JSON. Dropping the ``members`` child table, widening the
++Queue Department Administrator grant, or restoring the misleading QDA nav must
++fail this module. No site, DB, migration or browser.
++"""
++
++import json
++import os
++import unittest
++
++APP_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++
++DEPT_PATH = os.path.join(APP_DIR, "doctype", "departmennt", "departmennt.json")
++WORKSPACE_PATH = os.path.join(APP_DIR, "workspace", "qms", "qms.json")
++SIDEBAR_PATH = os.path.join(
++    APP_DIR, "sidebar", "queue_management_system", "queue_management_system.json"
++)
++
++QDA = "Queue Department Administrator"
++SYSTEM_MANAGER_PTYPES = frozenset(
++    ("create", "delete", "email", "export", "print", "read", "report", "share", "write")
++)
++EXPECTED_ROLES = frozenset(("System Manager", "Queue Operator", QDA))
++
++
++def load(path):
++    with open(path, encoding="utf-8") as handle:
++        return json.load(handle)
++
++
++def enabled_ptypes(perm):
++    return frozenset(key for key, value in perm.items() if key != "role" and value)
++
++
++class DepartmentSchemaTest(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.department = load(DEPT_PATH)
++        cls.fields = {field["fieldname"]: field for field in cls.department["fields"]}
++        cls.perms = {}
++        for perm in cls.department["permissions"]:
++            cls.perms.setdefault(perm["role"], []).append(perm)
++
++    def block(self, role):
++        self.assertEqual(len(self.perms.get(role, [])), 1, role)
++        return self.perms[role][0]
++
++    def test_members_is_child_table_of_queue_department_member(self):
++        self.assertIn("members", self.fields)
++        members = self.fields["members"]
++        self.assertEqual(members["fieldtype"], "Table")
++        self.assertEqual(members["options"], "Queue Department Member")
++
++    def test_disabled_and_erp_department_are_present(self):
++        self.assertIn("disabled", self.fields)
++        self.assertEqual(self.fields["disabled"]["fieldtype"], "Check")
++        self.assertIn(self.fields["disabled"].get("default"), ("0", 0))
++
++        self.assertIn("erp_department", self.fields)
++        self.assertEqual(self.fields["erp_department"]["fieldtype"], "Link")
++        self.assertEqual(self.fields["erp_department"]["options"], "Department")
++
++    def test_new_fields_are_in_field_order(self):
++        field_order = set(self.department["field_order"])
++        self.assertTrue({"disabled", "erp_department", "members"} <= field_order)
++
++    def test_existing_fields_and_autoname_preserved(self):
++        expected = {
++            "html_ujvh": "HTML",
++            "section_break_iswe": "Section Break",
++            "name1": "Data",
++            "office_number": "Data",
++            "column_break_ezyf": "Column Break",
++            "parent_department": "Link",
++            "is_parent": "Check",
++        }
++        for name, fieldtype in expected.items():
++            with self.subTest(field=name):
++                self.assertIn(name, self.fields)
++                self.assertEqual(self.fields[name]["fieldtype"], fieldtype)
++        self.assertEqual(self.fields["name1"]["unique"], 1)
++        self.assertEqual(self.fields["parent_department"]["options"], "Departmennt")
++        self.assertEqual(self.department["autoname"], "field:name1")
++
++    def test_system_manager_permission_preserved(self):
++        self.assertEqual(enabled_ptypes(self.block("System Manager")), SYSTEM_MANAGER_PTYPES)
++
++    def test_queue_operator_permission_preserved(self):
++        self.assertEqual(enabled_ptypes(self.block("Queue Operator")), frozenset(("read",)))
++
++    def test_qda_has_only_read_and_write(self):
++        ptypes = enabled_ptypes(self.block(QDA))
++        self.assertEqual(ptypes, frozenset(("read", "write")))
++        # Mutation-proof: no create/delete/export/share/report/print/email leak.
++        self.assertFalse(ptypes & {"create", "delete", "export", "share", "report", "print", "email"})
++
++    def test_no_unexpected_role_on_departmennt(self):
++        self.assertEqual(set(self.perms), EXPECTED_ROLES)
++
++    def test_workspace_qda_shortcut_removed_and_others_kept(self):
++        workspace = load(WORKSPACE_PATH)
++        content = json.loads(workspace["content"])
++        shortcut_names = {
++            item["data"].get("shortcut_name")
++            for item in content
++            if item.get("type") == "shortcut"
++        }
++        self.assertNotIn("Queue Department Access", shortcut_names)
++        self.assertTrue({"Queue", "Queue List", "Department", "Office"} <= shortcut_names)
++
++        labels = {item.get("label") for item in workspace["shortcuts"]}
++        self.assertNotIn("Queue Department Access", labels)
++        self.assertTrue({"Queue", "Queue List", "Department", "Office"} <= labels)
++        links = {item.get("link_to") for item in workspace["shortcuts"]}
++        self.assertNotIn("Queue Department Access", links)
++
++        quick_lists = {item["label"] for item in workspace["quick_lists"]}
++        self.assertEqual(quick_lists, {"Queue Lists", "Departments", "Queue Calls"})
++
++    def test_sidebar_qda_nav_removed_and_others_kept(self):
++        sidebar = load(SIDEBAR_PATH)
++        items = sidebar["items"]
++        labels = {item.get("label") for item in items}
++        links = {item.get("link_to") for item in items}
++        self.assertNotIn("Queue Department Access", labels)
++        self.assertNotIn("Queue Department Access", links)
++        self.assertTrue(
++            {"Home", "Queue List", "Queue", "Queue Call", "Setup", "Service", "Department", "Office"}
++            <= labels
++        )
++        department = next(item for item in items if item.get("label") == "Department")
++        self.assertEqual(department["link_to"], "Departmennt")
++
++
++if __name__ == "__main__":
++    unittest.main()
 diff --git a/qms/queue_management_system/tests/test_queue_field_schema.py b/qms/queue_management_system/tests/test_queue_field_schema.py
 new file mode 100644
 index 0000000..65e2ab5
@@ -7197,14 +8810,16 @@ index 0000000..6ea1954
 +	unittest.main()
 diff --git a/qms/queue_management_system/tests/test_supporting_query_conditions.py b/qms/queue_management_system/tests/test_supporting_query_conditions.py
 new file mode 100644
-index 0000000..bc1be77
+index 0000000..52b3307
 --- /dev/null
 +++ b/qms/queue_management_system/tests/test_supporting_query_conditions.py
-@@ -0,0 +1,262 @@
+@@ -0,0 +1,315 @@
 +"""No-DB, mock-based tests for the supporting department row-scoping conditions.
 +
 +These guard the native list/report views of Service, Office, Queue Call and
-+Departmennt. Removing a condition or broadening it to ``1=1`` must fail a test.
++Departmennt. Membership comes from ``Departmennt.members``; ``Queue Department
++Access`` is inert legacy data and reading it raises in the fake. Removing a
++condition or broadening it to ``1=1`` must fail a test.
 +"""
 +
 +import importlib
@@ -7271,28 +8886,44 @@ index 0000000..bc1be77
 +    return "'" + str(value).replace("\\", "\\\\").replace("'", "\\'") + "'"
 +
 +
-+def make_frappe(access, members, services, queues, departments, user_permissions, roles, user):
++def make_frappe(departments, members, services, queues, user_permissions, roles, user):
 +    def get_all(doctype, filters=None, fields=None, **kwargs):
 +        filters = filters or {}
 +        if doctype == "Queue Department Access":
-+            rows = [row for row in access if _v(row, "enabled")]
++            raise AssertionError("runtime must never read Queue Department Access")
++        if doctype == "Departmennt":
++            rows = list(departments)
++            if "name" in filters:
++                rows = [row for row in rows if _v(row, "name") == filters["name"]]
 +        elif doctype == "Queue Department Member":
++            if (
++                filters.get("parenttype") != "Departmennt"
++                or filters.get("parentfield") != "members"
++            ):
++                raise AssertionError("members must be read under Departmennt.members")
 +            parents = _as_list(filters.get("parent"))
-+            rows = [row for row in members if _v(row, "parent") in parents]
++            rows = [
++                row for row in members
++                if _v(row, "parent") in parents
++                and _v(row, "parenttype") == "Departmennt"
++                and _v(row, "parentfield") == "members"
++            ]
 +        elif doctype == "Service":
 +            rows = [row for row in services if not _v(row, "disabled")]
-+            dep = filters.get("erp_department")
-+            if isinstance(dep, list) and dep and dep[0] == "in":
-+                rows = [row for row in rows if _v(row, "erp_department") in dep[1]]
++            legacy = filters.get("legacy_department")
++            if legacy is not None:
++                rows = [row for row in rows if _v(row, "legacy_department") in _as_list(legacy)]
 +        elif doctype == "Queue":
 +            rows = list(queues)
-+            dep = filters.get("erp_department")
-+            if isinstance(dep, list) and dep and dep[0] == "in":
-+                rows = [row for row in rows if _v(row, "erp_department") in dep[1]]
-+        elif doctype == "Department":
-+            rows = [Doc(name=name) for name in departments]
++            department = filters.get("department")
++            if department is not None:
++                rows = [row for row in rows if _v(row, "department") in _as_list(department)]
 +        elif doctype == "User Permission":
-+            rows = [row for row in user_permissions if _v(row, "allow") == filters.get("allow")]
++            rows = [
++                row for row in user_permissions
++                if _v(row, "allow") == filters.get("allow")
++                and _v(row, "user") == filters.get("user")
++            ]
 +        else:
 +            rows = []
 +        return _pluck(rows, kwargs.get("pluck"))
@@ -7307,41 +8938,51 @@ index 0000000..bc1be77
 +
 +class SupportingQueryConditionTest(unittest.TestCase):
 +    CONDITIONS = (
-+        ("service", da.service_query_condition, "tabService.erp_department"),
++        ("service", da.service_query_condition, "tabService.legacy_department"),
 +        ("office", da.office_query_condition, "tabOffice.service"),
 +        ("queue_call", da.queue_call_query_condition, "`tabQueue Call`.ticket_id"),
 +        ("departmennt", da.departmennt_query_condition, "tabDepartmennt.name"),
 +    )
 +
 +    def setUp(self):
-+        self.access = []
++        self.departments = []
 +        self.members = []
 +        self.services = []
 +        self.queues = []
 +        self.user_permissions = []
 +        self.roles = {}
 +        self.frappe = make_frappe(
-+            self.access, self.members, self.services, self.queues,
-+            ["HR", "FIN", "OPS"], self.user_permissions, self.roles, "op@example.com",
++            self.departments, self.members, self.services, self.queues,
++            self.user_permissions, self.roles, "op@example.com",
 +        )
 +        patcher = patch.object(da, "frappe", self.frappe)
 +        patcher.start()
 +        self.addCleanup(patcher.stop)
 +
-+    def add_access(self, name="A-HR", department="HR"):
-+        self.access.append(Doc(name=name, department=department, company="ACME", enabled=1))
++    def add_dept(self, name, disabled=0):
++        row = Doc(name=name, disabled=disabled)
++        self.departments.append(row)
++        return row
 +
-+    def add_member(self, parent, user="op@example.com"):
-+        self.members.append(Doc(parent=parent, user=user, can_view=1))
++    def add_member(self, parent, user="op@example.com", **flags):
++        row = Doc(
++            parent=parent, parenttype="Departmennt", parentfield="members",
++            user=user, can_view=1,
++        )
++        row.update(flags)
++        self.members.append(row)
++        return row
 +
-+    def add_service(self, name, erp_department, legacy_department="LEG", disabled=0):
-+        self.services.append(Doc(
-+            name=name, erp_department=erp_department,
-+            legacy_department=legacy_department, disabled=disabled,
-+        ))
++    def add_service(self, name, legacy_department="LEG", disabled=0):
++        row = Doc(
++            name=name, legacy_department=legacy_department,
++            erp_department="ERP-" + legacy_department, disabled=disabled,
++        )
++        self.services.append(row)
++        return row
 +
-+    def add_queue(self, name, erp_department):
-+        self.queues.append(Doc(name=name, erp_department=erp_department))
++    def add_queue(self, name, department):
++        self.queues.append(Doc(name=name, department=department))
 +
 +    # --- blanket cases ----------------------------------------------------
 +
@@ -7359,24 +9000,25 @@ index 0000000..bc1be77
 +
 +    # --- field / source correctness --------------------------------------
 +
-+    def test_service_condition_uses_erp_department(self):
-+        self.add_access()
-+        self.add_member("A-HR")
++    def test_service_condition_uses_legacy_department(self):
++        # Service scope follows legacy_department, the QMS department name.
++        self.add_dept("HR")
++        self.add_member("HR")
 +        condition = da.service_query_condition()
-+        self.assertEqual(condition, "(tabService.erp_department in ('HR'))")
-+        self.assertIn("tabService.erp_department", condition)
-+        self.assertNotIn("legacy_department", condition)
++        self.assertEqual(condition, "(tabService.legacy_department in ('HR'))")
++        self.assertIn("tabService.legacy_department", condition)
++        self.assertNotIn("erp_department", condition)
 +
 +    def test_service_condition_escapes_allowed_values(self):
-+        self.add_access(name="A-X", department="D'OR")
-+        self.add_member("A-X")
++        self.add_dept("D'OR")
++        self.add_member("D'OR")
 +        condition = da.service_query_condition()
 +        self.assertIn("('D\\'OR')", condition)
 +        self.assertNotIn("('D'OR')", condition)
 +
 +    def test_office_condition_restricts_to_enabled_in_scope_services(self):
-+        self.add_access()
-+        self.add_member("A-HR")
++        self.add_dept("HR")
++        self.add_member("HR")
 +        self.add_service("S1", "HR")
 +        self.add_service("S2", "FIN")
 +        self.add_service("S3", "HR", disabled=1)
@@ -7387,14 +9029,14 @@ index 0000000..bc1be77
 +        self.assertNotIn("S3", condition)
 +
 +    def test_office_condition_denies_when_no_enabled_in_scope_service(self):
-+        self.add_access()
-+        self.add_member("A-HR")
++        self.add_dept("HR")
++        self.add_member("HR")
 +        self.add_service("S1", "FIN")
 +        self.assertEqual(da.office_query_condition(), "0=1")
 +
 +    def test_queue_call_condition_restricts_to_in_scope_tickets(self):
-+        self.add_access()
-+        self.add_member("A-HR")
++        self.add_dept("HR")
++        self.add_member("HR")
 +        self.add_queue("Q1", "HR")
 +        self.add_queue("Q2", "FIN")
 +        condition = da.queue_call_query_condition()
@@ -7404,32 +9046,47 @@ index 0000000..bc1be77
 +        self.assertNotEqual(condition, "1=1")
 +
 +    def test_queue_call_condition_denies_when_no_in_scope_queue(self):
-+        self.add_access()
-+        self.add_member("A-HR")
++        self.add_dept("HR")
++        self.add_member("HR")
 +        self.add_queue("Q1", "FIN")
 +        self.assertEqual(da.queue_call_query_condition(), "0=1")
 +
-+    def test_departmennt_condition_uses_legacy_departments(self):
-+        self.add_access()
-+        self.add_member("A-HR")
-+        self.add_service("S1", "HR", legacy_department="LEG")
-+        self.add_service("S2", "FIN", legacy_department="LEG-FIN")
++    def test_departmennt_condition_uses_qms_departments(self):
++        # Scope is by QMS Departmennt name, not Service legacy labels.
++        self.add_dept("HR")
++        self.add_dept("FIN")
++        self.add_member("HR")
 +        condition = da.departmennt_query_condition()
-+        self.assertEqual(condition, "(tabDepartmennt.name in ('LEG'))")
++        self.assertEqual(condition, "(tabDepartmennt.name in ('HR'))")
 +        self.assertIn("tabDepartmennt.name", condition)
-+        self.assertNotIn("LEG-FIN", condition)
++        self.assertNotIn("FIN", condition)
++
++    def test_disabled_department_does_not_expand_any_condition(self):
++        self.add_dept("HR")
++        self.add_dept("FIN", disabled=1)
++        self.add_member("HR")
++        self.add_member("FIN")
++        self.add_service("S-FIN", "FIN")
++        self.add_queue("Q-FIN", "FIN")
++        for name, fn, _column in self.CONDITIONS:
++            with self.subTest(condition=name):
++                condition = fn()
++                self.assertNotEqual(condition, "1=1")
++                self.assertNotIn("FIN", condition)
++                self.assertNotIn("S-FIN", condition)
++                self.assertNotIn("Q-FIN", condition)
 +
 +    # --- mutation guards --------------------------------------------------
 +
 +    def test_scoped_conditions_never_broaden_to_blanket_allow(self):
 +        """A scoped operator must never get an unbounded list/report view."""
-+        self.add_access()
-+        self.add_member("A-HR")
-+        self.add_service("S1", "HR", legacy_department="LEG")
++        self.add_dept("HR")
++        self.add_member("HR")
++        self.add_service("S1", "HR")
 +        self.add_queue("Q1", "HR")
 +        expected_value = {
 +            "service": "HR", "office": "S1",
-+            "queue_call": "Q1", "departmennt": "LEG",
++            "queue_call": "Q1", "departmennt": "HR",
 +        }
 +        for name, fn, column in self.CONDITIONS:
 +            with self.subTest(condition=name):
@@ -7438,6 +9095,15 @@ index 0000000..bc1be77
 +                self.assertTrue(condition.startswith("("), condition)
 +                self.assertIn(column, condition)
 +                self.assertIn("'{0}'".format(expected_value[name]), condition)
++
++    def test_conditions_never_read_legacy_access_config(self):
++        self.add_dept("HR")
++        self.add_member("HR")
++        for name, fn, _column in self.CONDITIONS:
++            with self.subTest(condition=name):
++                fn()
++        with self.assertRaises(AssertionError):
++            self.frappe.get_all("Queue Department Access")
 +
 +    def test_hook_targets_exist_as_callable_functions(self):
 +        module = importlib.import_module("qms.department_access")
@@ -7465,10 +9131,10 @@ index 0000000..bc1be77
 +    unittest.main()
 diff --git a/qms/queue_management_system/tests/test_transfer_ordering.py b/qms/queue_management_system/tests/test_transfer_ordering.py
 new file mode 100644
-index 0000000..38dba87
+index 0000000..a948f2d
 --- /dev/null
 +++ b/qms/queue_management_system/tests/test_transfer_ordering.py
-@@ -0,0 +1,284 @@
+@@ -0,0 +1,305 @@
 +"""No-DB tests for transfer admission ordering and destination-agnostic auth.
 +
 +Only the frappe boundary is stubbed. A2/A3 are represented by small local
@@ -7645,12 +9311,33 @@ index 0000000..38dba87
 +				operations.transfer("Q1", service="S2")
 +			self.assertEqual([e for e in h.events if e[0] == "set_value"], [])
 +
-+		with Harness() as h:  # no erp_department mapping
-+			h.services["S2"]["erp_department"] = None
++		with Harness() as h:  # Service has no QMS (legacy) department mapping
++			h.services["S2"]["legacy_department"] = None
 +			h.ticket()
 +			with self.assertRaises(Boom):
 +				operations.transfer("Q1", service="S2")
 +			self.assertEqual([e for e in h.events if e[0] == "set_value"], [])
++
++		with Harness() as h:  # explicit target cannot bypass a missing Service mapping
++			h.services["S2"]["legacy_department"] = None
++			h.ticket()
++			with self.assertRaises(Boom):
++				operations.transfer("Q1", service="S2", legacy_department="LEG2")
++			self.assertEqual([e for e in h.events if e[0] == "set_value"], [])
++
++		with Harness() as h:  # no ERP link is optional context, not a rejection
++			h.services["S2"]["erp_department"] = None
++			h.ticket()
++
++			operations.transfer("Q1", service="S2")
++
++			queue_writes = [
++				e for e in h.events
++				if e[0] == "set_value" and e[1] == "Queue" and e[2] == "Q1"
++			]
++			self.assertEqual(len(queue_writes), 1)
++			self.assertEqual(queue_writes[0][3]["department"], "LEG2")
++			self.assertIsNone(queue_writes[0][3]["erp_department"])
 +
 +		with Harness() as h:  # legacy fallback with no active Service
 +			h.ticket()
@@ -8181,18 +9868,9 @@ index c23e6c5..7c8a8c4 100644
   "show_attachments": 0,
   "show_list": 0,
 diff --git a/qms/queue_management_system/workspace/qms/qms.json b/qms/queue_management_system/workspace/qms/qms.json
-index 08f9339..85c8ca8 100644
+index 08f9339..f14b648 100644
 --- a/qms/queue_management_system/workspace/qms/qms.json
 +++ b/qms/queue_management_system/workspace/qms/qms.json
-@@ -1,7 +1,7 @@
- {
-  "app": "qms",
-  "charts": [],
-- "content": "[{\"id\":\"62NVy58GCm\",\"type\":\"header\",\"data\":{\"text\":\"<span style=\\\"font-size: 16px;\\\">Shortcuts</span>\",\"col\":12}},{\"id\":\"VhYpiFI5Gk\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Queue\",\"col\":3}},{\"id\":\"qPh0yHLF8A\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Queue List\",\"col\":3}},{\"id\":\"nTAKByXxCN\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Department\",\"col\":3}},{\"id\":\"4gDyotGksc\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Office\",\"col\":3}},{\"id\":\"5iqZ9QZ8bs\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"XBEh9iwWKq\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Quick Lists</b></span>\",\"col\":12}},{\"id\":\"s9X2QcKLsO\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Queue Lists\",\"col\":4}},{\"id\":\"CJ2qIgIg5P\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Departments\",\"col\":4}},{\"id\":\"BIsxEzK-ih\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Queue Calls\",\"col\":4}}]",
-+ "content": "[{\"id\":\"62NVy58GCm\",\"type\":\"header\",\"data\":{\"text\":\"<span style=\\\"font-size: 16px;\\\">Shortcuts</span>\",\"col\":12}},{\"id\":\"VhYpiFI5Gk\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Queue\",\"col\":3}},{\"id\":\"qPh0yHLF8A\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Queue List\",\"col\":3}},{\"id\":\"nTAKByXxCN\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Department\",\"col\":3}},{\"id\":\"4gDyotGksc\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Office\",\"col\":3}},{\"id\":\"QdaAccess01\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Queue Department Access\",\"col\":3}},{\"id\":\"5iqZ9QZ8bs\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"XBEh9iwWKq\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Quick Lists</b></span>\",\"col\":12}},{\"id\":\"s9X2QcKLsO\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Queue Lists\",\"col\":4}},{\"id\":\"CJ2qIgIg5P\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Departments\",\"col\":4}},{\"id\":\"BIsxEzK-ih\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Queue Calls\",\"col\":4}}]",
-  "creation": "2025-03-04 11:26:57.833843",
-  "custom_blocks": [],
-  "docstatus": 0,
 @@ -15,7 +15,7 @@
   "label": "QMS",
   "link_type": "DocType",
@@ -8214,21 +9892,6 @@ index 08f9339..85c8ca8 100644
    },
    {
     "color": "Grey",
-@@ -74,6 +74,14 @@
-    "link_to": "Office",
-    "stats_filter": "[]",
-    "type": "DocType"
-+  },
-+  {
-+   "color": "Grey",
-+   "doc_view": "List",
-+   "label": "Queue Department Access",
-+   "link_to": "Queue Department Access",
-+   "stats_filter": "[]",
-+   "type": "DocType"
-   }
-  ],
-  "title": "QMS",
 diff --git a/qms/queue_management_system/workspace/queue_list/queue_list.json b/qms/queue_management_system/workspace/queue_list/queue_list.json
 old mode 100755
 new mode 100644

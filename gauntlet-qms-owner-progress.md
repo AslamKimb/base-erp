@@ -95,6 +95,23 @@ DAG: `DF2-A || DF2-B || DF2-C || DF2-D -> DF2-E -> INTEGRATION -> WHOLE-SYSTEM -
 - D-14 One shared waiting line per department; old Service-specific Office pools merge intentionally.
 - D-15 Conflicting admission/ERP settings block migration until explicitly resolved; history never rewritten.
 
+## Display Scope Wave (DS) — user reported unselectable Department and requested scoped displays
+
+| ID | Output | Depends on | Quality gate | Owner | Round | Status | Evidence | Next action |
+|---|---|---|---|---|---:|---|---|---|
+| DS-A | Queue Display Screen + child DocTypes, display API, sidebar item + patch, tests | None | server-scoped departments/calls; no PII; invalid key denied | Builder A | 2 | PASSED | 13/13 focused tests; critic PASS after dedup + office-scope fix | Done |
+| DS-B | Queue form editable Department picker | None | single option auto-select; no read-only blank field | Builder B | 3 | PASSED | node --check; critic PASS after removing server-owned writes and async error fixes | Done |
+| DS-C | Public Queue Display two-column layout + scoped polling + speech announcements | DS-A contract | 5s poll, department-scoped calls, Enable Sound, no CDN | Builder C | 1 | PASSED | static critic PASS 15/15; runtime visual pending DS-E | Done |
+| DS-D | Stop staff/department realtime audio | None | no `queue_call_audio` publication; tests updated | Builder D | 2 | PASSED | no active publish/listen; re-critic PASS; suite 253/253 | Done |
+| DS-E | Integrate + suite + patch delivery + migrate + live proof | A–D | green tests, replay/hash, backup, migrate, UI proof | Lead | 2 | PASSED | suite 253/253; patch 116 files sha 38c8dc84... replay 116/116; backup 4/4; migrate clean (after Docker restart + touched_tables fix); ping 200; general display 200; live ownership 18/18; display scope 6/6; visual render no errors | Commit/push |
+
+DAG: `DS-A || DS-B || DS-C || DS-D -> DS-E`
+
+Decisions: each display has multiple QMS departments; one department list controls visible queues AND announcements. General display shows all active queues and no speech. No separate floor module. Public screen key is the display capability. Browser speech replaces private audio files; Enable Sound required.
+
+| 2026-11-19T18:50:00Z | DS-E | LIVE + VISUAL GATE PASSED | Migrate clean after Docker Desktop restart + recreating touched_tables.json; schema + sidebar verified; ping 200; general display API 200 (general=1, no calls); live ownership proof 18/18; display-scope proof 6/6 (2 screens scoped to own departments, invalid key denied, general no calls); public /queue_dashboard rendered with no console errors, correct panels/welcome/video/Enable Sound, responsive stacking at 1000px. Fixtures cleaned. | Commit/push |
+| 2026-11-19T17:51:20Z | DS | BACKUP VERIFIED | backup 20261119_175110 copied off D: 4/4 SHA-256 match | Safe to migrate |
+
 ## Event Log
 
 | When | Module | Transition | Evidence or decision | Unlocked / next |

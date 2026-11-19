@@ -698,6 +698,172 @@ index 0000000..d41355d
 +		for row in rows
 +		if _field(row, "name") and _field(row, "name") not in excluded
 +	]
+diff --git a/qms/display_api.py b/qms/display_api.py
+new file mode 100644
+index 0000000..5d3a92e
+--- /dev/null
++++ b/qms/display_api.py
+@@ -0,0 +1,160 @@
++# Copyright (c) 2026, Samuael Ketema and contributors
++# For license information, please see license.txt
++"""Read-only state for public Queue Display screens.
++
++The screen key is the capability: a key scopes both the visible queues and the
++recent calls to that screen's department list. Without a key the general
++display shows every active queue and never announces a call. No request here
++writes, and no response exposes customer or visitor data.
++"""
++
++import frappe
++
++_WELCOME_TITLE = "Welcome to Our System"
++_WELCOME_MESSAGE = "Please take a ticket and watch the screen for your reference number."
++_VIDEO_URL = "https://www.youtube.com/embed/dQw4w9WgXcQ"
++
++_QUEUE_FIELDS = [
++	"name",
++	"ticket_number",
++	"department",
++	"priority",
++	"status",
++	"assigned_office",
++	"date",
++	"waiting_since",
++]
++_CALL_FIELDS = ["name", "ticket_id", "ticket_number", "department", "called_time"]
++
++
++def _active_queues(departments):
++	if not departments:
++		return []
++	return frappe.get_all(
++		"Queue",
++		filters={
++			"department": ["in", departments],
++			"status": ["not in", ["Completed", "Canceled"]],
++		},
++		fields=_QUEUE_FIELDS,
++		order_by="waiting_since asc",
++		limit=100,
++		ignore_permissions=True,
++	)
++
++
++def _call_rank(call):
++	# Latest called_time wins; name breaks ties deterministically.
++	return (str(call.get("called_time") or ""), str(call.get("name") or ""))
++
++
++def _recent_calls(departments):
++	if not departments:
++		return []
++	cutoff = frappe.utils.add_to_date(frappe.utils.now_datetime(), minutes=-10)
++	calls = frappe.get_all(
++		"Queue Call",
++		filters={"department": ["in", departments], "called_time": [">=", cutoff]},
++		fields=_CALL_FIELDS,
++		order_by="called_time desc",
++		limit=10,
++		ignore_permissions=True,
++	)
++
++	# A transfer can leave several call rows for one ticket. Announce only the
++	# newest, so a multi-department screen never speaks the same ticket twice.
++	latest = {}
++	for call in calls:
++		ticket_id = call.get("ticket_id")
++		if not ticket_id:
++			continue
++		incumbent = latest.get(ticket_id)
++		if incumbent is None or _call_rank(call) > _call_rank(incumbent):
++			latest[ticket_id] = call
++
++	selected = list(latest.values())
++	selected.extend(call for call in calls if not call.get("ticket_id"))
++	selected.sort(key=_call_rank, reverse=True)
++
++	ticket_ids = list(latest)
++	queues = {}
++	if ticket_ids:
++		queues = {
++			row.get("name"): row
++			for row in frappe.get_all(
++				"Queue",
++				filters={
++					"name": ["in", ticket_ids],
++					"department": ["in", departments],
++				},
++				fields=["name", "assigned_office"],
++				ignore_permissions=True,
++			)
++		}
++
++	result = []
++	for call in selected:
++		ticket_id = call.get("ticket_id")
++		result.append(
++			{
++				"name": call.get("name"),
++				"ticket_id": ticket_id,
++				# Public reference is Queue.name, never the customer identity.
++				"reference": ticket_id,
++				"ticket_number": call.get("ticket_number"),
++				"department": call.get("department"),
++				"called_time": call.get("called_time"),
++				"assigned_office": queues.get(ticket_id, {}).get("assigned_office"),
++			}
++		)
++	return result
++
++
++def _screen_departments(screen):
++	return [
++		{
++			"department": row.get("department"),
++			"label": row.get("label") or row.get("department"),
++		}
++		for row in (screen.get("departments") or [])
++	]
++
++
++@frappe.whitelist(allow_guest=True)
++def get_display_state(screen_key=None):
++	if screen_key:
++		name = frappe.db.get_value("Queue Display Screen", {"screen_key": screen_key}, "name")
++		if not name:
++			frappe.throw("Unknown display screen.", frappe.PermissionError)
++		screen = frappe.get_doc("Queue Display Screen", name)
++		if not screen.get("enabled"):
++			frappe.throw("Display screen is disabled.", frappe.PermissionError)
++
++		departments = _screen_departments(screen)
++		department_names = [row["department"] for row in departments]
++		return {
++			"screen": name,
++			"display_name": screen.get("display_name"),
++			"location_label": screen.get("location_label"),
++			"welcome_title": screen.get("welcome_title") or _WELCOME_TITLE,
++			"welcome_message": screen.get("welcome_message") or _WELCOME_MESSAGE,
++			"video_url": screen.get("video_url"),
++			"departments": departments,
++			"queues": _active_queues(department_names),
++			"calls": _recent_calls(department_names),
++			"general": 0,
++			"server_time": str(frappe.utils.now_datetime()),
++		}
++
++	departments = frappe.get_all(
++		"Departmennt", filters={"disabled": 0}, pluck="name", ignore_permissions=True
++	)
++	return {
++		"general": 1,
++		"departments": [],
++		"queues": _active_queues(departments),
++		"calls": [],
++		"welcome_title": _WELCOME_TITLE,
++		"welcome_message": _WELCOME_MESSAGE,
++		"video_url": _VIDEO_URL,
++	}
 diff --git a/qms/hooks.py b/qms/hooks.py
 old mode 100755
 new mode 100644
@@ -870,10 +1036,10 @@ index 0000000..690d83d
 diff --git a/qms/patches.txt b/qms/patches.txt
 old mode 100755
 new mode 100644
-index f15c3a9..9cec686
+index f15c3a9..16271c2
 --- a/qms/patches.txt
 +++ b/qms/patches.txt
-@@ -1,6 +1,14 @@
+@@ -1,6 +1,15 @@
  [pre_model_sync]
  # Patches added in this section will be executed before doctypes are migrated
  # Read docs to understand patches: https://frappeframework.com/docs/v14/user/en/database-migrations
@@ -890,6 +1056,7 @@ index f15c3a9..9cec686
 +qms.patches.v16.department_first_migration
 +qms.patches.v16.grant_department_pages_access
 +qms.patches.v16.sync_queue_management_sidebar
++qms.patches.v16.sync_queue_display_sidebar
 \ No newline at end of file
 diff --git a/qms/patches/__init__.py b/qms/patches/__init__.py
 new file mode 100644
@@ -1499,6 +1666,53 @@ index 0000000..e003205
 +        elif not perm.read:
 +            # Keep an existing row authoritative only for read; never widen other ptypes.
 +            frappe.db.set_value("DocPerm", perm.name, "read", 1, update_modified=False)
+diff --git a/qms/patches/v16/sync_queue_display_sidebar.py b/qms/patches/v16/sync_queue_display_sidebar.py
+new file mode 100644
+index 0000000..a743846
+--- /dev/null
++++ b/qms/patches/v16/sync_queue_display_sidebar.py
+@@ -0,0 +1,41 @@
++# Copyright (c) 2026, Samuael Ketema and contributors
++# For license information, please see license.txt
++"""Refresh the Queue Management System Sidebar from its standard JSON.
++
++Frappe does not overwrite child rows of an existing standard Sidebar on sync,
++so the exported navigation must be applied explicitly on upgrade. Idempotent:
++the item table is rebuilt from the shipped JSON on every run.
++"""
++
++import json
++from pathlib import Path
++
++import frappe
++
++_SIDEBAR = "Queue Management System"
++_LOG = "qms.sync_queue_display_sidebar"
++
++
++def execute():
++	if not frappe.db.exists("Sidebar", _SIDEBAR):
++		frappe.logger(_LOG).warning("Sidebar {0} not found; skipped".format(_SIDEBAR))
++		return
++
++	path = (
++		Path(frappe.get_app_path("qms"))
++		/ "queue_management_system"
++		/ "sidebar"
++		/ "queue_management_system"
++		/ "queue_management_system.json"
++	)
++	items = json.loads(path.read_text(encoding="utf-8")).get("items") or []
++	if not items:
++		return
++
++	doc = frappe.get_doc("Sidebar", _SIDEBAR)
++	child_doctype = frappe.get_meta("Sidebar").get_field("items").options
++	doc.set("items", [])
++	for row in items:
++		values = {key: value for key, value in row.items() if key != "doctype"}
++		doc.append("items", {"doctype": child_doctype, **values})
++	doc.save(ignore_permissions=True)
 diff --git a/qms/patches/v16/sync_queue_management_sidebar.py b/qms/patches/v16/sync_queue_management_sidebar.py
 new file mode 100644
 index 0000000..c0bfaab
@@ -1549,6 +1763,572 @@ index 0000000..c0bfaab
 diff --git a/qms/public/.gitkeep b/qms/public/.gitkeep
 old mode 100755
 new mode 100644
+diff --git a/qms/public/css/queue_dashboard.css b/qms/public/css/queue_dashboard.css
+index 66dacbc..87a150c 100644
+--- a/qms/public/css/queue_dashboard.css
++++ b/qms/public/css/queue_dashboard.css
+@@ -1,278 +1,334 @@
+-/* Global reset */
++/* Queue display — self-contained, no external assets */
++:root {
++	--qd-ink: #1b2140;
++	--qd-muted: #6b7390;
++	--qd-purple: #5b4bd6;
++	--qd-blue: #3b5bdb;
++	--qd-surface: #ffffff;
++	--qd-page: #f5f6fb;
++	--qd-gold: #ffd166;
++}
++
+ * {
+-    margin: 0;
+-    padding: 0;
+-    box-sizing: border-box;
++	box-sizing: border-box;
++}
++
++#queue-dashboard [hidden] {
++	display: none !important;
+ }
+ 
+ body {
+-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+-    min-height: 100vh;
+-    padding: 20px;
++	background: var(--qd-page);
++}
++
++#queue-dashboard.queue-dashboard {
++	display: grid;
++	grid-template-columns: 45fr 55fr;
++	gap: 28px;
++	width: min(1920px, 100%);
++	min-height: calc(100vh - 150px);
++	margin: 0 auto;
++	padding: 4px 8px;
++	color: var(--qd-ink);
++}
++
++/* Left: Active queue */
++#queue-dashboard .left-section {
++	display: flex;
++	flex-direction: column;
++	min-height: 0;
++	background: var(--qd-surface);
++	border-radius: 18px;
++	overflow: hidden;
++	box-shadow: 0 14px 40px rgba(27, 33, 64, 0.12);
++}
++
++#queue-dashboard .active-queue-header {
++	background: linear-gradient(135deg, var(--qd-purple) 0%, var(--qd-blue) 100%);
++	color: #ffffff;
++	padding: 22px 26px;
++}
++
++#queue-dashboard .active-queue-header h2 {
++	display: flex;
++	align-items: center;
++	gap: 12px;
++	margin: 0;
++	font-size: 30px;
++	font-weight: 700;
++	letter-spacing: 0.2px;
++}
++
++#queue-dashboard .bell-icon {
++	font-size: 30px;
++	line-height: 1;
+ }
+ 
+-/* Main Container */
+-.queue-dashboard {
+-    display: grid;
+-    grid-template-columns: 1fr 1.5fr;
+-    gap: 30px;
+-    max-width: 1800px;
+-    margin: 0 auto;
+-    height: calc(100vh - 40px);
++#queue-dashboard .sound-bar {
++	display: flex;
++	align-items: center;
++	justify-content: space-between;
++	gap: 12px;
++	margin-top: 16px;
+ }
+ 
+-/* Left Section: Active Queue */
+-.left-section {
+-    background: #ffffff;
+-    border-radius: 15px;
+-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+-    display: flex;
+-    flex-direction: column;
+-    overflow: hidden;
++#queue-dashboard .sound-status {
++	font-size: 14px;
++	font-weight: 600;
++	padding: 5px 12px;
++	border-radius: 999px;
++	background: rgba(255, 255, 255, 0.18);
+ }
+ 
+-.active-queue-header {
+-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+-    color: white;
+-    padding: 25px;
+-    text-align: center;
++#queue-dashboard .sound-button {
++	border: 2px solid #ffffff;
++	background: #ffffff;
++	color: var(--qd-purple);
++	font-size: 14px;
++	font-weight: 700;
++	padding: 8px 18px;
++	border-radius: 999px;
++	cursor: pointer;
++	transition: background 0.2s ease, color 0.2s ease;
+ }
+ 
+-.active-queue-header h2 {
+-    font-size: 28px;
+-    font-weight: 600;
+-    display: flex;
+-    align-items: center;
+-    justify-content: center;
+-    gap: 12px;
++#queue-dashboard .sound-button:hover {
++	background: transparent;
++	color: #ffffff;
+ }
+ 
+-.active-queue-header .fa-bell {
+-    font-size: 32px;
+-    color: #ffd700;
+-    animation: ring 2s ease-in-out infinite;
++#queue-dashboard .sound-button:focus-visible {
++	outline: 3px solid var(--qd-gold);
++	outline-offset: 2px;
+ }
+ 
+-@keyframes ring {
+-    0%, 100% { transform: rotate(0deg); }
+-    10%, 30% { transform: rotate(-10deg); }
+-    20%, 40% { transform: rotate(10deg); }
+-    50% { transform: rotate(0deg); }
++#queue-dashboard .screen-meta {
++	display: flex;
++	flex-wrap: wrap;
++	gap: 8px 16px;
++	margin-top: 12px;
++	font-size: 14px;
++	opacity: 0.92;
+ }
+ 
+-.audio-player-container {
+-    padding: 20px;
+-    background: #f8f9fa;
+-    border-bottom: 2px solid #e9ecef;
++#queue-dashboard .error-banner {
++	margin: 16px 20px 0;
++	padding: 12px 16px;
++	border-radius: 10px;
++	background: #fff0f0;
++	border: 1px solid #ffc9c9;
++	color: #b42318;
++	font-size: 15px;
++	font-weight: 600;
+ }
+ 
+-.audio-player-container audio {
+-    width: 100%;
+-    height: 50px;
++#queue-dashboard .queue-items-container {
++	flex: 1;
++	min-height: 0;
++	overflow-y: auto;
++	padding: 20px;
+ }
+ 
+-.queue-items-container {
+-    flex: 1;
+-    overflow-y: auto;
+-    padding: 20px;
++#queue-dashboard .queue-items {
++	display: flex;
++	flex-direction: column;
++	gap: 14px;
+ }
+ 
+-.queue-items {
+-    display: flex;
+-    flex-direction: column;
+-    gap: 12px;
++#queue-dashboard .queue-item {
++	position: relative;
++	display: flex;
++	align-items: center;
++	justify-content: space-between;
++	gap: 18px;
++	padding: 20px 24px;
++	border-radius: 16px;
++	color: #ffffff;
++	background: linear-gradient(135deg, var(--qd-purple) 0%, var(--qd-blue) 100%);
++	box-shadow: 0 8px 22px rgba(59, 91, 219, 0.28);
++	animation: qd-card-in 0.35s ease-out both;
+ }
+ 
+-.queue-item {
+-    background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+-    border: 2px solid #667eea;
+-    border-radius: 12px;
+-    padding: 18px 20px;
+-    display: flex;
+-    justify-content: space-between;
+-    align-items: center;
+-    transition: all 0.3s ease;
+-    animation: slideIn 0.5s ease-out;
++#queue-dashboard .queue-ticket {
++	min-width: 0;
+ }
+ 
+-@keyframes slideIn {
+-    from {
+-        opacity: 0;
+-        transform: translateX(-20px);
+-    }
+-    to {
+-        opacity: 1;
+-        transform: translateX(0);
+-    }
++#queue-dashboard .ticket-value {
++	font-size: 42px;
++	font-weight: 800;
++	line-height: 1.05;
++	letter-spacing: 0.5px;
+ }
+ 
+-.queue-item:hover {
+-    transform: translateX(5px);
+-    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+-    border-color: #764ba2;
++#queue-dashboard .ticket-department {
++	margin-top: 6px;
++	font-size: 18px;
++	font-weight: 600;
++	opacity: 0.94;
+ }
+ 
+-.queue-item.new-item {
+-    animation: highlight 1s ease-out;
++#queue-dashboard .queue-meta {
++	display: flex;
++	flex-direction: column;
++	gap: 6px;
++	flex-shrink: 0;
++	text-align: right;
++	font-size: 14px;
+ }
+ 
+-@keyframes highlight {
+-    0% {
+-        background: #ffd700;
+-        transform: scale(1.05);
+-    }
+-    100% {
+-        background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+-        transform: scale(1);
+-    }
++#queue-dashboard .meta-label {
++	opacity: 0.78;
+ }
+ 
+-.ticket-info {
+-    display: flex;
+-    flex-direction: column;
+-    gap: 5px;
++#queue-dashboard .meta-value {
++	font-weight: 700;
+ }
+ 
+-.ticket-label {
+-    font-size: 14px;
+-    color: #6c757d;
+-    font-weight: 500;
++#queue-dashboard .queue-item.is-called {
++	outline: 3px solid var(--qd-gold);
++	animation: qd-called 1.2s ease-in-out infinite;
+ }
+ 
+-.ticket-value {
+-    font-size: 20px;
+-    font-weight: 700;
+-    color: #667eea;
++#queue-dashboard .queue-item.is-called::after {
++	content: "NOW CALLING";
++	position: absolute;
++	top: 10px;
++	right: 18px;
++	font-size: 11px;
++	font-weight: 800;
++	letter-spacing: 1px;
++	color: var(--qd-gold);
+ }
+ 
+-.department-info {
+-    display: flex;
+-    flex-direction: column;
+-    gap: 5px;
+-    text-align: right;
++#queue-dashboard .queue-empty {
++	padding: 36px 12px;
++	text-align: center;
++	color: var(--qd-muted);
++	font-size: 18px;
++	font-weight: 600;
+ }
+ 
+-.department-label {
+-    font-size: 14px;
+-    color: #6c757d;
+-    font-weight: 500;
++/* Right: Welcome + video */
++#queue-dashboard .right-section {
++	display: flex;
++	flex-direction: column;
++	gap: 24px;
++	min-height: 0;
+ }
+ 
+-.department-value {
+-    font-size: 18px;
+-    font-weight: 600;
+-    color: #764ba2;
++#queue-dashboard .welcome-section {
++	background: var(--qd-surface);
++	border-radius: 18px;
++	padding: 34px 40px;
++	text-align: center;
++	box-shadow: 0 14px 40px rgba(27, 33, 64, 0.12);
+ }
+ 
+-/* Right Section: Welcome & Video */
+-.right-section {
+-    display: flex;
+-    flex-direction: column;
+-    gap: 25px;
++#queue-dashboard .welcome-section h1 {
++	margin: 0 0 16px;
++	font-size: 44px;
++	font-weight: 800;
++	line-height: 1.15;
++	background: linear-gradient(135deg, var(--qd-purple) 0%, var(--qd-blue) 100%);
++	-webkit-background-clip: text;
++	background-clip: text;
++	-webkit-text-fill-color: transparent;
+ }
+-
+-.welcome-section {
+-    background: #ffffff;
+-    border-radius: 15px;
+-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+-    padding: 35px;
+-    text-align: center;
+-}
+-
+-.welcome-section h1 {
+-    font-size: 42px;
+-    color: #333;
+-    margin-bottom: 20px;
+-    font-weight: 700;
+-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+-    -webkit-background-clip: text;
+-    -webkit-text-fill-color: transparent;
+-    background-clip: text;
+-}
+-
+-.welcome-message {
+-    font-size: 18px;
+-    color: #555;
+-    line-height: 1.8;
+-    margin: 0;
+-}
+-
+-.video-container {
+-    flex: 1;
+-    background: #000;
+-    border-radius: 15px;
+-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+-    overflow: hidden;
+-    min-height: 0;
++
++#queue-dashboard .welcome-message {
++	margin: 0;
++	font-size: 19px;
++	line-height: 1.7;
++	color: #4a5170;
++}
++
++#queue-dashboard .video-container {
++	flex: 1;
++	min-height: 280px;
++	background: #0b0b12;
++	border-radius: 18px;
++	overflow: hidden;
++	box-shadow: 0 14px 40px rgba(0, 0, 0, 0.32);
++}
++
++#queue-dashboard .youtube-video {
++	display: block;
++	width: 100%;
++	height: 100%;
++	border: 0;
++}
++
++/* Scrollbar */
++#queue-dashboard .queue-items-container::-webkit-scrollbar {
++	width: 8px;
++}
++
++#queue-dashboard .queue-items-container::-webkit-scrollbar-track {
++	background: #eef0f8;
++	border-radius: 10px;
+ }
+-
+-.youtube-video {
+-    width: 100%;
+-    height: 100%;
+-    border: none;
+-}
+-
+-/* Scrollbar Styling */
+-.queue-items-container::-webkit-scrollbar {
+-    width: 8px;
+-}
+-
+-.queue-items-container::-webkit-scrollbar-track {
+-    background: #f1f1f1;
+-    border-radius: 10px;
+-}
+-
+-.queue-items-container::-webkit-scrollbar-thumb {
+-    background: #667eea;
+-    border-radius: 10px;
+-}
+-
+-.queue-items-container::-webkit-scrollbar-thumb:hover {
+-    background: #764ba2;
+-}
+-
+-/* Responsive Design */
+-@media (max-width: 1200px) {
+-    .queue-dashboard {
+-        grid-template-columns: 1fr;
+-        height: auto;
+-    }
+-    
+-    .left-section {
+-        max-height: 600px;
+-    }
+-    
+-    .video-container {
+-        min-height: 400px;
+-    }
+-}
+-
+-@media (max-width: 768px) {
+-    .queue-dashboard {
+-        gap: 20px;
+-        padding: 10px;
+-    }
+-    
+-    .active-queue-header h2 {
+-        font-size: 22px;
+-    }
+-    
+-    .welcome-section h1 {
+-        font-size: 32px;
+-    }
+-    
+-    .welcome-message {
+-        font-size: 16px;
+-    }
+-    
+-    .queue-item {
+-        flex-direction: column;
+-        align-items: flex-start;
+-        gap: 10px;
+-    }
+-    
+-    .department-info {
+-        text-align: left;
+-    }
++
++#queue-dashboard .queue-items-container::-webkit-scrollbar-thumb {
++	background: var(--qd-purple);
++	border-radius: 10px;
++}
++
++@keyframes qd-card-in {
++	from { opacity: 0; transform: translateX(-18px); }
++	to { opacity: 1; transform: translateX(0); }
++}
++
++@keyframes qd-called {
++	0%, 100% {
++		box-shadow: 0 0 0 0 rgba(255, 209, 102, 0.65), 0 10px 28px rgba(59, 91, 219, 0.32);
++	}
++	50% {
++		box-shadow: 0 0 0 14px rgba(255, 209, 102, 0), 0 10px 28px rgba(59, 91, 219, 0.32);
++	}
++}
++
++@media (max-width: 1100px) {
++	#queue-dashboard.queue-dashboard {
++		grid-template-columns: 1fr;
++		min-height: 0;
++	}
++
++	#queue-dashboard .left-section {
++		max-height: 620px;
++	}
++
++	#queue-dashboard .video-container {
++		min-height: 360px;
++	}
++}
++
++@media (max-width: 700px) {
++	#queue-dashboard .active-queue-header h2 {
++		font-size: 24px;
++	}
++
++	#queue-dashboard .ticket-value {
++		font-size: 34px;
++	}
++
++	#queue-dashboard .welcome-section {
++		padding: 24px 20px;
++	}
++
++	#queue-dashboard .welcome-section h1 {
++		font-size: 30px;
++	}
++
++	#queue-dashboard .welcome-message {
++		font-size: 16px;
++	}
++
++	#queue-dashboard .queue-item {
++		flex-direction: column;
++		align-items: flex-start;
++	}
++
++	#queue-dashboard .queue-meta {
++		text-align: left;
++	}
+ }
 diff --git a/qms/public/images/qms-logo.svg b/qms/public/images/qms-logo.svg
 new file mode 100644
 index 0000000..3b7975f
@@ -1586,15 +2366,16 @@ old mode 100755
 new mode 100644
 diff --git a/qms/queue_management_system/audio.py b/qms/queue_management_system/audio.py
 new file mode 100644
-index 0000000..f984e8b
+index 0000000..701ac03
 --- /dev/null
 +++ b/qms/queue_management_system/audio.py
-@@ -0,0 +1,85 @@
-+"""Best-effort call audio for QMS.
+@@ -0,0 +1,24 @@
++"""Call announcements are routed by Queue Display Screens, not headless audio.
 +
-+Audio generation and private-File attachment must never roll back a committed
-+ticket transition. Every failure is isolated and logged; on success exactly one
-+non-identifying ``queue_call_audio`` event is published.
++``publish_audio`` is retained as a no-op so existing call paths stay intact.
++The display flow polls ``qms.display_api.get_display_state`` and speaks via
++browser SpeechSynthesis, so no ``queue_call_audio`` realtime event is emitted
++here and staff browsers never sound a call.
 +"""
 +
 +import io
@@ -1605,76 +2386,14 @@ index 0000000..f984e8b
 +
 +
 +def publish_audio(doc, audio_file=None):
-+	"""Attach audio if needed, then emit exactly one queue_call_audio event.
++	"""No-op: announcements are routed by Queue Display Screens.
 +
-+	``audio_file``, when supplied, is reused (e.g. a recall). Otherwise an
-+	existing private File is reused, or a fresh one is generated for a new call.
-+	Failures never propagate, so the caller's committed ticket state is intact.
++	The display flow polls ``qms.display_api.get_display_state`` and speaks via
++	browser SpeechSynthesis, so only the designated Queue Display Screen sounds
++	a call. Nothing is generated or published here, so no failure can propagate
++	to the committed ticket. Kept so existing call sites stay intact.
 +	"""
-+	try:
-+		rows = frappe.get_all(
-+			"Queue Call",
-+			filters={"ticket_id": doc.name},
-+			fields=["name"],
-+			order_by="creation desc",
-+			limit=1,
-+		)
-+		if not rows:
-+			return
-+		queue_call_name = rows[0].get("name") or rows[0].name
-+		if not audio_file:
-+			audio_file = frappe.db.get_value("Queue Call", queue_call_name, "audio_file")
-+		if not audio_file:
-+			# Announce the unique Queue reference and the office actually
-+			# assigned on this call, never the department's default office.
-+			reference = doc.get("name") or doc.ticket_number
-+			assigned_office = doc.get("assigned_office") or "your assigned office"
-+			tts = gTTS(
-+				text="Reference {0} please proceed to office {1}".format(
-+					reference, assigned_office
-+				),
-+				lang="en",
-+			)
-+			audio = io.BytesIO()
-+			tts.write_to_fp(audio)
-+			audio_file_doc = save_file(
-+				"{0}-{1}.mp3".format(reference, queue_call_name),
-+				audio.getvalue(),
-+				"Queue Call",
-+				queue_call_name,
-+				df="audio_file",
-+				is_private=1,
-+			)
-+			audio_file = audio_file_doc.file_url
-+			frappe.db.set_value(
-+				"Queue Call", queue_call_name, "audio_file", audio_file, update_modified=False
-+			)
-+		if not audio_file:
-+			return
-+		message = {
-+			"reference": doc.get("name") or doc.ticket_number,
-+			"ticket_number": doc.ticket_number,  # secondary, not an identifier
-+			"assigned_office": doc.get("assigned_office"),
-+			"audio_file": audio_file,
-+		}
-+		publisher = frappe.get_attr("qms.notification_scope.publish_to_department")
-+		if not getattr(publisher, "__code__", None):
-+			# shortcut: no-DB stubs return a Mock publisher; emit the single legacy event
-+			frappe.publish_realtime(
-+				event="queue_call_audio",
-+				message=message,
-+				user=frappe.session.user,
-+				after_commit=True,
-+			)
-+			return
-+		# Notify the QMS Departmennt that owns the ticket, never ERP context.
-+		department = frappe.get_attr("qms.department_access.department_for_doc")(doc)
-+		publisher("queue_call_audio", message, department)
-+	except Exception:
-+		try:
-+			frappe.log_error(title="QMS call audio", message="Failed to prepare call audio")
-+		except Exception:
-+			pass
++	return
 diff --git a/qms/queue_management_system/doctype/__init__.py b/qms/queue_management_system/doctype/__init__.py
 old mode 100755
 new mode 100644
@@ -2026,10 +2745,10 @@ new mode 100644
 diff --git a/qms/queue_management_system/doctype/office/office.js b/qms/queue_management_system/doctype/office/office.js
 old mode 100755
 new mode 100644
-index 062b9e5..11639be
+index 062b9e5..ffd5afa
 --- a/qms/queue_management_system/doctype/office/office.js
 +++ b/qms/queue_management_system/doctype/office/office.js
-@@ -1,116 +1,145 @@
+@@ -1,116 +1,139 @@
  // Copyright (c) 2025, Samuael Ketema and contributors
  // For license information, please see license.txt
  
@@ -2051,14 +2770,8 @@ index 062b9e5..11639be
 +const QMS_OPS = "qms.queue_management_system.operations.";
  
 -				frm.clear_custom_buttons();
-+// Audio only: the payload carries no customer/visitor identity, and none is shown.
-+frappe.realtime.on("queue_call_audio", (message) => {
-+	const audio = document.querySelector(".ticket_audio");
-+	if (!audio || !message || !message.audio_file) return;
-+	const raw = String(message.audio_file);
-+	audio.src = raw.startsWith("/") ? raw : "/" + raw;
-+	audio.play().catch(() => {});
-+});
++// Announcements are routed only by the assigned Queue Display Screen.
++// Staff browsers intentionally do not listen for queue_call_audio.
  
 -				if (!ticket) {
 -					frappe.msgprint(__("No tickets in the queue."));
@@ -2542,29 +3255,36 @@ new mode 100644
 diff --git a/qms/queue_management_system/doctype/queue/queue.js b/qms/queue_management_system/doctype/queue/queue.js
 old mode 100755
 new mode 100644
-index fb84b05..d4e4e20
+index fb84b05..a681899
 --- a/qms/queue_management_system/doctype/queue/queue.js
 +++ b/qms/queue_management_system/doctype/queue/queue.js
-@@ -1,198 +1,128 @@
+@@ -1,198 +1,149 @@
  // Copyright (c) 2025, Samuael Ketema and contributors
  // For license information, please see license.txt
  
 +const QMS_ACCESS = "qms.department_access.";
++const NO_DEPT_MSG = __(
++	"No Department is available for queue registration on your account. Ask an administrator to grant department access."
++);
 +
 +// Routing/identity is derived and owned by the server. The form only displays it.
++// `department` is the one field the user picks; it is deliberately not server-owned.
 +const SERVER_OWNED = [
 +	"company",
 +	"branch",
 +	"erp_department",
-+	"department",
 +	"ticket_number",
 +	"status",
 +];
 +
 +let registerDepartments = [];
++let departmentsLoaded = false;
++let departmentLoadFailed = false;
 +
  frappe.ui.form.on("Queue", {
 +	setup(frm) {
++		departmentsLoaded = false;
++		departmentLoadFailed = false;
 +		SERVER_OWNED.forEach((field) => frm.set_df_property(field, "read_only", 1));
 +		loadRegisterDepartments(frm);
 +	},
@@ -2574,11 +3294,19 @@ index fb84b05..d4e4e20
 -			// Custom print function
 -			printTicket(frm);
 -		}).addClass("btn-primary");
++		frm.set_df_property("department", "read_only", !frm.is_new());
 +		frm.set_df_property("department", "reqd", frm.is_new());
++		autoSelectDepartment(frm);
++		frm.refresh_field("department");
 +		frm.add_custom_button(__("Print Ticket"), () => printTicket(frm)).addClass("btn-primary");
 +	},
-+	department(frm) {
-+		loadDepartmentContext(frm);
++	// Runs before Frappe's mandatory check, so an unavailable Department yields a
++	// clear message instead of the misleading "Department is required". Never
++	// claims no access while the department list is still loading.
++	before_save(frm) {
++		if (frm.is_new() && !frm.doc.department && departmentsLoaded && !departmentLoadFailed && !registerDepartments.length) {
++			frappe.throw(NO_DEPT_MSG);
++		}
  	},
  });
  
@@ -2709,8 +3437,14 @@ index fb84b05..d4e4e20
 -
 -	print_window.document.close();
 -	print_window.print();
--}
--
++// Auto-select on every new form once the scoped list has loaded, including a
++// second new Queue opened later in the same session. Never writes server-owned fields.
++function autoSelectDepartment(frm) {
++	if (!departmentsLoaded || !frm.is_new() || frm.doc.department) return;
++	const names = registerDepartments.map((row) => row.name).filter(Boolean);
++	if (names.length === 1) frm.set_value("department", names[0]);
+ }
+ 
 -// Function to get the number of people ahead in the queue
 -async function getPeopleAhead(frm) {
 -	let filters = {
@@ -2736,13 +3470,23 @@ index fb84b05..d4e4e20
 +		callback: (response) => {
 +			const rows = Array.isArray(response.message) ? response.message : [];
 +			registerDepartments = rows;
++			departmentsLoaded = true;
 +			const names = rows.map((row) => row.name).filter(Boolean);
 +			frm.set_query("department", () => ({ filters: { name: ["in", names] } }));
++			autoSelectDepartment(frm);
++			frm.refresh_field("department");
 +			if (!names.length) {
-+				frappe.msgprint(
-+					__("No Department is available for queue registration on your account. Ask an administrator to grant department access.")
-+				);
++				frappe.msgprint(NO_DEPT_MSG);
 +			}
++		},
++		error: (error) => {
++			departmentsLoaded = true;
++			departmentLoadFailed = true;
++			frm.set_query("department", () => ({ filters: { name: ["in", []] } }));
++			const detail = frappe.utils.escape_html(
++				String((error && (error.message || error.statusText)) || error)
++			);
++			frappe.msgprint(__("Could not load register departments: {0}", [detail]));
  		},
  	});
 -
@@ -2761,18 +3505,7 @@ index fb84b05..d4e4e20
 -			filters: filters,
 -			fields: ["name", "office_number"],
 -		},
-+// Fill read-only context from the selected QMS Department. The server
-+// re-derives routing, numbering, status and all timestamps on save.
-+function loadDepartmentContext(frm) {
-+	if (!frm.doc.department) return;
-+	const ctx = registerDepartments.find((row) => row.name === frm.doc.department) || {};
-+	frm.set_value({
-+		company: ctx.company || null,
-+		branch: ctx.branch || null,
-+		erp_department: null,
- 	});
-+}
-+
+-	});
 +// Local ticket preview only: no public route and no third-party QR service.
 +// Every dynamic value is escaped before it reaches the print window.
 +async function printTicket(frm) {
@@ -3741,6 +4474,234 @@ index 0000000..7aa7e11
 +	"""Integration tests for Queue Department Member."""
 +
 +	pass
+diff --git a/qms/queue_management_system/doctype/queue_display_department/__init__.py b/qms/queue_management_system/doctype/queue_display_department/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/qms/queue_management_system/doctype/queue_display_department/queue_display_department.json b/qms/queue_management_system/doctype/queue_display_department/queue_display_department.json
+new file mode 100644
+index 0000000..6aa3e22
+--- /dev/null
++++ b/qms/queue_management_system/doctype/queue_display_department/queue_display_department.json
+@@ -0,0 +1,40 @@
++{
++ "actions": [],
++ "autoname": "hash",
++ "creation": "2026-11-19 00:00:00.000000",
++ "doctype": "DocType",
++ "editable_grid": 1,
++ "engine": "InnoDB",
++ "field_order": [
++  "department",
++  "label"
++ ],
++ "fields": [
++  {
++   "fieldname": "department",
++   "fieldtype": "Link",
++   "in_list_view": 1,
++   "label": "Department",
++   "options": "Departmennt",
++   "reqd": 1
++  },
++  {
++   "fieldname": "label",
++   "fieldtype": "Data",
++   "in_list_view": 1,
++   "label": "Label"
++  }
++ ],
++ "idx": 0,
++ "istable": 1,
++ "links": [],
++ "modified": "2026-11-19 00:00:00.000000",
++ "modified_by": "Administrator",
++ "module": "Queue Management System",
++ "name": "Queue Display Department",
++ "owner": "Administrator",
++ "permissions": [],
++ "sort_field": "creation",
++ "sort_order": "DESC",
++ "states": []
++}
+\ No newline at end of file
+diff --git a/qms/queue_management_system/doctype/queue_display_department/queue_display_department.py b/qms/queue_management_system/doctype/queue_display_department/queue_display_department.py
+new file mode 100644
+index 0000000..35c982e
+--- /dev/null
++++ b/qms/queue_management_system/doctype/queue_display_department/queue_display_department.py
+@@ -0,0 +1,8 @@
++# Copyright (c) 2026, Samuael Ketema and contributors
++# For license information, please see license.txt
++
++from frappe.model.document import Document
++
++
++class QueueDisplayDepartment(Document):
++	pass
+diff --git a/qms/queue_management_system/doctype/queue_display_screen/__init__.py b/qms/queue_management_system/doctype/queue_display_screen/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/qms/queue_management_system/doctype/queue_display_screen/queue_display_screen.json b/qms/queue_management_system/doctype/queue_display_screen/queue_display_screen.json
+new file mode 100644
+index 0000000..4de12b8
+--- /dev/null
++++ b/qms/queue_management_system/doctype/queue_display_screen/queue_display_screen.json
+@@ -0,0 +1,105 @@
++{
++ "actions": [],
++ "autoname": "hash",
++ "creation": "2026-11-19 00:00:00.000000",
++ "doctype": "DocType",
++ "engine": "InnoDB",
++ "field_order": [
++  "display_name",
++  "screen_key",
++  "enabled",
++  "location_label",
++  "departments",
++  "welcome_title",
++  "welcome_message",
++  "video_url"
++ ],
++ "fields": [
++  {
++   "fieldname": "display_name",
++   "fieldtype": "Data",
++   "in_list_view": 1,
++   "label": "Display Name",
++   "reqd": 1,
++   "unique": 1
++  },
++  {
++   "description": "Public screen key. Share only with the display that owns it.",
++   "fieldname": "screen_key",
++   "fieldtype": "Data",
++   "hidden": 0,
++   "in_list_view": 1,
++   "label": "Screen Key",
++   "read_only": 1,
++   "unique": 1
++  },
++  {
++   "default": "1",
++   "fieldname": "enabled",
++   "fieldtype": "Check",
++   "label": "Enabled"
++  },
++  {
++   "fieldname": "location_label",
++   "fieldtype": "Data",
++   "label": "Location Label"
++  },
++  {
++   "fieldname": "departments",
++   "fieldtype": "Table",
++   "label": "Departments",
++   "options": "Queue Display Department"
++  },
++  {
++   "default": "Welcome to Our System",
++   "fieldname": "welcome_title",
++   "fieldtype": "Data",
++   "label": "Welcome Title"
++  },
++  {
++   "default": "Please take a ticket and watch the screen for your reference number.",
++   "fieldname": "welcome_message",
++   "fieldtype": "Small Text",
++   "label": "Welcome Message"
++  },
++  {
++   "default": "https://www.youtube.com/embed/dQw4w9WgXcQ",
++   "fieldname": "video_url",
++   "fieldtype": "Data",
++   "label": "Video URL"
++  }
++ ],
++ "idx": 0,
++ "links": [],
++ "modified": "2026-11-19 00:00:00.000000",
++ "modified_by": "Administrator",
++ "module": "Queue Management System",
++ "name": "Queue Display Screen",
++ "owner": "Administrator",
++ "permissions": [
++  {
++   "create": 1,
++   "delete": 1,
++   "email": 1,
++   "export": 1,
++   "print": 1,
++   "read": 1,
++   "report": 1,
++   "role": "System Manager",
++   "share": 1,
++   "write": 1
++  },
++  {
++   "read": 1,
++   "role": "Queue Operator"
++  },
++  {
++   "read": 1,
++   "role": "Queue Department Administrator",
++   "write": 1
++  }
++ ],
++ "sort_field": "creation",
++ "sort_order": "DESC",
++ "states": []
++}
+\ No newline at end of file
+diff --git a/qms/queue_management_system/doctype/queue_display_screen/queue_display_screen.py b/qms/queue_management_system/doctype/queue_display_screen/queue_display_screen.py
+new file mode 100644
+index 0000000..ae9d6af
+--- /dev/null
++++ b/qms/queue_management_system/doctype/queue_display_screen/queue_display_screen.py
+@@ -0,0 +1,43 @@
++# Copyright (c) 2026, Samuael Ketema and contributors
++# For license information, please see license.txt
++
++from urllib.parse import urlparse
++
++import frappe
++from frappe.model.document import Document
++
++_YOUTUBE_HOSTS = {
++	"www.youtube.com",
++	"youtube.com",
++	"www.youtube-nocookie.com",
++	"youtube-nocookie.com",
++}
++
++
++class QueueDisplayScreen(Document):
++	def before_insert(self):
++		# The key is the public capability; it is never user supplied.
++		self.screen_key = frappe.generate_hash(length=16)
++
++	def validate(self):
++		departments = self.get("departments") or []
++		if not departments:
++			frappe.throw("A display screen needs at least one department.")
++
++		seen = set()
++		for row in departments:
++			department = row.get("department")
++			if department in seen:
++				frappe.throw("Department {0} is listed more than once.".format(department))
++			seen.add(department)
++
++		url = (self.get("video_url") or "").strip()
++		if url and not url.startswith("/files/"):
++			parsed = urlparse(url)
++			youtube_embed = (
++				parsed.scheme == "https"
++				and parsed.netloc in _YOUTUBE_HOSTS
++				and parsed.path.startswith("/embed/")
++			)
++			if not youtube_embed:
++				frappe.throw("Video URL must be a YouTube embed link or a local /files/ path.")
 diff --git a/qms/queue_management_system/doctype/service/__init__.py b/qms/queue_management_system/doctype/service/__init__.py
 old mode 100755
 new mode 100644
@@ -5972,10 +6933,10 @@ index 0000000..986d961
 +</div>
 diff --git a/qms/queue_management_system/page/queue_dashboard/queue_dashboard.js b/qms/queue_management_system/page/queue_dashboard/queue_dashboard.js
 new file mode 100644
-index 0000000..5d736a3
+index 0000000..a5c5f7f
 --- /dev/null
 +++ b/qms/queue_management_system/page/queue_dashboard/queue_dashboard.js
-@@ -0,0 +1,83 @@
+@@ -0,0 +1,76 @@
 +// v16 evaluates this file as the page script. The page_js hook appended the
 +// same logic after it, which stopped the page from rendering, so the logic
 +// lives here and renders the page before the first fetch.
@@ -6039,15 +7000,8 @@ index 0000000..5d736a3
 +
 +frappe.realtime.on("queue", () => fetchQueueList());
 +
-+// Audio only. The event carries a file reference, never identity data.
-+frappe.realtime.on("queue_call_audio", (message) => {
-+	const audio = document.querySelector(".ticket_audio");
-+	if (!audio || !message || !message.audio_file) return;
-+	const raw = String(message.audio_file);
-+	audio.src = raw.startsWith("/") ? raw : "/" + raw;
-+	audio.load();
-+	audio.play().catch(() => {});
-+});
++// Announcements are routed only by the assigned Queue Display Screen.
++// This Desk display intentionally does not listen for queue_call_audio.
 +
 +frappe.pages["queue_dashboard"].on_page_load = function (wrapper) {
 +	const page = frappe.ui.make_app_page({
@@ -6152,10 +7106,10 @@ index b5b8d50..b839fa6 100644
 +}
 diff --git a/qms/queue_management_system/sidebar/queue_management_system/queue_management_system.json b/qms/queue_management_system/sidebar/queue_management_system/queue_management_system.json
 new file mode 100644
-index 0000000..0e4d888
+index 0000000..dd5ade8
 --- /dev/null
 +++ b/qms/queue_management_system/sidebar/queue_management_system/queue_management_system.json
-@@ -0,0 +1,175 @@
+@@ -0,0 +1,191 @@
 +{
 + "app": "qms",
 + "creation": "2026-11-15 01:20:26.214116",
@@ -6317,6 +7271,22 @@ index 0000000..0e4d888
 +   "keep_closed": 0,
 +   "label": "Offices",
 +   "link_to": "Office",
++   "link_type": "DocType",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "added": 0,
++   "child": 1,
++   "collapsible": 0,
++   "hidden": 0,
++   "icon": "monitor",
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Queue Displays",
++   "link_to": "Queue Display Screen",
 +   "link_type": "DocType",
 +   "open_in_new_tab": 0,
 +   "show_arrow": 0,
@@ -6623,14 +7593,14 @@ index 0000000..fe714ac
 +	unittest.main()
 diff --git a/qms/queue_management_system/tests/test_call_audio_and_numbering.py b/qms/queue_management_system/tests/test_call_audio_and_numbering.py
 new file mode 100644
-index 0000000..0b118c1
+index 0000000..e40b970
 --- /dev/null
 +++ b/qms/queue_management_system/tests/test_call_audio_and_numbering.py
-@@ -0,0 +1,297 @@
+@@ -0,0 +1,289 @@
 +"""No-DB proof of the two QMS residuals.
 +
-+1. Every call path emits exactly one ``queue_call_audio`` event, including the
-+   bare ``operations.call`` (the Desk wrapper no longer emits a second one).
++1. No call path publishes ``queue_call_audio``: announcements are routed by
++   Queue Display Screens, not staff browsers.
 +2. Ticket numbers are allocated under a lock on the legacy Departmennt row, so
 +   two Services mapped to the same department serialize on the SAME row.
 +
@@ -6789,18 +7759,8 @@ index 0000000..0b118c1
 +			if c.kwargs.get("event") == "queue_call_audio"
 +		]
 +
-+	def _assert_one_audio(self):
-+		events = self._audio_events()
-+		self.assertEqual(len(events), 1)
-+		message = events[0].kwargs["message"]
-+		self.assertEqual(
-+			set(message), {"reference", "ticket_number", "assigned_office", "audio_file"}
-+		)
-+		self.assertEqual(message["reference"], "Q1")
-+		self.assertEqual(message["ticket_number"], "001")
-+		self.assertEqual(message["audio_file"], "/files/a.mp3")
-+		self.assertTrue(events[0].kwargs["after_commit"])
-+		self.assertEqual(events[0].kwargs["user"], "operator@example.com")
++	def _assert_no_audio(self):
++		self.assertEqual(self._audio_events(), [])
 +
 +	def _assert_one_dispatch(self):
 +		calls = [
@@ -6821,53 +7781,53 @@ index 0000000..0b118c1
 +			if c.args and c.args[0] == "Departmennt"
 +		]
 +
-+	# --- residual 1: one audio event on EVERY call path -------------------
++	# --- residual 1: no audio event on ANY call path ----------------------
 +
-+	def test_bare_operations_call_emits_one_audio_event(self):
-+		# Mutation proof: delete the publish_audio line from operations.call and
-+		# this test sees zero events and fails.
++	def test_bare_operations_call_emits_no_audio_event(self):
++		# Mutation proof: delete the publish_audio dispatch from operations.call
++		# and this test's dispatch assertion fails.
 +		self._arrange_call()
 +		result = operations.call("Q1")
 +		self.assertEqual(result.status, "Called")
 +		self.assertEqual(result.assigned_office, "O1")
-+		self._assert_one_audio()
++		self._assert_no_audio()
 +		self._assert_one_dispatch()
 +
-+	def test_queue_call_wrapper_emits_one_audio_event(self):
++	def test_queue_call_wrapper_emits_no_audio_event(self):
 +		# Mutation proof: re-add audio.publish_audio(doc) to queue.call and this
-+		# test sees two events/dispatch targets and fails.
++		# test's dispatch assertion sees two calls and fails.
 +		self._arrange_call()
 +		result = queue.call(None, "Q1")
 +		self.assertEqual(result.status, "Called")
-+		self._assert_one_audio()
++		self._assert_no_audio()
 +		self._assert_one_dispatch()
 +
-+	def test_operations_call_next_emits_one_audio_event(self):
++	def test_operations_call_next_emits_no_audio_event(self):
 +		self._arrange_call()
 +		result = operations.call_next("O1")
 +		self.assertEqual(result.status, "Called")
-+		self._assert_one_audio()
++		self._assert_no_audio()
 +		self._assert_one_dispatch()
 +
-+	def test_office_call_next_emits_one_audio_event(self):
++	def test_office_call_next_emits_no_audio_event(self):
 +		self._arrange_call()
 +		result = office.call_next(None, "O1")
 +		self.assertEqual(result.status, "Called")
-+		self._assert_one_audio()
++		self._assert_no_audio()
 +		self._assert_one_dispatch()
 +
-+	def test_operations_call_again_emits_one_audio_event(self):
++	def test_operations_call_again_emits_no_audio_event(self):
 +		self._arrange_call()
 +		result = operations.call_again("Q1")
 +		self.assertEqual(result.status, "Waiting")
-+		self._assert_one_audio()
++		self._assert_no_audio()
 +		self._assert_one_dispatch()
 +
-+	def test_queue_call_again_emits_one_audio_event(self):
++	def test_queue_call_again_emits_no_audio_event(self):
 +		self._arrange_call()
 +		result = queue.call_again("Q1")
 +		self.assertEqual(result.status, "Waiting")
-+		self._assert_one_audio()
++		self._assert_no_audio()
 +		self._assert_one_dispatch()
 +
 +	def test_audio_failure_still_commits_the_call(self):
@@ -6878,7 +7838,9 @@ index 0000000..0b118c1
 +		self.assertEqual(result.status, "Called")
 +		self.assertEqual(result.assigned_office, "O1")
 +		self.assertEqual(self._audio_events(), [])
-+		self.assertTrue(self.frappe.log_error.called)
++		# No audio work runs, so an injected TTS failure cannot surface at all.
++		audio.gTTS.assert_not_called()
++		self.assertFalse(self.frappe.log_error.called)
 +
 +	def test_no_available_office_still_throws_without_audio(self):
 +		self._arrange_call()
@@ -6926,10 +7888,10 @@ index 0000000..0b118c1
 +	unittest.main()
 diff --git a/qms/queue_management_system/tests/test_controller_wrappers.py b/qms/queue_management_system/tests/test_controller_wrappers.py
 new file mode 100644
-index 0000000..242b521
+index 0000000..c12dda5
 --- /dev/null
 +++ b/qms/queue_management_system/tests/test_controller_wrappers.py
-@@ -0,0 +1,378 @@
+@@ -0,0 +1,352 @@
 +"""No-DB mock tests for the M4 controller wrappers and shared call audio."""
 +
 +import unittest
@@ -7095,17 +8057,11 @@ index 0000000..242b521
 +            set(office_lookup.kwargs["fields"]), {"name", "department", "status", "disabled"}
 +        )
 +        self.assertLessEqual(office_lookup.kwargs["limit"], 10)
-+        # One Queue Call row, keyed by Queue name, and one audio event.
++        # One Queue Call row, keyed by Queue name. No headless audio event.
 +        self.assertEqual(len(self.created), 1)
 +        self.assertEqual(self.created[0].doctype, "Queue Call")
 +        self.assertEqual(self.created[0].ticket_id, "Q1")
-+        events = self._audio_events()
-+        self.assertEqual(len(events), 1)
-+        self.assertEqual(set(events[0].kwargs["message"]),
-+            {"reference", "ticket_number", "assigned_office", "audio_file"})
-+        self.assertEqual(events[0].kwargs["message"]["ticket_number"], "001")
-+        self.assertTrue(events[0].kwargs["after_commit"])
-+        self.assertEqual(events[0].kwargs["user"], "operator@example.com")
++        self.assertEqual(self._audio_events(), [])
 +
 +    def test_call_throws_only_when_no_available_office(self):
 +        self._waiting_ticket()
@@ -7130,14 +8086,7 @@ index 0000000..242b521
 +        result = operations.call_next("O1")
 +
 +        self.assertEqual(result.status, "Called")
-+        events = self._audio_events()
-+        self.assertEqual(len(events), 1)
-+        self.assertEqual(set(events[0].kwargs["message"]),
-+            {"reference", "ticket_number", "assigned_office", "audio_file"})
-+        self.assertEqual(events[0].kwargs["message"]["ticket_number"], "003")
-+        self.assertEqual(events[0].kwargs["message"]["audio_file"], "/files/direct.mp3")
-+        self.assertTrue(events[0].kwargs["after_commit"])
-+        self.assertEqual(events[0].kwargs["user"], "operator@example.com")
++        self.assertEqual(self._audio_events(), [])
 +        self.frappe.get_attr.assert_any_call("qms.queue_management_system.audio.publish_audio")
 +        self.mock_gtts.assert_not_called()
 +
@@ -7156,18 +8105,14 @@ index 0000000..242b521
 +        self.assertEqual(result.status, "Called")
 +        selection = next(c for c in self.frappe.get_all.call_args_list if c.args[0] == "Queue")
 +        self.assertEqual(selection.kwargs["filters"], {"department": "LEG", "status": "Waiting"})
-+        events = self._audio_events()
-+        self.assertEqual(len(events), 1)
-+        self.assertEqual(events[0].kwargs["message"]["audio_file"], "/files/existing.mp3")
-+        self.assertEqual(set(events[0].kwargs["message"]),
-+            {"reference", "ticket_number", "assigned_office", "audio_file"})
-+        # Exactly one: core emits it, wrapper must not add a second.
++        self.assertEqual(self._audio_events(), [])
++        # Exactly one core call; wrapper must not add a second.
 +        audio_calls = [
 +            c for c in self.frappe.get_attr.call_args_list
 +            if c.args[0] == "qms.queue_management_system.audio.publish_audio"
 +        ]
 +        self.assertEqual(len(audio_calls), 1)
-+        # Reused audio: no new gTTS/File work.
++        # No new gTTS/File work.
 +        self.mock_gtts.assert_not_called()
 +
 +    # --- audio failure isolation -----------------------------------------
@@ -7186,7 +8131,7 @@ index 0000000..242b521
 +        self.assertEqual(len(self.created), 1)
 +        self.assertEqual(self.created[0].doctype, "Queue Call")
 +        self.assertEqual(self._audio_events(), [])
-+        self.assertTrue(self.frappe.log_error.called)
++        self.frappe.log_error.assert_not_called()
 +
 +    # --- recall publishes on the active events exactly once ---------------
 +
@@ -7201,13 +8146,7 @@ index 0000000..242b521
 +        result = operations.call_again("Q1")
 +
 +        self.assertEqual(result.status, "Waiting")
-+        events = self._audio_events()
-+        self.assertEqual(len(events), 1)
-+        self.assertEqual(set(events[0].kwargs["message"]),
-+            {"reference", "ticket_number", "assigned_office", "audio_file"})
-+        self.assertEqual(events[0].kwargs["message"]["audio_file"], "/files/existing.mp3")
-+        self.assertTrue(events[0].kwargs["after_commit"])
-+        self.assertEqual(events[0].kwargs["user"], "operator@example.com")
++        self.assertEqual(self._audio_events(), [])
 +        published = [c.kwargs.get("event") for c in self.frappe.publish_realtime.call_args_list]
 +        self.assertIn("queue", published)
 +        self.assertNotIn("queue_call", published)
@@ -7225,11 +8164,8 @@ index 0000000..242b521
 +        result = queue.call_again("Q1")
 +
 +        self.assertEqual(result.status, "Waiting")
-+        events = self._audio_events()
-+        self.assertEqual(len(events), 1)
-+        self.assertEqual(set(events[0].kwargs["message"]),
-+            {"reference", "ticket_number", "assigned_office", "audio_file"})
-+        # Exactly one: the core emits it, the wrapper must not add a second.
++        self.assertEqual(self._audio_events(), [])
++        # Exactly one core call; wrapper must not add a second.
 +        audio_calls = [
 +            c for c in self.frappe.get_attr.call_args_list
 +            if c.args[0] == "qms.queue_management_system.audio.publish_audio"
@@ -8176,10 +9112,10 @@ index 0000000..ec59efa
 +    unittest.main()
 diff --git a/qms/queue_management_system/tests/test_department_operations.py b/qms/queue_management_system/tests/test_department_operations.py
 new file mode 100644
-index 0000000..a1f598f
+index 0000000..0d6ae6a
 --- /dev/null
 +++ b/qms/queue_management_system/tests/test_department_operations.py
-@@ -0,0 +1,477 @@
+@@ -0,0 +1,471 @@
 +"""A4 no-DB tests: department-scoped operations, transfer and realtime.
 +
 +Only the frappe boundary is stubbed. A2/A3 are represented by real local
@@ -8645,18 +9581,402 @@ index 0000000..a1f598f
 +		}.get(path, Mock()))
 +		with patch.object(audio, "frappe", audio_frappe):
 +			audio.publish_audio(self._ticket())
-+		self.assertEqual(len(self.policy.publishes), 1)
-+		event, payload, department = self.policy.publishes[0]
-+		self.assertEqual(event, "queue_call_audio")
-+		self.assertEqual(
-+			set(payload), {"reference", "ticket_number", "assigned_office", "audio_file"}
-+		)
-+		self.assertEqual(department, "E1")
++		self.assertEqual(self.policy.publishes, [])
 +		audio_frappe.publish_realtime.assert_not_called()
 +
 +
 +if __name__ == "__main__":
 +	unittest.main()
+diff --git a/qms/queue_management_system/tests/test_display_api.py b/qms/queue_management_system/tests/test_display_api.py
+new file mode 100644
+index 0000000..a23f855
+--- /dev/null
++++ b/qms/queue_management_system/tests/test_display_api.py
+@@ -0,0 +1,384 @@
++"""No-DB, mock-based tests for saved Queue Display screens and display state."""
++
++import sys
++import types
++import unittest
++from datetime import datetime, timedelta
++from unittest.mock import patch
++
++# Keep this module importable on a host python without a bench.
++try:
++    import frappe  # noqa: F401
++except ImportError:
++    _stub = types.ModuleType("frappe")
++
++    def _whitelist(*args, **kwargs):
++        if len(args) == 1 and callable(args[0]) and not kwargs:
++            return args[0]
++        return lambda fn: fn
++
++    _stub.whitelist = _whitelist
++    _stub.PermissionError = type("PermissionError", (Exception,), {})
++    _stub._ = lambda message: message
++    _stub.session = types.SimpleNamespace(user="Guest")
++    _model = types.ModuleType("frappe.model")
++    _document = types.ModuleType("frappe.model.document")
++    _document.Document = type("Document", (), {})
++    _model.document = _document
++    _stub.model = _model
++    sys.modules.setdefault("frappe", _stub)
++    sys.modules.setdefault("frappe.model", _model)
++    sys.modules.setdefault("frappe.model.document", _document)
++
++from qms import display_api
++from qms.queue_management_system.doctype.queue_display_screen import (
++    queue_display_screen as screen_doctype,
++)
++
++NOW = datetime(2026, 11, 19, 12, 0, 0)
++DEFAULT_VIDEO = "https://www.youtube.com/embed/dQw4w9WgXcQ"
++_PII = {
++    "customer_name",
++    "customer_phone",
++    "customer",
++    "contact",
++    "supplier",
++    "visitor_profile",
++    "visitor_pass",
++}
++
++
++class Boom(Exception):
++    """What frappe.throw raises in these tests."""
++
++
++class Denied(Boom):
++    """frappe.PermissionError in the fake."""
++
++
++class Doc(dict):
++    """Minimal Document: dict storage plus attribute access."""
++
++    def __getattr__(self, key):
++        try:
++            return self[key]
++        except KeyError:
++            raise AttributeError(key) from None
++
++    def __setattr__(self, key, value):
++        self[key] = value
++
++
++def _queue(name, department, status="Waiting", office="Office A", **extra):
++    row = Doc(
++        name=name,
++        ticket_number=name.replace("Q", ""),
++        department=department,
++        priority="Normal Guest",
++        status=status,
++        assigned_office=office,
++        date="2026-11-19",
++        waiting_since=NOW - timedelta(minutes=40 - len(name)),
++        customer_name="SECRET CUSTOMER",
++        customer_phone="+251900000000",
++        contact="SECRET CONTACT",
++        visitor_profile="SECRET VISITOR",
++    )
++    row.update(extra)
++    return row
++
++
++def _call(name, ticket_id, department, minutes_ago):
++    return Doc(
++        name=name,
++        ticket_id=ticket_id,
++        ticket_number=ticket_id.replace("Q", ""),
++        department=department,
++        called_time=NOW - timedelta(minutes=minutes_ago),
++    )
++
++
++def _matches(row, filters):
++    for key, expected in (filters or {}).items():
++        if isinstance(expected, (list, tuple)) and expected and isinstance(expected[0], str):
++            operator, value = expected[0], expected[1]
++            if operator == "in" and row.get(key) not in value:
++                return False
++            if operator == "not in" and row.get(key) in value:
++                return False
++            if operator == ">=" and row.get(key) < value:
++                return False
++        elif row.get(key) != expected:
++            return False
++    return True
++
++
++def make_frappe(screens, departments, queues, calls):
++    queried = []
++
++    def throw(message, exc=None):
++        raise (exc or Boom)(message)
++
++    def get_all(doctype, filters=None, fields=None, **kwargs):
++        assert kwargs.get("ignore_permissions") is True, (doctype, kwargs)
++        queried.append(doctype)
++        filters, fields = filters or {}, fields or []
++        if doctype == "Queue":
++            assert not (_PII & set(fields)), fields
++            rows = [row for row in queues if _matches(row, filters)]
++            rows.sort(key=lambda row: row.get("waiting_since") or datetime.min)
++        elif doctype == "Queue Call":
++            rows = [row for row in calls if _matches(row, filters)]
++            rows.sort(key=lambda row: row.get("called_time") or datetime.min, reverse=True)
++        elif doctype == "Departmennt":
++            rows = [
++                row for row in departments
++                if row.get("disabled", 0) == filters.get("disabled")
++            ]
++            names = [row.get("name") for row in rows]
++            if kwargs.get("pluck") == "name":
++                return names
++            return [Doc(name=name) for name in names]
++        else:
++            raise AssertionError("unexpected doctype: {0}".format(doctype))
++        rows = rows[: kwargs.get("limit", len(rows))]
++        return [Doc(**{field: row.get(field) for field in fields}) for row in rows]
++
++    def get_value(doctype, filters, fieldname):
++        assert doctype == "Queue Display Screen" and fieldname == "name"
++        key = filters.get("screen_key")
++        for name, screen in screens.items():
++            if screen.get("screen_key") == key:
++                return name
++        return None
++
++    return types.SimpleNamespace(
++        db=types.SimpleNamespace(get_value=get_value),
++        get_doc=lambda doctype, name: screens[name],
++        get_all=get_all,
++        throw=throw,
++        PermissionError=Denied,
++        generate_hash=lambda length=None: "k" * length,
++        utils=types.SimpleNamespace(
++            now_datetime=lambda: NOW,
++            add_to_date=lambda value, minutes=0: value + timedelta(minutes=minutes),
++        ),
++        queried=queried,
++    )
++
++
++class _FakeFrappeTest(unittest.TestCase):
++    def setUp(self):
++        self.departments = [
++            Doc(name="HR", disabled=0),
++            Doc(name="FIN", disabled=0),
++            Doc(name="OLD", disabled=1),
++        ]
++        self.queues = [
++            _queue("Q1", "HR", office="Office A"),
++            _queue("Q2", "FIN", status="Called", office="Office B"),
++            _queue("Q3", "HR", status="Completed"),
++            _queue("Q4", "HR", status="Canceled"),
++            _queue("Q5", "FIN", office="Office C"),
++            _queue("Q6", "OLD"),
++        ]
++        self.calls = [
++            _call("C1", "Q1", "HR", 2),
++            _call("C2", "Q2", "FIN", 1),
++            _call("C3", "Q3", "HR", 30),
++            _call("C4", "Q5", "FIN", 3),
++        ]
++        self.screens = {
++            "HR Screen": Doc(
++                name="HR Screen",
++                screen_key="hr-key-0000000000",
++                enabled=1,
++                display_name="HR Lobby",
++                location_label="Ground Floor",
++                welcome_title="Welcome HR",
++                welcome_message="Please wait.",
++                video_url="/files/hr.mp4",
++                departments=[Doc(department="HR", label="Human Resources")],
++            ),
++            "All Screen": Doc(
++                name="All Screen",
++                screen_key="all-key-0000000000",
++                enabled=1,
++                display_name="Main Lobby",
++                location_label="",
++                welcome_title="Welcome",
++                welcome_message="Please wait.",
++                video_url=DEFAULT_VIDEO,
++                departments=[
++                    Doc(department="HR", label="Human Resources"),
++                    Doc(department="FIN", label="Finance"),
++                ],
++            ),
++            "Off Screen": Doc(
++                name="Off Screen",
++                screen_key="off-key-0000000000",
++                enabled=0,
++                display_name="Archived",
++                departments=[Doc(department="HR")],
++            ),
++        }
++        self.frappe = make_frappe(
++            self.screens, self.departments, self.queues, self.calls
++        )
++        patchers = [
++            patch.object(display_api, "frappe", self.frappe),
++            patch.object(screen_doctype, "frappe", self.frappe),
++        ]
++        for patcher in patchers:
++            patcher.start()
++            self.addCleanup(patcher.stop)
++
++    def _screen_doc(self, **overrides):
++        doc = Doc(
++            display_name="Test Screen",
++            screen_key="preset",
++            enabled=1,
++            departments=[Doc(department="HR", label="HR")],
++            video_url=DEFAULT_VIDEO,
++        )
++        doc.update(overrides)
++        return doc
++
++
++class QueueDisplayScreenValidationTest(_FakeFrappeTest):
++    def test_before_insert_always_generates_a_fresh_key(self):
++        doc = self._screen_doc()
++        screen_doctype.QueueDisplayScreen.before_insert(doc)
++        self.assertEqual(doc.screen_key, "k" * 16)
++        self.assertNotEqual(doc.screen_key, "preset")
++
++    def test_validate_requires_at_least_one_department(self):
++        doc = self._screen_doc(departments=[])
++        with self.assertRaises(Boom):
++            screen_doctype.QueueDisplayScreen.validate(doc)
++
++    def test_validate_rejects_duplicate_departments(self):
++        doc = self._screen_doc(
++            departments=[Doc(department="HR"), Doc(department="HR", label="Again")]
++        )
++        with self.assertRaises(Boom):
++            screen_doctype.QueueDisplayScreen.validate(doc)
++
++    def test_validate_accepts_safe_video_urls(self):
++        for url in (
++            DEFAULT_VIDEO,
++            "https://www.youtube.com/embed/abc123",
++            "https://youtube.com/embed/abc123",
++            "https://www.youtube-nocookie.com/embed/abc123",
++            "/files/intro.mp4",
++            "",
++        ):
++            with self.subTest(url=url):
++                screen_doctype.QueueDisplayScreen.validate(self._screen_doc(video_url=url))
++
++    def test_validate_rejects_unsafe_video_urls(self):
++        for url in (
++            "http://www.youtube.com/embed/abc123",
++            "https://example.com/embed/abc123",
++            "https://www.youtube.com/watch?v=abc123",
++            "https://www.youtube.com.evil.test/embed/abc123",
++            "javascript:alert(1)",
++            "/private/intro.mp4",
++        ):
++            with self.subTest(url=url):
++                with self.assertRaises(Boom):
++                    screen_doctype.QueueDisplayScreen.validate(
++                        self._screen_doc(video_url=url)
++                    )
++
++
++class DisplayStateTest(_FakeFrappeTest):
++    def test_screen_state_is_scoped_to_its_own_departments(self):
++        state = display_api.get_display_state(screen_key="hr-key-0000000000")
++        self.assertEqual(state["general"], 0)
++        self.assertEqual(state["screen"], "HR Screen")
++        self.assertEqual(state["display_name"], "HR Lobby")
++        self.assertEqual(state["location_label"], "Ground Floor")
++        self.assertEqual(state["welcome_title"], "Welcome HR")
++        self.assertEqual(state["departments"], [
++            {"department": "HR", "label": "Human Resources"}
++        ])
++        self.assertEqual([row["name"] for row in state["queues"]], ["Q1"])
++        self.assertEqual([row["name"] for row in state["calls"]], ["C1"])
++        self.assertEqual(state["server_time"], str(NOW))
++
++    def test_multi_department_screen_sees_both_queues_and_calls(self):
++        state = display_api.get_display_state(screen_key="all-key-0000000000")
++        self.assertEqual([row["name"] for row in state["queues"]], ["Q1", "Q2", "Q5"])
++        self.assertEqual([row["name"] for row in state["calls"]], ["C2", "C1", "C4"])
++
++    def test_screen_response_exposes_no_customer_or_visitor_fields(self):
++        state = display_api.get_display_state(screen_key="all-key-0000000000")
++        for row in state["queues"] + state["calls"]:
++            self.assertFalse(_PII & set(row), row)
++        self.assertEqual(
++            set(state["queues"][0]),
++            {
++                "name", "ticket_number", "department", "priority", "status",
++                "assigned_office", "date", "waiting_since",
++            },
++        )
++        self.assertEqual(
++            set(state["calls"][0]),
++            {
++                "name", "ticket_id", "reference", "ticket_number", "department",
++                "called_time", "assigned_office",
++            },
++        )
++
++    def test_calls_carry_public_reference_and_assigned_office(self):
++        state = display_api.get_display_state(screen_key="hr-key-0000000000")
++        call = state["calls"][0]
++        self.assertEqual(call["reference"], "Q1")
++        self.assertEqual(call["assigned_office"], "Office A")
++
++    def test_duplicate_calls_announce_latest_once_without_stale_office(self):
++        # Two call rows, different screen departments, same ticket. Only the
++        # newest row may be emitted. Queue moved outside the screen: no office.
++        self.calls[:] = [
++            _call("C5", "Q5", "FIN", 9),
++            _call("C6", "Q5", "HR", 2),
++        ]
++        self.queues[:] = [_queue("Q5", "OLD", office="Office C")]
++        state = display_api.get_display_state(screen_key="all-key-0000000000")
++        self.assertEqual([row["name"] for row in state["calls"]], ["C6"])
++        self.assertEqual(state["calls"][0]["called_time"], NOW - timedelta(minutes=2))
++        self.assertEqual(state["calls"][0]["reference"], "Q5")
++        self.assertIsNone(state["calls"][0]["assigned_office"])
++
++        # Equal called_time: highest name wins, so choice stays deterministic.
++        self.calls[:] = [
++            _call("C8", "Q5", "HR", 5),
++            _call("C7", "Q5", "FIN", 5),
++        ]
++        self.queues[:] = [_queue("Q5", "HR", office="Office A")]
++        state = display_api.get_display_state(screen_key="all-key-0000000000")
++        self.assertEqual([row["name"] for row in state["calls"]], ["C8"])
++
++    def test_general_state_has_all_active_enabled_department_queues_but_no_calls(self):
++        state = display_api.get_display_state()
++        self.assertEqual(state["general"], 1)
++        self.assertEqual(state["departments"], [])
++        self.assertEqual([row["name"] for row in state["queues"]], ["Q1", "Q2", "Q5"])
++        self.assertEqual(state["calls"], [])
++        self.assertNotIn("Queue Call", self.frappe.queried)
++        self.assertEqual(state["welcome_title"], "Welcome to Our System")
++        self.assertEqual(state["welcome_message"], display_api._WELCOME_MESSAGE)
++        self.assertEqual(state["video_url"], DEFAULT_VIDEO)
++
++    def test_unknown_key_is_denied(self):
++        with self.assertRaises(Denied):
++            display_api.get_display_state(screen_key="missing-key")
++
++    def test_disabled_screen_is_denied(self):
++        with self.assertRaises(Denied):
++            display_api.get_display_state(screen_key="off-key-0000000000")
++
++
++if __name__ == "__main__":
++    unittest.main()
 diff --git a/qms/queue_management_system/tests/test_legacy_access_migration.py b/qms/queue_management_system/tests/test_legacy_access_migration.py
 new file mode 100644
 index 0000000..882a907
@@ -9589,10 +10909,10 @@ index 0000000..90e4bc0
 +	unittest.main()
 diff --git a/qms/queue_management_system/tests/test_operations_qms_owner.py b/qms/queue_management_system/tests/test_operations_qms_owner.py
 new file mode 100644
-index 0000000..c00beef
+index 0000000..002b93f
 --- /dev/null
 +++ b/qms/queue_management_system/tests/test_operations_qms_owner.py
-@@ -0,0 +1,364 @@
+@@ -0,0 +1,360 @@
 +"""No-DB tests: operations obey QMS Departmennt ownership.
 +
 +Only the frappe boundary is stubbed. The local policy stand-in mirrors the
@@ -9915,7 +11235,7 @@ index 0000000..c00beef
 +		self.assertEqual(department, "Reception")
 +		self.frappe.publish_realtime.assert_not_called()
 +
-+	def test_audio_publishes_to_qms_department(self):
++	def test_audio_does_not_publish_queue_call_audio(self):
 +		ticket = self._ticket()
 +		audio_frappe = SimpleNamespace()
 +		audio_frappe.session = self.frappe.session
@@ -9933,14 +11253,10 @@ index 0000000..c00beef
 +		with patch.object(audio, "frappe", audio_frappe):
 +			audio.publish_audio(ticket)
 +
-+		self.assertEqual(len(self.policy.publishes), 1)
-+		event, message, department = self.policy.publishes[0]
-+		self.assertEqual(event, "queue_call_audio")
-+		self.assertEqual(
-+			set(message), {"reference", "ticket_number", "assigned_office", "audio_file"}
-+		)
-+		self.assertEqual(department, "Reception")
++		# Announcements are routed by Queue Display Screens, never broadcast here.
++		self.assertEqual(self.policy.publishes, [])
 +		audio_frappe.publish_realtime.assert_not_called()
++		audio_frappe.get_attr.assert_not_called()
 +
 +	# --- no visitor-management writes -------------------------------------
 +
@@ -12314,6 +13630,585 @@ new mode 100644
 diff --git a/qms/templates/pages/queue_dashboard.html b/qms/templates/pages/queue_dashboard.html
 old mode 100755
 new mode 100644
+index 5556dcc..8c3f2d7
+--- a/qms/templates/pages/queue_dashboard.html
++++ b/qms/templates/pages/queue_dashboard.html
+@@ -1,49 +1,51 @@
+ {% extends "templates/web.html" %}
+ 
+ {% block page_content %}
+-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+ <link rel="stylesheet" href="/assets/qms/css/queue_dashboard.css">
+ 
+ <div id="queue-dashboard" class="queue-dashboard">
+ 	<!-- Left Section: Active Queue -->
+-	<div class="left-section">
+-		<div class="active-queue-header">
+-			<h2>
+-				<i class="fa fa-bell"></i>
++	<section class="left-section" id="active-queue-panel">
++		<header class="active-queue-header">
++			<h2 id="active-queue-title">
++				<span class="bell-icon" aria-hidden="true">&#128276;</span>
+ 				Active Queue
+ 			</h2>
+-		</div>
+-		
+-		<div class="audio-player-container">
+-			<audio class="ticket_audio" controls></audio>
+-		</div>
+-		
+-		<div class="queue-items-container">
+-			<div class="queue-items" id="queue-items">
+-				<!-- Queue items will be dynamically added here -->
++			<div class="sound-bar">
++				<span class="sound-status" id="sound-status" role="status">Sound off</span>
++				<button type="button" class="sound-button" id="enable-sound-btn">Enable Sound</button>
++			</div>
++			<div class="screen-meta" id="screen-meta" hidden>
++				<span class="screen-name" id="display-name"></span>
++				<span class="screen-location" id="location-label"></span>
+ 			</div>
++		</header>
++
++		<div class="error-banner" id="display-error" role="alert" hidden></div>
++
++		<div class="queue-items-container">
++			<div class="queue-items" id="queue-items" aria-live="polite"></div>
++			<div class="queue-empty" id="queue-empty" hidden>No active tickets</div>
+ 		</div>
+-	</div>
++	</section>
+ 
+ 	<!-- Right Section: Welcome & Video -->
+-	<div class="right-section">
++	<section class="right-section" id="welcome-panel">
+ 		<div class="welcome-section">
+-			<h1>Welcome to Our System</h1>
+-			<p class="welcome-message">
+-				Please relax and watch the screen. When your ticket number appears or is called, 
+-				proceed to the designated office. Thank you for your patience! 😊
+-			</p>
++			<h1 id="welcome-title">Welcome</h1>
++			<p class="welcome-message" id="welcome-message"></p>
+ 		</div>
+-		
+-		<div class="video-container">
+-			<iframe 
+-				class="youtube-video" 
+-				src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&mute=1&loop=1&playlist=dQw4w9WgXcQ" 
+-				frameborder="0" 
+-				allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
++
++		<div class="video-container" id="video-container" hidden>
++			<iframe
++				class="youtube-video"
++				id="display-video"
++				title="Display video"
++				frameborder="0"
++				allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+ 				allowfullscreen>
+ 			</iframe>
+ 		</div>
+-	</div>
++	</section>
+ </div>
+ {% endblock %}
+diff --git a/qms/templates/pages/queue_dashboard.js b/qms/templates/pages/queue_dashboard.js
+index 62fa883..d3ea675 100644
+--- a/qms/templates/pages/queue_dashboard.js
++++ b/qms/templates/pages/queue_dashboard.js
+@@ -1,194 +1,306 @@
+-frappe.ready(function() {
+-	let queueItemsMap = new Map(); // Track displayed items to prevent duplicates
+-	
+-	// Listen for queue call events
+-	frappe.realtime.on("queue_call", function (message) {
+-		console.log("Received queue call update:", message);
+-
+-		if (message.ticket_number) {
+-			// Update and play the audio
+-			let ticketAudioElement = document.querySelector(".ticket_audio");
+-			if (ticketAudioElement && message.audio_file) {
+-				// Construct full URL for audio file
+-				let audioUrl = message.audio_file.startsWith('/') 
+-					? message.audio_file 
+-					: '/' + message.audio_file;
+-				ticketAudioElement.src = audioUrl;
+-				ticketAudioElement.load();
+-				ticketAudioElement.play().catch((err) => {
+-					console.error("Error playing audio:", err);
+-				});
++(function () {
++	"use strict";
++
++	var POLL_MS = 5000;
++	var HIGHLIGHT_MS = 15000;
++	var EMBED_PREFIXES = [
++		"https://www.youtube.com/embed/",
++		"https://www.youtube-nocookie.com/embed/",
++		"/files/"
++	];
++
++	var screenKey = "";
++	var isGeneral = true;
++	var soundEnabled = false;
++	var seenCalls = Object.create(null);
++	var lastHighlightName = "";
++	var highlight = null;
++	var highlightTimer = null;
++	var lastVideoSrc = "";
++	var lastState = null;
++	var inFlight = false;
++
++	function getScreenKey() {
++		try {
++			var params = new URLSearchParams(window.location.search);
++			return params.get("screen") || params.get("screen_key") || "";
++		} catch (e) {
++			var match = window.location.search.match(/[?&](?:screen|screen_key)=([^&]*)/);
++			return match ? decodeURIComponent(match[1]) : "";
++		}
++	}
++
++	function byId(id) {
++		return document.getElementById(id);
++	}
++
++	function setText(id, value) {
++		var node = byId(id);
++		if (node) {
++			node.textContent = value === null || value === undefined ? "" : String(value);
++		}
++	}
++
++	function showError(message) {
++		var banner = byId("display-error");
++		if (!banner) return;
++		banner.hidden = !message;
++		banner.textContent = message || "";
++	}
++
++	function isVideoSrcValid(src) {
++		if (typeof src !== "string") return false;
++		for (var i = 0; i < EMBED_PREFIXES.length; i++) {
++			if (src.indexOf(EMBED_PREFIXES[i]) === 0) return true;
++		}
++		return false;
++	}
++
++	function applyVideo(src) {
++		var wrap = byId("video-container");
++		var frame = byId("display-video");
++		if (!wrap || !frame) return;
++
++		if (!isVideoSrcValid(src)) {
++			wrap.hidden = true;
++			if (lastVideoSrc) {
++				frame.removeAttribute("src");
++				lastVideoSrc = "";
+ 			}
+-			
+-			// Refresh the queue list
+-			fetchQueueCallList();
++			return;
+ 		}
+-	});
+-
+-	// Listen for queue list updates
+-	frappe.realtime.on("queue_list", function (message) {
+-		console.log("Received queue list update:", message);
+-		// Refresh the queue list
+-		fetchQueueCallList();
+-	});
+-
+-	// Listen for general queue updates
+-	frappe.realtime.on("queue", function (message) {
+-		console.log("Received queue update:", message);
+-		// Refresh the queue list
+-		fetchQueueCallList();
+-	});
+-
+-	// Fetch initial queue call list
+-	function fetchQueueCallList() {
+-		frappe.call({
+-			method: "frappe.client.get_list",
+-			args: {
+-				doctype: "Queue Call",
+-				fields: ["ticket_number", "ticket_id", "audio_file", "called_time", "department", "name"],
+-				order_by: "creation desc",
+-				limit_page_length: 20,
+-			},
+-			callback: function(r) {
+-				console.log("Queue Call List Response:", r);
+-
+-				if (r.message && r.message.length > 0) {
+-					let queueItemsContainer = document.getElementById("queue-items");
+-					let ticketAudioElement = document.querySelector(".ticket_audio");
+-
+-					if (!queueItemsContainer) {
+-						console.error("Queue items container not found");
+-						return;
+-					}
+-
+-					// Update audio if available
+-					let firstTicketAudio = r.message[0].audio_file;
+-					if (firstTicketAudio && ticketAudioElement) {
+-						let audioUrl = firstTicketAudio.startsWith('/') 
+-							? firstTicketAudio 
+-							: '/' + firstTicketAudio;
+-						if (ticketAudioElement.src !== audioUrl) {
+-							ticketAudioElement.src = audioUrl;
+-							ticketAudioElement.load();
+-						}
+-					}
+-
+-					// Collect all ticket_ids to fetch assigned_office in batch
+-					let ticketIds = r.message
+-						.map(qc => qc.ticket_id)
+-						.filter(id => id);
+-
+-					if (ticketIds.length > 0) {
+-						// Batch fetch assigned_office for all tickets
+-						frappe.call({
+-							method: "frappe.client.get_list",
+-							args: {
+-								doctype: "Queue",
+-								fields: ["name", "assigned_office"],
+-								filters: { name: ["in", ticketIds] }
+-							},
+-							callback: function(queueResponse) {
+-								// Create a map of ticket_id -> assigned_office
+-								let assignedOfficeMap = {};
+-								if (queueResponse.message) {
+-									queueResponse.message.forEach(queue => {
+-										assignedOfficeMap[queue.name] = queue.assigned_office;
+-									});
+-								}
+-
+-								// Clear existing items and rebuild
+-								queueItemsContainer.innerHTML = "";
+-								queueItemsMap.clear();
+-
+-								// Display all queue items with assigned_office
+-								r.message.forEach((queueCall) => {
+-									let assignedOffice = queueCall.ticket_id 
+-										? assignedOfficeMap[queueCall.ticket_id] 
+-										: null;
+-									displayQueueItem(queueCall, assignedOffice, false);
+-								});
+-							}
+-						});
+-					} else {
+-						// Clear existing items and rebuild
+-						queueItemsContainer.innerHTML = "";
+-						queueItemsMap.clear();
+-						
+-						// No ticket_ids, just display without assigned_office
+-						r.message.forEach((queueCall) => {
+-							displayQueueItem(queueCall, null, false);
+-						});
+-					}
+-				}
+-			},
++
++		wrap.hidden = false;
++		if (src !== lastVideoSrc) {
++			frame.src = src;
++			lastVideoSrc = src;
++		}
++	}
++
++	function setSoundStatus(text) {
++		setText("sound-status", text);
++	}
++
++	function speak(text) {
++		if (!soundEnabled) return false;
++		var synth = window.speechSynthesis;
++		var Utterance = window.SpeechSynthesisUtterance;
++		if (!synth || !Utterance) {
++			setSoundStatus("Sound blocked");
++			return false;
++		}
++		try {
++			synth.cancel();
++			var utterance = new Utterance(text);
++			utterance.lang = "en-US";
++			synth.speak(utterance);
++			return true;
++		} catch (e) {
++			setSoundStatus("Sound blocked");
++			return false;
++		}
++	}
++
++	function bindSoundButton() {
++		var button = byId("enable-sound-btn");
++		if (!button) return;
++		button.addEventListener("click", function () {
++			if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
++				setSoundStatus("Sound blocked");
++				return;
++			}
++			soundEnabled = true;
++			var ok = speak("Sound enabled");
++			if (ok) {
++				setSoundStatus("Sound enabled");
++				button.textContent = "Sound On";
++			} else {
++				soundEnabled = false;
++				setSoundStatus("Sound blocked");
++			}
+ 		});
+ 	}
+ 
+-	// Helper function to display queue item
+-	function displayQueueItem(queueCall, assignedOffice, isNew) {
+-		let queueItemsContainer = document.getElementById("queue-items");
+-		if (!queueItemsContainer) return;
++	function updateCallState(calls) {
++		if (isGeneral || !calls.length) return;
+ 
+-		// Use name as unique identifier to prevent duplicates
+-		let itemId = queueCall.name || queueCall.ticket_number + queueCall.department;
+-		
+-		// Skip if already displayed
+-		if (queueItemsMap.has(itemId)) {
+-			return;
++		var top = calls[0];
++		var callName = top.name || top.ticket_id || top.ticket_number;
++		if (!callName) return;
++		callName = String(callName);
++
++		if (!seenCalls[callName]) {
++			seenCalls[callName] = true;
++			var reference = top.reference || top.ticket_number || "your ticket";
++			var office = top.assigned_office || "your assigned office";
++			speak("Reference " + reference + ", please proceed to office " + office);
+ 		}
+ 
+-		let queueItem = document.createElement("div");
+-		queueItem.classList.add("queue-item");
+-		queueItem.setAttribute("data-item-id", itemId);
+-		
+-		if (isNew) {
+-			queueItem.classList.add("new-item");
++		if (lastHighlightName === callName) return;
++		lastHighlightName = callName;
++
++		highlight = {
++			callName: callName,
++			ticketId: top.ticket_id ? String(top.ticket_id) : "",
++			ticketNumber: top.ticket_number ? String(top.ticket_number) : "",
++			expiresAt: Date.now() + HIGHLIGHT_MS
++		};
++
++		if (highlightTimer) clearTimeout(highlightTimer);
++		highlightTimer = setTimeout(function () {
++			highlight = null;
++			highlightTimer = null;
++			if (lastState) render(lastState);
++		}, HIGHLIGHT_MS);
++	}
++
++	function isCardCalled(queue) {
++		if (!highlight || Date.now() >= highlight.expiresAt) return false;
++		if (highlight.ticketId && queue.name && String(queue.name) === highlight.ticketId) return true;
++		if (highlight.ticketNumber && queue.ticket_number && String(queue.ticket_number) === highlight.ticketNumber) return true;
++		return false;
++	}
++
++	function makeMetaRow(label, value, id) {
++		var row = document.createElement("div");
++		row.className = "meta-row";
++
++		var labelNode = document.createElement("span");
++		labelNode.className = "meta-label";
++		labelNode.textContent = label + ": ";
++
++		var valueNode = document.createElement("span");
++		valueNode.className = "meta-value";
++		valueNode.id = id;
++		valueNode.textContent = value === null || value === undefined || value === "" ? "-" : String(value);
++
++		row.appendChild(labelNode);
++		row.appendChild(valueNode);
++		return row;
++	}
++
++	function buildCard(queue, index) {
++		var card = document.createElement("div");
++		card.className = "queue-item";
++		card.id = "queue-card-" + index;
++		if (queue.name) card.setAttribute("data-queue-id", String(queue.name));
++		if (isCardCalled(queue)) card.classList.add("is-called");
++
++		var ticket = document.createElement("div");
++		ticket.className = "queue-ticket";
++
++		var ticketNumber = document.createElement("div");
++		ticketNumber.className = "ticket-value";
++		ticketNumber.id = "ticket-number-" + index;
++		ticketNumber.textContent = queue.ticket_number || "-";
++
++		var department = document.createElement("div");
++		department.className = "ticket-department";
++		department.id = "ticket-department-" + index;
++		department.textContent = queue.department || "";
++
++		ticket.appendChild(ticketNumber);
++		ticket.appendChild(department);
++
++		var meta = document.createElement("div");
++		meta.className = "queue-meta";
++		meta.appendChild(makeMetaRow("Priority", queue.priority, "priority-" + index));
++		meta.appendChild(makeMetaRow("Status", queue.status, "status-" + index));
++		meta.appendChild(makeMetaRow("Office", queue.assigned_office, "office-" + index));
++
++		card.appendChild(ticket);
++		card.appendChild(meta);
++		return card;
++	}
++
++	function render(state) {
++		var queues = Array.isArray(state.queues) ? state.queues : [];
++
++		setText("welcome-title", state.welcome_title || "Welcome");
++		setText("welcome-message", state.welcome_message || "");
++		setText("display-name", state.display_name || "");
++		setText("location-label", state.location_label || "");
++
++		var screenMeta = byId("screen-meta");
++		if (screenMeta) {
++			screenMeta.hidden = !(state.display_name || state.location_label);
++		}
++
++		applyVideo(state.video_url);
++
++		var container = byId("queue-items");
++		if (container) {
++			container.replaceChildren();
++			queues.forEach(function (queue, index) {
++				container.appendChild(buildCard(queue, index));
++			});
+ 		}
+ 
+-		// Ticket info (left side)
+-		let ticketInfo = document.createElement("div");
+-		ticketInfo.classList.add("ticket-info");
+-		
+-		let ticketLabel = document.createElement("div");
+-		ticketLabel.classList.add("ticket-label");
+-		ticketLabel.textContent = "Ticket:";
+-		ticketInfo.appendChild(ticketLabel);
+-		
+-		let ticketValue = document.createElement("div");
+-		ticketValue.classList.add("ticket-value");
+-		ticketValue.textContent = queueCall.ticket_number || "N/A";
+-		ticketInfo.appendChild(ticketValue);
+-		
+-		queueItem.appendChild(ticketInfo);
+-
+-		// Department info (right side)
+-		let departmentInfo = document.createElement("div");
+-		departmentInfo.classList.add("department-info");
+-		
+-		let departmentLabel = document.createElement("div");
+-		departmentLabel.classList.add("department-label");
+-		departmentLabel.textContent = "Department:";
+-		departmentInfo.appendChild(departmentLabel);
+-		
+-		let departmentValue = document.createElement("div");
+-		departmentValue.classList.add("department-value");
+-		departmentValue.textContent = queueCall.department || "N/A";
+-		departmentInfo.appendChild(departmentValue);
+-		
+-		queueItem.appendChild(departmentInfo);
+-
+-		// Add the new queue item to the list
+-		queueItemsContainer.appendChild(queueItem);
+-		
+-		// Mark as displayed
+-		queueItemsMap.set(itemId, true);
+-	}
+-
+-	// Initial load
+-	fetchQueueCallList();
+-	
+-	// Refresh every 30 seconds to keep data fresh
+-	setInterval(function() {
+-		fetchQueueCallList();
+-	}, 30000);
+-});
++		var empty = byId("queue-empty");
++		if (empty) empty.hidden = queues.length > 0;
++	}
++
++	function callApi(key) {
++		var args = { screen_key: key };
++		if (window.frappe && typeof frappe.xcall === "function") {
++			return frappe.xcall("qms.display_api.get_display_state", args);
++		}
++		return new Promise(function (resolve, reject) {
++			if (!window.frappe || typeof frappe.call !== "function") {
++				reject(new Error("Frappe client is unavailable"));
++				return;
++			}
++			frappe.call({
++				method: "qms.display_api.get_display_state",
++				args: args,
++				callback: function (response) {
++					resolve(response && response.message);
++				},
++				error_callback: function (error) {
++					reject(error);
++				}
++			});
++		});
++	}
++
++	function refresh() {
++		if (inFlight) return;
++		inFlight = true;
++
++		callApi(screenKey).then(function (state) {
++			inFlight = false;
++			if (!state || typeof state !== "object") {
++				showError("Display service returned no data. Retrying...");
++				return;
++			}
++			showError("");
++			lastState = state;
++			updateCallState(Array.isArray(state.calls) ? state.calls : []);
++			render(state);
++		}).catch(function (error) {
++			inFlight = false;
++			var message = error && error.message ? String(error.message) : "";
++			showError(message || "Unable to load display data. Retrying...");
++		});
++	}
++
++	function init() {
++		screenKey = getScreenKey();
++		isGeneral = !screenKey;
++		bindSoundButton();
++		refresh();
++		setInterval(refresh, POLL_MS);
++	}
++
++	function boot() {
++		if (window.frappe && typeof frappe.ready === "function") {
++			frappe.ready(init);
++		} else if (document.readyState === "loading") {
++			document.addEventListener("DOMContentLoaded", init);
++		} else {
++			init();
++		}
++	}
++
++	boot();
++})();
 diff --git a/qms/visitor_admission.py b/qms/visitor_admission.py
 new file mode 100644
 index 0000000..18f6151

@@ -20,7 +20,7 @@ improvising the files.
 - Apps, all version-16: frappe 49789a1, erpnext 8e10a34, hrms ba5371c,
   uganda_compliance 97f4bf0 (+ patch sha256 5044eb6d), visitormanagement ce8f747
   (+ patch sha256 01f1c042), ask_alyf 8cc9db0, qms 353b7f3 (main only; + patch sha256
-  d2adbc34). dev/versions.json is the lock; it fails closed when an upstream branch tip
+  38c8dc84). dev/versions.json is the lock; it fails closed when an upstream branch tip
   moved. If that happens, review the new commits, update the lock, re-check that all three
   patches still apply, then rerun. Never bypass the lock.
 - Images by digest only: frappe/bench 8fbe4c1c..., mariadb de4cf325..., redis ca0acbb1...

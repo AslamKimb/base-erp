@@ -4,7 +4,7 @@
 - Goal: replace the wrong ERPNext-Department-based access model with QMS `Departmennt` ownership. Members are managed directly inside each QMS Department; ERPNext Department is optional context only. Queue lists, actions, realtime, audio, transfers and Desk Save all use the same QMS department. The department queue screen and the Queue List dashboard must both render correctly.
 - Quality bar: dedicated members section in QMS Department; one membership source; no Service-mapping dependency to open a QMS Department; cross-department transfer directory without exposing other queues; optional ERPNext link never grants/denies access; preserved ticket history; independent critics; integration; whole-system; live two-user proof; real desk visual of BOTH queue screens; backup before migration; patch replay/hash; commit/push.
 - Constraints: Frappe 16.56.0, site `base-erp.localhost` only, URL `http://base-erp.localhost:8001`, no new sites, gitignored bench source delivered via pinned patch. Preserve existing records and QMS `Departmennt` naming. No destructive rename/delete of existing masters. Builders may not migrate, touch live site/DB, use browser, commit or push.
-- Overall state: PASSED
+- Overall state: PASSED (including deployment fix)
 - Current wave: complete
 - Required modules: 5 / 5 PASSED + integration + live API + visual + final whole-system PASSED
 - Active: none
@@ -56,9 +56,9 @@
 
 | ID | Output | Depends on | Quality gate | Owner | Round | Status | Evidence | Next action |
 |---|---|---|---|---|---:|---|---|---|
-| DF1 | LF-normalize qms source + patch; relock hash; update docs | None | committed blob hash == versions.json lock in a fresh clone; replay byte-identical; 228/228 | Lead | 1 | BUILDING | Source CRLF removed; patch 92 files sha ba43585b... 0 CRLF, replay 92/92, lock match; suite + staged blob check running | Await suite/blob verification, fresh-clone check |
-| DF2 | Remove host port-80 binding that blocks container recreate after Windows reserves port 80 | None | normal `docker compose up -d` recreates frappe; 8001 ping 200; desk 200 | Lead | 1 | BUILDING | port 80 removed from compose.yaml; 8001 restored via temp override (ping 200, desk 200); normal recreate verification pending | Verify plain compose up |
-| DF3 | Commit + push both fixes | DF1, DF2 | origin/main contains fixes; clean tree | Lead | 1 | BLOCKED | none | Await DF1/DF2 |
+| DF1 | LF-normalize qms source + patch; relock hash; update docs | None | committed blob hash == versions.json lock in a fresh clone; replay byte-identical; 228/228 | Lead | 1 | PASSED | Source CRLF removed; patch 92 files sha ba43585b... 0 CRLF; replay 92/92; 228/228; staged blob == lock; fresh clone hash/lock match, all four locks match | Done |
+| DF2 | Remove host port-80 binding that blocks container recreate after Windows reserves port 80 | None | normal `docker compose up -d` recreates frappe; 8001 ping 200; desk 200 | Lead | 1 | PASSED | port 80 removed from compose.yaml; plain force-recreate succeeded with 8001/9001 bindings; ping 200, desk 200 | Done |
+| DF3 | Commit + push both fixes | DF1, DF2 | origin/main contains fixes; clean tree | Lead | 1 | PASSED | commits 21fa0b4 + 9f6522d on origin/main | Done |
 
 ### DF DAG
 `DF1 || DF2 -> DF3`
@@ -68,6 +68,7 @@
 | When | Module | Transition | Evidence or decision | Unlocked / next |
 |---|---|---|---|---|
 | 2026-11-19T04:43:13Z | — | CREATED | Approved ownership correction; frozen contract recorded; no writes to bench/site | B1, B2 READY |
+| 2026-11-19T10:45:00Z | DF | DEPLOYMENT FIXES VERIFIED + PUSHED | Fresh clone qms patch sha ba43585b... = lock, 0 CRLF, all four locks match; replay 92/92; 228/228; plain docker compose up recreates with 8001/9001, ping/desk 200; commits 9f6522d (and 21fa0b4) pushed. | **DEPLOYMENT READY** |
 | 2026-11-19T10:32:00Z | DF1, DF2 | CREATED → BUILDING | Deployment diagnosis: committed qms patch LF-normalized (blob sha 0ff2d762...) while lock kept CRLF sha 1d43f161..., so sync_apps hash gate aborts fresh deploys; Windows reserved host port 80, blocking normal container recreate. Lead fixing both. | Await verification, then commit/push |
 | 2026-11-19T10:05:00Z | ALL | FINAL WHOLE-SYSTEM RECHECK → PASSED | Independent verdict PASS, failed criterion none, required fix none. Artifacts unchanged: pin 353b7f3, patch 92 files sha 1d43f161 replay 92/92, 228/228, all hash locks match. B6 live API 9/9 and visual 7/7 accepted. | **RUN COMPLETE — commit and push** |
 | 2026-11-19T09:58:00Z | B6 | VISUAL GATE PASSED | Read-only Desk verification of QMS Department queue table (Members grid, Service header, A-only rows) and desk dashboard (card CSS, A-only, 400px responsive) plus transfer directory and denials: 7/7 PASS, 0 QMS errors, all QMSY fixtures purged to baseline. Final whole-system recheck dispatched before push. | Await final verdict, then commit/push |

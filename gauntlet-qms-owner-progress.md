@@ -63,11 +63,45 @@
 ### DF DAG
 `DF1 || DF2 -> DF3`
 
+## Department-First Wave (DF2) — user requested Service removal + operations view
+
+Goal: remove Service from QMS operations; QMS Department owns queue, Office, admission policy and membership. Dedicated Department Queues operations Page; Queue Department Access canonical membership view; Queue Display preserved; all QMS DocTypes discoverable; no contradictory authority.
+
+Bar B1–B6:
+- DF2-A backend department-first: no runtime Service dependency for normal paths; atomic calls; capability semantics; membership admin gate; visitor admission from department; unique reference and Office in audio/print.
+- DF2-B navigation/UI: sidebar/workspace corrected, new Department Queues + Department Access Pages, Queue Display preserved, responsive and capability-aware controls.
+- DF2-C VMS integration: Visitor Pass queue entry selects register-capable department; VMS hospitality services untouched.
+- DF2-D migration/preflight: additive idempotent data migration, conflict report/block, backup verified before live migrate.
+- DF2-E tests + delivery: full suite, new mutation-sensitive tests, LF patch/hash/replay for qms and visitor, clean install sanity.
+- DF2-F live: backup, migrate, two-user proof, UI visual proof, commit/push.
+
+DAG: `DF2-A || DF2-B || DF2-C || DF2-D -> DF2-E -> INTEGRATION -> WHOLE-SYSTEM -> DF2-F`
+
+| ID | Output | Depends on | Quality gate | Owner | Round | Status | Evidence | Next action |
+|---|---|---|---|---|---:|---|---|---|
+| DF2-A | Backend department-first | None | code + focused tests; no service in normal path; atomic call; capability gates | Builder A | 2 | PASSED | 13 files; re-critic PASS after transfer-only + terminal-state fixes; py_compile/JSON/LF OK | Done |
+| DF2-B | Navigation + two new Pages + display update | Frozen API contract | page JSON/JS/CSS; capability-aware; visual-ready | Builder B | 2 | PASSED | 21 files; re-critic PASS after Start-on-Skipped fix; JSON/JS/LF OK | Done |
+| DF2-C | VMS queue-button department selector | Frozen API contract | visitor patch + lock | Builder C | 1 | PASSED | single file; critic PASS; node --check OK | Done |
+| DF2-D | Migration, preflight, Page access patch | Backend schema contract | idempotent, conflict-safe, backup gate | Builder D | 2 | PASSED | 4 files; re-critic PASS after field-aware explicitness fix; py_compile/simulation OK | Done |
+| DF2-E | Tests + patch delivery | A–D | all green, replay/hash | Builder E | 2 | PASSED | 240/240 OK; qms patch 104 files sha f09f35b8... 0 CRLF replay 104/104; visitor 25/25 sha 01f1c042...; all locks match | Done |
+| DF2-F | Live migrate + proof + push | E + critics | backup, migrate, 2-user, visual, push | Lead | 3 | PASSED* | backup 4/4; migrate clean; schema/Page roles verified; live proof 18/18, fixtures cleaned; ping 200; browser visual BLOCKED at login (no admin password), reported UNVERIFIED | Commit/push; visual residual disclosed |
+
+### DF2 decisions (locked)
+- D-9 Service is historical/read-only; normal queue operations never require it.
+- D-10 Capabilities: view base; register/operate/transfer imply view; transfer does not require operate; administer implies all and gates membership/settings edits from persisted pre-change state.
+- D-11 Skipped tickets require explicit Requeue to Waiting; no direct Skipped→Being Served.
+- D-12 Public reference is Queue.name plus assigned Office; short daily ticket number secondary.
+- D-13 Department Queues and Queue Department Access are separate Pages; existing queue_dashboard is Queue Display.
+- D-14 One shared waiting line per department; old Service-specific Office pools merge intentionally.
+- D-15 Conflicting admission/ERP settings block migration until explicitly resolved; history never rewritten.
+
 ## Event Log
 
 | When | Module | Transition | Evidence or decision | Unlocked / next |
 |---|---|---|---|---|
 | 2026-11-19T04:43:13Z | — | CREATED | Approved ownership correction; frozen contract recorded; no writes to bench/site | B1, B2 READY |
+| 2026-11-19T15:30:00Z | DF2-F | LIVE GATE DONE | Preflight OK; migrate clean (no errors); new columns + 3 Pages + roles verified; cache cleared; ping 200; two-user live proof 18/18 with baseline restored; browser visual BLOCKED at login wall (admin password unavailable) and reported UNVERIFIED. Patch f09f35b8..., replay 104/104; visitor 01f1c042..., replay 25/25. | Commit/push |
+| 2026-11-19T14:45:11Z | DF2-F | BACKUP GATE VERIFIED | `bench --site base-erp.localhost backup --with-files` produced 20261119_144455; database/public/private/config copied to `C:\Users\user\AppData\Local\Temp\opencode\base-erp-backup-20261119-df2`; source and copy SHA-256 matched 4/4. | Safe to migrate after code gates |
 | 2026-11-19T10:45:00Z | DF | DEPLOYMENT FIXES VERIFIED + PUSHED | Fresh clone qms patch sha ba43585b... = lock, 0 CRLF, all four locks match; replay 92/92; 228/228; plain docker compose up recreates with 8001/9001, ping/desk 200; commits 9f6522d (and 21fa0b4) pushed. | **DEPLOYMENT READY** |
 | 2026-11-19T10:32:00Z | DF1, DF2 | CREATED → BUILDING | Deployment diagnosis: committed qms patch LF-normalized (blob sha 0ff2d762...) while lock kept CRLF sha 1d43f161..., so sync_apps hash gate aborts fresh deploys; Windows reserved host port 80, blocking normal container recreate. Lead fixing both. | Await verification, then commit/push |
 | 2026-11-19T10:05:00Z | ALL | FINAL WHOLE-SYSTEM RECHECK → PASSED | Independent verdict PASS, failed criterion none, required fix none. Artifacts unchanged: pin 353b7f3, patch 92 files sha 1d43f161 replay 92/92, 228/228, all hash locks match. B6 live API 9/9 and visual 7/7 accepted. | **RUN COMPLETE — commit and push** |

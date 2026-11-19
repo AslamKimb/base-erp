@@ -72,7 +72,7 @@
       "ref": "main",
       "commit": "353b7f363095c1f96247c953151507c2a0d3bf38",
       "patch": "dev/patches/qms-v16.patch",
-      "patch_sha256": "f09f35b88c75a3a7247d5fa536fe8d13431998143f9c5d4d8577a252eefcc7be"
+      "patch_sha256": "d2adbc34fd369d2db1d8695ce6209290e50b7c0ea6a1527dd6854c507c05743b"
     }
   ]
 }

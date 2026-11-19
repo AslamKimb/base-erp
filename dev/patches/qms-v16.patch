@@ -870,10 +870,10 @@ index 0000000..690d83d
 diff --git a/qms/patches.txt b/qms/patches.txt
 old mode 100755
 new mode 100644
-index f15c3a9..c5902c3
+index f15c3a9..9cec686
 --- a/qms/patches.txt
 +++ b/qms/patches.txt
-@@ -1,6 +1,13 @@
+@@ -1,6 +1,14 @@
  [pre_model_sync]
  # Patches added in this section will be executed before doctypes are migrated
  # Read docs to understand patches: https://frappeframework.com/docs/v14/user/en/database-migrations
@@ -889,6 +889,7 @@ index f15c3a9..c5902c3
 +qms.patches.v16.copy_legacy_queue_access
 +qms.patches.v16.department_first_migration
 +qms.patches.v16.grant_department_pages_access
++qms.patches.v16.sync_queue_management_sidebar
 \ No newline at end of file
 diff --git a/qms/patches/__init__.py b/qms/patches/__init__.py
 new file mode 100644
@@ -1498,6 +1499,53 @@ index 0000000..e003205
 +        elif not perm.read:
 +            # Keep an existing row authoritative only for read; never widen other ptypes.
 +            frappe.db.set_value("DocPerm", perm.name, "read", 1, update_modified=False)
+diff --git a/qms/patches/v16/sync_queue_management_sidebar.py b/qms/patches/v16/sync_queue_management_sidebar.py
+new file mode 100644
+index 0000000..c0bfaab
+--- /dev/null
++++ b/qms/patches/v16/sync_queue_management_sidebar.py
+@@ -0,0 +1,41 @@
++# Copyright (c) 2026, Samuael Ketema and contributors
++# For license information, please see license.txt
++"""Refresh the existing Queue Management System Sidebar from its standard JSON.
++
++Frappe does not overwrite child rows of an existing standard Sidebar on sync,
++so the exported navigation must be applied explicitly on upgrade. Idempotent:
++the item table is rebuilt from the shipped JSON on every run.
++"""
++
++import json
++from pathlib import Path
++
++import frappe
++
++_SIDEBAR = "Queue Management System"
++_LOG = "qms.sync_queue_management_sidebar"
++
++
++def execute():
++	if not frappe.db.exists("Sidebar", _SIDEBAR):
++		frappe.logger(_LOG).warning("Sidebar {0} not found; skipped".format(_SIDEBAR))
++		return
++
++	path = (
++		Path(frappe.get_app_path("qms"))
++		/ "queue_management_system"
++		/ "sidebar"
++		/ "queue_management_system"
++		/ "queue_management_system.json"
++	)
++	items = json.loads(path.read_text(encoding="utf-8")).get("items") or []
++	if not items:
++		return
++
++	doc = frappe.get_doc("Sidebar", _SIDEBAR)
++	child_doctype = frappe.get_meta("Sidebar").get_field("items").options
++	doc.set("items", [])
++	for row in items:
++		values = {key: value for key, value in row.items() if key != "doctype"}
++		doc.append("items", {"doctype": child_doctype, **values})
++	doc.save(ignore_permissions=True)
 diff --git a/qms/public/.gitkeep b/qms/public/.gitkeep
 old mode 100755
 new mode 100644

@@ -52,11 +52,23 @@
 
 `B1 || B2 -> B3 -> B4 -> B5 -> INTEGRATION -> WHOLE-SYSTEM -> B6`
 
+## Deployment-Fix Wave (DF) — user reported fresh deployment failure
+
+| ID | Output | Depends on | Quality gate | Owner | Round | Status | Evidence | Next action |
+|---|---|---|---|---|---:|---|---|---|
+| DF1 | LF-normalize qms source + patch; relock hash; update docs | None | committed blob hash == versions.json lock in a fresh clone; replay byte-identical; 228/228 | Lead | 1 | BUILDING | Source CRLF removed; patch 92 files sha ba43585b... 0 CRLF, replay 92/92, lock match; suite + staged blob check running | Await suite/blob verification, fresh-clone check |
+| DF2 | Remove host port-80 binding that blocks container recreate after Windows reserves port 80 | None | normal `docker compose up -d` recreates frappe; 8001 ping 200; desk 200 | Lead | 1 | BUILDING | port 80 removed from compose.yaml; 8001 restored via temp override (ping 200, desk 200); normal recreate verification pending | Verify plain compose up |
+| DF3 | Commit + push both fixes | DF1, DF2 | origin/main contains fixes; clean tree | Lead | 1 | BLOCKED | none | Await DF1/DF2 |
+
+### DF DAG
+`DF1 || DF2 -> DF3`
+
 ## Event Log
 
 | When | Module | Transition | Evidence or decision | Unlocked / next |
 |---|---|---|---|---|
 | 2026-11-19T04:43:13Z | — | CREATED | Approved ownership correction; frozen contract recorded; no writes to bench/site | B1, B2 READY |
+| 2026-11-19T10:32:00Z | DF1, DF2 | CREATED → BUILDING | Deployment diagnosis: committed qms patch LF-normalized (blob sha 0ff2d762...) while lock kept CRLF sha 1d43f161..., so sync_apps hash gate aborts fresh deploys; Windows reserved host port 80, blocking normal container recreate. Lead fixing both. | Await verification, then commit/push |
 | 2026-11-19T10:05:00Z | ALL | FINAL WHOLE-SYSTEM RECHECK → PASSED | Independent verdict PASS, failed criterion none, required fix none. Artifacts unchanged: pin 353b7f3, patch 92 files sha 1d43f161 replay 92/92, 228/228, all hash locks match. B6 live API 9/9 and visual 7/7 accepted. | **RUN COMPLETE — commit and push** |
 | 2026-11-19T09:58:00Z | B6 | VISUAL GATE PASSED | Read-only Desk verification of QMS Department queue table (Members grid, Service header, A-only rows) and desk dashboard (card CSS, A-only, 400px responsive) plus transfer directory and denials: 7/7 PASS, 0 QMS errors, all QMSY fixtures purged to baseline. Final whole-system recheck dispatched before push. | Await final verdict, then commit/push |
 | 2026-11-19T05:35:00Z | ALL | INTEGRATION READY | Integrator verdict READY_FOR_WHOLE_SYSTEM: single membership source (Departmennt.members), no ERPNext-required path, transfer directory wired, additive migration, patch/hash verified, prior gates preserved. Residuals handed to whole-system: live visual/two-user proof, real Frappe hook scoping, stale unrelated docs/web-template artifacts. | Await whole-system critic, then B6 |

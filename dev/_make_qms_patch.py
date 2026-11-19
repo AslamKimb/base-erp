@@ -42,5 +42,8 @@ diff = git(
 	"diff", "--no-color", "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/",
 	"--", *PATHS, capture=True,
 ).stdout
+# Normalize line endings before writing/hashing: Git may check this file out as
+# LF while the bench source still carries CRLF, which would break the hash lock.
+diff = diff.replace(b"\r\n", b"\n")
 PATCH.write_bytes(diff)
 print("patch bytes", len(diff), "crlf", diff.count(b"\r\n"), "files", diff.count(b"\ndiff --git ") + (1 if diff.startswith(b"diff --git ") else 0))

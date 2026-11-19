@@ -64,8 +64,8 @@ services:
       # 8000/9000 are taken by the Educa stack on this machine; the container
       # still serves 8000, and socketio_port is pinned to 9001 in bootstrap.sh
       # so the browser connects to this stack's realtime server.
-      # 80 lets the bare name work: http://base-erp.localhost
-      - 127.0.0.1:80:8000
+      # Host port 80 is reserved by Windows on this machine; do not publish it.
+      # Use http://base-erp.localhost:8001 for the desk.
       - 127.0.0.1:8001:8000
       - 127.0.0.1:9001:9001
     healthcheck:

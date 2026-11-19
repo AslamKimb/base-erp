@@ -4141,11 +4141,11 @@ index d45bcd8..38513bc
    ],
    "script": null,
 diff --git a/qms/queue_management_system/print_format/queue_ticket/queue_ticket.json b/qms/queue_management_system/print_format/queue_ticket/queue_ticket.json
-index b5b8d50..8e04618 100644
+index b5b8d50..f30199c 100644
 --- a/qms/queue_management_system/print_format/queue_ticket/queue_ticket.json
 +++ b/qms/queue_management_system/print_format/queue_ticket/queue_ticket.json
 @@ -1,32 +1,32 @@
--{
+ {
 - "absolute_value": 0,
 - "align_labels_right": 0,
 - "creation": "2025-03-04 11:57:30.481231",
@@ -4178,7 +4178,6 @@ index b5b8d50..8e04618 100644
 - "standard": "Yes"
 -}
 \ No newline at end of file
-+{
 +  "absolute_value": 0,
 +  "align_labels_right": 0,
 +  "creation": "2025-03-04 11:57:30.481231",

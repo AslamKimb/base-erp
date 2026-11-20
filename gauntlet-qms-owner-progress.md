@@ -120,9 +120,9 @@ Decisions: each display has multiple QMS departments; one department list contro
 | UP-A | Rebase ERPNext approvals patch to new head 886ab6ae | None | applies clean + reverse + 47 new files byte-identical | Builder A | 1 | BUILDING | 47 new files apply; 4 context hunks conflict | Await rebase builder |
 | UP-B | Add poppler-utils to start.sh; install in container | None | pdftoppm present; start.sh installs on boot | Lead | 1 | PASSED | installed in container; start.sh updated | Done |
 | UP-C | Update versions.json (new commits, rebased patch hash, add pdf_forms) | UP-A | all locks match; fresh clone applies | Lead | 2 | BLOCKED | none | Await UP-A |
-| UP-D | Install pdf_forms app + deps, checkout new commits, apply patch, migrate | UP-C | apps installed, migrate clean, ping 200 | Lead | 2 | BLOCKED | none | Await UP-C |
-| UP-E | Verify + commit + push | UP-D | tests, replay, live checks, git sync | Lead | 3 | BLOCKED | none | Await UP-D |
-| UP-F | Clean up + prune the repo | UP-E completed | user instruction; no user work destroyed | Lead | 4 | BLOCKED | none | After UP-E: prune worktrees/reflog, remove temp artifacts, git gc prune, verify clean |
+| UP-D | Install pdf_forms app + deps, checkout new commits, apply patch, migrate | UP-C | apps installed, migrate clean, ping 200 | Lead | 2 | PASSED | all 8 apps at pinned commits; frappe 16.60.2/erpnext 16.60.0/hrms 16.60.0/pdf_forms 0.0.1; migrate clean; ping 200; QMS 253/253; pdf_forms smoke 5/5 | Done |
+| UP-E | Verify + commit + push | UP-D | tests, replay, live checks, git sync | Lead | 3 | PASSED | patch replay 116/116 + 25/25; all locks match; fresh clone verified 8 apps; pushed f19236f; clean tree | Done |
+| UP-F | Clean up + prune the repo | UP-E completed | user instruction; no user work destroyed | Lead | 4 | PASSED | git worktree prune (no stale), reflog expire, git gc --prune=now --aggressive; clean tree; HEAD==origin/main | Done |
 
 DAG: `UP-0 done; UP-A || UP-B -> UP-C -> UP-D -> UP-E`
 

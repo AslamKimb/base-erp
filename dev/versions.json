@@ -28,21 +28,21 @@
       "name": "frappe",
       "repository": "https://github.com/frappe/frappe.git",
       "ref": "version-16",
-      "commit": "49789a1711d4dde2be9c6888efe35651465f4b64"
+      "commit": "2df0425571ebbaed878eabc3edc5b7e7c3327ae0"
     },
     {
       "name": "erpnext",
       "repository": "https://github.com/frappe/erpnext.git",
       "ref": "version-16",
-      "commit": "8e10a348daaa93853de8c36dc55ec789a440c219",
-      "patch": "dev/patches/erpnext-approvals-v16.patch",
-      "patch_sha256": "8ac143485ed475534ef3957a1ab40dcd3972dbb946caaf3dabffeef1811e5c9c"
+      "commit": "886ab6ae187244e7f1b852393384ab6019d56264",
+      "patch": "dev/patches/erpnext-approvals-v16-rebased.patch",
+      "patch_sha256": "901ab352d4f6510aeaa908c963370eaad381d82719e595e7f52a50ae8f3a7441"
     },
     {
       "name": "hrms",
       "repository": "https://github.com/frappe/hrms.git",
       "ref": "version-16",
-      "commit": "ba5371c5057ae90c3eb6041f28866fe3d749a4f0"
+      "commit": "1b2d7e034e0de8e30a9e513541d7741710587ad5"
     },
     {
       "name": "uganda_compliance",
@@ -73,6 +73,12 @@
       "commit": "353b7f363095c1f96247c953151507c2a0d3bf38",
       "patch": "dev/patches/qms-v16.patch",
       "patch_sha256": "38c8dc847bae301d92d22af690150433ed3dad97c799afecc190ce171e0d8387"
+    },
+    {
+      "name": "pdf_forms",
+      "repository": "https://github.com/frappe/pdf_forms.git",
+      "ref": "develop",
+      "commit": "81c584ed74f7006f5e3f97828089b987ed3cf915"
     }
   ]
 }

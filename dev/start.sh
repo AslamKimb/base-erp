@@ -9,6 +9,10 @@ if [ "$(id -u)" = 0 ]; then
 		# ask_alyf declares ripgrep in [deploy.dependencies.apt]; the bench image has no rg.
 		apt-get update -qq && apt-get install -y -qq --no-install-recommends ripgrep
 	fi
+	if ! command -v pdftoppm >/dev/null; then
+		# pdf_forms uses pdf2image for page previews; it needs Poppler at runtime.
+		apt-get update -qq && apt-get install -y -qq --no-install-recommends poppler-utils
+	fi
 	# A host reboot can start this container before the database and Redis are
 	# listening; Compose health conditions only apply to `compose up`, not restarts.
 	# Wait, and fail the container (so it is retried) instead of serving a broken site.

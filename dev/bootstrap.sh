@@ -55,6 +55,9 @@ uv pip install --quiet --no-deps gTTS==2.3.2 --python env/bin/python
 for app in frappe erpnext hrms uganda_compliance visitormanagement ask_alyf qms; do
 	bench setup requirements "$app"
 done
+# pdf_forms pins pymupdf<2, but ask_alyf and pymupdf4llm 2.1 need PyMuPDF 2.x here.
+# Install only pdf2image (pure Python); PyMuPDF 2.1 and Pillow are already present.
+uv pip install --quiet pdf2image --python env/bin/python
 # Apart from that one metadata conflict, the environment must be self-consistent.
 pip_report=$(env/bin/python -m pip check 2>&1 || true)
 unexplained=$(printf '%s\n' "$pip_report" \
@@ -79,7 +82,7 @@ read_site_apps() {
 		'import json,sys; apps=json.load(sys.stdin)["'"$site"'"]; assert isinstance(apps,list); print("\n".join(apps))'
 }
 installed_apps=$(read_site_apps)
-for app in erpnext hrms uganda_compliance visitormanagement ask_alyf qms; do
+for app in erpnext hrms uganda_compliance visitormanagement ask_alyf pdf_forms qms; do
 	if ! grep -Fxq "$app" <<< "$installed_apps"; then
 		# Only missing apps reach this path; force makes a partial failed install replayable.
 		bench --site "$site" install-app --force "$app"

@@ -17,11 +17,12 @@ everywhere first. If the clone is unavailable, stop and ask for the archive inst
 improvising the files.
 
 ## Fixed facts (do not change without a written reason)
-- Apps, all version-16: frappe 49789a1, erpnext 8e10a34, hrms ba5371c,
-  uganda_compliance 97f4bf0 (+ patch sha256 5044eb6d), visitormanagement ce8f747
-  (+ patch sha256 01f1c042), ask_alyf 8cc9db0, qms 353b7f3 (main only; + patch sha256
-  38c8dc84). dev/versions.json is the lock; it fails closed when an upstream branch tip
-  moved. If that happens, review the new commits, update the lock, re-check that all three
+- Apps: frappe 2df0425 (version-16), erpnext 886ab6a (version-16; + rebased patch sha256
+  901ab352), hrms 1b2d7e0 (version-16), uganda_compliance 97f4bf0 (+ patch sha256
+  5044eb6d), visitormanagement ce8f747 (+ patch sha256 01f1c042), ask_alyf 8cc9db0,
+  pdf_forms 81c584e (develop; upstream, no local patch), qms 353b7f3 (main only; + patch
+  sha256 38c8dc84). dev/versions.json is the lock; it fails closed when an upstream branch
+  tip moved. If that happens, review the new commits, update the lock, re-check that all
   patches still apply, then rerun. Never bypass the lock.
 - Images by digest only: frappe/bench 8fbe4c1c..., mariadb de4cf325..., redis ca0acbb1...
   No Dockerfile, no image build, no :latest.

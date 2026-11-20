@@ -112,6 +112,22 @@ Decisions: each display has multiple QMS departments; one department list contro
 | 2026-11-19T18:50:00Z | DS-E | LIVE + VISUAL GATE PASSED | Migrate clean after Docker Desktop restart + recreating touched_tables.json; schema + sidebar verified; ping 200; general display API 200 (general=1, no calls); live ownership proof 18/18; display-scope proof 6/6 (2 screens scoped to own departments, invalid key denied, general no calls); public /queue_dashboard rendered with no console errors, correct panels/welcome/video/Enable Sound, responsive stacking at 1000px. Fixtures cleaned. | Commit/push |
 | 2026-11-19T17:51:20Z | DS | BACKUP VERIFIED | backup 20261119_175110 copied off D: 4/4 SHA-256 match | Safe to migrate |
 
+## App Upgrade Wave (UP) — add pdf_forms + update frappe/erpnext/hrms to latest version-16
+
+| ID | Output | Depends on | Quality gate | Owner | Round | Status | Evidence | Next action |
+|---|---|---|---|---|---:|---|---|---|
+| UP-0 | Backup before upgrade | None | copied off D: 4/4 hash match | Lead | 1 | PASSED | 20261119_230752 copied, 4/4 SHA match | Done |
+| UP-A | Rebase ERPNext approvals patch to new head 886ab6ae | None | applies clean + reverse + 47 new files byte-identical | Builder A | 1 | BUILDING | 47 new files apply; 4 context hunks conflict | Await rebase builder |
+| UP-B | Add poppler-utils to start.sh; install in container | None | pdftoppm present; start.sh installs on boot | Lead | 1 | PASSED | installed in container; start.sh updated | Done |
+| UP-C | Update versions.json (new commits, rebased patch hash, add pdf_forms) | UP-A | all locks match; fresh clone applies | Lead | 2 | BLOCKED | none | Await UP-A |
+| UP-D | Install pdf_forms app + deps, checkout new commits, apply patch, migrate | UP-C | apps installed, migrate clean, ping 200 | Lead | 2 | BLOCKED | none | Await UP-C |
+| UP-E | Verify + commit + push | UP-D | tests, replay, live checks, git sync | Lead | 3 | BLOCKED | none | Await UP-D |
+| UP-F | Clean up + prune the repo | UP-E completed | user instruction; no user work destroyed | Lead | 4 | BLOCKED | none | After UP-E: prune worktrees/reflog, remove temp artifacts, git gc prune, verify clean |
+
+DAG: `UP-0 done; UP-A || UP-B -> UP-C -> UP-D -> UP-E`
+
+Upstream heads: frappe 2df0425571, erpnext 886ab6ae18, hrms 1b2d7e034. pdf_forms: github.com/frappe/pdf_forms develop @ 81c584ed (no version-16 branch; pyproject requires frappe >=16,<18). New ERPNext head does NOT natively include approvals (our earlier read was wrong — live working tree had the patch applied).
+
 ## Event Log
 
 | When | Module | Transition | Evidence or decision | Unlocked / next |

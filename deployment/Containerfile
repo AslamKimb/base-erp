@@ -1,0 +1,159 @@
+ARG BENCH_IMAGE=base-erp/bench:8fbe4c1c4ced5e6388974d6b30b9335f5037b99f937d4f1f450b5d6806606220
+
+FROM ${BENCH_IMAGE} AS builder
+
+ENV PIP_DEFAULT_TIMEOUT=300 \
+    PIP_RETRIES=10 \
+    UV_HTTP_TIMEOUT=300 \
+    UV_LINK_MODE=copy \
+    YARN_NETWORK_TIMEOUT=600000 \
+    UV_CONSTRAINT=/opt/frappe/constraints.txt
+
+# Shallow clones of the eight pinned app commits, prepared under
+# .local/build-context/vendor. Only Git data and the patch files cross the
+# build context; local working-tree edits never do.
+COPY --chown=frappe:frappe .local/build-context/vendor/frappe/.git /opt/vendor/frappe/.git
+COPY --chown=frappe:frappe .local/build-context/vendor/erpnext/.git /opt/vendor/erpnext/.git
+COPY --chown=frappe:frappe .local/build-context/vendor/hrms/.git /opt/vendor/hrms/.git
+COPY --chown=frappe:frappe .local/build-context/vendor/uganda_compliance/.git /opt/vendor/uganda_compliance/.git
+COPY --chown=frappe:frappe .local/build-context/vendor/visitormanagement/.git /opt/vendor/visitormanagement/.git
+COPY --chown=frappe:frappe .local/build-context/vendor/ask_alyf/.git /opt/vendor/ask_alyf/.git
+COPY --chown=frappe:frappe .local/build-context/vendor/qms/.git /opt/vendor/qms/.git
+COPY --chown=frappe:frappe .local/build-context/vendor/pdf_forms/.git /opt/vendor/pdf_forms/.git
+COPY --chown=frappe:frappe dev/patches /opt/frappe/patches
+COPY --chown=frappe:frappe dev/constraints.txt /opt/frappe/constraints.txt
+
+ARG FRAPPE_COMMIT=2df0425571ebbaed878eabc3edc5b7e7c3327ae0
+ARG ERPNEXT_COMMIT=886ab6ae187244e7f1b852393384ab6019d56264
+ARG HRMS_COMMIT=1b2d7e034e0de8e30a9e513541d7741710587ad5
+ARG UGANDA_COMPLIANCE_COMMIT=97f4bf0f09a178d959bba66357a08637ea1e7a70
+ARG VISITORMANAGEMENT_COMMIT=ce8f7479789c97609f819b9b502bc8eb117bb46d
+ARG ASK_ALYF_COMMIT=8cc9db0d53a0fa4975af250c2310b93846798e9f
+ARG QMS_COMMIT=353b7f363095c1f96247c953151507c2a0d3bf38
+ARG PDF_FORMS_COMMIT=81c584ed74f7006f5e3f97828089b987ed3cf915
+
+RUN set -eu; \
+    for app in frappe erpnext hrms uganda_compliance visitormanagement ask_alyf qms pdf_forms; do \
+      git -C "/opt/vendor/${app}" reset --hard HEAD >/dev/null; \
+    done; \
+    git -C /opt/vendor/frappe update-ref refs/heads/version-16 "${FRAPPE_COMMIT}"; \
+    git -C /opt/vendor/frappe remote set-url origin https://github.com/frappe/frappe.git; \
+    git -C /opt/vendor/erpnext remote set-url origin https://github.com/frappe/erpnext.git; \
+    git -C /opt/vendor/hrms remote set-url origin https://github.com/frappe/hrms.git; \
+    git -C /opt/vendor/uganda_compliance remote set-url origin https://github.com/erpchampions/uganda_compliance.git; \
+    git -C /opt/vendor/visitormanagement remote set-url origin https://github.com/Yuvaraj4-S/Visitor_Management_System.git; \
+    git -C /opt/vendor/ask_alyf remote set-url origin https://github.com/alyf-de/ask_alyf.git; \
+    git -C /opt/vendor/qms remote set-url origin https://github.com/lijsamuael/qms.git; \
+    git -C /opt/vendor/pdf_forms remote set-url origin https://github.com/frappe/pdf_forms.git
+
+RUN set -eu; \
+    test "$(git -C /opt/vendor/frappe rev-parse HEAD)" = "${FRAPPE_COMMIT}"; \
+    test "$(git -C /opt/vendor/erpnext rev-parse HEAD)" = "${ERPNEXT_COMMIT}"; \
+    test "$(git -C /opt/vendor/hrms rev-parse HEAD)" = "${HRMS_COMMIT}"; \
+    test "$(git -C /opt/vendor/uganda_compliance rev-parse HEAD)" = "${UGANDA_COMPLIANCE_COMMIT}"; \
+    test "$(git -C /opt/vendor/visitormanagement rev-parse HEAD)" = "${VISITORMANAGEMENT_COMMIT}"; \
+    test "$(git -C /opt/vendor/ask_alyf rev-parse HEAD)" = "${ASK_ALYF_COMMIT}"; \
+    test "$(git -C /opt/vendor/qms rev-parse HEAD)" = "${QMS_COMMIT}"; \
+    test "$(git -C /opt/vendor/pdf_forms rev-parse HEAD)" = "${PDF_FORMS_COMMIT}"
+
+RUN set -eu; \
+    printf '%s  %s\n' '901ab352d4f6510aeaa908c963370eaad381d82719e595e7f52a50ae8f3a7441' /opt/frappe/patches/erpnext-approvals-v16-rebased.patch | sha256sum -c -; \
+    printf '%s  %s\n' '5044eb6d11a04d9b801d5e56b4784f2f328d3c6fc2447a1f9054ca007f14c3ca' /opt/frappe/patches/uganda-compliance-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' '01f1c04292524fd04cf671deb819f9b7f4396deae8d99139f12d11f48a74b45c' /opt/frappe/patches/visitor-management-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' '38c8dc847bae301d92d22af690150433ed3dad97c799afecc190ce171e0d8387' /opt/frappe/patches/qms-v16.patch | sha256sum -c -
+
+RUN set -eu; \
+    git -C /opt/vendor/erpnext apply /opt/frappe/patches/erpnext-approvals-v16-rebased.patch; \
+    git -C /opt/vendor/uganda_compliance apply /opt/frappe/patches/uganda-compliance-v16.patch; \
+    git -C /opt/vendor/visitormanagement apply /opt/frappe/patches/visitor-management-v16.patch; \
+    git -C /opt/vendor/qms apply /opt/frappe/patches/qms-v16.patch
+
+RUN --mount=type=cache,target=/home/frappe/.cache,uid=1000,gid=1000 \
+    uv cache clean
+
+RUN --mount=type=cache,target=/home/frappe/.cache,uid=1000,gid=1000 \
+    --mount=type=cache,target=/home/frappe/.npm,uid=1000,gid=1000 \
+    bench init --python python3.14 --frappe-branch=version-16 \
+      --frappe-path=/opt/vendor/frappe \
+      --no-procfile --no-backups --skip-redis-config-generation --skip-assets --verbose \
+      /home/frappe/frappe-bench
+
+WORKDIR /home/frappe/frappe-bench
+
+# Copy patched working trees instead of `bench init --apps_path`: a branch
+# checkout there could silently discard the four v16 compatibility patches.
+RUN --mount=type=cache,target=/home/frappe/.cache,uid=1000,gid=1000 \
+    set -eu; \
+    for app in erpnext hrms uganda_compliance visitormanagement ask_alyf qms pdf_forms; do \
+      cp -a "/opt/vendor/${app}" "apps/${app}"; \
+      env/bin/pip install -e "apps/${app}" --no-deps; \
+    done; \
+    python3 -c "from pathlib import Path; p=Path('sites/apps.txt'); apps=[*filter(None, p.read_text().splitlines()), 'erpnext', 'hrms', 'uganda_compliance', 'visitormanagement', 'ask_alyf', 'qms', 'pdf_forms']; p.write_text('\n'.join(dict.fromkeys(apps)) + '\n')"
+
+# pdf_forms pins pymupdf<2 but pymupdf4llm/ask_alyf need 2.1. Like bootstrap.sh,
+# skip its requirements and install only pdf2image.
+RUN --mount=type=cache,target=/home/frappe/.cache,uid=1000,gid=1000 \
+    --mount=type=cache,target=/home/frappe/.npm,uid=1000,gid=1000 \
+    set -eu; \
+    for app in erpnext hrms uganda_compliance visitormanagement ask_alyf qms; do bench setup requirements "$app"; done
+
+RUN set -eu; \
+    env/bin/pip install --quiet --no-deps gTTS==2.3.2; \
+    env/bin/pip install --quiet pdf2image; \
+    pip_report="$(env/bin/python -m pip check 2>&1 || true)"; \
+    unexplained="$(printf '%s\n' "$pip_report" | grep -v '^gtts 2\.3\.2 has requirement click' | grep -v '^pdf-forms 0\.0\.1 requires pymupdf-fonts' | grep -v '^pdf-forms 0\.0\.1 requires pymupdf<2' | grep -v '^pdf-forms 0\.0\.1 has requirement pymupdf<2' | grep -v '^No broken requirements found\.$' || true)"; \
+    if [ -n "$unexplained" ]; then printf '%s\n' "$unexplained" >&2; exit 1; fi; \
+    printf '{"socketio_port": 9000}\n' > sites/common_site_config.json
+
+RUN --mount=type=cache,target=/home/frappe/.cache,uid=1000,gid=1000 \
+    --mount=type=cache,target=/home/frappe/.npm,uid=1000,gid=1000 \
+    set -eu; \
+    bench build; \
+    find apps -mindepth 1 -path '*/.git' -prune -exec rm -rf {} +
+
+USER root
+
+# ripgrep powers ask_alyf code search, Poppler powers pdf_forms previews,
+# nginx fronts the gunicorn and websocket services.
+RUN apt-get update -qq \
+    && apt-get install -y -qq --no-install-recommends nginx ripgrep poppler-utils \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /opt/frappe-assets \
+    && cp -a /home/frappe/frappe-bench/sites/assets/. /opt/frappe-assets/ \
+    && chown -R frappe:frappe /opt/frappe-assets \
+    && mkdir -p /etc/nginx/conf.d /var/log/nginx /var/cache/nginx /var/lib/nginx \
+    && chown -R frappe:frappe /etc/nginx/conf.d /var/log/nginx /var/cache/nginx /var/lib/nginx
+
+COPY deployment/sync_assets.py /usr/local/bin/sync-assets
+COPY deployment/resources/core/nginx/nginx-template.conf /templates/nginx/frappe.conf.template
+COPY deployment/resources/core/nginx/nginx-entrypoint.sh /usr/local/bin/nginx-entrypoint.sh
+COPY deployment/resources/core/nginx/security_headers.conf /etc/nginx/snippets/security_headers.conf
+COPY deployment/resources/wait-for-it /usr/local/bin/wait-for-it
+RUN chmod 755 /usr/local/bin/sync-assets \
+    && chmod 755 /usr/local/bin/nginx-entrypoint.sh \
+    && chmod 755 /usr/local/bin/wait-for-it \
+    && chmod 644 /templates/nginx/frappe.conf.template \
+    && chmod 644 /etc/nginx/snippets/security_headers.conf
+
+USER frappe
+
+WORKDIR /home/frappe/frappe-bench
+
+VOLUME [ \
+  "/home/frappe/frappe-bench/sites", \
+  "/home/frappe/frappe-bench/sites/assets", \
+  "/home/frappe/frappe-bench/logs" \
+]
+
+CMD [ \
+  "/home/frappe/frappe-bench/env/bin/gunicorn", \
+  "--chdir=/home/frappe/frappe-bench/sites", \
+  "--bind=0.0.0.0:8000", \
+  "--threads=4", \
+  "--workers=2", \
+  "--worker-class=gthread", \
+  "--worker-tmp-dir=/dev/shm", \
+  "--timeout=120", \
+  "--preload", \
+  "frappe.app:application" \
+]

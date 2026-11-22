@@ -1,0 +1,10 @@
+*
+!deployment/
+!deployment/**
+!dev/
+!dev/patches/
+!dev/patches/**
+!dev/constraints.txt
+!.local/
+!.local/build-context/
+!.local/build-context/**

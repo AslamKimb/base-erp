@@ -1,0 +1,16 @@
+#!/bin/bash
+# Minimal substitute for the frappe/base image's wait-for-it helper.
+set -u
+timeout=30
+while [ "${1:-}" = "-t" ]; do timeout="$2"; shift 2; done
+target="${1:-}"
+host="${target%:*}"
+port="${target##*:}"
+i=0
+while [ "$i" -lt $((timeout * 2)) ]; do
+  if (exec 3<>"/dev/tcp/$host/$port") 2>/dev/null; then exit 0; fi
+  i=$((i + 1))
+  sleep 0.5
+done
+echo "wait-for-it: timed out waiting for $target" >&2
+exit 1

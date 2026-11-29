@@ -95,6 +95,14 @@
       "commit": "caba6f842d0fda911625bdcc04976e642212fe00",
       "patch": "dev/patches/posawesome-apps-screen-v16.patch",
       "patch_sha256": "a82f29d5e5804ff6a17ac56d7a81d5c764a75332a0fba71d3fca9a7f50065b1c"
+    },
+    {
+      "name": "expense_claudion",
+      "repository": "https://github.com/ERPGulf/expense_claudion.git",
+      "ref": "main",
+      "commit": "512179585ca8e4baa54ed0d272b2f00d63c5973d",
+      "patch": "dev/patches/expense-claudion-apps-screen-v16.patch",
+      "patch_sha256": "00e4a1fd04f679e364914f1860b4922e9205674c50ace586e4a729a614190c65"
     }
   ]
 }

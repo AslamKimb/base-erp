@@ -91,6 +91,12 @@ command (`bench --site base-erp.localhost --force reload-doc "Visitor Management
 "Visitor Management"`), then clear the cache. Icons are lucide names shipped with the
 framework (`house`, not `home`).
 
+The *Expenses* apps-screen tile and the sidebar for module `expense_claudion` come from
+`dev/patches/expense-claudion-apps-screen-v16.patch` (workspace `expenses`, logo
+`expense-claudion-logo.svg`). After editing either shipped JSON, bump its `modified`
+timestamp before `bench migrate`, then clear the cache; upstream application logic is
+untouched by that patch.
+
 ## Startup at sign-in
 
 **BaseERP Autostart** (Task Scheduler, current user) runs `dev/autostart.ps1`: it starts
@@ -163,7 +169,7 @@ Desk, not in `.env`.
    and prints the commit it found.
 2. Back up as above and copy the archive off this drive.
 3. Re-run `dev/bootstrap.sh`, then `docker compose restart frappe`.
-4. Verify: `list-apps` shows ten apps, the login page renders, and an existing record opens.
+4. Verify: `list-apps` shows eleven apps, the login page renders, and an existing record opens.
 
 Framework and app commits move together. Do not move one app's `version-16` pin while leaving
 Frappe behind: the patch and the app requirements are written against the pinned set.

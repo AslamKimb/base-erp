@@ -14,6 +14,7 @@ LOCK = PROJECT / "dev" / "versions.json"
 # human edited an upstream app, which a pin change must not silently discard.
 GENERATED = {
 	"erpnext": {"banking/yarn.lock", "islands/yarn.lock"},
+	"posawesome": {"yarn.lock"},
 }
 
 
@@ -60,8 +61,12 @@ def main() -> None:
 				"git", "clone", "--depth", "1", "--no-tags", "--branch", entry["ref"],
 				"--origin", "upstream", entry["repository"], str(app), cwd=BENCH / "apps",
 			)
-		if patch and patch_applied(app, patch):
-			run("git", "-C", str(app), "apply", "--reverse", str(patch))
+		if patch:
+			if patch_applied(app, patch):
+				run("git", "-C", str(app), "apply", "--reverse", str(patch))
+			# Reversing a patch that added files can leave intent-to-add index
+			# entries on this bind mount; drop them without touching the worktree.
+			run("git", "-C", str(app), "reset", "--mixed", "HEAD")
 		run("git", "-C", str(app), "fetch", "--depth=1", "--no-tags", entry["repository"], entry["commit"])
 		fetched = run("git", "-C", str(app), "rev-parse", "FETCH_HEAD^{commit}", capture=True)
 		if fetched != entry["commit"]:

@@ -17,12 +17,13 @@ Socket.IO, workers and scheduler in one container.
 | pdf_forms | frappe/pdf_forms | develop (commit-pinned) | PDF forms rendering and document generation |
 | nest_qms | Syncflo-ErpNext/nest_qms | main (commit-pinned) | standard-agnostic compliance/QMS core (requires erpnext); proprietary license |
 | posawesome | defendicon/POS-Awesome-V15 | develop (commit-pinned) | offline-capable POS (requires erpnext) |
+| expense_claudion | ERPGulf/expense_claudion | main (commit-pinned) | expense entry and GL posting module (requires erpnext); MIT license |
 
-Exact commits, image digests and the six compatibility patches are in
+Exact commits, image digests and the seven compatibility patches are in
 [`dev/versions.json`](dev/versions.json). Install order is fixed by each app's
-`required_apps`: erpnext → hrms → uganda_compliance → visitormanagement → ask_alyf → qms → nest_qms → posawesome.
+`required_apps`: erpnext → hrms → uganda_compliance → visitormanagement → ask_alyf → qms → nest_qms → posawesome → expense_claudion.
 `qms` publishes no `version-16` branch, so the lock pins its `main` commit instead.
-`nest_qms` and `posawesome` ship apps-screen patches (tile, logo and workspace icon), locked by `patch_sha256` in `dev/versions.json`.
+`nest_qms`, `posawesome` and `expense_claudion` ship apps-screen patches (tile, logo, workspace icon and sidebar), locked by `patch_sha256` in `dev/versions.json`.
 
 ## What runs
 
@@ -56,7 +57,7 @@ Run each command only after the previous one succeeds.
    `.env`. It needs 12 GiB free on this drive (bench) and 6 GiB on the system drive if the
    images are not cached.
 2. `up -d` starts MariaDB, Redis and a `frappe` container that idles until the bench exists.
-3. `bootstrap.sh` creates the bench, fetches the locked commits, applies the six
+3. `bootstrap.sh` creates the bench, fetches the locked commits, applies the seven
    compatibility patches, installs all apps, creates site `base-erp.localhost`, builds assets
    and migrates. This is
    the long step: expect 20-40 minutes on a first run, mostly `bench build` and app installs
@@ -110,7 +111,7 @@ docker compose stop
 After a host reboot Docker restarts the containers, but `Up` is not proof the site is
 ready. `frappe` waits for MariaDB and Redis, fails itself if they never arrive, and its
 healthcheck only turns `healthy` when `http://127.0.0.1:8000/api/method/ping` answers.
-The Python import of ten apps over the Windows bind mount is the slow part, not the
+The Python import of eleven apps over the Windows bind mount is the slow part, not the
 database.
 
 A scheduled task, **BaseERP Autostart**, starts Docker Desktop at sign-in, runs
@@ -141,7 +142,7 @@ There is no code-only downgrade path. Restore the matching database, site config
 
 ## Compatibility patches
 
-Six patches are required, applied by `sync_apps.py` and checksummed in the lock file; editing
+Seven patches are required, applied by `sync_apps.py` and checksummed in the lock file; editing
 one without updating its `patch_sha256` stops the next bootstrap.
 
 `dev/patches/uganda-compliance-v16.patch`:
@@ -180,6 +181,12 @@ one without updating its `patch_sha256` stops the next bootstrap.
   modules) in place of their computed sidebars: grouped, collapsible sections (*Visits*,
   *Gate & Security*, *Hospitality & Rooms*, *Reports*, *Setup*) with a lucide icon on every
   heading. Nothing else in the app changes.
+
+`dev/patches/expense-claudion-apps-screen-v16.patch`:
+
+- adds the v16 `add_to_apps_screen` hook and an original amber receipt logo, ships an *Expenses*
+  workspace and a `Sidebar` for module `expense_claudion` with semantic icons for Expense Entry,
+  Expense Lines, Expense Tax Template and Expense Type. Nothing else in the app changes.
 
 ## Dependency constraints
 

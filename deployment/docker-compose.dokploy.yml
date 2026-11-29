@@ -153,7 +153,7 @@ services:
         done;
         bench --site "${SITE_NAME}" set-config developer_mode 1;
         bench --site "${SITE_NAME}" enable-scheduler;
-        for app in hrms uganda_compliance visitormanagement ask_alyf pdf_forms qms nest_qms posawesome; do
+        for app in hrms uganda_compliance visitormanagement ask_alyf pdf_forms qms nest_qms posawesome expense_claudion; do
           bench --site "${SITE_NAME}" list-apps > /tmp/installed-apps.txt;
           if ! grep -qx "$$app" /tmp/installed-apps.txt; then
             bench --site "${SITE_NAME}" install-app "$$app";

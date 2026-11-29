@@ -9,7 +9,7 @@ ENV PIP_DEFAULT_TIMEOUT=300 \
     YARN_NETWORK_TIMEOUT=600000 \
     UV_CONSTRAINT=/opt/frappe/constraints.txt
 
-# Shallow clones of the ten pinned app commits, prepared under
+# Shallow clones of the eleven pinned app commits, prepared under
 # .local/build-context/vendor. Only Git data and the patch files cross the
 # build context; local working-tree edits never do.
 COPY --chown=frappe:frappe .local/build-context/vendor/frappe/.git /opt/vendor/frappe/.git
@@ -22,6 +22,7 @@ COPY --chown=frappe:frappe .local/build-context/vendor/qms/.git /opt/vendor/qms/
 COPY --chown=frappe:frappe .local/build-context/vendor/pdf_forms/.git /opt/vendor/pdf_forms/.git
 COPY --chown=frappe:frappe .local/build-context/vendor/nest_qms/.git /opt/vendor/nest_qms/.git
 COPY --chown=frappe:frappe .local/build-context/vendor/posawesome/.git /opt/vendor/posawesome/.git
+COPY --chown=frappe:frappe .local/build-context/vendor/expense_claudion/.git /opt/vendor/expense_claudion/.git
 COPY --chown=frappe:frappe dev/patches /opt/frappe/patches
 COPY --chown=frappe:frappe dev/constraints.txt /opt/frappe/constraints.txt
 
@@ -35,9 +36,10 @@ ARG QMS_COMMIT=353b7f363095c1f96247c953151507c2a0d3bf38
 ARG PDF_FORMS_COMMIT=81c584ed74f7006f5e3f97828089b987ed3cf915
 ARG NEST_QMS_COMMIT=60475bd43f7b493459ca2633855cdba0610c1a23
 ARG POSAWESOME_COMMIT=caba6f842d0fda911625bdcc04976e642212fe00
+ARG EXPENSE_CLAUDION_COMMIT=512179585ca8e4baa54ed0d272b2f00d63c5973d
 
 RUN set -eu; \
-    for app in frappe erpnext hrms uganda_compliance visitormanagement ask_alyf qms pdf_forms nest_qms posawesome; do \
+    for app in frappe erpnext hrms uganda_compliance visitormanagement ask_alyf qms pdf_forms nest_qms posawesome expense_claudion; do \
       git -C "/opt/vendor/${app}" reset --hard HEAD >/dev/null; \
     done; \
     git -C /opt/vendor/frappe update-ref refs/heads/version-16 "${FRAPPE_COMMIT}"; \
@@ -50,7 +52,8 @@ RUN set -eu; \
     git -C /opt/vendor/qms remote set-url origin https://github.com/lijsamuael/qms.git; \
     git -C /opt/vendor/pdf_forms remote set-url origin https://github.com/frappe/pdf_forms.git; \
     git -C /opt/vendor/nest_qms remote set-url origin https://github.com/Syncflo-ErpNext/nest_qms.git; \
-    git -C /opt/vendor/posawesome remote set-url origin https://github.com/defendicon/POS-Awesome-V15.git
+    git -C /opt/vendor/posawesome remote set-url origin https://github.com/defendicon/POS-Awesome-V15.git; \
+    git -C /opt/vendor/expense_claudion remote set-url origin https://github.com/ERPGulf/expense_claudion.git
 
 RUN set -eu; \
     test "$(git -C /opt/vendor/frappe rev-parse HEAD)" = "${FRAPPE_COMMIT}"; \
@@ -62,7 +65,8 @@ RUN set -eu; \
     test "$(git -C /opt/vendor/qms rev-parse HEAD)" = "${QMS_COMMIT}"; \
     test "$(git -C /opt/vendor/pdf_forms rev-parse HEAD)" = "${PDF_FORMS_COMMIT}"; \
     test "$(git -C /opt/vendor/nest_qms rev-parse HEAD)" = "${NEST_QMS_COMMIT}"; \
-    test "$(git -C /opt/vendor/posawesome rev-parse HEAD)" = "${POSAWESOME_COMMIT}"
+    test "$(git -C /opt/vendor/posawesome rev-parse HEAD)" = "${POSAWESOME_COMMIT}"; \
+    test "$(git -C /opt/vendor/expense_claudion rev-parse HEAD)" = "${EXPENSE_CLAUDION_COMMIT}"
 
 RUN set -eu; \
     printf '%s  %s\n' '901ab352d4f6510aeaa908c963370eaad381d82719e595e7f52a50ae8f3a7441' /opt/frappe/patches/erpnext-approvals-v16-rebased.patch | sha256sum -c -; \
@@ -70,7 +74,8 @@ RUN set -eu; \
     printf '%s  %s\n' '01f1c04292524fd04cf671deb819f9b7f4396deae8d99139f12d11f48a74b45c' /opt/frappe/patches/visitor-management-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '38c8dc847bae301d92d22af690150433ed3dad97c799afecc190ce171e0d8387' /opt/frappe/patches/qms-v16.patch | sha256sum -c -; \
     printf '0cd06ac05cb420f3deed22e863059a99dc7ac911d4dc50f33d14357d03b6c64e  /opt/frappe/patches/nest-qms-apps-screen-v16.patch\n' /opt/frappe/patches/nest-qms-apps-screen-v16.patch | sha256sum -c -; \
-    printf 'a82f29d5e5804ff6a17ac56d7a81d5c764a75332a0fba71d3fca9a7f50065b1c  /opt/frappe/patches/posawesome-apps-screen-v16.patch\n' /opt/frappe/patches/posawesome-apps-screen-v16.patch | sha256sum -c -
+    printf 'a82f29d5e5804ff6a17ac56d7a81d5c764a75332a0fba71d3fca9a7f50065b1c  /opt/frappe/patches/posawesome-apps-screen-v16.patch\n' /opt/frappe/patches/posawesome-apps-screen-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' '00e4a1fd04f679e364914f1860b4922e9205674c50ace586e4a729a614190c65' /opt/frappe/patches/expense-claudion-apps-screen-v16.patch | sha256sum -c -
 
 RUN set -eu; \
     git -C /opt/vendor/erpnext apply /opt/frappe/patches/erpnext-approvals-v16-rebased.patch; \
@@ -78,7 +83,8 @@ RUN set -eu; \
     git -C /opt/vendor/visitormanagement apply /opt/frappe/patches/visitor-management-v16.patch; \
     git -C /opt/vendor/qms apply /opt/frappe/patches/qms-v16.patch; \
     git -C /opt/vendor/nest_qms apply /opt/frappe/patches/nest-qms-apps-screen-v16.patch; \
-    git -C /opt/vendor/posawesome apply /opt/frappe/patches/posawesome-apps-screen-v16.patch
+    git -C /opt/vendor/posawesome apply /opt/frappe/patches/posawesome-apps-screen-v16.patch; \
+    git -C /opt/vendor/expense_claudion apply /opt/frappe/patches/expense-claudion-apps-screen-v16.patch
 
 RUN --mount=type=cache,target=/home/frappe/.cache,uid=1000,gid=1000 \
     uv cache clean
@@ -93,21 +99,21 @@ RUN --mount=type=cache,target=/home/frappe/.cache,uid=1000,gid=1000 \
 WORKDIR /home/frappe/frappe-bench
 
 # Copy patched working trees instead of `bench init --apps_path`: a branch
-# checkout there could silently discard the six v16 compatibility patches.
+# checkout there could silently discard the seven v16 compatibility patches.
 RUN --mount=type=cache,target=/home/frappe/.cache,uid=1000,gid=1000 \
     set -eu; \
-    for app in erpnext hrms uganda_compliance visitormanagement ask_alyf qms pdf_forms nest_qms posawesome; do \
+    for app in erpnext hrms uganda_compliance visitormanagement ask_alyf qms pdf_forms nest_qms posawesome expense_claudion; do \
       cp -a "/opt/vendor/${app}" "apps/${app}"; \
       env/bin/pip install -e "apps/${app}" --no-deps; \
     done; \
-    python3 -c "from pathlib import Path; p=Path('sites/apps.txt'); apps=[*filter(None, p.read_text().splitlines()), 'erpnext', 'hrms', 'uganda_compliance', 'visitormanagement', 'ask_alyf', 'qms', 'pdf_forms', 'nest_qms', 'posawesome']; p.write_text('\n'.join(dict.fromkeys(apps)) + '\n')"
+    python3 -c "from pathlib import Path; p=Path('sites/apps.txt'); apps=[*filter(None, p.read_text().splitlines()), 'erpnext', 'hrms', 'uganda_compliance', 'visitormanagement', 'ask_alyf', 'qms', 'pdf_forms', 'nest_qms', 'posawesome', 'expense_claudion']; p.write_text('\n'.join(dict.fromkeys(apps)) + '\n')"
 
 # pdf_forms pins pymupdf<2 but pymupdf4llm/ask_alyf need 2.1. Like bootstrap.sh,
 # skip its requirements and install only pdf2image.
 RUN --mount=type=cache,target=/home/frappe/.cache,uid=1000,gid=1000 \
     --mount=type=cache,target=/home/frappe/.npm,uid=1000,gid=1000 \
     set -eu; \
-    for app in erpnext hrms uganda_compliance visitormanagement ask_alyf qms nest_qms posawesome; do bench setup requirements "$app"; done
+    for app in erpnext hrms uganda_compliance visitormanagement ask_alyf qms nest_qms posawesome expense_claudion; do bench setup requirements "$app"; done
 
 RUN set -eu; \
     env/bin/pip install --quiet --no-deps gTTS==2.3.2; \

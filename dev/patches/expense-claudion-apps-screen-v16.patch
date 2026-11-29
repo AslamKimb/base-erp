@@ -1,0 +1,240 @@
+diff --git a/expense_claudion/expense_claudion/sidebar/expense_claudion/expense_claudion.json b/expense_claudion/expense_claudion/sidebar/expense_claudion/expense_claudion.json
+new file mode 100644
+index 0000000..5c2ec1c
+--- /dev/null
++++ b/expense_claudion/expense_claudion/sidebar/expense_claudion/expense_claudion.json
+@@ -0,0 +1,127 @@
++{
++ "app": "expense_claudion",
++ "creation": "2026-11-29 12:30:00.000000",
++ "docstatus": 0,
++ "doctype": "Sidebar",
++ "header_icon": "wallet",
++ "idx": 0,
++ "items": [
++  {
++   "added": 0,
++   "child": 0,
++   "collapsible": 0,
++   "hidden": 0,
++   "icon": "house",
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Home",
++   "link_to": "Expenses",
++   "link_type": "Workspace",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "added": 0,
++   "child": 0,
++   "collapsible": 1,
++   "hidden": 0,
++   "icon": "folder-open",
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Expenses",
++   "link_type": "DocType",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Section Break"
++  },
++  {
++   "added": 0,
++   "child": 1,
++   "collapsible": 0,
++   "hidden": 0,
++   "icon": "receipt-text",
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Expense Entry",
++   "link_to": "Expense Entry",
++   "link_type": "DocType",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "added": 0,
++   "child": 1,
++   "collapsible": 0,
++   "hidden": 0,
++   "icon": "list",
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Expense Lines",
++   "link_to": "Expense Lines",
++   "link_type": "DocType",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "added": 0,
++   "child": 0,
++   "collapsible": 1,
++   "hidden": 0,
++   "icon": "settings",
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Setup",
++   "link_type": "DocType",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Section Break"
++  },
++  {
++   "added": 0,
++   "child": 1,
++   "collapsible": 0,
++   "hidden": 0,
++   "icon": "badge-check",
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Expense Tax Template",
++   "link_to": "Expense Tax Template",
++   "link_type": "DocType",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "added": 0,
++   "child": 1,
++   "collapsible": 0,
++   "hidden": 0,
++   "icon": "settings-2",
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Expense Type",
++   "link_to": "Expense Type",
++   "link_type": "DocType",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link"
++  }
++ ],
++ "modified": "2026-11-29 12:30:00.000000",
++ "modified_by": "Administrator",
++ "module": "expense_claudion",
++ "name": "expense_claudion",
++ "owner": "Administrator",
++ "standard": 1,
++ "title": "Expenses"
++}
+diff --git a/expense_claudion/expense_claudion/workspace/expenses/expenses.json b/expense_claudion/expense_claudion/workspace/expenses/expenses.json
+new file mode 100644
+index 0000000..18938e3
+--- /dev/null
++++ b/expense_claudion/expense_claudion/workspace/expenses/expenses.json
+@@ -0,0 +1,71 @@
++{
++ "app": "expense_claudion",
++ "charts": [],
++ "content": "[{\"id\":\"hdr-shortcuts\",\"type\":\"header\",\"data\":{\"text\":\"Shortcuts\",\"col\":12}},{\"id\":\"sc-expense-entry\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Expense Entry\",\"col\":4}},{\"id\":\"sc-expense-lines\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Expense Lines\",\"col\":4}},{\"id\":\"sc-expense-tax-template\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Expense Tax Template\",\"col\":4}},{\"id\":\"sc-expense-type\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Expense Type\",\"col\":4}},{\"id\":\"sp-1\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"hdr-quick-lists\",\"type\":\"header\",\"data\":{\"text\":\"Quick Lists\",\"col\":12}},{\"id\":\"ql-expense-entry\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Expense Entries\",\"col\":4}}]",
++ "creation": "2026-11-29 12:30:00.000000",
++ "custom_blocks": [],
++ "docstatus": 0,
++ "doctype": "Workspace",
++ "for_user": "All",
++ "hide_custom": 0,
++ "icon": "receipt-text",
++ "idx": 0,
++ "indicator_color": "orange",
++ "is_hidden": 0,
++ "label": "Expenses",
++ "link_type": "DocType",
++ "links": [],
++ "modified": "2026-11-29 12:30:00.000000",
++ "modified_by": "Administrator",
++ "module": "expense_claudion",
++ "name": "Expenses",
++ "number_cards": [],
++ "owner": "Administrator",
++ "parent_page": "",
++ "public": 1,
++ "quick_lists": [
++  {
++   "document_type": "Expense Entry",
++   "label": "Expense Entries",
++   "quick_list_filter": "[]"
++  }
++ ],
++ "roles": [],
++ "sequence_id": 40.0,
++ "shortcuts": [
++  {
++   "color": "Grey",
++   "doc_view": "List",
++   "label": "Expense Entry",
++   "link_to": "Expense Entry",
++   "stats_filter": "[]",
++   "type": "DocType"
++  },
++  {
++   "color": "Grey",
++   "doc_view": "List",
++   "label": "Expense Lines",
++   "link_to": "Expense Lines",
++   "stats_filter": "[]",
++   "type": "DocType"
++  },
++  {
++   "color": "Grey",
++   "doc_view": "List",
++   "label": "Expense Tax Template",
++   "link_to": "Expense Tax Template",
++   "stats_filter": "[]",
++   "type": "DocType"
++  },
++  {
++   "color": "Grey",
++   "doc_view": "List",
++   "label": "Expense Type",
++   "link_to": "Expense Type",
++   "stats_filter": "[]",
++   "type": "DocType"
++  }
++ ],
++ "title": "Expenses",
++ "type": "Workspace"
++}
+diff --git a/expense_claudion/hooks.py b/expense_claudion/hooks.py
+index 07bc2cd..0203e9c 100644
+--- a/expense_claudion/hooks.py
++++ b/expense_claudion/hooks.py
+@@ -247,3 +247,14 @@ app_license = "mit"
+ # List of apps whose translatable strings should be excluded from this app's translations.
+ # ignore_translatable_strings_from = []
+ 
++
++add_to_apps_screen = [
++	{
++		"name": "expense_claudion",
++		"title": "Expenses",
++		"logo": "/assets/expense_claudion/images/expense-claudion-logo.svg",
++		"route": "/desk/expenses",
++		"sequence_id": 40,
++	}
++]
++
+diff --git a/expense_claudion/public/images/expense-claudion-logo.svg b/expense_claudion/public/images/expense-claudion-logo.svg
+new file mode 100644
+index 0000000..b3942ab
+--- /dev/null
++++ b/expense_claudion/public/images/expense-claudion-logo.svg
+@@ -0,0 +1,5 @@
++<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
++  <rect width="128" height="128" rx="28" fill="#b45309"/>
++  <path d="M44 24h40a6 6 0 0 1 6 6v74l-13-8-13 8-13-8-13 8V30a6 6 0 0 1 6-6z" fill="#fff"/>
++  <path d="M56 50h20M56 66h20M56 82h12" fill="none" stroke="#b45309" stroke-width="7" stroke-linecap="round"/>
++</svg>

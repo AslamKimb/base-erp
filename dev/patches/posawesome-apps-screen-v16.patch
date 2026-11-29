@@ -1,0 +1,210 @@
+diff --git a/posawesome/hooks.py b/posawesome/hooks.py
+index f58c519..bc3fe9b 100644
+--- a/posawesome/hooks.py
++++ b/posawesome/hooks.py
+@@ -493,3 +493,5 @@ fixtures = [
+ # Permissions for Custom DocTypes
+ # --------------------------------
+ permissions = []
++
++add_to_apps_screen = [{"name": "posawesome", "title": "POS Awesome", "logo": "/assets/posawesome/images/posawesome-logo.svg", "route": "/desk/posapp", "desk_route": "/desk/pos-awesome", "sequence_id": 20}]
+diff --git a/posawesome/posawesome/sidebar/posawesome/posawesome.json b/posawesome/posawesome/sidebar/posawesome/posawesome.json
+new file mode 100644
+index 0000000..d77276e
+--- /dev/null
++++ b/posawesome/posawesome/sidebar/posawesome/posawesome.json
+@@ -0,0 +1,160 @@
++{
++ "app": "posawesome",
++ "creation": "2026-11-29 09:30:00.000000",
++ "docstatus": 0,
++ "doctype": "Sidebar",
++ "header_icon": "shopping-cart",
++ "idx": 0,
++ "items": [
++  {
++   "added": 0,
++   "child": 0,
++   "collapsible": 0,
++   "hidden": 0,
++   "icon": "house",
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Home",
++   "link_to": "POS Awesome",
++   "link_type": "Workspace",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "added": 0,
++   "child": 0,
++   "collapsible": 0,
++   "hidden": 0,
++   "icon": "shopping-cart",
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "POS Terminal",
++   "link_to": "posapp",
++   "link_type": "Page",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "added": 0,
++   "child": 0,
++   "collapsible": 0,
++   "hidden": 0,
++   "icon": "settings-2",
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "POS Profile",
++   "link_to": "POS Profile",
++   "link_type": "DocType",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "added": 0,
++   "child": 0,
++   "collapsible": 0,
++   "hidden": 0,
++   "icon": "play",
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Opening Shift",
++   "link_to": "POS Opening Shift",
++   "link_type": "DocType",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "added": 0,
++   "child": 0,
++   "collapsible": 0,
++   "hidden": 0,
++   "icon": "square-check",
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Closing Shift",
++   "link_to": "POS Closing Shift",
++   "link_type": "DocType",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "added": 0,
++   "child": 0,
++   "collapsible": 1,
++   "hidden": 0,
++   "icon": "layers",
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Operations",
++   "link_type": "DocType",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Section Break"
++  },
++  {
++   "added": 0,
++   "child": 1,
++   "collapsible": 0,
++   "hidden": 0,
++   "icon": "receipt-text",
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "POS Invoice",
++   "link_to": "POS Invoice",
++   "link_type": "DocType",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "added": 0,
++   "child": 1,
++   "collapsible": 0,
++   "hidden": 0,
++   "icon": "wallet",
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Cash Movement",
++   "link_to": "POS Cash Movement",
++   "link_type": "DocType",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "added": 0,
++   "child": 1,
++   "collapsible": 0,
++   "hidden": 0,
++   "icon": "gift",
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Gift Cards",
++   "link_to": "POS Gift Card",
++   "link_type": "DocType",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link"
++  }
++ ],
++ "modified": "2026-11-29 09:30:00.000000",
++ "modified_by": "Administrator",
++ "module": "POSAwesome",
++ "name": "POSAwesome",
++ "owner": "Administrator",
++ "standard": 1,
++ "title": "POSAwesome"
++}
+diff --git a/posawesome/posawesome/workspace/pos_awesome/pos_awesome.json b/posawesome/posawesome/workspace/pos_awesome/pos_awesome.json
+index b0d8fa6..47c7c5f 100644
+--- a/posawesome/posawesome/workspace/pos_awesome/pos_awesome.json
++++ b/posawesome/posawesome/workspace/pos_awesome/pos_awesome.json
+@@ -7,7 +7,7 @@
+  "doctype": "Workspace",
+  "for_user": "",
+  "hide_custom": 0,
+- "icon": "retail",
++ "icon": "shopping-cart",
+  "idx": 0,
+  "is_hidden": 0,
+  "label": "POS Awesome",
+@@ -245,7 +245,7 @@
+    "type": "Link"
+   }
+  ],
+- "modified": "2023-06-07 17:35:14.887611",
++ "modified": "2026-11-29 08:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "POSAwesome",
+  "name": "POS Awesome",
+diff --git a/posawesome/public/images/posawesome-logo.svg b/posawesome/public/images/posawesome-logo.svg
+new file mode 100644
+index 0000000..cfd2950
+--- /dev/null
++++ b/posawesome/public/images/posawesome-logo.svg
+@@ -0,0 +1,6 @@
++<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="POS Awesome">
++  <rect width="128" height="128" rx="24" fill="#F5A623"/>
++  <path d="M28 34h12l10 48h42l10-34H48" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
++  <circle cx="60" cy="96" r="7" fill="#FFFFFF"/>
++  <circle cx="94" cy="96" r="7" fill="#FFFFFF"/>
++</svg>

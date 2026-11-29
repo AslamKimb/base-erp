@@ -13,7 +13,7 @@ LOCK = PROJECT / "dev" / "versions.json"
 # Files that app tooling rewrites inside a vendored checkout. Anything else means a
 # human edited an upstream app, which a pin change must not silently discard.
 GENERATED = {
-	"erpnext": {"banking/yarn.lock"},
+	"erpnext": {"banking/yarn.lock", "islands/yarn.lock"},
 }
 
 
@@ -23,8 +23,13 @@ def run(*args: str, cwd: Path | None = None, capture: bool = False) -> str:
 
 
 def dirty_paths(app: Path) -> set[str]:
-	status = run("git", "-C", str(app), "status", "--porcelain", "--untracked-files=all", capture=True)
-	return {line[3:] for line in status.splitlines() if line}
+	result = subprocess.run(
+		["git", "-C", str(app), "status", "--porcelain", "--untracked-files=all"],
+		check=True,
+		text=True,
+		capture_output=True,
+	)
+	return {line[3:] for line in result.stdout.splitlines() if line}
 
 
 def patch_applied(app: Path, patch: Path) -> bool:
@@ -57,7 +62,7 @@ def main() -> None:
 			)
 		if patch and patch_applied(app, patch):
 			run("git", "-C", str(app), "apply", "--reverse", str(patch))
-		run("git", "-C", str(app), "fetch", "--depth=1", "--no-tags", entry["repository"], entry["ref"])
+		run("git", "-C", str(app), "fetch", "--depth=1", "--no-tags", entry["repository"], entry["commit"])
 		fetched = run("git", "-C", str(app), "rev-parse", "FETCH_HEAD^{commit}", capture=True)
 		if fetched != entry["commit"]:
 			raise SystemExit(

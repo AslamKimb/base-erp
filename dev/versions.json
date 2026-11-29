@@ -79,6 +79,22 @@
       "repository": "https://github.com/frappe/pdf_forms.git",
       "ref": "develop",
       "commit": "81c584ed74f7006f5e3f97828089b987ed3cf915"
+    },
+    {
+      "name": "nest_qms",
+      "repository": "https://github.com/Syncflo-ErpNext/nest_qms.git",
+      "ref": "main",
+      "commit": "60475bd43f7b493459ca2633855cdba0610c1a23",
+      "patch": "dev/patches/nest-qms-apps-screen-v16.patch",
+      "patch_sha256": "0cd06ac05cb420f3deed22e863059a99dc7ac911d4dc50f33d14357d03b6c64e"
+    },
+    {
+      "name": "posawesome",
+      "repository": "https://github.com/defendicon/POS-Awesome-V15.git",
+      "ref": "develop",
+      "commit": "caba6f842d0fda911625bdcc04976e642212fe00",
+      "patch": "dev/patches/posawesome-apps-screen-v16.patch",
+      "patch_sha256": "a82f29d5e5804ff6a17ac56d7a81d5c764a75332a0fba71d3fca9a7f50065b1c"
     }
   ]
 }

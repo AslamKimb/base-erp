@@ -1,0 +1,193 @@
+diff --git a/nest_qms/hooks.py b/nest_qms/hooks.py
+index 6d4165f..f73b214 100644
+--- a/nest_qms/hooks.py
++++ b/nest_qms/hooks.py
+@@ -65,3 +65,13 @@ fixtures = [
+ # --------------------------------------------------------------------------
+ 
+ after_install = "nest_qms.install.after_install"
++
++add_to_apps_screen = [
++    {
++        "name": "nest_qms",
++        "title": "Nest QMS",
++        "logo": "/assets/nest_qms/images/nest-qms-logo.svg",
++        "route": "/desk/compliance",
++        "sequence_id": 30
++    }
++]
+diff --git a/nest_qms/nest_qms/sidebar/nest_qms/nest_qms.json b/nest_qms/nest_qms/sidebar/nest_qms/nest_qms.json
+new file mode 100644
+index 0000000..af232b9
+--- /dev/null
++++ b/nest_qms/nest_qms/sidebar/nest_qms/nest_qms.json
+@@ -0,0 +1,145 @@
++{
++ "app": "nest_qms",
++ "creation": "2026-11-29 09:30:00.000000",
++ "docstatus": 0,
++ "doctype": "Sidebar",
++ "header_icon": "shield-check",
++ "idx": 0,
++ "items": [
++  {
++   "added": 0,
++   "child": 0,
++   "collapsible": 0,
++   "hidden": 0,
++   "icon": "house",
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Home",
++   "link_to": "Compliance",
++   "link_type": "Workspace",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "added": 0,
++   "child": 0,
++   "collapsible": 1,
++   "hidden": 0,
++   "icon": "folder-open",
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Registers",
++   "link_to": "",
++   "link_type": "DocType",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Section Break"
++  },
++  {
++   "added": 0,
++   "child": 1,
++   "collapsible": 0,
++   "hidden": 0,
++   "icon": "book-open",
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Compliance Standard",
++   "link_to": "Compliance Standard",
++   "link_type": "DocType",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "added": 0,
++   "child": 1,
++   "collapsible": 0,
++   "hidden": 0,
++   "icon": "file-text",
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Controlled Document",
++   "link_to": "Controlled Document",
++   "link_type": "DocType",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "added": 0,
++   "child": 1,
++   "collapsible": 0,
++   "hidden": 0,
++   "icon": "badge-check",
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Certification",
++   "link_to": "Certification",
++   "link_type": "DocType",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "added": 0,
++   "child": 0,
++   "collapsible": 1,
++   "hidden": 0,
++   "icon": "list-checks",
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Actions",
++   "link_to": "",
++   "link_type": "DocType",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Section Break"
++  },
++  {
++   "added": 0,
++   "child": 1,
++   "collapsible": 0,
++   "hidden": 0,
++   "icon": "circle-check",
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Compliance Action",
++   "link_to": "Compliance Action",
++   "link_type": "DocType",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "added": 0,
++   "child": 1,
++   "collapsible": 0,
++   "hidden": 0,
++   "icon": "file-text",
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Document Acknowledgement",
++   "link_to": "Document Acknowledgement",
++   "link_type": "DocType",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link"
++  }
++ ],
++ "modified": "2026-11-29 09:30:00.000000",
++ "modified_by": "Administrator",
++ "module": "Nest QMS",
++ "name": "Nest QMS",
++ "owner": "Administrator",
++ "standard": 1,
++ "title": "Nest QMS"
++}
+diff --git a/nest_qms/nest_qms/workspace/compliance/compliance.json b/nest_qms/nest_qms/workspace/compliance/compliance.json
+index 1351aff..83cc106 100644
+--- a/nest_qms/nest_qms/workspace/compliance/compliance.json
++++ b/nest_qms/nest_qms/workspace/compliance/compliance.json
+@@ -6,7 +6,7 @@
+  "module": "Nest QMS",
+  "app": "nest_qms",
+  "type": "Workspace",
+- "icon": "quality",
++ "icon": "shield-check",
+  "public": 1,
+  "is_hidden": 0,
+  "hide_custom": 0,
+diff --git a/nest_qms/public/images/nest-qms-logo.svg b/nest_qms/public/images/nest-qms-logo.svg
+new file mode 100644
+index 0000000..0882a0c
+--- /dev/null
++++ b/nest_qms/public/images/nest-qms-logo.svg
+@@ -0,0 +1,5 @@
++<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
++  <rect width="128" height="128" rx="28" fill="#0f766e"/>
++  <path d="M64 20 100 34v30c0 24-15 38-36 46-21-8-36-22-36-46V34z" fill="#fff"/>
++  <path d="m47 65 12 12 23-25" fill="none" stroke="#0f766e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
++</svg>

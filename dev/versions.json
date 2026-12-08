@@ -178,7 +178,7 @@
       "ref": "version-16",
       "commit": "df14ec40a8fe89d1bc82e556797f106458c6a498",
       "patch": "dev/patches/nl-school-home-v16.patch",
-      "patch_sha256": "893ea32aeb85fe3a809ec2284e3fc961ed8bb60a480cdd7548a5db4ee27e53c4"
+      "patch_sha256": "ff546608fa6c1c61115adc2526f5d6855306824443da2b5e8aaef346e72975d1"
     }
   ]
 }

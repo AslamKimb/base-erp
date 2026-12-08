@@ -126,7 +126,8 @@ The site needs roughly a minute of Python imports on the bind mount before it an
 Frappe 16.63.2 imports native `Sidebar` exports and ignores old app-level `workspace_sidebar`
 fixtures. Bootstrap and image installs prepare native exports before install and verify the
 import after migration. Education, Lending, Junior School and Poultry retain their curated menus;
-Poultry keeps a separate sidebar for each workspace.
+Poultry keeps a separate sidebar for each workspace. `nl_school` ships a native `Scholarship`
+workspace and sidebar, so its desk tile opens `/desk/scholarship` with the Junior School menu.
 
 When adding an app, review any legacy fixtures the install check flags. Prefer the app's native
 exports. If none exist, port the legacy menus and verify the app's landing page and sidebar in

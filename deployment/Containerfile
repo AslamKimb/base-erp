@@ -122,7 +122,7 @@ RUN set -eu; \
     printf '%s  %s\n' '00e4a1fd04f679e364914f1860b4922e9205674c50ace586e4a729a614190c65' /opt/frappe/patches/expense-claudion-apps-screen-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '477935cf3a53ca8c7f858bd6103e7012668eb2180b2961e94a6e4f5c39181dda' /opt/frappe/patches/expense-claudion-workspace-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '9ded7097b78762d19bba5fee5d4eeeff92d999956e6b499a65947b79cf6cd4af' /opt/frappe/patches/frappe-workspace-sidebar-routing.patch | sha256sum -c -; \
-    printf '%s  %s\n' '893ea32aeb85fe3a809ec2284e3fc961ed8bb60a480cdd7548a5db4ee27e53c4' /opt/frappe/patches/nl-school-home-v16.patch | sha256sum -c -
+    printf '%s  %s\n' 'ff546608fa6c1c61115adc2526f5d6855306824443da2b5e8aaef346e72975d1' /opt/frappe/patches/nl-school-home-v16.patch | sha256sum -c -
 
 RUN set -eu; \
     git -C /opt/vendor/erpnext apply /opt/frappe/patches/erpnext-approvals-v16-rebased.patch; \

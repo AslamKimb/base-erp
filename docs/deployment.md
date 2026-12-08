@@ -1,20 +1,20 @@
 # Base ERP image deployment
 
 This directory owns the image-based deployment. It builds one immutable image
-containing all sixteen apps (Frappe, ERPNext, HRMS, Uganda Compliance, Visitor
+containing all twenty apps (Frappe, ERPNext, HRMS, Uganda Compliance, Visitor
 Management, Ask ALYF, QMS, PDF Forms, nest_qms, posawesome, Expense Claudion,
-Payments, Telephony, POL CRM, Helpdesk, Webshop) plus the seven v16 compatibility patches,
+Payments, Telephony, POL CRM, Helpdesk, Webshop, Healthcare, Lending, Churchit, Poultry) plus the seven v16 compatibility patches,
 and deploys it with Docker Compose. The bind-mounted development stack in
 `compose.yaml` is unchanged and can coexist with this one.
 
 ## Prepare build sources
 
-The sixteen app sources come from shallow clones under `.local/build-context`,
+The twenty app sources come from shallow clones under `.local/build-context`,
 kept out of Git. Recreate them from the local bench if the directory is absent:
 
 ```powershell
 $base = '.local\build-context\vendor'
-foreach ($app in 'frappe','erpnext','hrms','uganda_compliance','visitormanagement','ask_alyf','qms','pdf_forms','nest_qms','posawesome','expense_claudion','payments','telephony','pol_crm','helpdesk','webshop') {
+foreach ($app in 'frappe','erpnext','hrms','uganda_compliance','visitormanagement','ask_alyf','qms','pdf_forms','nest_qms','posawesome','expense_claudion','payments','telephony','pol_crm','helpdesk','webshop','healthcare','lending','churchit','poultry') {
   git clone --depth 1 --no-local ".local\bench\frappe-bench\apps\$app" "$base\$app"
 }
 ```
@@ -35,7 +35,7 @@ docker build --pull=false --progress=plain --tag "base-erp:$tag" --file deployme
 
 The build extends the pinned `base-erp/bench` image from `dev/versions.json`
 (Python 3.14, Node 24, bench). It copies only the shallow Git clones of the
-sixteen apps from `.local/build-context/vendor`, checks out the pinned commits,
+twenty apps from `.local/build-context/vendor`, checks out the pinned commits,
 verifies each patch's SHA-256, applies the seven patches, then bakes the bench,
 Python env, Node and built assets into the image. It also installs nginx,
 ripgrep and Poppler for the frontend and app runtime dependencies. It does not
@@ -58,7 +58,11 @@ clone from GitHub or copy local working-tree edits. The pinned app commits are:
 | telephony | `99c0c3b2cbd70246ed33295ebe8548e2ddded17d` |
 | pol_crm | `f794212aefbf3d380da4c0cf0394a0452b0f7c10` |
 | helpdesk | `937f42f453c59e0ab4267360a50b687f6d5b3f45` |
-| webshop | `5d14c61f4a771587ebdc0b6a1fec2c8921cf60bf` |
+| webshop | 5d14c61f4a771587ebdc0b6a1fec2c8921cf60bf |
+| healthcare | ce70167bd1d89be22a149258729e55119a608917 |
+| lending | c3135b9d3df27dbe889e5d78c2eeabdd1ef594ab |
+| churchit | 6238c37085bab2c030cb9d7e2b060e3404c0b60 |
+| poultry | 8054aaffe1cf0f5543f67f6adb97b9a77cb9578b |
 
 If a local repository is missing or its `HEAD` has moved, refresh the bench and
 update the matching `ARG ..._COMMIT` in `deployment/Containerfile` before
@@ -105,7 +109,7 @@ docker compose -f docker-compose.image.yml exec backend bench --site base-erp.lo
 docker compose -f docker-compose.image.yml exec backend bench --site base-erp.localhost show-config | Select-String developer_mode
 ```
 
-The app list must contain all sixteen apps. `backend`, `websocket` and `frontend`
+The app list must contain all twenty apps. `backend`, `websocket` and `frontend`
 must report `healthy` in `docker compose ps`. A repeat deployment must preserve
 site data and complete without duplicate app installs. Never run
 `docker compose down -v` for an upgrade or rollback.

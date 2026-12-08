@@ -16,6 +16,25 @@ GENERATED = {
 	"erpnext": {"banking/yarn.lock", "islands/yarn.lock"},
 	"posawesome": {"yarn.lock"},
 	"helpdesk": {"yarn.lock", "desk/yarn.lock"},
+	"churchit": {"frontend/yarn.lock", "yarn.lock"},
+	"healthcare": {"yarn.lock", "healthcare/public/frontend/", "healthcare/public/node_modules"},
+	"poultry": {
+		"poultry/desktop_icon/flock_operations.json",
+		"poultry/desktop_icon/hatchery.json",
+		"poultry/desktop_icon/management.json",
+		"poultry/desktop_icon/poultry.json",
+		"poultry/desktop_icon/poultry_analytics.json",
+		"poultry/desktop_icon/poultry_health.json",
+		"poultry/desktop_icon/poultry_setup.json",
+	},
+	"hrms": {
+		"hrms/hr/page/organizational_chart/components/ChartCanvas.vue",
+		"hrms/hr/page/organizational_chart/components/DirectoryView.vue",
+		"hrms/hr/page/organizational_chart/components/EmployeeCard.vue",
+		"hrms/hr/page/organizational_chart/components/EmployeePopover.vue",
+		"hrms/hr/page/organizational_chart/components/TeamToggle.vue",
+		"hrms/hr/page/organizational_chart/components/TreeNode.vue",
+	},
 }
 
 
@@ -76,14 +95,19 @@ def main() -> None:
 				"Upstream moved: review the new commit, then update dev/versions.json."
 			)
 		changed_paths = dirty_paths(app)
-		unexpected = changed_paths - GENERATED.get(name, set())
+		allowed = GENERATED.get(name, set())
+		unexpected = {
+			path for path in changed_paths
+			if path not in allowed and not any(path.startswith(p) for p in allowed if p.endswith("/"))
+		}
 		if unexpected:
 			raise SystemExit(f"Refusing to replace locally changed {name} source: {sorted(unexpected)}")
 		actual = run("git", "-C", str(app), "rev-parse", "HEAD", capture=True)
 		if actual != entry["commit"]:
 			# Only allowlisted generated files may be present here; unexpected edits already failed above.
 			for path in sorted(changed_paths):
-				run("git", "-C", str(app), "checkout", "--", path)
+				if path in allowed or any(path.startswith(p) for p in allowed if p.endswith("/")):
+					run("git", "-C", str(app), "checkout", "--", path)
 			run("git", "-C", str(app), "checkout", "--detach", entry["commit"])
 		actual = run("git", "-C", str(app), "rev-parse", "HEAD", capture=True)
 		if actual != entry["commit"]:

@@ -133,6 +133,30 @@
       "repository": "https://github.com/frappe/payments.git",
       "ref": "version-16",
       "commit": "b51f7a9887e1182d114598f0b8ab3ff06150ca0e"
+    },
+    {
+      "name": "healthcare",
+      "repository": "https://github.com/earthians/marley.git",
+      "ref": "version-16",
+      "commit": "ce70167bd1d89be22a149258729e55119a608917"
+    },
+    {
+      "name": "lending",
+      "repository": "https://github.com/frappe/lending.git",
+      "ref": "version-16",
+      "commit": "c3135b9d3df27dbe889e5d78c2eeabdd1ef594ab"
+    },
+    {
+      "name": "churchit",
+      "repository": "https://github.com/meichthys/churchit.git",
+      "ref": "version-16",
+      "commit": "a6238c37085bab2c030cb9d7e2b060e3404c0b60"
+    },
+    {
+      "name": "poultry",
+      "repository": "https://github.com/jajulasandeep583/midhuna-poultry.git",
+      "ref": "version-16",
+      "commit": "8054aaffe1cf0f5543f67f6adb97b9a77cb9578b"
     }
   ]
 }

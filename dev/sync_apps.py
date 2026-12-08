@@ -17,6 +17,13 @@ GENERATED = {
 	"posawesome": {"yarn.lock"},
 	"helpdesk": {"yarn.lock", "desk/yarn.lock"},
 	"churchit": {"frontend/yarn.lock", "yarn.lock"},
+	"education": {
+		"yarn.lock",
+		"frontend/yarn.lock",
+		"education/public/frontend/index.html",
+		"education/public/node_modules",
+	},
+	"nl_school": {"yarn.lock"},
 	"healthcare": {"yarn.lock", "healthcare/public/frontend/", "healthcare/public/node_modules"},
 	"poultry": {
 		"poultry/desktop_icon/flock_operations.json",

@@ -157,6 +157,18 @@
       "repository": "https://github.com/jajulasandeep583/midhuna-poultry.git",
       "ref": "version-16",
       "commit": "8054aaffe1cf0f5543f67f6adb97b9a77cb9578b"
+    },
+    {
+      "name": "education",
+      "repository": "https://github.com/navariltd/education.git",
+      "ref": "version-16",
+      "commit": "3fa7911aa6d02e92a5de68fd39b02f49f7f61c11"
+    },
+    {
+      "name": "nl_school",
+      "repository": "https://github.com/navariltd/Junior-School.git",
+      "ref": "version-16",
+      "commit": "df14ec40a8fe89d1bc82e556797f106458c6a498"
     }
   ]
 }

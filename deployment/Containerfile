@@ -32,6 +32,8 @@ COPY --chown=frappe:frappe .local/build-context/vendor/healthcare/.git /opt/vend
 COPY --chown=frappe:frappe .local/build-context/vendor/lending/.git /opt/vendor/lending/.git
 COPY --chown=frappe:frappe .local/build-context/vendor/churchit/.git /opt/vendor/churchit/.git
 COPY --chown=frappe:frappe .local/build-context/vendor/poultry/.git /opt/vendor/poultry/.git
+COPY --chown=frappe:frappe .local/build-context/vendor/education/.git /opt/vendor/education/.git
+COPY --chown=frappe:frappe .local/build-context/vendor/nl_school/.git /opt/vendor/nl_school/.git
 COPY --chown=frappe:frappe dev/patches /opt/frappe/patches
 COPY --chown=frappe:frappe dev/constraints.txt /opt/frappe/constraints.txt
 
@@ -55,9 +57,11 @@ ARG HEALTHCARE_COMMIT=ce70167bd1d89be22a149258729e55119a608917
 ARG LENDING_COMMIT=c3135b9d3df27dbe889e5d78c2eeabdd1ef594ab
 ARG CHURCHIT_COMMIT=a6238c37085bab2c030cb9d7e2b060e3404c0b60
 ARG POULTRY_COMMIT=8054aaffe1cf0f5543f67f6adb97b9a77cb9578b
+ARG EDUCATION_COMMIT=3fa7911aa6d02e92a5de68fd39b02f49f7f61c11
+ARG NL_SCHOOL_COMMIT=df14ec40a8fe89d1bc82e556797f106458c6a498
 
 RUN set -eu; \
-    for app in frappe erpnext hrms uganda_compliance visitormanagement ask_alyf qms pdf_forms nest_qms posawesome expense_claudion payments telephony pol_crm helpdesk webshop healthcare lending churchit poultry; do \
+    for app in frappe erpnext hrms uganda_compliance visitormanagement ask_alyf qms pdf_forms nest_qms posawesome expense_claudion payments telephony pol_crm helpdesk webshop healthcare lending churchit poultry education nl_school; do \
       git -C "/opt/vendor/${app}" reset --hard HEAD >/dev/null; \
     done; \
     git -C /opt/vendor/frappe update-ref refs/heads/version-16 "${FRAPPE_COMMIT}"; \
@@ -80,7 +84,9 @@ RUN set -eu; \
     git -C /opt/vendor/healthcare remote set-url origin https://github.com/earthians/marley.git; \
     git -C /opt/vendor/lending remote set-url origin https://github.com/frappe/lending.git; \
     git -C /opt/vendor/churchit remote set-url origin https://github.com/meichthys/churchit.git; \
-    git -C /opt/vendor/poultry remote set-url origin https://github.com/jajulasandeep583/midhuna-poultry.git
+    git -C /opt/vendor/poultry remote set-url origin https://github.com/jajulasandeep583/midhuna-poultry.git; \
+    git -C /opt/vendor/education remote set-url origin https://github.com/navariltd/education.git; \
+    git -C /opt/vendor/nl_school remote set-url origin https://github.com/navariltd/Junior-School.git
 
 RUN set -eu; \
     test "$(git -C /opt/vendor/frappe rev-parse HEAD)" = "${FRAPPE_COMMIT}"; \
@@ -102,7 +108,9 @@ RUN set -eu; \
     test "$(git -C /opt/vendor/healthcare rev-parse HEAD)" = "${HEALTHCARE_COMMIT}"; \
     test "$(git -C /opt/vendor/lending rev-parse HEAD)" = "${LENDING_COMMIT}"; \
     test "$(git -C /opt/vendor/churchit rev-parse HEAD)" = "${CHURCHIT_COMMIT}"; \
-    test "$(git -C /opt/vendor/poultry rev-parse HEAD)" = "${POULTRY_COMMIT}"
+    test "$(git -C /opt/vendor/poultry rev-parse HEAD)" = "${POULTRY_COMMIT}"; \
+    test "$(git -C /opt/vendor/education rev-parse HEAD)" = "${EDUCATION_COMMIT}"; \
+    test "$(git -C /opt/vendor/nl_school rev-parse HEAD)" = "${NL_SCHOOL_COMMIT}"
 
 RUN set -eu; \
     printf '%s  %s\n' '147ED9999FBE6703CC0E0D11E4B43B05518B8559BBBFFEA7DFE8898E09B7986C' /opt/frappe/patches/erpnext-approvals-v16-rebased.patch | sha256sum -c -; \
@@ -138,18 +146,18 @@ WORKDIR /home/frappe/frappe-bench
 # checkout there could silently discard the seven v16 compatibility patches.
 RUN --mount=type=cache,target=/home/frappe/.cache,uid=1000,gid=1000 \
     set -eu; \
-    for app in erpnext hrms uganda_compliance visitormanagement ask_alyf qms pdf_forms nest_qms posawesome expense_claudion payments telephony pol_crm helpdesk webshop healthcare lending churchit poultry; do \
+    for app in erpnext hrms uganda_compliance visitormanagement ask_alyf qms pdf_forms nest_qms posawesome expense_claudion payments telephony pol_crm helpdesk webshop healthcare lending churchit poultry education nl_school; do \
       cp -a "/opt/vendor/${app}" "apps/${app}"; \
       env/bin/pip install -e "apps/${app}" --no-deps; \
     done; \
-    python3 -c "from pathlib import Path; p=Path('sites/apps.txt'); apps=[*filter(None, p.read_text().splitlines()), 'erpnext', 'hrms', 'uganda_compliance', 'visitormanagement', 'ask_alyf', 'qms', 'pdf_forms', 'nest_qms', 'posawesome', 'expense_claudion', 'payments', 'telephony', 'pol_crm', 'helpdesk', 'webshop', 'healthcare', 'lending', 'churchit', 'poultry']; p.write_text('\n'.join(dict.fromkeys(apps)) + '\n')"
+    python3 -c "from pathlib import Path; p=Path('sites/apps.txt'); apps=[*filter(None, p.read_text().splitlines()), 'erpnext', 'hrms', 'uganda_compliance', 'visitormanagement', 'ask_alyf', 'qms', 'pdf_forms', 'nest_qms', 'posawesome', 'expense_claudion', 'payments', 'telephony', 'pol_crm', 'helpdesk', 'webshop', 'healthcare', 'lending', 'churchit', 'poultry', 'education', 'nl_school']; p.write_text('\n'.join(dict.fromkeys(apps)) + '\n')"
 
 # pdf_forms pins pymupdf<2 but pymupdf4llm/ask_alyf need 2.1. Like bootstrap.sh,
 # skip its requirements and install only pdf2image.
 RUN --mount=type=cache,target=/home/frappe/.cache,uid=1000,gid=1000 \
     --mount=type=cache,target=/home/frappe/.npm,uid=1000,gid=1000 \
     set -eu; \
-    for app in frappe erpnext hrms uganda_compliance visitormanagement ask_alyf qms nest_qms posawesome expense_claudion payments telephony pol_crm helpdesk webshop healthcare lending churchit poultry; do bench setup requirements "$app"; done
+    for app in frappe erpnext hrms uganda_compliance visitormanagement ask_alyf qms nest_qms posawesome expense_claudion payments telephony pol_crm helpdesk webshop healthcare lending churchit poultry education nl_school; do bench setup requirements "$app"; done
 
 RUN set -eu; \
     env/bin/pip install --quiet --no-deps gTTS==2.3.2; \

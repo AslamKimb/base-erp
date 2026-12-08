@@ -27,6 +27,8 @@ Socket.IO, workers and scheduler in one container.
 | lending | frappe/lending | version-16 (commit-pinned) | loan management (requires erpnext) |
 | churchit | meichthys/churchit | version-16 (commit-pinned) | church management; owns the public website and shared records |
 | poultry | jajulasandeep583/midhuna-poultry | version-16 (commit-pinned) | poultry farm management (requires erpnext) |
+| education | navariltd/education | version-16 (commit-pinned) | education management (requires erpnext) |
+| nl_school | navariltd/Junior-School | version-16 (commit-pinned) | scholarship management (requires education) |
 
 Exact commits, image digests and the seven compatibility patches are in
 [`dev/versions.json`](dev/versions.json). Install order is fixed by each app's
@@ -141,7 +143,7 @@ docker compose stop
 After a host reboot Docker restarts the containers, but `Up` is not proof the site is
 ready. `frappe` waits for MariaDB and Redis, fails itself if they never arrive, and its
 healthcheck only turns `healthy` when `http://127.0.0.1:8000/api/method/ping` answers.
-The Python import of twenty apps over the Windows bind mount is the slow part, not the
+The Python import of twenty-two apps over the Windows bind mount is the slow part, not the
 database.
 
 A scheduled task, **BaseERP Autostart**, starts Docker Desktop at sign-in, runs

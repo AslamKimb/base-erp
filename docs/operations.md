@@ -100,7 +100,7 @@ command (`bench --site base-erp.localhost --force reload-doc "Visitor Management
 framework (`house`, not `home`).
 
 The *Expenses* apps-screen tile and the sidebar for module `expense_claudion` come from
-`dev/patches/expense-claudion-apps-screen-v16.patch` (workspace `expenses`, logo
+`dev/patches/expense-claudion-apps-screen-v16.patch` (workspace `expense-claudion`, logo
 `expense-claudion-logo.svg`). After editing either shipped JSON, bump its `modified`
 timestamp before `bench migrate`, then clear the cache; upstream application logic is
 untouched by that patch.
@@ -122,6 +122,16 @@ The site needs roughly a minute of Python imports on the bind mount before it an
 `docker compose ps` showing `frappe (healthy)` is the earliest reliable signal.
 
 ## Migration
+
+Frappe 16.63.2 imports native `Sidebar` exports and ignores old app-level `workspace_sidebar`
+fixtures. Bootstrap and image installs prepare native exports before install and verify the
+import after migration. Education, Lending, Junior School and Poultry retain their curated menus;
+Poultry keeps a separate sidebar for each workspace.
+
+When adding an app, review any legacy fixtures the install check flags. Prefer the app's native
+exports. If none exist, port the legacy menus and verify the app's landing page and sidebar in
+Desk before accepting the pin. Install checks also reject duplicate workspace and sidebar
+routes across apps.
 
 ```powershell
 docker compose exec -T --user frappe frappe bash -lc 'cd /home/frappe/benches/frappe-bench && bench --site base-erp.localhost migrate'

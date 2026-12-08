@@ -77,6 +77,8 @@ if [ ! -f "sites/$site/site_config.json" ]; then
 		--admin-password "$ERP_ADMIN_PASSWORD" --mariadb-user-host-login-scope='%'
 fi
 
+env/bin/python "$project/dev/prepare_sidebars.py" --site "$site"
+
 read_site_apps() {
 	bench --site "$site" list-apps --format json | python3 -c \
 		'import json,sys; apps=json.load(sys.stdin)["'"$site"'"]; assert isinstance(apps,list); print("\n".join(apps))'
@@ -95,6 +97,7 @@ bench --site "$site" enable-scheduler
 bench use "$site"
 bench build
 bench --site "$site" migrate
+env/bin/python "$project/dev/prepare_sidebars.py" --site "$site" --verify
 bench --site "$site" clear-cache
 touch "sites/$site/.foundation-ready"
 echo 'Bootstrap complete. Run: docker compose restart frappe'

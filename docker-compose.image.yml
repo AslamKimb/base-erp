@@ -151,6 +151,7 @@ services:
           echo "waiting for site to be ready...";
           sleep 10;
         done;
+        env/bin/python /opt/frappe/prepare_sidebars.py --site "${SITE_NAME}";
         bench --site "${SITE_NAME}" set-config developer_mode 1;
         bench --site "${SITE_NAME}" enable-scheduler;
         for app in erpnext hrms uganda_compliance visitormanagement ask_alyf pdf_forms qms nest_qms posawesome expense_claudion payments telephony pol_crm helpdesk webshop healthcare lending churchit poultry education nl_school; do
@@ -160,6 +161,7 @@ services:
           fi;
         done;
         bench --site "${SITE_NAME}" migrate;
+        env/bin/python /opt/frappe/prepare_sidebars.py --site "${SITE_NAME}" --verify;
         bench --site "${SITE_NAME}" clear-cache
     volumes: *app-volumes
     depends_on:

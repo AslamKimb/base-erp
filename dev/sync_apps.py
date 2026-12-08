@@ -6,6 +6,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from prepare_sidebars import generated_paths
+
 PROJECT = Path(__file__).resolve().parents[1]
 BENCH = Path("/home/frappe/benches/frappe-bench")
 LOCK = PROJECT / "dev" / "versions.json"
@@ -74,11 +76,14 @@ def main() -> None:
 	for entry in lock["apps"]:
 		name = entry["name"]
 		app = BENCH / "apps" / name
-		patch = PROJECT / entry["patch"] if entry.get("patch") else None
-		if patch:
-			actual_patch_hash = hashlib.sha256(patch.read_bytes()).hexdigest()
-			if actual_patch_hash != entry.get("patch_sha256"):
-				raise SystemExit(f"Compatibility patch changed for {name}; review and update the source lock.")
+		pinned_patches = [(entry["patch"], entry["patch_sha256"])] if entry.get("patch") else []
+		pinned_patches.extend((overlay["path"], overlay["sha256"]) for overlay in entry.get("patch_overlays", []))
+		patches = []
+		for relative_path, expected_hash in pinned_patches:
+			patch = PROJECT / relative_path
+			if hashlib.sha256(patch.read_bytes()).hexdigest() != expected_hash:
+				raise SystemExit(f"Compatibility patch changed: {relative_path}; review and update the source lock.")
+			patches.append(patch)
 		if not app.is_dir():
 			if name == "frappe":
 				raise SystemExit("Bench init did not create the Frappe source.")
@@ -88,9 +93,10 @@ def main() -> None:
 				"git", "clone", "--depth", "1", "--no-tags", "--branch", entry["ref"],
 				"--origin", "upstream", entry["repository"], str(app), cwd=BENCH / "apps",
 			)
-		if patch:
-			if patch_applied(app, patch):
-				run("git", "-C", str(app), "apply", "--reverse", str(patch))
+		if patches:
+			for patch in reversed(patches):
+				if patch_applied(app, patch):
+					run("git", "-C", str(app), "apply", "--reverse", str(patch))
 			# Reversing a patch that added files can leave intent-to-add index
 			# entries on this bind mount; drop them without touching the worktree.
 			run("git", "-C", str(app), "reset", "--mixed", "HEAD")
@@ -102,7 +108,8 @@ def main() -> None:
 				"Upstream moved: review the new commit, then update dev/versions.json."
 			)
 		changed_paths = dirty_paths(app)
-		allowed = GENERATED.get(name, set())
+		navigation_exports = generated_paths(name)
+		allowed = GENERATED.get(name, set()) | navigation_exports
 		unexpected = {
 			path for path in changed_paths
 			if path not in allowed and not any(path.startswith(p) for p in allowed if p.endswith("/"))
@@ -111,6 +118,8 @@ def main() -> None:
 			raise SystemExit(f"Refusing to replace locally changed {name} source: {sorted(unexpected)}")
 		actual = run("git", "-C", str(app), "rev-parse", "HEAD", capture=True)
 		if actual != entry["commit"]:
+			if exports := changed_paths & navigation_exports:
+				raise SystemExit(f"Review generated {name} navigation before changing its pin: {sorted(exports)}")
 			# Only allowlisted generated files may be present here; unexpected edits already failed above.
 			for path in sorted(changed_paths):
 				if path in allowed or any(path.startswith(p) for p in allowed if p.endswith("/")):
@@ -119,9 +128,10 @@ def main() -> None:
 		actual = run("git", "-C", str(app), "rev-parse", "HEAD", capture=True)
 		if actual != entry["commit"]:
 			raise SystemExit(f"{name} resolved to {actual}, expected {entry['commit']}.")
-		if patch and not patch_applied(app, patch):
-			run("git", "-C", str(app), "apply", "--check", str(patch))
-			run("git", "-C", str(app), "apply", str(patch))
+		for patch in patches:
+			if not patch_applied(app, patch):
+				run("git", "-C", str(app), "apply", "--check", str(patch))
+				run("git", "-C", str(app), "apply", str(patch))
 	# Register only after the locked sources and compatibility patch are in place.
 	# BenchApps.sync updates apps.txt/state without invoking the app installer.
 	sys.path.insert(0, str(Path.home() / ".bench"))

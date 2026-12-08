@@ -5,6 +5,7 @@
 !dev/patches/
 !dev/patches/**
 !dev/constraints.txt
+!dev/prepare_sidebars.py
 !.local/
 !.local/build-context/
 !.local/build-context/**

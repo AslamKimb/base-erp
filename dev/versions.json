@@ -28,7 +28,9 @@
       "name": "frappe",
       "repository": "https://github.com/frappe/frappe.git",
       "ref": "version-16",
-      "commit": "691443faab06a0f8743487fc80386f1755eb7cad"
+      "commit": "691443faab06a0f8743487fc80386f1755eb7cad",
+      "patch": "dev/patches/frappe-workspace-sidebar-routing.patch",
+      "patch_sha256": "9ded7097b78762d19bba5fee5d4eeeff92d999956e6b499a65947b79cf6cd4af"
     },
     {
       "name": "erpnext",
@@ -102,7 +104,13 @@
       "ref": "main",
       "commit": "512179585ca8e4baa54ed0d272b2f00d63c5973d",
       "patch": "dev/patches/expense-claudion-apps-screen-v16.patch",
-      "patch_sha256": "00e4a1fd04f679e364914f1860b4922e9205674c50ace586e4a729a614190c65"
+      "patch_sha256": "00e4a1fd04f679e364914f1860b4922e9205674c50ace586e4a729a614190c65",
+      "patch_overlays": [
+        {
+          "path": "dev/patches/expense-claudion-workspace-v16.patch",
+          "sha256": "477935cf3a53ca8c7f858bd6103e7012668eb2180b2961e94a6e4f5c39181dda"
+        }
+      ]
     },
     {
       "name": "pol_crm",
@@ -168,7 +176,9 @@
       "name": "nl_school",
       "repository": "https://github.com/navariltd/Junior-School.git",
       "ref": "version-16",
-      "commit": "df14ec40a8fe89d1bc82e556797f106458c6a498"
+      "commit": "df14ec40a8fe89d1bc82e556797f106458c6a498",
+      "patch": "dev/patches/nl-school-home-v16.patch",
+      "patch_sha256": "893ea32aeb85fe3a809ec2284e3fc961ed8bb60a480cdd7548a5db4ee27e53c4"
     }
   ]
 }

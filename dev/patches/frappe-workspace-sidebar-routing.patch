@@ -1,0 +1,20 @@
+diff --git a/frappe/boot.py b/frappe/boot.py
+--- a/frappe/boot.py
++++ b/frappe/boot.py
+@@ -708,6 +708,16 @@ def get_module_sidebars():
+ 		if resolved:
+ 			payload[shell] = resolved.as_boot_entry()
+ 
++	# Several named sidebars can share a module. A workspace with its own
++	# sidebar belongs there, rather than to the first shell in that module.
++	for shell, entry in payload.items():
++		entry["workspaces"] = [
++			name
++			for name in entry["workspaces"]
++			if name == shell
++			or (payload.get(name) or {}).get("module") != entry["module"]
++		]
++
+ 	return payload
+ 
+ 

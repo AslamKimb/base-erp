@@ -119,7 +119,10 @@ RUN set -eu; \
     printf '%s  %s\n' '38c8dc847bae301d92d22af690150433ed3dad97c799afecc190ce171e0d8387' /opt/frappe/patches/qms-v16.patch | sha256sum -c -; \
     printf '0cd06ac05cb420f3deed22e863059a99dc7ac911d4dc50f33d14357d03b6c64e  /opt/frappe/patches/nest-qms-apps-screen-v16.patch\n' /opt/frappe/patches/nest-qms-apps-screen-v16.patch | sha256sum -c -; \
     printf 'a82f29d5e5804ff6a17ac56d7a81d5c764a75332a0fba71d3fca9a7f50065b1c  /opt/frappe/patches/posawesome-apps-screen-v16.patch\n' /opt/frappe/patches/posawesome-apps-screen-v16.patch | sha256sum -c -; \
-    printf '%s  %s\n' '00e4a1fd04f679e364914f1860b4922e9205674c50ace586e4a729a614190c65' /opt/frappe/patches/expense-claudion-apps-screen-v16.patch | sha256sum -c -
+    printf '%s  %s\n' '00e4a1fd04f679e364914f1860b4922e9205674c50ace586e4a729a614190c65' /opt/frappe/patches/expense-claudion-apps-screen-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' '477935cf3a53ca8c7f858bd6103e7012668eb2180b2961e94a6e4f5c39181dda' /opt/frappe/patches/expense-claudion-workspace-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' '9ded7097b78762d19bba5fee5d4eeeff92d999956e6b499a65947b79cf6cd4af' /opt/frappe/patches/frappe-workspace-sidebar-routing.patch | sha256sum -c -; \
+    printf '%s  %s\n' '893ea32aeb85fe3a809ec2284e3fc961ed8bb60a480cdd7548a5db4ee27e53c4' /opt/frappe/patches/nl-school-home-v16.patch | sha256sum -c -
 
 RUN set -eu; \
     git -C /opt/vendor/erpnext apply /opt/frappe/patches/erpnext-approvals-v16-rebased.patch; \
@@ -128,7 +131,9 @@ RUN set -eu; \
     git -C /opt/vendor/qms apply /opt/frappe/patches/qms-v16.patch; \
     git -C /opt/vendor/nest_qms apply /opt/frappe/patches/nest-qms-apps-screen-v16.patch; \
     git -C /opt/vendor/posawesome apply /opt/frappe/patches/posawesome-apps-screen-v16.patch; \
-    git -C /opt/vendor/expense_claudion apply /opt/frappe/patches/expense-claudion-apps-screen-v16.patch
+    git -C /opt/vendor/expense_claudion apply /opt/frappe/patches/expense-claudion-apps-screen-v16.patch; \
+    git -C /opt/vendor/expense_claudion apply /opt/frappe/patches/expense-claudion-workspace-v16.patch; \
+    git -C /opt/vendor/nl_school apply /opt/frappe/patches/nl-school-home-v16.patch
 
 RUN --mount=type=cache,target=/home/frappe/.cache,uid=1000,gid=1000 \
     uv cache clean
@@ -142,8 +147,10 @@ RUN --mount=type=cache,target=/home/frappe/.cache,uid=1000,gid=1000 \
 
 WORKDIR /home/frappe/frappe-bench
 
+RUN git -C apps/frappe apply /opt/frappe/patches/frappe-workspace-sidebar-routing.patch
+
 # Copy patched working trees instead of `bench init --apps_path`: a branch
-# checkout there could silently discard the seven v16 compatibility patches.
+# checkout there could silently discard the v16 compatibility patches.
 RUN --mount=type=cache,target=/home/frappe/.cache,uid=1000,gid=1000 \
     set -eu; \
     for app in erpnext hrms uganda_compliance visitormanagement ask_alyf qms pdf_forms nest_qms posawesome expense_claudion payments telephony pol_crm helpdesk webshop healthcare lending churchit poultry education nl_school; do \
@@ -167,9 +174,11 @@ RUN set -eu; \
     if [ -n "$unexplained" ]; then printf '%s\n' "$unexplained" >&2; exit 1; fi; \
     printf '{"socketio_port": 9000}\n' > sites/common_site_config.json
 
+COPY --chown=frappe:frappe dev/prepare_sidebars.py /opt/frappe/prepare_sidebars.py
 RUN --mount=type=cache,target=/home/frappe/.cache,uid=1000,gid=1000 \
     --mount=type=cache,target=/home/frappe/.npm,uid=1000,gid=1000 \
     set -eu; \
+    env/bin/python /opt/frappe/prepare_sidebars.py; \
     bench build; \
     find apps -mindepth 1 -path '*/.git' -prune -exec rm -rf {} +
 

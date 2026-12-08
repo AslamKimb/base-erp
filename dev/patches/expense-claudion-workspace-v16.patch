@@ -1,0 +1,99 @@
+diff --git a/expense_claudion/expense_claudion/sidebar/expense_claudion/expense_claudion.json b/expense_claudion/expense_claudion/sidebar/expense_claudion/expense_claudion.json
+--- a/expense_claudion/expense_claudion/sidebar/expense_claudion/expense_claudion.json
++++ b/expense_claudion/expense_claudion/sidebar/expense_claudion/expense_claudion.json
+@@ -16,7 +16,7 @@
+    "is_default_module": 0,
+    "keep_closed": 0,
+    "label": "Home",
+-   "link_to": "Expenses",
++   "link_to": "Expense Claudion",
+    "link_type": "Workspace",
+    "open_in_new_tab": 0,
+    "show_arrow": 0,
+@@ -117,11 +117,11 @@
+    "type": "Link"
+   }
+  ],
+- "modified": "2026-11-29 12:30:00.000000",
++ "modified": "2026-12-08 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "expense_claudion",
+  "name": "expense_claudion",
+  "owner": "Administrator",
+  "standard": 1,
+- "title": "Expenses"
++ "title": "expense_claudion"
+ }
+diff --git a/expense_claudion/expense_claudion/workspace/expenses/expenses.json b/expense_claudion/expense_claudion/workspace/expense_claudion/expense_claudion.json
+similarity index 96%
+rename from expense_claudion/expense_claudion/workspace/expenses/expenses.json
+rename to expense_claudion/expense_claudion/workspace/expense_claudion/expense_claudion.json
+--- a/expense_claudion/expense_claudion/workspace/expenses/expenses.json
++++ b/expense_claudion/expense_claudion/workspace/expense_claudion/expense_claudion.json
+@@ -12,13 +12,13 @@
+  "idx": 0,
+  "indicator_color": "orange",
+  "is_hidden": 0,
+- "label": "Expenses",
++ "label": "Expense Claudion",
+  "link_type": "DocType",
+  "links": [],
+  "modified": "2026-11-29 12:30:00.000000",
+  "modified_by": "Administrator",
+  "module": "expense_claudion",
+- "name": "Expenses",
++ "name": "Expense Claudion",
+  "number_cards": [],
+  "owner": "Administrator",
+  "parent_page": "",
+@@ -66,6 +66,6 @@
+    "type": "DocType"
+   }
+  ],
+- "title": "Expenses",
++ "title": "Expense Claudion",
+  "type": "Workspace"
+ }
+diff --git a/expense_claudion/hooks.py b/expense_claudion/hooks.py
+--- a/expense_claudion/hooks.py
++++ b/expense_claudion/hooks.py
+@@ -253,8 +253,10 @@ add_to_apps_screen = [
+ 		"name": "expense_claudion",
+ 		"title": "Expenses",
+ 		"logo": "/assets/expense_claudion/images/expense-claudion-logo.svg",
+-		"route": "/desk/expenses",
++		"route": "/desk/expense-claudion",
+ 		"sequence_id": 40,
+ 	}
+ ]
+ 
++after_migrate = "expense_claudion.navigation.restore_hrms_expenses_workspace"
++
+diff --git a/expense_claudion/navigation.py b/expense_claudion/navigation.py
+new file mode 100644
+--- /dev/null
++++ b/expense_claudion/navigation.py
+@@ -0,0 +1,23 @@
++import frappe
++from frappe.modules.import_file import import_file_by_path
++from frappe.utils import get_datetime
++
++
++def restore_hrms_expenses_workspace():
++	"""Restore the HRMS workspace shadowed by the previous integration."""
++	if "hrms" not in frappe.get_installed_apps():
++		return
++
++	workspace = frappe.db.get_value(
++		"Workspace", "Expenses", ["module", "modified"], as_dict=True
++	)
++	if not workspace or workspace.module != "expense_claudion":
++		return
++	if workspace.modified != get_datetime("2026-11-29 12:30:00"):
++		frappe.throw(
++			"The old Expense Claudion workspace was edited. Review it before restoring the HRMS Expenses workspace."
++		)
++
++	path = frappe.get_app_path("hrms", "expenses", "workspace", "expenses", "expenses.json")
++	if not import_file_by_path(path, force=True):
++		frappe.throw("Could not restore the HRMS Expenses workspace.")

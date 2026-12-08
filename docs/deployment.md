@@ -1,19 +1,20 @@
 # Base ERP image deployment
 
 This directory owns the image-based deployment. It builds one immutable image
-containing all eleven apps (Frappe, ERPNext, HRMS, Uganda Compliance, Visitor
-Management, Ask ALYF, QMS, PDF Forms, nest_qms, posawesome, Expense Claudion) plus the seven v16 compatibility patches,
+containing all sixteen apps (Frappe, ERPNext, HRMS, Uganda Compliance, Visitor
+Management, Ask ALYF, QMS, PDF Forms, nest_qms, posawesome, Expense Claudion,
+Payments, Telephony, POL CRM, Helpdesk, Webshop) plus the seven v16 compatibility patches,
 and deploys it with Docker Compose. The bind-mounted development stack in
 `compose.yaml` is unchanged and can coexist with this one.
 
 ## Prepare build sources
 
-The eleven app sources come from shallow clones under `.local/build-context`,
+The sixteen app sources come from shallow clones under `.local/build-context`,
 kept out of Git. Recreate them from the local bench if the directory is absent:
 
 ```powershell
 $base = '.local\build-context\vendor'
-foreach ($app in 'frappe','erpnext','hrms','uganda_compliance','visitormanagement','ask_alyf','qms','pdf_forms','nest_qms','posawesome','expense_claudion') {
+foreach ($app in 'frappe','erpnext','hrms','uganda_compliance','visitormanagement','ask_alyf','qms','pdf_forms','nest_qms','posawesome','expense_claudion','payments','telephony','pol_crm','helpdesk','webshop') {
   git clone --depth 1 --no-local ".local\bench\frappe-bench\apps\$app" "$base\$app"
 }
 ```
@@ -34,7 +35,7 @@ docker build --pull=false --progress=plain --tag "base-erp:$tag" --file deployme
 
 The build extends the pinned `base-erp/bench` image from `dev/versions.json`
 (Python 3.14, Node 24, bench). It copies only the shallow Git clones of the
-eleven apps from `.local/build-context/vendor`, checks out the pinned commits,
+sixteen apps from `.local/build-context/vendor`, checks out the pinned commits,
 verifies each patch's SHA-256, applies the seven patches, then bakes the bench,
 Python env, Node and built assets into the image. It also installs nginx,
 ripgrep and Poppler for the frontend and app runtime dependencies. It does not
@@ -42,9 +43,9 @@ clone from GitHub or copy local working-tree edits. The pinned app commits are:
 
 | App | Commit |
 | --- | --- |
-| frappe | `2df0425571ebbaed878eabc3edc5b7e7c3327ae0` |
-| erpnext | `886ab6ae187244e7f1b852393384ab6019d56264` |
-| hrms | `1b2d7e034e0de8e30a9e513541d7741710587ad5` |
+| frappe | `691443faab06a0f8743487fc80386f1755eb7cad` |
+| erpnext | `76df2a3f07707d8741862b28f2dfa18078763580` |
+| hrms | `81ab63c79fcbc8e0129dd24b9d25c75d9302bafd` |
 | uganda_compliance | `97f4bf0f09a178d959bba66357a08637ea1e7a70` |
 | visitormanagement | `ce8f7479789c97609f819b9b502bc8eb117bb46d` |
 | ask_alyf | `8cc9db0d53a0fa4975af250c2310b93846798e9f` |
@@ -53,6 +54,11 @@ clone from GitHub or copy local working-tree edits. The pinned app commits are:
 | nest_qms | `60475bd43f7b493459ca2633855cdba0610c1a23` |
 | posawesome | `caba6f842d0fda911625bdcc04976e642212fe00` |
 | expense_claudion | `512179585ca8e4baa54ed0d272b2f00d63c5973d` |
+| payments | `b51f7a9887e1182d114598f0b8ab3ff06150ca0e` |
+| telephony | `99c0c3b2cbd70246ed33295ebe8548e2ddded17d` |
+| pol_crm | `f794212aefbf3d380da4c0cf0394a0452b0f7c10` |
+| helpdesk | `937f42f453c59e0ab4267360a50b687f6d5b3f45` |
+| webshop | `5d14c61f4a771587ebdc0b6a1fec2c8921cf60bf` |
 
 If a local repository is missing or its `HEAD` has moved, refresh the bench and
 update the matching `ARG ..._COMMIT` in `deployment/Containerfile` before
@@ -99,7 +105,7 @@ docker compose -f docker-compose.image.yml exec backend bench --site base-erp.lo
 docker compose -f docker-compose.image.yml exec backend bench --site base-erp.localhost show-config | Select-String developer_mode
 ```
 
-The app list must contain all eleven apps. `backend`, `websocket` and `frontend`
+The app list must contain all sixteen apps. `backend`, `websocket` and `frontend`
 must report `healthy` in `docker compose ps`. A repeat deployment must preserve
 site data and complete without duplicate app installs. Never run
 `docker compose down -v` for an upgrade or rollback.

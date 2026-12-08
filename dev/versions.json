@@ -28,21 +28,21 @@
       "name": "frappe",
       "repository": "https://github.com/frappe/frappe.git",
       "ref": "version-16",
-      "commit": "2df0425571ebbaed878eabc3edc5b7e7c3327ae0"
+      "commit": "691443faab06a0f8743487fc80386f1755eb7cad"
     },
     {
       "name": "erpnext",
       "repository": "https://github.com/frappe/erpnext.git",
       "ref": "version-16",
-      "commit": "886ab6ae187244e7f1b852393384ab6019d56264",
+      "commit": "76df2a3f07707d8741862b28f2dfa18078763580",
       "patch": "dev/patches/erpnext-approvals-v16-rebased.patch",
-      "patch_sha256": "901ab352d4f6510aeaa908c963370eaad381d82719e595e7f52a50ae8f3a7441"
+      "patch_sha256": "147ed9999fbe6703cc0e0d11e4b43b05518b8559bbbffea7dfe8898e09b7986c"
     },
     {
       "name": "hrms",
       "repository": "https://github.com/frappe/hrms.git",
       "ref": "version-16",
-      "commit": "1b2d7e034e0de8e30a9e513541d7741710587ad5"
+      "commit": "81ab63c79fcbc8e0129dd24b9d25c75d9302bafd"
     },
     {
       "name": "uganda_compliance",
@@ -50,7 +50,7 @@
       "ref": "version-16",
       "commit": "97f4bf0f09a178d959bba66357a08637ea1e7a70",
       "patch": "dev/patches/uganda-compliance-v16.patch",
-      "patch_sha256": "5044eb6d11a04d9b801d5e56b4784f2f328d3c6fc2447a1f9054ca007f14c3ca"
+      "patch_sha256": "2aaaac6df265d2102f3024bf9e9272d0ee98bb84332b029cf0168c81371849bf"
     },
     {
       "name": "visitormanagement",
@@ -103,6 +103,36 @@
       "commit": "512179585ca8e4baa54ed0d272b2f00d63c5973d",
       "patch": "dev/patches/expense-claudion-apps-screen-v16.patch",
       "patch_sha256": "00e4a1fd04f679e364914f1860b4922e9205674c50ace586e4a729a614190c65"
+    },
+    {
+      "name": "pol_crm",
+      "repository": "https://github.com/emgghost/frappe-pol-crm.git",
+      "ref": "main",
+      "commit": "f794212aefbf3d380da4c0cf0394a0452b0f7c10"
+    },
+    {
+      "name": "telephony",
+      "repository": "https://github.com/frappe/telephony.git",
+      "ref": "develop",
+      "commit": "99c0c3b2cbd70246ed33295ebe8548e2ddded17d"
+    },
+    {
+      "name": "helpdesk",
+      "repository": "https://github.com/frappe/helpdesk.git",
+      "ref": "version-16",
+      "commit": "937f42f453c59e0ab4267360a50b687f6d5b3f45"
+    },
+    {
+      "name": "webshop",
+      "repository": "https://github.com/frappe/webshop.git",
+      "ref": "version-16",
+      "commit": "5d14c61f4a771587ebdc0b6a1fec2c8921cf60bf"
+    },
+    {
+      "name": "payments",
+      "repository": "https://github.com/frappe/payments.git",
+      "ref": "version-16",
+      "commit": "b51f7a9887e1182d114598f0b8ab3ff06150ca0e"
     }
   ]
 }

@@ -1,5 +1,5 @@
 diff --git a/pyproject.toml b/pyproject.toml
-index c399332..e2a1341 100644
+index c399332..420ce4e 100644
 --- a/pyproject.toml
 +++ b/pyproject.toml
 @@ -9,12 +9,12 @@ readme = "README.md"
@@ -41,3 +41,16 @@ index ef4e5d2..811090a 100644
      if not validate_company(synchronization_settings.company):
          frappe.throw(_("Invalid Company in E-Invoicing Settings. Please check the company configuration."))
      try:
+diff --git a/uganda_compliance/hooks.py b/uganda_compliance/hooks.py
+index 11e5c86..b3cb308 100644
+--- a/uganda_compliance/hooks.py
++++ b/uganda_compliance/hooks.py
+@@ -12,7 +12,7 @@ add_to_apps_screen = [
+         "name": app_name,
+         "logo": app_logo_url,
+         "title": app_title,
+-        "route": "/uganda-compliance",
++        "route": "/desk/efris/uganda-compliance",
+     }
+ ]
+ # include js, css files in header of desk.html

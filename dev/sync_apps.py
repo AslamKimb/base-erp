@@ -15,6 +15,7 @@ LOCK = PROJECT / "dev" / "versions.json"
 GENERATED = {
 	"erpnext": {"banking/yarn.lock", "islands/yarn.lock"},
 	"posawesome": {"yarn.lock"},
+	"helpdesk": {"yarn.lock", "desk/yarn.lock"},
 }
 
 
@@ -80,8 +81,9 @@ def main() -> None:
 			raise SystemExit(f"Refusing to replace locally changed {name} source: {sorted(unexpected)}")
 		actual = run("git", "-C", str(app), "rev-parse", "HEAD", capture=True)
 		if actual != entry["commit"]:
-			if changed_paths:
-				raise SystemExit(f"Refusing to move {name} with generated edits present; archive and clean them first.")
+			# Only allowlisted generated files may be present here; unexpected edits already failed above.
+			for path in sorted(changed_paths):
+				run("git", "-C", str(app), "checkout", "--", path)
 			run("git", "-C", str(app), "checkout", "--detach", entry["commit"])
 		actual = run("git", "-C", str(app), "rev-parse", "HEAD", capture=True)
 		if actual != entry["commit"]:

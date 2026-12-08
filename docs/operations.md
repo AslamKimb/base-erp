@@ -34,9 +34,17 @@ the `qms/public/images/qms-logo.svg` mark; changing any of them needs a cache cl
 restart. Call audio is stored as private *File* rows attached to the *Queue Call*, so
 `bench backup --with-files` carries it and guests receive 403 for the audio URL.
 
+Helpdesk's agent desk and customer portal are built assets: run `bench build --app helpdesk`
+after changing its `desk`, `studio` or `shared` sources, then clear the cache. Webshop and
+POL CRM need no compatibility patch: their configuration lives in *Webshop Settings*,
+*RFM Settings* and *Messaging Settings*. POL CRM's apps-screen tile and Customer form/list
+scripts come from its own `add_to_apps_screen` and `doctype_js` hooks, and its RFM, offer
+and automation jobs run from `scheduler_events`; Telephony is installed because Helpdesk
+declares it required.
+
 ## Document approvals
 
-`dev/patches/erpnext-approvals-v16.patch` (sha256 locked in `dev/versions.json`) adds the
+`dev/patches/erpnext-approvals-v16-rebased.patch` (sha256 locked in `dev/versions.json`) adds the
 `Approvals` module, its eight DocTypes, the Pending Approvals page, workspace and sidebar,
 and the wildcard reference-form handler. `bench migrate` seeds Material Request as the first
 governed type, installs the four read-only projection fields, and adds the uniqueness and
@@ -169,7 +177,7 @@ Desk, not in `.env`.
    and prints the commit it found.
 2. Back up as above and copy the archive off this drive.
 3. Re-run `dev/bootstrap.sh`, then `docker compose restart frappe`.
-4. Verify: `list-apps` shows eleven apps, the login page renders, and an existing record opens.
+4. Verify: `list-apps` shows sixteen apps, the login page renders, and an existing record opens.
 
 Framework and app commits move together. Do not move one app's `version-16` pin while leaving
 Frappe behind: the patch and the app requirements are written against the pinned set.

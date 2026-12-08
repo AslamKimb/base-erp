@@ -18,12 +18,20 @@ Socket.IO, workers and scheduler in one container.
 | nest_qms | Syncflo-ErpNext/nest_qms | main (commit-pinned) | standard-agnostic compliance/QMS core (requires erpnext); proprietary license |
 | posawesome | defendicon/POS-Awesome-V15 | develop (commit-pinned) | offline-capable POS (requires erpnext) |
 | expense_claudion | ERPGulf/expense_claudion | main (commit-pinned) | expense entry and GL posting module (requires erpnext); MIT license |
+| payments | frappe/payments | version-16 (commit-pinned) | payment gateways and capture jobs (required by webshop) |
+| telephony | frappe/telephony | develop (commit-pinned) | call and OTP provider integrations (required by helpdesk) |
+| pol_crm | emgghost/frappe-pol-crm | main (commit-pinned) | loyalty, RFM segmentation and marketing automation |
+| helpdesk | frappe/helpdesk | version-16 (commit-pinned) | support tickets, customer portal and knowledge base (requires telephony) |
+| webshop | frappe/webshop | version-16 (commit-pinned) | storefront, shopping cart and checkout (requires payments + erpnext) |
 
 Exact commits, image digests and the seven compatibility patches are in
 [`dev/versions.json`](dev/versions.json). Install order is fixed by each app's
-`required_apps`: erpnext → hrms → uganda_compliance → visitormanagement → ask_alyf → qms → nest_qms → posawesome → expense_claudion.
+`required_apps`: frappe → erpnext → hrms → uganda_compliance → visitormanagement → ask_alyf → qms → nest_qms → posawesome → expense_claudion → payments → telephony → pol_crm → helpdesk → webshop.
+`pdf_forms` is installed on the site after the other apps and is deliberately absent
+from the requirements loop because its PyMuPDF pin conflicts with ask_alyf.
 `qms` publishes no `version-16` branch, so the lock pins its `main` commit instead.
-`nest_qms`, `posawesome` and `expense_claudion` ship apps-screen patches (tile, logo, workspace icon and sidebar), locked by `patch_sha256` in `dev/versions.json`.
+`nest_qms`, `posawesome` and `expense_claudion` ship apps-screen patches (tile, logo, workspace icon and sidebar), locked by `patch_sha256` in `dev/versions.json`;
+`pol_crm` ships its tile upstream and needs no patch.
 
 ## What runs
 
@@ -95,6 +103,24 @@ Configure the apps in Desk:
   add *Queue* tickets. The counter screen is the **Queue Management System** tile on the
   apps screen, the *Queue List* shortcut in the **QMS** workspace, or
   `/desk/queue-management-system/queue_dashboard`.
+- **Payments** → create a *Payment Gateway Account* with a gateway, then fill that
+  gateway's settings (for example *Razorpay Settings*, *PayPal Settings* or *Stripe
+  Settings*). Razorpay payment capture runs from the app's scheduler hook.
+- **Telephony** → *TP Twilio Settings* (or the matching Exotel settings) and *TP OTP
+  Settings* if calls or SMS OTP are used. It has no apps-screen tile upstream; Helpdesk
+  declares it as a required app.
+- **POL CRM** → the **POL CRM** tile (`/app/pol-crm`) for the RFM customer tab; *RFM
+  Settings* sets the R/F/M score thresholds and *Messaging Settings* holds quiet hours,
+  frequency caps and test mode. The Customer, Contact and CRM Deal custom fields arrive
+  as fixtures on migrate, and the nightly RFM, offer and automation jobs are scheduler
+  hooks.
+- **Helpdesk** → the **Helpdesk** tile (`/helpdesk`) for agents and `/help` for customers;
+  *HD Settings* holds ticket routing, branding and auto-close rules, and *ERPNext HD
+  Settings* → `Enabled` turns on the ERPNext integration. Ticket SLA and agent-availability
+  jobs run on the scheduler.
+- **Webshop** → *Webshop Settings*: enable the cart and checkout, choose a *Company* and
+  *Price List*, and set a *Payment Gateway Account*. Storefront pages come from *Website
+  Item* and *Item Group* records.
 
 `ask_alyf` declares `ripgrep` as an apt dependency for its code-search tool; `dev/start.sh`
 installs it on container start when missing, so recreating the container does not lose it.
@@ -111,7 +137,7 @@ docker compose stop
 After a host reboot Docker restarts the containers, but `Up` is not proof the site is
 ready. `frappe` waits for MariaDB and Redis, fails itself if they never arrive, and its
 healthcheck only turns `healthy` when `http://127.0.0.1:8000/api/method/ping` answers.
-The Python import of eleven apps over the Windows bind mount is the slow part, not the
+The Python import of sixteen apps over the Windows bind mount is the slow part, not the
 database.
 
 A scheduled task, **BaseERP Autostart**, starts Docker Desktop at sign-in, runs

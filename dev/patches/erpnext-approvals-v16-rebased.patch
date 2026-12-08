@@ -7827,10 +7827,10 @@ index 0000000..aca06f5
 + "type": "Workspace"
 +}
 diff --git a/erpnext/hooks.py b/erpnext/hooks.py
-index 6a9b797..d289ddb 100644
+index 64d0a95..b4a61e1 100644
 --- a/erpnext/hooks.py
 +++ b/erpnext/hooks.py
-@@ -100,13 +100,19 @@ welcome_email = "erpnext.setup.utils.welcome_email"
+@@ -103,13 +103,19 @@ welcome_email = "erpnext.setup.utils.welcome_email"
  setup_wizard_requires = "assets/erpnext/js/setup_wizard.js"
  setup_wizard_stages = "erpnext.setup.setup_wizard.setup_wizard.get_setup_stages"
  
@@ -7852,10 +7852,7 @@ index 6a9b797..d289ddb 100644
  
  boot_session = "erpnext.startup.boot.boot_session"
  notification_config = "erpnext.startup.notifications.get_notification_config"
-@@ -351,6 +357,10 @@ permission_query_conditions = {
- 	"Item": "erpnext.stock.doctype.company_restriction.company_restriction.get_permission_query_conditions",
- 	"Customer": "erpnext.stock.doctype.company_restriction.company_restriction.get_permission_query_conditions",
- 	"Supplier": "erpnext.stock.doctype.company_restriction.company_restriction.get_permission_query_conditions",
+@@ -367,3 +373,7 @@ permission_query_conditions = {
 +	"Approval Request": "erpnext.approvals.permissions.permission_query_conditions",
 +	"Approval Log": "erpnext.approvals.permissions.permission_query_conditions",
 +	"Approval Notification Delivery": "erpnext.approvals.permissions.permission_query_conditions",
@@ -7863,10 +7860,7 @@ index 6a9b797..d289ddb 100644
  	"*": "erpnext.stock.doctype.company_restriction.company_restriction.get_inherited_permission_query_conditions",
  }
  
-@@ -362,6 +372,10 @@ has_permission = {
- 	"Item": "erpnext.stock.doctype.company_restriction.company_restriction.has_permission",
- 	"Customer": "erpnext.stock.doctype.company_restriction.company_restriction.has_permission",
- 	"Supplier": "erpnext.stock.doctype.company_restriction.company_restriction.has_permission",
+@@ -388,3 +398,7 @@ has_permission = {
 +	"Approval Request": "erpnext.approvals.permissions.has_permission",
 +	"Approval Log": "erpnext.approvals.permissions.has_permission",
 +	"Approval Notification Delivery": "erpnext.approvals.permissions.has_permission",
@@ -7874,7 +7868,7 @@ index 6a9b797..d289ddb 100644
  	"*": "erpnext.stock.doctype.company_restriction.company_restriction.has_inherited_permission",
  }
  
-@@ -408,7 +422,13 @@ doc_events = {
+@@ -431,7 +445,13 @@ doc_events = {
  			"erpnext.support.doctype.service_level_agreement.service_level_agreement.apply",
  			"erpnext.setup.doctype.transaction_deletion_record.transaction_deletion_record.check_for_running_deletion_job",
  			"erpnext.stock.doctype.company_restriction.company_restriction.validate_transaction_company",
@@ -7888,7 +7882,7 @@ index 6a9b797..d289ddb 100644
  	},
  	tuple(period_closing_doctypes): {
  		"validate": "erpnext.accounts.doctype.accounting_period.accounting_period.validate_accounting_period_on_doc_save",
-@@ -503,6 +523,10 @@ auto_cancel_exempted_doctypes = [
+@@ -526,6 +546,10 @@ auto_cancel_exempted_doctypes = [
  ]
  
  scheduler_events = {
@@ -7913,10 +7907,10 @@ index b8b12e9..22cb70d 100644
 +Approvals
 \ No newline at end of file
 diff --git a/erpnext/patches.txt b/erpnext/patches.txt
-index ae38ed2..1d436bb 100644
+index ba21e90..83b60ee 100644
 --- a/erpnext/patches.txt
 +++ b/erpnext/patches.txt
-@@ -552,6 +552,9 @@ erpnext.patches.v16_0.set_work_order_requested_and_picked_qty
+@@ -553,6 +553,9 @@ erpnext.patches.v16_0.set_work_order_requested_and_picked_qty
  erpnext.patches.v16_0.set_value_adjustment_amount_on_asset
  erpnext.patches.v16_0.set_lost_on_in_opportunity
  erpnext.patches.v16_0.restore_auto_reconciliation_job
@@ -8904,10 +8898,10 @@ index 0000000..6f48032
 +		});
 +}
 diff --git a/erpnext/public/js/erpnext.bundle.js b/erpnext/public/js/erpnext.bundle.js
-index d9e0baa..a4e3536 100644
+index 0fa18d8..2ed1b2e 100644
 --- a/erpnext/public/js/erpnext.bundle.js
 +++ b/erpnext/public/js/erpnext.bundle.js
-@@ -38,5 +38,6 @@ import "./financial_statements.js";
+@@ -39,5 +39,6 @@ import "./financial_statements.js";
  import "./sales_trends_filters.js";
  import "./purchase_trends_filters.js";
  import "./subcontracting_inward_report_filters.js";

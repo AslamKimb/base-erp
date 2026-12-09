@@ -186,7 +186,7 @@
       "ref": "version-16",
       "commit": "65a47893bc229fec869e7d1048131a6a2451e837",
       "patch": "dev/patches/frappoint-sidebar-v16.patch",
-      "patch_sha256": "d900b8037e7369dcc1fa1e0105a11d00f735817e463108fa6a49e9434506ea22"
+      "patch_sha256": "3fc811dc12ee59231a84af9adb40e19011e28ac4cc7b9ec61ad46b87824b6233"
     },
     {
       "name": "vsd_fleet_ms",
@@ -198,7 +198,7 @@
       "patch_overlays": [
         {
           "path": "dev/patches/vsd_fleet_ms-sidebar-v16.patch",
-          "sha256": "239bb414cccde2f7a2f2ffb112152a8224f36e98c8e2d98fa01fac8570f48448"
+          "sha256": "91db66301236290d00aa3b9c80164a9af19d139614ccefe2f67337cfcdd4d7e6"
         }
       ]
     },

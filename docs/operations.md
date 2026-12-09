@@ -136,9 +136,10 @@ When adding an app, review any legacy fixtures the install check flags. Prefer t
 exports. If none exist, port the legacy menus and verify the app's landing page and sidebar in
 Desk before accepting the pin. An app with Workspaces but no native `Sidebar` export must be
 promoted with `bench --site base-erp.localhost execute frappe.desk.doctype.sidebar.sidebar.mark_as_standard --kwargs '{"module":"<Module>"}'`;
-commit the exported JSON as a compatibility patch. Computed fallbacks are not acceptable for
-shipped Workspaces. If the exported menu contains a “more not shown” row, replace it with the
-missing items before accepting it; install checks reject that display-limit placeholder.
+then replace its computed items with the app's curated Workspace links and groups before
+committing the exported JSON as a compatibility patch. A flat list of module DocTypes is not the
+app's default navigation. Computed fallbacks and display-limit placeholders are not acceptable;
+install checks reject those rows.
 Install checks also reject duplicate workspace and sidebar routes across apps.
 
 ```powershell

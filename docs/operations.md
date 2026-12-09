@@ -132,6 +132,13 @@ Tailoring Management, Frappoint, VSD Fleet MS and Cargo Management were added wi
 sidebar exports generated from their modules/workspaces. Cargo Management needs
 `easypost==10.6.0`, which bootstrap and image installs pin.
 
+Frappe NPO keeps its shipped curated `Frappe NPO` and `Beneficiaries` sidebars. The
+`frappe_npo-designation-v16.patch` removes its duplicate `Designation` DocType so the install
+cannot overwrite ERPNext's Setup DocType and its records, and drops its site-wide password-reset
+rewrite and India-only district import. Its `after_install` still adds Non Profit domain data and
+Party Types, and its `after_migrate` hook adds programme fields to Education/Beneficiary records
+when Education is installed. NPO needs `erpnext` and is installed after `education`.
+
 When adding an app, review any legacy fixtures the install check flags. Prefer the app's native
 exports. If none exist, port the legacy menus and verify the app's landing page and sidebar in
 Desk before accepting the pin. An app with Workspaces but no native `Sidebar` export must be

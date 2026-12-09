@@ -173,6 +173,14 @@
       "commit": "3fa7911aa6d02e92a5de68fd39b02f49f7f61c11"
     },
     {
+      "name": "frappe_npo",
+      "repository": "https://github.com/navariltd/Frappe-NPO.git",
+      "ref": "develop",
+      "commit": "00d251709b34f99ece9b87548522b9f41eb2caa7",
+      "patch": "dev/patches/frappe_npo-designation-v16.patch",
+      "patch_sha256": "4a6261ddaf4482e3a395a91c611e8873a7d8ed23468c99350737d48aacc569e2"
+    },
+    {
       "name": "nl_school",
       "repository": "https://github.com/navariltd/Junior-School.git",
       "ref": "version-16",

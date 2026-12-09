@@ -14,6 +14,9 @@ REVIEWED_LEGACY = {
 		"assets", "buying", "crm", "erpnext_settings", "financial_reports", "home",
 		"invoicing", "manufacturing", "payments", "projects", "quality", "selling", "stock", "support",
 	},
+	# Ships a curated native Sidebar with grouped workspace links; its v15 legacy
+	# fixture is intentionally not converted or used on v16.
+	"frappe_npo": {"frappe_npo"},
 	"healthcare": {"diagnostics", "healthcare", "inpatient", "insurance", "outpatient", "rehabilitation", "setup"},
 	"hrms": {
 		"expenses", "hr_setup", "leaves", "payroll", "performance", "recruitment",

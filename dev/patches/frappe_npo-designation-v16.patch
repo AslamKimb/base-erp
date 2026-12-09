@@ -1,0 +1,127 @@
+diff --git a/frappe_npo/beneficiaries/doctype/designation/designation.js b/frappe_npo/beneficiaries/doctype/designation/designation.js
+deleted file mode 100644
+index 6a29669..0000000
+--- a/frappe_npo/beneficiaries/doctype/designation/designation.js
++++ /dev/null
+@@ -1,8 +0,0 @@
+-// Copyright (c) 2023, hussain@frappe.io and contributors
+-// For license information, please see license.txt
+-
+-// frappe.ui.form.on("Designation", {
+-// 	refresh(frm) {
+-
+-// 	},
+-// });
+diff --git a/frappe_npo/beneficiaries/doctype/designation/designation.json b/frappe_npo/beneficiaries/doctype/designation/designation.json
+deleted file mode 100644
+index f389b02..0000000
+--- a/frappe_npo/beneficiaries/doctype/designation/designation.json
++++ /dev/null
+@@ -1,45 +0,0 @@
+-{
+-  "actions": [],
+-  "allow_rename": 1,
+-  "autoname": "prompt",
+-  "creation": "2023-02-03 19:57:32.321133",
+-  "default_view": "List",
+-  "doctype": "DocType",
+-  "editable_grid": 1,
+-  "engine": "InnoDB",
+-  "field_order": ["description"],
+-  "fields": [
+-    {
+-      "fieldname": "description",
+-      "fieldtype": "Small Text",
+-      "label": "Description"
+-    }
+-  ],
+-  "index_web_pages_for_search": 1,
+-  "links": [],
+-  "modified": "2023-02-03 19:57:32.321133",
+-  "modified_by": "Administrator",
+-  "module": "Beneficiaries",
+-  "name": "Designation",
+-  "naming_rule": "Set by user",
+-  "owner": "Administrator",
+-  "permissions": [
+-    {
+-      "create": 1,
+-      "delete": 1,
+-      "email": 1,
+-      "export": 1,
+-      "print": 1,
+-      "read": 1,
+-      "report": 1,
+-      "role": "System Manager",
+-      "share": 1,
+-      "write": 1
+-    }
+-  ],
+-  "quick_entry": 1,
+-  "sort_field": "modified",
+-  "sort_order": "DESC",
+-  "states": [],
+-  "track_changes": 1
+-}
+diff --git a/frappe_npo/beneficiaries/doctype/designation/designation.py b/frappe_npo/beneficiaries/doctype/designation/designation.py
+deleted file mode 100644
+index 318a94d..0000000
+--- a/frappe_npo/beneficiaries/doctype/designation/designation.py
++++ /dev/null
+@@ -1,9 +0,0 @@
+-# Copyright (c) 2023, hussain@frappe.io and contributors
+-# For license information, please see license.txt
+-
+-# import frappe
+-from frappe.model.document import Document
+-
+-
+-class Designation(Document):
+-    pass
+diff --git a/frappe_npo/beneficiaries/doctype/designation/test_designation.py b/frappe_npo/beneficiaries/doctype/designation/test_designation.py
+deleted file mode 100644
+index 925c011..0000000
+--- a/frappe_npo/beneficiaries/doctype/designation/test_designation.py
++++ /dev/null
+@@ -1,9 +0,0 @@
+-# Copyright (c) 2023, hussain@frappe.io and Contributors
+-# See license.txt
+-
+-# import frappe
+-from frappe.tests.utils import FrappeTestCase
+-
+-
+-class TestDesignation(FrappeTestCase):
+-    pass
+diff --git a/frappe_npo/install.py b/frappe_npo/install.py
+index 2616847..5202eb8 100644
+--- a/frappe_npo/install.py
++++ b/frappe_npo/install.py
+@@ -10,11 +10,7 @@ from .beneficiaries.patches.set_default_beneficiary_status import (
+ 
+ 
+ def after_install():
+-    # Change password reset link expiry to 1 day
+-    frappe.db.set_single_value(
+-        "System Settings", "reset_password_link_expiry_duration", 86400
+-    )
+-
++    # compatibility: leave site-wide password-reset settings untouched.
+     try:
+         # Create default beneficiary status
+         setup_non_profit()
+@@ -23,13 +19,7 @@ def after_install():
+     except Exception:
+         frappe.errprint("Beneficiary Status Creation Failed")
+ 
+-    # Import indian district list
+-    try:
+-        scrap_and_import_india_district_list()
+-        frappe.db.set_single_value("Frappe NPO Settings", "statedistrict_imported", 1)
+-        frappe.db.commit()
+-    except Exception:
+-        frappe.errprint("Indian District Import Failed")
++    # compatibility: skip the India-only district import on this deployment.
+ 
+ 
+ def is_app_installed(app_name: str) -> bool:

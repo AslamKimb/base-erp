@@ -128,11 +128,18 @@ fixtures. Bootstrap and image installs prepare native exports before install and
 import after migration. Education, Lending, Junior School and Poultry retain their curated menus;
 Poultry keeps a separate sidebar for each workspace. `nl_school` ships a native `Scholarship`
 workspace and sidebar, so its desk tile opens `/desk/scholarship` with the Junior School menu.
+Tailoring Management, Frappoint, VSD Fleet MS and Cargo Management were added with native
+sidebar exports generated from their modules/workspaces. Cargo Management needs
+`easypost==10.6.0`, which bootstrap and image installs pin.
 
 When adding an app, review any legacy fixtures the install check flags. Prefer the app's native
 exports. If none exist, port the legacy menus and verify the app's landing page and sidebar in
-Desk before accepting the pin. Install checks also reject duplicate workspace and sidebar
-routes across apps.
+Desk before accepting the pin. An app with Workspaces but no native `Sidebar` export must be
+promoted with `bench --site base-erp.localhost execute frappe.desk.doctype.sidebar.sidebar.mark_as_standard --kwargs '{"module":"<Module>"}'`;
+commit the exported JSON as a compatibility patch. Computed fallbacks are not acceptable for
+shipped Workspaces. If the exported menu contains a “more not shown” row, replace it with the
+missing items before accepting it; install checks reject that display-limit placeholder.
+Install checks also reject duplicate workspace and sidebar routes across apps.
 
 ```powershell
 docker compose exec -T --user frappe frappe bash -lc 'cd /home/frappe/benches/frappe-bench && bench --site base-erp.localhost migrate'

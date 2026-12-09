@@ -59,7 +59,10 @@ def dirty_paths(app: Path) -> set[str]:
 		text=True,
 		capture_output=True,
 	)
-	return {line[3:] for line in result.stdout.splitlines() if line}
+	return {
+		path for line in result.stdout.splitlines() if line
+		if (path := line[3:]) and "__pycache__/" not in path and not path.endswith(".pyc")
+	}
 
 
 def patch_applied(app: Path, patch: Path) -> bool:

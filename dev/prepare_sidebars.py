@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 
@@ -22,9 +23,14 @@ REVIEWED_LEGACY = {
 	"visitormanagement": {"gate_desk", "rooms", "vms"},
 }
 
+# Apps whose workspaces intentionally use computed navigation. Every other app
+# with a public workspace must ship a native Sidebar export.
+COMPUTED_OK = {"helpdesk", "pol_crm", "uganda_compliance"}
+
 # Fixture stems, in dock order. Poultry deliberately has seven different menus
 # under one module: merging them would lose its workspace-specific navigation.
 CONVERT = {
+	"cargo_management": ("parcel_management", ("parcels",)),
 	"education": ("education", ("education",)),
 	"lending": ("loan_management", ("lending",)),
 	"nl_school": ("junior_school_customization", ("junior_school",)),
@@ -49,6 +55,12 @@ def generated_paths(app):
 def prepare(apps_dir, site=None, verify=False):
 	from frappe.desk.doctype.sidebar.sidebar import shell_slug
 
+	# Controlled export-generation path: an app can be installed temporarily with
+	# computed navigation, then mark_as_standard writes the native export. The
+	# final pin must include that patch and pass the guard without this override.
+	computed_ok = COMPUTED_OK | {
+		name.strip() for name in os.environ.get("SIDEBAR_ALLOW_COMPUTED", "").split(",") if name.strip()
+	}
 	exports = {}
 	sidebar_routes = {}
 	workspace_routes = {}
@@ -66,9 +78,14 @@ def prepare(apps_dir, site=None, verify=False):
 		if missing:
 			raise ValueError(f"{app} no longer ships {', '.join(sorted(missing))}; review its sidebar conversion")
 		managed = generated_paths(app)
-		for path in [*root.glob("*/sidebar/*/*.json"), *root.glob("sidebar/*/*.json")]:
+		native = [*root.glob("*/sidebar/*/*.json"), *root.glob("sidebar/*/*.json")]
+		workspaces = list(root.glob("*/workspace/*/*.json"))
+		if not native and not stems and workspaces and app not in computed_ok:
+			raise ValueError(f"{app} ships workspaces but no native sidebar; run mark_as_standard before accepting it")
+		for path in native:
 			if path.relative_to(checkout).as_posix() not in managed:
 				for doc in read_docs(path):
+					check_no_overflow(doc, path)
 					claim_route(sidebar_routes, shell_slug(doc["name"]), path, "Sidebar")
 		for path in root.glob("*/workspace/*/*.json"):
 			for doc in read_docs(path):
@@ -96,6 +113,7 @@ def prepare(apps_dir, site=None, verify=False):
 		check_site(site, exports.values(), verify)
 	for path, doc in exports.items():
 		if doc["doctype"] == "Sidebar":
+			check_no_overflow(doc, path)
 			claim_route(sidebar_routes, shell_slug(doc["name"]), path, "Sidebar")
 		if path.exists() and json.loads(path.read_text(encoding="utf-8")) != doc:
 			raise ValueError(f"{path} differs from the conversion; review before replacing it")
@@ -113,6 +131,12 @@ def prepare(apps_dir, site=None, verify=False):
 def read_docs(path):
 	docs = json.loads(path.read_text(encoding="utf-8"))
 	return docs if isinstance(docs, list) else [docs]
+
+
+def check_no_overflow(doc, path):
+	for item in doc.get("items") or []:
+		if "more not shown" in (item.get("label") or "").lower():
+			raise ValueError(f"{path} uses a computed display-limit placeholder; expand its items")
 
 
 def claim_route(routes, slug, path, doctype):

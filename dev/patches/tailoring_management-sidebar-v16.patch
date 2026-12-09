@@ -1,0 +1,95 @@
+diff --git a/tailoring_management/tailoring/sidebar/tailoring/tailoring.json b/tailoring_management/tailoring/sidebar/tailoring/tailoring.json
+new file mode 100644
+index 0000000..68f34af
+--- /dev/null
++++ b/tailoring_management/tailoring/sidebar/tailoring/tailoring.json
+@@ -0,0 +1,89 @@
++{
++ "allowed_item_types": [],
++ "app": "tailoring_management",
++ "creation": "2026-12-09 08:29:12.062504",
++ "docstatus": 0,
++ "doctype": "Sidebar",
++ "editor_roles": [],
++ "header_icon": "hammer",
++ "idx": 0,
++ "items": [
++  {
++   "added": 0,
++   "child": 0,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "item_type": "DocType",
++   "keep_closed": 0,
++   "label": "Tailoring Bill",
++   "link_doctype": "DocType",
++   "link_to": "Tailoring Bill",
++   "link_type": "DocType",
++   "open_in_new_tab": 1,
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "added": 0,
++   "child": 0,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "item_type": "DocType",
++   "keep_closed": 0,
++   "label": "Fabric Sales Entry",
++   "link_doctype": "DocType",
++   "link_to": "Fabric Sales Entry",
++   "link_type": "DocType",
++   "open_in_new_tab": 1,
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "added": 0,
++   "child": 0,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "item_type": "DocType",
++   "keep_closed": 0,
++   "label": "Tailoring Measurement",
++   "link_doctype": "DocType",
++   "link_to": "Tailoring Measurement",
++   "link_type": "DocType",
++   "open_in_new_tab": 1,
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "added": 0,
++   "child": 0,
++   "collapsible": 1,
++   "hidden": 0,
++   "icon": "panel-top",
++   "indent": 0,
++   "is_default_module": 0,
++   "item_type": "Page",
++   "keep_closed": 0,
++   "label": "TailorFlow Workshop",
++   "link_doctype": "Page",
++   "link_to": "tailor_dashboard",
++   "link_type": "Page",
++   "open_in_new_tab": 1,
++   "show_arrow": 0,
++   "type": "Link"
++  }
++ ],
++ "modified": "2026-12-09 08:29:12.062504",
++ "modified_by": "Administrator",
++ "module": "Tailoring",
++ "name": "Tailoring",
++ "not_a_desk_shell": 0,
++ "owner": "Administrator",
++ "standard": 1,
++ "title": "Tailoring"
++}

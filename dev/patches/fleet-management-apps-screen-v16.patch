@@ -1,0 +1,17 @@
+--- a/vsd_fleet_ms/hooks.py
++++ b/vsd_fleet_ms/hooks.py
+@@ -2,6 +2,14 @@
+ 
+ app_name = "vsd_fleet_ms"
+ app_title = "VSD Fleet MS"
++
++add_to_apps_screen = [
++	{
++		"name": app_name,
++		"title": app_title,
++		"route": "/desk/fleet-ms",
++	}
++]
+ app_publisher = "VV SYSTEMS DEVELOPER LTD"
+ app_description = "Fleet Management System"
+ app_email = "info@vvsdtz.com"

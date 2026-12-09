@@ -179,6 +179,58 @@
       "commit": "df14ec40a8fe89d1bc82e556797f106458c6a498",
       "patch": "dev/patches/nl-school-home-v16.patch",
       "patch_sha256": "ff546608fa6c1c61115adc2526f5d6855306824443da2b5e8aaef346e72975d1"
+    },
+    {
+      "name": "frappoint",
+      "repository": "https://github.com/navariltd/frappoint.git",
+      "ref": "version-16",
+      "commit": "65a47893bc229fec869e7d1048131a6a2451e837",
+      "patch": "dev/patches/frappoint-sidebar-v16.patch",
+      "patch_sha256": "d900b8037e7369dcc1fa1e0105a11d00f735817e463108fa6a49e9434506ea22"
+    },
+    {
+      "name": "vsd_fleet_ms",
+      "repository": "https://github.com/navariltd/Fleet-Management-System.git",
+      "ref": "version-16",
+      "commit": "7c30d4a545041d9d29615679a23766a876852e6d",
+      "patch": "dev/patches/fleet-management-apps-screen-v16.patch",
+      "patch_sha256": "6046c9717aeb90f4240f955a2f66763315cb719e895bd9c1564609725c155eef",
+      "patch_overlays": [
+        {
+          "path": "dev/patches/vsd_fleet_ms-sidebar-v16.patch",
+          "sha256": "239bb414cccde2f7a2f2ffb112152a8224f36e98c8e2d98fa01fac8570f48448"
+        }
+      ]
+    },
+    {
+      "name": "cargo_management",
+      "repository": "https://github.com/AgileShift/cargo_management.git",
+      "ref": "version-16",
+      "commit": "6a5fa34e6de29d98741556fa77a2edd289f779de",
+      "patch": "dev/patches/cargo-management-apps-screen-v16.patch",
+      "patch_sha256": "9126fa378ed82f3e11d3856d897aeee93b832ec37ccefbd997ef00a922ae8720",
+      "patch_overlays": [
+        {
+          "path": "dev/patches/cargo_management-sidebar-v16.patch",
+          "sha256": "cab9b8f200ee6d5993bdd8fc1baaff8b71eb831808d967bb3404faffcab7d9ca"
+        },
+        {
+          "path": "dev/patches/cargo-management-translation-v16.patch",
+          "sha256": "4bda425372fae03d010fa66db693750cf25e74c61bfdef47172706fa8e15a7b3"
+        },
+        {
+          "path": "dev/patches/cargo-management-controls-v16.patch",
+          "sha256": "c77e5acec1f6ea86c1c6eceb508717a5652d447d1a6eb39833d6e1a44a69cd49"
+        }
+      ]
+    },
+    {
+      "name": "tailoring_management",
+      "repository": "https://github.com/nexgenerptechnologies/Tailoring-Management.git",
+      "ref": "main",
+      "commit": "d9c2a9d644da4a760c72b62ed48689289dc82785",
+      "patch": "dev/patches/tailoring_management-sidebar-v16.patch",
+      "patch_sha256": "123daf92ef66a428eceb774b3fdd55f5d2987ee1ed8106e3094aab90611bcd76"
     }
   ]
 }

@@ -1,0 +1,13 @@
+diff --git a/cargo_management/locale/es.po b/cargo_management/locale/es.po
+index ebff8cf..81fe03b 100644
+--- a/cargo_management/locale/es.po
++++ b/cargo_management/locale/es.po
+@@ -8,7 +8,7 @@ msgstr ""
+ "Project-Id-Version: Cargo Management VERSION\n"
+ "Report-Msgid-Bugs-To: dev@gruporeal.org\n"
+ "POT-Creation-Date: 2026-05-09 15:16-0745\n"
+-"PO-Revision-Date: 2024-09-21 08:15-5015\n"
++"PO-Revision-Date: 2024-09-21 08:15+0000\n"
+ "Last-Translator: dev@gruporeal.org\n"
+ "Language-Team: dev@gruporeal.org\n"
+ "MIME-Version: 1.0\n"

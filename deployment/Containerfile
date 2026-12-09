@@ -9,7 +9,7 @@ ENV PIP_DEFAULT_TIMEOUT=300 \
     YARN_NETWORK_TIMEOUT=600000 \
     UV_CONSTRAINT=/opt/frappe/constraints.txt
 
-# Shallow clones of the sixteen pinned app commits, prepared under
+# Shallow clones of the pinned app commits, prepared under
 # .local/build-context/vendor. Only Git data and the patch files cross the
 # build context; local working-tree edits never do.
 COPY --chown=frappe:frappe .local/build-context/vendor/frappe/.git /opt/vendor/frappe/.git
@@ -34,6 +34,10 @@ COPY --chown=frappe:frappe .local/build-context/vendor/churchit/.git /opt/vendor
 COPY --chown=frappe:frappe .local/build-context/vendor/poultry/.git /opt/vendor/poultry/.git
 COPY --chown=frappe:frappe .local/build-context/vendor/education/.git /opt/vendor/education/.git
 COPY --chown=frappe:frappe .local/build-context/vendor/nl_school/.git /opt/vendor/nl_school/.git
+COPY --chown=frappe:frappe .local/build-context/vendor/frappoint/.git /opt/vendor/frappoint/.git
+COPY --chown=frappe:frappe .local/build-context/vendor/vsd_fleet_ms/.git /opt/vendor/vsd_fleet_ms/.git
+COPY --chown=frappe:frappe .local/build-context/vendor/cargo_management/.git /opt/vendor/cargo_management/.git
+COPY --chown=frappe:frappe .local/build-context/vendor/tailoring_management/.git /opt/vendor/tailoring_management/.git
 COPY --chown=frappe:frappe dev/patches /opt/frappe/patches
 COPY --chown=frappe:frappe dev/constraints.txt /opt/frappe/constraints.txt
 
@@ -59,9 +63,13 @@ ARG CHURCHIT_COMMIT=a6238c37085bab2c030cb9d7e2b060e3404c0b60
 ARG POULTRY_COMMIT=8054aaffe1cf0f5543f67f6adb97b9a77cb9578b
 ARG EDUCATION_COMMIT=3fa7911aa6d02e92a5de68fd39b02f49f7f61c11
 ARG NL_SCHOOL_COMMIT=df14ec40a8fe89d1bc82e556797f106458c6a498
+ARG FRAPPOINT_COMMIT=65a47893bc229fec869e7d1048131a6a2451e837
+ARG VSD_FLEET_MS_COMMIT=7c30d4a545041d9d29615679a23766a876852e6d
+ARG CARGO_MANAGEMENT_COMMIT=6a5fa34e6de29d98741556fa77a2edd289f779de
+ARG TAILORING_MANAGEMENT_COMMIT=d9c2a9d644da4a760c72b62ed48689289dc82785
 
 RUN set -eu; \
-    for app in frappe erpnext hrms uganda_compliance visitormanagement ask_alyf qms pdf_forms nest_qms posawesome expense_claudion payments telephony pol_crm helpdesk webshop healthcare lending churchit poultry education nl_school; do \
+    for app in frappe erpnext hrms uganda_compliance visitormanagement ask_alyf qms pdf_forms nest_qms posawesome expense_claudion payments telephony pol_crm helpdesk webshop healthcare lending churchit poultry education nl_school frappoint vsd_fleet_ms cargo_management tailoring_management; do \
       git -C "/opt/vendor/${app}" reset --hard HEAD >/dev/null; \
     done; \
     git -C /opt/vendor/frappe update-ref refs/heads/version-16 "${FRAPPE_COMMIT}"; \
@@ -86,7 +94,11 @@ RUN set -eu; \
     git -C /opt/vendor/churchit remote set-url origin https://github.com/meichthys/churchit.git; \
     git -C /opt/vendor/poultry remote set-url origin https://github.com/jajulasandeep583/midhuna-poultry.git; \
     git -C /opt/vendor/education remote set-url origin https://github.com/navariltd/education.git; \
-    git -C /opt/vendor/nl_school remote set-url origin https://github.com/navariltd/Junior-School.git
+    git -C /opt/vendor/nl_school remote set-url origin https://github.com/navariltd/Junior-School.git; \
+    git -C /opt/vendor/frappoint remote set-url origin https://github.com/navariltd/frappoint.git; \
+    git -C /opt/vendor/vsd_fleet_ms remote set-url origin https://github.com/navariltd/Fleet-Management-System.git; \
+    git -C /opt/vendor/cargo_management remote set-url origin https://github.com/AgileShift/cargo_management.git; \
+    git -C /opt/vendor/tailoring_management remote set-url origin https://github.com/nexgenerptechnologies/Tailoring-Management.git
 
 RUN set -eu; \
     test "$(git -C /opt/vendor/frappe rev-parse HEAD)" = "${FRAPPE_COMMIT}"; \
@@ -110,7 +122,11 @@ RUN set -eu; \
     test "$(git -C /opt/vendor/churchit rev-parse HEAD)" = "${CHURCHIT_COMMIT}"; \
     test "$(git -C /opt/vendor/poultry rev-parse HEAD)" = "${POULTRY_COMMIT}"; \
     test "$(git -C /opt/vendor/education rev-parse HEAD)" = "${EDUCATION_COMMIT}"; \
-    test "$(git -C /opt/vendor/nl_school rev-parse HEAD)" = "${NL_SCHOOL_COMMIT}"
+    test "$(git -C /opt/vendor/nl_school rev-parse HEAD)" = "${NL_SCHOOL_COMMIT}"; \
+    test "$(git -C /opt/vendor/frappoint rev-parse HEAD)" = "${FRAPPOINT_COMMIT}"; \
+    test "$(git -C /opt/vendor/vsd_fleet_ms rev-parse HEAD)" = "${VSD_FLEET_MS_COMMIT}"; \
+    test "$(git -C /opt/vendor/cargo_management rev-parse HEAD)" = "${CARGO_MANAGEMENT_COMMIT}"; \
+    test "$(git -C /opt/vendor/tailoring_management rev-parse HEAD)" = "${TAILORING_MANAGEMENT_COMMIT}"
 
 RUN set -eu; \
     printf '%s  %s\n' '147ED9999FBE6703CC0E0D11E4B43B05518B8559BBBFFEA7DFE8898E09B7986C' /opt/frappe/patches/erpnext-approvals-v16-rebased.patch | sha256sum -c -; \
@@ -122,7 +138,15 @@ RUN set -eu; \
     printf '%s  %s\n' '00e4a1fd04f679e364914f1860b4922e9205674c50ace586e4a729a614190c65' /opt/frappe/patches/expense-claudion-apps-screen-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '477935cf3a53ca8c7f858bd6103e7012668eb2180b2961e94a6e4f5c39181dda' /opt/frappe/patches/expense-claudion-workspace-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '9ded7097b78762d19bba5fee5d4eeeff92d999956e6b499a65947b79cf6cd4af' /opt/frappe/patches/frappe-workspace-sidebar-routing.patch | sha256sum -c -; \
-    printf '%s  %s\n' 'ff546608fa6c1c61115adc2526f5d6855306824443da2b5e8aaef346e72975d1' /opt/frappe/patches/nl-school-home-v16.patch | sha256sum -c -
+    printf '%s  %s\n' 'ff546608fa6c1c61115adc2526f5d6855306824443da2b5e8aaef346e72975d1' /opt/frappe/patches/nl-school-home-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' '6046c9717aeb90f4240f955a2f66763315cb719e895bd9c1564609725c155eef' /opt/frappe/patches/fleet-management-apps-screen-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' '9126fa378ed82f3e11d3856d897aeee93b832ec37ccefbd997ef00a922ae8720' /opt/frappe/patches/cargo-management-apps-screen-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' '123daf92ef66a428eceb774b3fdd55f5d2987ee1ed8106e3094aab90611bcd76' /opt/frappe/patches/tailoring_management-sidebar-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' 'd900b8037e7369dcc1fa1e0105a11d00f735817e463108fa6a49e9434506ea22' /opt/frappe/patches/frappoint-sidebar-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' '239bb414cccde2f7a2f2ffb112152a8224f36e98c8e2d98fa01fac8570f48448' /opt/frappe/patches/vsd_fleet_ms-sidebar-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' 'cab9b8f200ee6d5993bdd8fc1baaff8b71eb831808d967bb3404faffcab7d9ca' /opt/frappe/patches/cargo_management-sidebar-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' '4bda425372fae03d010fa66db693750cf25e74c61bfdef47172706fa8e15a7b3' /opt/frappe/patches/cargo-management-translation-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' 'c77e5acec1f6ea86c1c6eceb508717a5652d447d1a6eb39833d6e1a44a69cd49' /opt/frappe/patches/cargo-management-controls-v16.patch | sha256sum -c -
 
 RUN set -eu; \
     git -C /opt/vendor/erpnext apply /opt/frappe/patches/erpnext-approvals-v16-rebased.patch; \
@@ -133,7 +157,15 @@ RUN set -eu; \
     git -C /opt/vendor/posawesome apply /opt/frappe/patches/posawesome-apps-screen-v16.patch; \
     git -C /opt/vendor/expense_claudion apply /opt/frappe/patches/expense-claudion-apps-screen-v16.patch; \
     git -C /opt/vendor/expense_claudion apply /opt/frappe/patches/expense-claudion-workspace-v16.patch; \
-    git -C /opt/vendor/nl_school apply /opt/frappe/patches/nl-school-home-v16.patch
+    git -C /opt/vendor/nl_school apply /opt/frappe/patches/nl-school-home-v16.patch; \
+    git -C /opt/vendor/vsd_fleet_ms apply /opt/frappe/patches/fleet-management-apps-screen-v16.patch; \
+    git -C /opt/vendor/cargo_management apply /opt/frappe/patches/cargo-management-apps-screen-v16.patch; \
+    git -C /opt/vendor/tailoring_management apply /opt/frappe/patches/tailoring_management-sidebar-v16.patch; \
+    git -C /opt/vendor/frappoint apply /opt/frappe/patches/frappoint-sidebar-v16.patch; \
+    git -C /opt/vendor/vsd_fleet_ms apply /opt/frappe/patches/vsd_fleet_ms-sidebar-v16.patch; \
+    git -C /opt/vendor/cargo_management apply /opt/frappe/patches/cargo_management-sidebar-v16.patch; \
+    git -C /opt/vendor/cargo_management apply /opt/frappe/patches/cargo-management-translation-v16.patch; \
+    git -C /opt/vendor/cargo_management apply /opt/frappe/patches/cargo-management-controls-v16.patch
 
 RUN --mount=type=cache,target=/home/frappe/.cache,uid=1000,gid=1000 \
     uv cache clean
@@ -153,21 +185,22 @@ RUN git -C apps/frappe apply /opt/frappe/patches/frappe-workspace-sidebar-routin
 # checkout there could silently discard the v16 compatibility patches.
 RUN --mount=type=cache,target=/home/frappe/.cache,uid=1000,gid=1000 \
     set -eu; \
-    for app in erpnext hrms uganda_compliance visitormanagement ask_alyf qms pdf_forms nest_qms posawesome expense_claudion payments telephony pol_crm helpdesk webshop healthcare lending churchit poultry education nl_school; do \
+    for app in erpnext hrms uganda_compliance visitormanagement ask_alyf qms pdf_forms nest_qms posawesome expense_claudion payments telephony pol_crm helpdesk webshop healthcare lending churchit poultry education nl_school frappoint vsd_fleet_ms cargo_management tailoring_management; do \
       cp -a "/opt/vendor/${app}" "apps/${app}"; \
       env/bin/pip install -e "apps/${app}" --no-deps; \
     done; \
-    python3 -c "from pathlib import Path; p=Path('sites/apps.txt'); apps=[*filter(None, p.read_text().splitlines()), 'erpnext', 'hrms', 'uganda_compliance', 'visitormanagement', 'ask_alyf', 'qms', 'pdf_forms', 'nest_qms', 'posawesome', 'expense_claudion', 'payments', 'telephony', 'pol_crm', 'helpdesk', 'webshop', 'healthcare', 'lending', 'churchit', 'poultry', 'education', 'nl_school']; p.write_text('\n'.join(dict.fromkeys(apps)) + '\n')"
+    python3 -c "from pathlib import Path; p=Path('sites/apps.txt'); apps=[*filter(None, p.read_text().splitlines()), 'erpnext', 'hrms', 'uganda_compliance', 'visitormanagement', 'ask_alyf', 'qms', 'pdf_forms', 'nest_qms', 'posawesome', 'expense_claudion', 'payments', 'telephony', 'pol_crm', 'helpdesk', 'webshop', 'healthcare', 'lending', 'churchit', 'poultry', 'education', 'nl_school', 'frappoint', 'vsd_fleet_ms', 'cargo_management', 'tailoring_management']; p.write_text('\n'.join(dict.fromkeys(apps)) + '\n')"
 
 # pdf_forms pins pymupdf<2 but pymupdf4llm/ask_alyf need 2.1. Like bootstrap.sh,
 # skip its requirements and install only pdf2image.
 RUN --mount=type=cache,target=/home/frappe/.cache,uid=1000,gid=1000 \
     --mount=type=cache,target=/home/frappe/.npm,uid=1000,gid=1000 \
     set -eu; \
-    for app in frappe erpnext hrms uganda_compliance visitormanagement ask_alyf qms nest_qms posawesome expense_claudion payments telephony pol_crm helpdesk webshop healthcare lending churchit poultry education nl_school; do bench setup requirements "$app"; done
+    for app in frappe erpnext hrms uganda_compliance visitormanagement ask_alyf qms nest_qms posawesome expense_claudion payments telephony pol_crm helpdesk webshop healthcare lending churchit poultry education nl_school frappoint vsd_fleet_ms cargo_management tailoring_management; do bench setup requirements "$app"; done
 
 RUN set -eu; \
     env/bin/pip install --quiet --no-deps gTTS==2.3.2; \
+    env/bin/pip install --quiet easypost==10.6.0; \
     env/bin/pip install --quiet pdf2image; \
     pip_report="$(env/bin/python -m pip check 2>&1 || true)"; \
     unexplained="$(printf '%s\n' "$pip_report" | grep -v '^gtts 2\.3\.2 has requirement click' | grep -v '^pdf-forms 0\.0\.1 requires pymupdf-fonts' | grep -v '^pdf-forms 0\.0\.1 requires pymupdf<2' | grep -v '^pdf-forms 0\.0\.1 has requirement pymupdf<2' | grep -v '^No broken requirements found\.$' || true)"; \

@@ -1,0 +1,20 @@
+diff --git a/cargo_management/public/js/controls/overrides.js b/cargo_management/public/js/controls/overrides.js
+index fe27c96..34bd503 100644
+--- a/cargo_management/public/js/controls/overrides.js
++++ b/cargo_management/public/js/controls/overrides.js
+@@ -1,4 +1,4 @@
+-frappe.ui.form.ControlSmallText = class ControlSmallText extends frappe.ui.form.ControlSmallText {
++frappe.ui.form.ControlSmallText = class ControlSmallText extends frappe.ui.form.ControlText {
+ 	// Refer to: frappe/form/controls/text.js
+ 	make_input() {
+ 		super.make_input();
+diff --git a/cargo_management/public/js/controls/transportation_multicheck.js b/cargo_management/public/js/controls/transportation_multicheck.js
+index ffac9f2..be26c7a 100644
+--- a/cargo_management/public/js/controls/transportation_multicheck.js
++++ b/cargo_management/public/js/controls/transportation_multicheck.js
+@@ -1,4 +1,4 @@
+-frappe.ui.form.ControlTransportationMultiCheck = class ControlTransportationMultiCheck extends frappe.ui.form.ControlMultiCheckSingle { // FIXME ControlMultiCheckSingle
++frappe.ui.form.ControlTransportationMultiCheck = class ControlTransportationMultiCheck extends frappe.ui.form.ControlMultiCheck {
+ 	// Extends from ControlMultiCheckSingle to create a 'TransportationMultiCheck'
+ 	// TODO: Create a Control from scratch to use Radio Buttons instead of Checkboxes
+ 

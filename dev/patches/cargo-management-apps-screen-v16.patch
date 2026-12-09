@@ -1,0 +1,25 @@
+--- a/cargo_management/hooks.py
++++ b/cargo_management/hooks.py
+@@ -11,15 +11,13 @@
+ # required_apps = []
+ 
+ # Each item in the list will be shown as an app in the apps page
+-# add_to_apps_screen = [
+-# 	{
+-# 		"name": app_name,
+-# 		"logo": "/assets/cargo_management/logo.png",
+-# 		"title": app_title,
+-# 		"route": "/cargo_management",
+-# 		"has_permission": "cargo_management.api.permission.has_app_permission"
+-# 	}
+-# ]
++add_to_apps_screen = [
++	{
++		"name": app_name,
++		"title": app_title,
++		"route": "/desk/parcels",
++	}
++]
+ 
+ # Includes in <head>
+ # ------------------

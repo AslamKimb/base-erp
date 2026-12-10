@@ -146,3 +146,22 @@ index 0000000..536fb2a
 + "standard": 1,
 + "title": "Agriculture"
 +}
+diff --git a/agriculture/hooks.py b/agriculture/hooks.py
+index 0393416..4db8bcd 100644
+--- a/agriculture/hooks.py
++++ b/agriculture/hooks.py
+@@ -12,6 +12,14 @@ app_license = "MIT"
+ 
+ required_apps = ["erpnext"]
+ 
++add_to_apps_screen = [
++	{
++		"name": "agriculture",
++		"title": "Agriculture",
++		"route": "/desk/agriculture",
++	}
++]
++
+ # Includes in <head>
+ # ------------------
+ 

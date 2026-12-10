@@ -182,7 +182,7 @@
       "ref": "develop",
       "commit": "109c8815ff1cec73340b39cc66a946896f055804",
       "patch": "dev/patches/agriculture-compat-v16.patch",
-      "patch_sha256": "b00800e636597af8ca65d138a88374bb8269b74620d9b2428183470261ee49dd"
+      "patch_sha256": "f7bac7481f5d90c329764223eb7112527aafda08e96b05c48a8f25ead4cb28ed"
     },
     {
       "name": "forecourt",

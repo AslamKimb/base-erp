@@ -160,7 +160,7 @@ RUN set -eu; \
     printf '%s  %s\n' 'c918121c4f13026f23b827eec570985c77be708183d90336651c95986d3270b3' /opt/frappe/patches/frappe-npo-dimension-targets-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' 'a15abbc800939c0d358f78ac702127a7f9629a2662e63a7ab81ad545a903a783' /opt/frappe/patches/pol-crm-test-import-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '4a74f469cacca9c42935ab3b11057e3a488531883e6e00deb246e57b62f07d04' /opt/frappe/patches/livestock-management-compat-v16.patch | sha256sum -c -; \
-    printf '%s  %s\n' 'b00800e636597af8ca65d138a88374bb8269b74620d9b2428183470261ee49dd' /opt/frappe/patches/agriculture-compat-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' 'f7bac7481f5d90c329764223eb7112527aafda08e96b05c48a8f25ead4cb28ed' /opt/frappe/patches/agriculture-compat-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' 'f79251ba29d6fcd5587662bce373ba82ab7fac4c7fba239386ea962584fa1fa1' /opt/frappe/patches/forecourt-compat-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '9126fa378ed82f3e11d3856d897aeee93b832ec37ccefbd997ef00a922ae8720' /opt/frappe/patches/cargo-management-apps-screen-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '123daf92ef66a428eceb774b3fdd55f5d2987ee1ed8106e3094aab90611bcd76' /opt/frappe/patches/tailoring_management-sidebar-v16.patch | sha256sum -c -; \

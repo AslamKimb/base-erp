@@ -154,7 +154,7 @@ services:
         env/bin/python /opt/frappe/prepare_sidebars.py --site "${SITE_NAME}";
         bench --site "${SITE_NAME}" set-config developer_mode 1;
         bench --site "${SITE_NAME}" enable-scheduler;
-        for app in erpnext hrms uganda_compliance visitormanagement ask_alyf pdf_forms qms nest_qms posawesome expense_claudion payments telephony pol_crm helpdesk webshop healthcare lending churchit poultry education frappe_npo nl_school frappoint vsd_fleet_ms cargo_management tailoring_management; do
+        for app in erpnext hrms uganda_compliance visitormanagement ask_alyf pdf_forms qms nest_qms posawesome expense_claudion payments telephony pol_crm helpdesk webshop healthcare lending churchit poultry livestock_management education frappe_npo nl_school frappoint vsd_fleet_ms cargo_management tailoring_management; do
           bench --site "${SITE_NAME}" list-apps > /tmp/installed-apps.txt;
           if ! grep -qx "$$app" /tmp/installed-apps.txt; then
             bench --site "${SITE_NAME}" install-app "$$app";

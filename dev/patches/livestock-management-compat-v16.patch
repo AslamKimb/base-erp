@@ -1,0 +1,117 @@
+diff --git a/livestock_management/livestock_management/custom/stock_entry.json b/livestock_management/livestock_management/custom/stock_entry.json
+index 6e60136..9e2cfd1 100644
+--- a/livestock_management/livestock_management/custom/stock_entry.json
++++ b/livestock_management/livestock_management/custom/stock_entry.json
+@@ -659,7 +659,7 @@
+       "insert_after": "lvm_is_egg_collection",
+       "is_system_generated": 0,
+       "is_virtual": 0,
+-      "label": "Mortality Reason",
++      "label": "Livestock Mortality Reason",
+       "length": 0,
+       "link_filters": null,
+       "mandatory_depends_on": "eval:doc.stock_entry_type==\"Mortality\";",
+@@ -670,7 +670,7 @@
+       "name": "Stock Entry-custom_mortality_reason",
+       "no_copy": 0,
+       "non_negative": 0,
+-      "options": "Mortality Reason",
++      "options": "Livestock Mortality Reason",
+       "owner": "Administrator",
+       "permlevel": 0,
+       "placeholder": null,
+diff --git a/livestock_management/livestock_management/daily_farm_entry.py b/livestock_management/livestock_management/daily_farm_entry.py
+index eda9a44..c59b529 100644
+--- a/livestock_management/livestock_management/daily_farm_entry.py
++++ b/livestock_management/livestock_management/daily_farm_entry.py
+@@ -203,7 +203,7 @@ def make_document(activity, context, values, item, batch, timestamp):
+ 			frappe.throw(_("The configured Stock Entry Type has an unexpected purpose."))
+ 		doc.stock_entry_type, doc.purpose = entry_type, purpose
+ 		if activity == "mortality":
+-			checked_doc("Mortality Reason", values.get("reason"))
++			checked_doc("Livestock Mortality Reason", values.get("reason"))
+ 			qty = positive(values.get("quantity"))
+ 			if qty != int(qty) or qty > population(context, timestamp):
+ 				frappe.throw(
+diff --git a/livestock_management/livestock_management/doctype/mortality_reason/__init__.py b/livestock_management/livestock_management/doctype/livestock_mortality_reason/__init__.py
+similarity index 100%
+rename from livestock_management/livestock_management/doctype/mortality_reason/__init__.py
+rename to livestock_management/livestock_management/doctype/livestock_mortality_reason/__init__.py
+diff --git a/livestock_management/livestock_management/doctype/mortality_reason/mortality_reason.js b/livestock_management/livestock_management/doctype/livestock_mortality_reason/livestock_mortality_reason.js
+similarity index 72%
+rename from livestock_management/livestock_management/doctype/mortality_reason/mortality_reason.js
+rename to livestock_management/livestock_management/doctype/livestock_mortality_reason/livestock_mortality_reason.js
+index 2b01572..8f46d6a 100644
+--- a/livestock_management/livestock_management/doctype/mortality_reason/mortality_reason.js
++++ b/livestock_management/livestock_management/doctype/livestock_mortality_reason/livestock_mortality_reason.js
+@@ -1,7 +1,7 @@
+ // Copyright (c) 2026, Navari Limited and contributors
+ // For license information, please see license.txt
+ 
+-// frappe.ui.form.on("Mortality Reason", {
++// frappe.ui.form.on("Livestock Mortality Reason", {
+ // 	refresh(frm) {
+ 
+ // 	},
+diff --git a/livestock_management/livestock_management/doctype/mortality_reason/mortality_reason.json b/livestock_management/livestock_management/doctype/livestock_mortality_reason/livestock_mortality_reason.json
+similarity index 96%
+rename from livestock_management/livestock_management/doctype/mortality_reason/mortality_reason.json
+rename to livestock_management/livestock_management/doctype/livestock_mortality_reason/livestock_mortality_reason.json
+index 05a8a64..53a00f3 100644
+--- a/livestock_management/livestock_management/doctype/mortality_reason/mortality_reason.json
++++ b/livestock_management/livestock_management/doctype/livestock_mortality_reason/livestock_mortality_reason.json
+@@ -38,7 +38,7 @@
+  "modified": "2026-06-15 23:59:54.768208",
+  "modified_by": "Administrator",
+  "module": "Livestock Management",
+- "name": "Mortality Reason",
++ "name": "Livestock Mortality Reason",
+  "naming_rule": "By fieldname",
+  "owner": "Administrator",
+  "permissions": [
+diff --git a/livestock_management/livestock_management/doctype/mortality_reason/mortality_reason.py b/livestock_management/livestock_management/doctype/livestock_mortality_reason/livestock_mortality_reason.py
+similarity index 80%
+rename from livestock_management/livestock_management/doctype/mortality_reason/mortality_reason.py
+rename to livestock_management/livestock_management/doctype/livestock_mortality_reason/livestock_mortality_reason.py
+index 643734d..4c679c2 100644
+--- a/livestock_management/livestock_management/doctype/mortality_reason/mortality_reason.py
++++ b/livestock_management/livestock_management/doctype/livestock_mortality_reason/livestock_mortality_reason.py
+@@ -5,5 +5,5 @@
+ from frappe.model.document import Document
+ 
+ 
+-class MortalityReason(Document):
++class LivestockMortalityReason(Document):
+ 	pass
+diff --git a/livestock_management/livestock_management/doctype/mortality_reason/test_mortality_reason.py b/livestock_management/livestock_management/doctype/livestock_mortality_reason/test_livestock_mortality_reason.py
+similarity index 81%
+rename from livestock_management/livestock_management/doctype/mortality_reason/test_mortality_reason.py
+rename to livestock_management/livestock_management/doctype/livestock_mortality_reason/test_livestock_mortality_reason.py
+index a324af5..f950200 100644
+--- a/livestock_management/livestock_management/doctype/mortality_reason/test_mortality_reason.py
++++ b/livestock_management/livestock_management/doctype/livestock_mortality_reason/test_livestock_mortality_reason.py
+@@ -11,9 +11,9 @@ EXTRA_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
+ IGNORE_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
+ 
+ 
+-class IntegrationTestMortalityReason(IntegrationTestCase):
++class IntegrationTestLivestockMortalityReason(IntegrationTestCase):
+ 	"""
+-	Integration tests for MortalityReason.
++	Integration tests for LivestockMortalityReason.
+ 	Use this class for testing interactions between multiple components.
+ 	"""
+ 
+diff --git a/livestock_management/livestock_management/page/daily_farm_entry/daily_farm_entry.js b/livestock_management/livestock_management/page/daily_farm_entry/daily_farm_entry.js
+index dec481e..3e0efb6 100644
+--- a/livestock_management/livestock_management/page/daily_farm_entry/daily_farm_entry.js
++++ b/livestock_management/livestock_management/page/daily_farm_entry/daily_farm_entry.js
+@@ -342,7 +342,7 @@ class DailyFarmEntry {
+ 					fieldname: "reason",
+ 					label: __("Mortality reason"),
+ 					fieldtype: "Link",
+-					options: "Mortality Reason",
++					options: "Livestock Mortality Reason",
+ 					reqd: 1,
+ 				},
+ 			];

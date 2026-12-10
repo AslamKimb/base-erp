@@ -132,6 +132,13 @@ Tailoring Management, Frappoint, VSD Fleet MS and Cargo Management were added wi
 sidebar exports generated from their modules/workspaces. Cargo Management needs
 `easypost==10.6.0`, which bootstrap and image installs pin.
 
+Vuna Livestock ships its own curated native sidebar and dock, so its desk tile opens
+`/desk/livestock` with grouped menus instead of a computed list. It is installed after Poultry;
+`dev/patches/livestock-management-compat-v16.patch` renames its `Mortality Reason` DocType to
+`Livestock Mortality Reason` (and rewrites its Stock Entry link and Daily Farm Entry references)
+so Poultry keeps its own active `Mortality Reason` DocType and its twelve records. Verify both
+reason lists and the Stock Entry link after install.
+
 Frappe NPO keeps its shipped curated `Frappe NPO` and `Beneficiaries` sidebars. The
 `frappe_npo-designation-v16.patch` removes its duplicate `Designation` DocType so the install
 cannot overwrite ERPNext's Setup DocType and its records, and drops its site-wide password-reset

@@ -10,6 +10,7 @@ from pathlib import Path
 # decision for exactly these legacy files. New files require another review.
 REVIEWED_LEGACY = {
 	"ask_alyf": {"ask_alyf"},
+	"livestock_management": {"livestock"},
 	"erpnext": {
 		"assets", "buying", "crm", "erpnext_settings", "financial_reports", "home",
 		"invoicing", "manufacturing", "payments", "projects", "quality", "selling", "stock", "support",

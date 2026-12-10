@@ -167,6 +167,14 @@
       "commit": "8054aaffe1cf0f5543f67f6adb97b9a77cb9578b"
     },
     {
+      "name": "livestock_management",
+      "repository": "https://github.com/navariltd/Livestock-Management.git",
+      "ref": "develop",
+      "commit": "d00ab3af4bd8e80cf8024d596d88e2e56adad37a",
+      "patch": "dev/patches/livestock-management-compat-v16.patch",
+      "patch_sha256": "4a74f469cacca9c42935ab3b11057e3a488531883e6e00deb246e57b62f07d04"
+    },
+    {
       "name": "education",
       "repository": "https://github.com/navariltd/education.git",
       "ref": "version-16",

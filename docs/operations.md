@@ -139,12 +139,22 @@ Vuna Livestock ships its own curated native sidebar and dock, so its desk tile o
 so Poultry keeps its own active `Mortality Reason` DocType and its twelve records. Verify both
 reason lists and the Stock Entry link after install.
 
+Agriculture and Forecourt (`niiniyare/Afms`) use separate compatibility patches. Agriculture's
+`Linked Location` child table becomes `Agriculture Linked Location` so Assets keeps its DocType;
+its setup adds Agriculture roles to ERPNext `Location` without discarding existing permissions,
+and uninstall no longer deletes Roles or Custom DocPerms. Forecourt's `Expense Type` becomes `Forecourt Expense Type` so
+`expense_claudion` keeps its master. Both patches rename only the incoming app's DocType and
+references; verify existing Assets and expense_claudion records and permissions after install.
+
 Frappe NPO keeps its shipped curated `Frappe NPO` and `Beneficiaries` sidebars. The
 `frappe_npo-designation-v16.patch` removes its duplicate `Designation` DocType so the install
 cannot overwrite ERPNext's Setup DocType and its records, and drops its site-wide password-reset
 rewrite and India-only district import. Its `after_install` still adds Non Profit domain data and
 Party Types, and its `after_migrate` hook adds programme fields to Education/Beneficiary records
 when Education is installed. NPO needs `erpnext` and is installed after `education`.
+The `frappe-npo-dimension-targets-v16.patch` removes its stale `Donation Allocation Item`
+accounting-dimension target, which is not shipped by the pinned NPO app. Without it, ERPNext
+cannot create new accounting dimensions, including Forecourt's Station dimension.
 
 When adding an app, review any legacy fixtures the install check flags. Prefer the app's native
 exports. If none exist, port the legacy menus and verify the app's landing page and sidebar in

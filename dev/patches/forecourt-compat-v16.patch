@@ -1,0 +1,301 @@
+diff --git a/docs/v1/catalogue.md b/docs/v1/catalogue.md
+index 370d0bf..ed8b52e 100644
+--- a/docs/v1/catalogue.md
++++ b/docs/v1/catalogue.md
+@@ -145,7 +145,7 @@ Every FMS DocType, grouped by module, with its kind and the place a user reaches
+ | Station Group | Tree | Ws Forecourt Setup |
+ | Station (+ Station Till Account, Station Payment Terminal, **(P)** Station Stock Location) | Master | Ws Forecourt Setup; awesomebar by station code; every station-linked form |
+ | Variance Reason | Master | Ws Forecourt Setup |
+-| Expense Type (+ Expense Type Account) | Master | Ws Forecourt Setup |
++| Forecourt Expense Type (+ Expense Type Account) | Master | Ws Forecourt Setup |
+ | Own Use Purpose (+ Own Use Purpose Account) | Master | Ws Forecourt Setup |
+ | **(P)** Stock Adjustment Reason (+ Stock Adjustment Reason Account) | Master | Ws Forecourt Setup |
+ | **(P)** LPG Product | Master | Ws Shop and Services |
+@@ -251,7 +251,7 @@ fms.md section 14.1 and section 2.2 above use different role names (fms-nonfuel.
+ 
+ ```
+ Level 0  Forecourt Settings · Forecourt Company Settings · Station Group · Variance Reason
+-         Expense Type · Own Use Purpose · Payment Provider
++         Forecourt Expense Type · Own Use Purpose · Payment Provider
+             │
+ Level 1  Station (+ Station Payment Terminal)
+             │
+@@ -403,7 +403,7 @@ Global defaults for the whole site. Company-specific values live in Forecourt Co
+ 
+ **Fixtures:** Dip error, Suspected leak, Suspected theft, Meter fault, Temperature, Delivery, Counting error, Drive-off (cashier), Spillage (tank), Unknown (design guide D31).
+ 
+-### 4.5 Expense Type
++### 4.5 Forecourt Expense Type
+ 
+ | Attribute | Value |
+ |---|---|
+@@ -1074,7 +1074,7 @@ Same row protection as Shift Meter Reading: rows are fixed at creation, `opening
+ | transaction_time | Datetime | | | |
+ | payer | Data | | | Phone or masked card |
+ | customer | Link | Customer | depends_on Debt Receipt | |
+-| expense_type | Link | Expense Type | depends_on Expense | |
++| expense_type | Link | Forecourt Expense Type | depends_on Expense | |
+ | amount | Currency | | R | |
+ | attachment | Attach | | | Receipt image |
+ | feed_entry | Link | Payment Feed Entry | RO | When from a feed; added in FMS-J04 |
+@@ -1456,7 +1456,7 @@ In Mode B the cashier works on the PDQ or POS app, not the Desk (fms-nonfuel.md
+ | Shortcuts | **New Shift** · **Open Shifts** (count, orange) · **Pending Approval** (count, red) · **Shift Templates** · **New Price Change** (Fuel Price Change, new) · **Pending Price Changes** (count, red) · **Shift Corrections** (list; count of drafts) · **Exception Register** |
+ | Number cards | Open shifts · Shifts awaiting approval |
+ | Quick list | Fuel Price Change: last 5 |
+-| Link cards | *Today*: Forecourt Shift, Fuel Price Change · *Records*: Forecourt Shift Template, Shift Correction · *Reports*: Sales by Shift, Sales by Cashier, Exception Register, Shift Report · *Setup*: Variance Reason, Expense Type |
++| Link cards | *Today*: Forecourt Shift, Fuel Price Change · *Records*: Forecourt Shift Template, Shift Correction · *Reports*: Sales by Shift, Sales by Cashier, Exception Register, Shift Report · *Setup*: Variance Reason, Forecourt Expense Type |
+ 
+ #### Wetstock
+ 
+@@ -1518,7 +1518,7 @@ Integration Inbox and Payment Provider move here from *Forecourt Setup*, so inte
+ | Block | Content |
+ |---|---|
+ | Shortcuts | **New Station** · **Station onboarding** (the onboarding panel, 14.10) · **Forecourt Settings** · **Company Settings** |
+-| Link cards | *Settings*: Forecourt Settings, Forecourt Company Settings · *Network*: Station Group, Station · *Equipment*: Fuel Tank, Tank Calibration Chart, Island, Pump, Nozzle, Forecourt Shift Template · *Masters*: Variance Reason, Expense Type, Own Use Purpose, (P) Stock Adjustment Reason, (P) Service Type, (P) LPG Product · *Integrations*: Devices and Integrations workspace · *Health*: FMS Health |
++| Link cards | *Settings*: Forecourt Settings, Forecourt Company Settings · *Network*: Station Group, Station · *Equipment*: Fuel Tank, Tank Calibration Chart, Island, Pump, Nozzle, Forecourt Shift Template · *Masters*: Variance Reason, Forecourt Expense Type, Own Use Purpose, (P) Stock Adjustment Reason, (P) Service Type, (P) LPG Product · *Integrations*: Devices and Integrations workspace · *Health*: FMS Health |
+ | Onboarding | Module Onboarding (14.10) |
+ 
+ Equipment appears both here (to create it) and in *Wetstock* (to look it up). That is the one deliberate duplication: setup and daily use are different moments for different people.
+@@ -1688,7 +1688,7 @@ Each working workspace carries a short **Module Onboarding** panel that disappea
+ | 2 | Forecourt Company Settings | 0 | Forecourt Setup | Master | | field:company |
+ | 3 | Station Group | 0 | Forecourt Setup | Tree | | field |
+ | 4 | Variance Reason | 0 | Forecourt Setup | Master | | field |
+-| 5 | Expense Type (+ Expense Type Account) | 0 | Forecourt Setup | Master | | field |
++| 5 | Forecourt Expense Type (+ Expense Type Account) | 0 | Forecourt Setup | Master | | field |
+ | 6 | Own Use Purpose (+ Own Use Purpose Account) | 0 | Forecourt Setup | Master | | field |
+ | 7 | Payment Provider | 0 | Forecourt Integrations | Master | | field |
+ | 8 | Station (+ Station Till Account, Station Payment Terminal) | 1 | Forecourt Setup | Master | | field:station_code |
+diff --git a/forecourt/forecourt_finance/report/expense_trend/expense_trend.js b/forecourt/forecourt_finance/report/expense_trend/expense_trend.js
+index 56168e8..e0bea8b 100644
+--- a/forecourt/forecourt_finance/report/expense_trend/expense_trend.js
++++ b/forecourt/forecourt_finance/report/expense_trend/expense_trend.js
+@@ -14,7 +14,7 @@ frappe.query_reports["Expense Trend"] = {
+ 			fieldname: "expense_type",
+ 			label: __("Expense Type"),
+ 			fieldtype: "Link",
+-			options: "Expense Type",
++			options: "Forecourt Expense Type",
+ 		},
+ 		{
+ 			fieldname: "granularity",
+diff --git a/forecourt/forecourt_finance/report/expense_trend/expense_trend.py b/forecourt/forecourt_finance/report/expense_trend/expense_trend.py
+index 77541cf..5478ea0 100644
+--- a/forecourt/forecourt_finance/report/expense_trend/expense_trend.py
++++ b/forecourt/forecourt_finance/report/expense_trend/expense_trend.py
+@@ -51,7 +51,7 @@ def _columns() -> list[dict]:
+ 			"label": _("Expense Type"),
+ 			"fieldname": "expense_type",
+ 			"fieldtype": "Link",
+-			"options": "Expense Type",
++			"options": "Forecourt Expense Type",
+ 			"width": 140,
+ 		},
+ 		{
+diff --git a/forecourt/forecourt_finance/report/station_expense_register/station_expense_register.js b/forecourt/forecourt_finance/report/station_expense_register/station_expense_register.js
+index 16f5fab..70d4a24 100644
+--- a/forecourt/forecourt_finance/report/station_expense_register/station_expense_register.js
++++ b/forecourt/forecourt_finance/report/station_expense_register/station_expense_register.js
+@@ -14,7 +14,7 @@ frappe.query_reports["Station Expense Register"] = {
+ 			fieldname: "expense_type",
+ 			label: __("Expense Type"),
+ 			fieldtype: "Link",
+-			options: "Expense Type",
++			options: "Forecourt Expense Type",
+ 		},
+ 		{
+ 			fieldname: "cashier",
+diff --git a/forecourt/forecourt_finance/report/station_expense_register/station_expense_register.py b/forecourt/forecourt_finance/report/station_expense_register/station_expense_register.py
+index 7659a7a..aa9a423 100644
+--- a/forecourt/forecourt_finance/report/station_expense_register/station_expense_register.py
++++ b/forecourt/forecourt_finance/report/station_expense_register/station_expense_register.py
+@@ -64,7 +64,7 @@ def _columns() -> list[dict]:
+ 			"label": _("Expense Type"),
+ 			"fieldname": "expense_type",
+ 			"fieldtype": "Link",
+-			"options": "Expense Type",
++			"options": "Forecourt Expense Type",
+ 			"width": 140,
+ 		},
+ 		{
+diff --git a/forecourt/forecourt_setup/doctype/expense_type/__init__.py b/forecourt/forecourt_setup/doctype/forecourt_expense_type/__init__.py
+similarity index 100%
+rename from forecourt/forecourt_setup/doctype/expense_type/__init__.py
+rename to forecourt/forecourt_setup/doctype/forecourt_expense_type/__init__.py
+diff --git a/forecourt/forecourt_setup/doctype/expense_type/expense_type.json b/forecourt/forecourt_setup/doctype/forecourt_expense_type/forecourt_expense_type.json
+similarity index 98%
+rename from forecourt/forecourt_setup/doctype/expense_type/expense_type.json
+rename to forecourt/forecourt_setup/doctype/forecourt_expense_type/forecourt_expense_type.json
+index 8320bcd..368400d 100644
+--- a/forecourt/forecourt_setup/doctype/expense_type/expense_type.json
++++ b/forecourt/forecourt_setup/doctype/forecourt_expense_type/forecourt_expense_type.json
+@@ -57,7 +57,7 @@
+  "modified": "2026-10-26 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "Forecourt Setup",
+- "name": "Expense Type",
++ "name": "Forecourt Expense Type", 
+  "owner": "Administrator",
+  "permissions": [
+   {
+diff --git a/forecourt/forecourt_setup/doctype/expense_type/expense_type.py b/forecourt/forecourt_setup/doctype/forecourt_expense_type/forecourt_expense_type.py
+similarity index 57%
+rename from forecourt/forecourt_setup/doctype/expense_type/expense_type.py
+rename to forecourt/forecourt_setup/doctype/forecourt_expense_type/forecourt_expense_type.py
+index bef4e01..770dff1 100644
+--- a/forecourt/forecourt_setup/doctype/expense_type/expense_type.py
++++ b/forecourt/forecourt_setup/doctype/forecourt_expense_type/forecourt_expense_type.py
+@@ -1,5 +1,5 @@
+ from frappe.model.document import Document
+ 
+ 
+-class ExpenseType(Document):
++class ForecourtExpenseType(Document):
+ 	pass
+diff --git a/forecourt/forecourt_setup/workspace/forecourt_setup/forecourt_setup.json b/forecourt/forecourt_setup/workspace/forecourt_setup/forecourt_setup.json
+index f3e43a5..cf8aa11 100644
+--- a/forecourt/forecourt_setup/workspace/forecourt_setup/forecourt_setup.json
++++ b/forecourt/forecourt_setup/workspace/forecourt_setup/forecourt_setup.json
+@@ -15,7 +15,7 @@
+     {"type": "Link", "label": "Station", "link_to": "Station", "link_type": "DocType", "hidden": 0, "is_query_report": 0, "onboard": 1, "link_count": 0},
+     {"type": "Card Break", "label": "Masters", "hidden": 0, "is_query_report": 0, "link_count": 4, "onboard": 0},
+     {"type": "Link", "label": "Variance Reason", "link_to": "Variance Reason", "link_type": "DocType", "hidden": 0, "is_query_report": 0, "onboard": 0, "link_count": 0},
+-    {"type": "Link", "label": "Expense Type", "link_to": "Expense Type", "link_type": "DocType", "hidden": 0, "is_query_report": 0, "onboard": 0, "link_count": 0},
++    {"type": "Link", "label": "Expense Type", "link_to": "Forecourt Expense Type", "link_type": "DocType", "hidden": 0, "is_query_report": 0, "onboard": 0, "link_count": 0},
+     {"type": "Link", "label": "Own Use Purpose", "link_to": "Own Use Purpose", "link_type": "DocType", "hidden": 0, "is_query_report": 0, "onboard": 0, "link_count": 0},
+     {"type": "Link", "label": "Payment Provider", "link_to": "Payment Provider", "link_type": "DocType", "hidden": 0, "is_query_report": 0, "onboard": 0, "link_count": 0},
+     {"type": "Card Break", "label": "Integrations", "hidden": 0, "is_query_report": 0, "link_count": 1, "onboard": 0},
+diff --git a/forecourt/forecourt_shift/doctype/forecourt_shift/forecourt_shift.py b/forecourt/forecourt_shift/doctype/forecourt_shift/forecourt_shift.py
+index 75ea526..fd7229a 100644
+--- a/forecourt/forecourt_shift/doctype/forecourt_shift/forecourt_shift.py
++++ b/forecourt/forecourt_shift/doctype/forecourt_shift/forecourt_shift.py
+@@ -345,7 +345,7 @@ class ForecourtShift(Document):
+ 			if not row.expense_type:
+ 				problems.append(_("Row {0}: missing expense type.").format(row.idx))
+ 				continue
+-			et = frappe.get_cached_doc("Expense Type", row.expense_type)
++			et = frappe.get_cached_doc("Forecourt Expense Type", row.expense_type)
+ 			max_per_line = flt(et.max_per_line or 0)
+ 			if max_per_line and flt(row.amount) > max_per_line:
+ 				problems.append(
+diff --git a/forecourt/forecourt_shift/doctype/shift_collection/shift_collection.json b/forecourt/forecourt_shift/doctype/shift_collection/shift_collection.json
+index 4fb1d05..a28af1c 100644
+--- a/forecourt/forecourt_shift/doctype/shift_collection/shift_collection.json
++++ b/forecourt/forecourt_shift/doctype/shift_collection/shift_collection.json
+@@ -21,7 +21,7 @@
+   {"fieldname":"transaction_time","fieldtype":"Datetime","label":"Transaction Time"},
+   {"fieldname":"payer","fieldtype":"Data","label":"Payer"},
+   {"fieldname":"customer","fieldtype":"Link","label":"Customer","options":"Customer","depends_on":"eval:doc.collection_type=='Debt Receipt'"},
+-  {"fieldname":"expense_type","fieldtype":"Link","label":"Expense Type","options":"Expense Type","depends_on":"eval:doc.collection_type=='Expense'"},
++  {"fieldname":"expense_type","fieldtype":"Link","label":"Expense Type","options":"Forecourt Expense Type","depends_on":"eval:doc.collection_type=='Expense'"},
+   {"fieldname":"amount","fieldtype":"Currency","label":"Amount","reqd":1,"in_list_view":1},
+   {"fieldname":"attachment","fieldtype":"Attach","label":"Attachment"},
+   {"fieldname":"section_docs","fieldtype":"Section Break","label":"Documents","collapsible":1},
+diff --git a/forecourt/forecourt_shift/page/forecourt_sales_cash/forecourt_sales_cash.js b/forecourt/forecourt_shift/page/forecourt_sales_cash/forecourt_sales_cash.js
+index f1c303b..65b3eeb 100644
+--- a/forecourt/forecourt_shift/page/forecourt_sales_cash/forecourt_sales_cash.js
++++ b/forecourt/forecourt_shift/page/forecourt_sales_cash/forecourt_sales_cash.js
+@@ -771,7 +771,7 @@ class ForecourtSalesCash {
+ 			fields.push({
+ 				fieldname: "expense_type",
+ 				fieldtype: "Link",
+-				options: "Expense Type",
++				options: "Forecourt Expense Type",
+ 				label: __("Expense Type"),
+ 				reqd: 1,
+ 			});
+diff --git a/forecourt/forecourt_shift/page/station_operations/station_operations.js b/forecourt/forecourt_shift/page/station_operations/station_operations.js
+index 1df4a15..0b6c5b3 100644
+--- a/forecourt/forecourt_shift/page/station_operations/station_operations.js
++++ b/forecourt/forecourt_shift/page/station_operations/station_operations.js
+@@ -1635,7 +1635,7 @@ class ForecourtShiftWorkspace {
+ 			fields.push({
+ 				fieldname: "expense_type",
+ 				fieldtype: "Link",
+-				options: "Expense Type",
++				options: "Forecourt Expense Type",
+ 				label: __("Expense Type"),
+ 				reqd: 1,
+ 			});
+diff --git a/forecourt/forecourt_shift/sidebar/forecourt_shift/forecourt_shift.json b/forecourt/forecourt_shift/sidebar/forecourt_shift/forecourt_shift.json
+index 79da229..bf7acd3 100644
+--- a/forecourt/forecourt_shift/sidebar/forecourt_shift/forecourt_shift.json
++++ b/forecourt/forecourt_shift/sidebar/forecourt_shift/forecourt_shift.json
+@@ -897,7 +897,7 @@
+    "indent": 0,
+    "keep_closed": 0,
+    "label": "Expense Types",
+-   "link_to": "Expense Type",
++   "link_to": "Forecourt Expense Type",
+    "link_type": "DocType",
+    "open_in_new_tab": 0,
+    "show_arrow": 0,
+diff --git a/forecourt/tests/test_acceptance_flows.py b/forecourt/tests/test_acceptance_flows.py
+index def2be6..2164785 100644
+--- a/forecourt/tests/test_acceptance_flows.py
++++ b/forecourt/tests/test_acceptance_flows.py
+@@ -313,10 +313,10 @@ class TestFlowsOnOpenShift(_ServiceFixture):
+ 				}
+ 			)
+ 		expense_type = (
+-			frappe.db.exists("Expense Type", "ACC Cleaning")
++			frappe.db.exists("Forecourt Expense Type", "ACC Cleaning")
+ 			or _doc(
+ 				{
+-					"doctype": "Expense Type",
++					"doctype": "Forecourt Expense Type",
+ 					"expense_type": "ACC Cleaning",
+ 					"accounts": [{"company": self.company, "expense_account": expense_account}],
+ 				}
+diff --git a/forecourt/tests/test_us06_entry.py b/forecourt/tests/test_us06_entry.py
+index 23fd5bc..ee5cf0a 100644
+--- a/forecourt/tests/test_us06_entry.py
++++ b/forecourt/tests/test_us06_entry.py
+@@ -125,7 +125,7 @@ class TestCompleteDraftEntry(_Base):
+ 		self.customer = _make_customer("US06 Credit Customer")
+ 		self.expense_type = frappe.get_doc(
+ 			{
+-				"doctype": "Expense Type",
++				"doctype": "Forecourt Expense Type",
+ 				"expense_type": f"US06 Cleaning {self.CODE}",
+ 				"accounts": [{"company": self.company, "expense_account": self.accounts["till"]}],
+ 			}
+diff --git a/forecourt/tests/test_us13_posting.py b/forecourt/tests/test_us13_posting.py
+index 8cef299..906ce79 100644
+--- a/forecourt/tests/test_us13_posting.py
++++ b/forecourt/tests/test_us13_posting.py
+@@ -110,7 +110,7 @@ class TestUS13Posting(FMSTestCase):
+ 		).name
+ 		cls.expense_cleaning = _doc(
+ 			{
+-				"doctype": "Expense Type",
++				"doctype": "Forecourt Expense Type",
+ 				"expense_type": "US13 Cleaning",
+ 				"accounts": [
+ 					{"company": cls.company, "expense_account": cls._expense_account("US13 Cleaning")}
+@@ -119,7 +119,7 @@ class TestUS13Posting(FMSTestCase):
+ 		).name
+ 		cls.expense_generator = _doc(
+ 			{
+-				"doctype": "Expense Type",
++				"doctype": "Forecourt Expense Type",
+ 				"expense_type": "US13 Generator",
+ 				"accounts": [
+ 					{"company": cls.company, "expense_account": cls._expense_account("US13 Generator")}
+@@ -478,7 +478,7 @@ class TestUS13Posting(FMSTestCase):
+ 				{
+ 					"doctype": "Supplier",
+ 					"supplier_name": "US13 Fuel Supplier",
+-					"supplier_group": "All Supplier Groups",
++					"supplier_group": frappe.db.get_value("Supplier Group", {"is_group": 0}, "name"),
+ 				}
+ 			).name
+ 		)
+@@ -1034,7 +1034,7 @@ class TestPreflight(FMSTestCase):
+ 
+ 	def test_expense_type_without_account(self) -> None:
+ 		expense_type = frappe.get_doc(
+-			{"doctype": "Expense Type", "expense_type": "US13 No Account", "accounts": []}
++			{"doctype": "Forecourt Expense Type", "expense_type": "US13 No Account", "accounts": []}
+ 		)
+ 		expense_type.flags.ignore_permissions = True
+ 		expense_type.flags.ignore_mandatory = True

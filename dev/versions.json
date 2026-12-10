@@ -116,7 +116,9 @@
       "name": "pol_crm",
       "repository": "https://github.com/emgghost/frappe-pol-crm.git",
       "ref": "main",
-      "commit": "f794212aefbf3d380da4c0cf0394a0452b0f7c10"
+      "commit": "f794212aefbf3d380da4c0cf0394a0452b0f7c10",
+      "patch": "dev/patches/pol-crm-test-import-v16.patch",
+      "patch_sha256": "a15abbc800939c0d358f78ac702127a7f9629a2662e63a7ab81ad545a903a783"
     },
     {
       "name": "telephony",
@@ -175,6 +177,22 @@
       "patch_sha256": "4a74f469cacca9c42935ab3b11057e3a488531883e6e00deb246e57b62f07d04"
     },
     {
+      "name": "agriculture",
+      "repository": "https://github.com/frappe/agriculture.git",
+      "ref": "develop",
+      "commit": "109c8815ff1cec73340b39cc66a946896f055804",
+      "patch": "dev/patches/agriculture-compat-v16.patch",
+      "patch_sha256": "b00800e636597af8ca65d138a88374bb8269b74620d9b2428183470261ee49dd"
+    },
+    {
+      "name": "forecourt",
+      "repository": "https://github.com/niiniyare/Afms.git",
+      "ref": "main",
+      "commit": "7377531869db0dab56dab400dddd892cc121b68f",
+      "patch": "dev/patches/forecourt-compat-v16.patch",
+      "patch_sha256": "f79251ba29d6fcd5587662bce373ba82ab7fac4c7fba239386ea962584fa1fa1"
+    },
+    {
       "name": "education",
       "repository": "https://github.com/navariltd/education.git",
       "ref": "version-16",
@@ -186,7 +204,13 @@
       "ref": "develop",
       "commit": "00d251709b34f99ece9b87548522b9f41eb2caa7",
       "patch": "dev/patches/frappe_npo-designation-v16.patch",
-      "patch_sha256": "4a6261ddaf4482e3a395a91c611e8873a7d8ed23468c99350737d48aacc569e2"
+      "patch_sha256": "4a6261ddaf4482e3a395a91c611e8873a7d8ed23468c99350737d48aacc569e2",
+      "patch_overlays": [
+        {
+          "path": "dev/patches/frappe-npo-dimension-targets-v16.patch",
+          "sha256": "c918121c4f13026f23b827eec570985c77be708183d90336651c95986d3270b3"
+        }
+      ]
     },
     {
       "name": "nl_school",

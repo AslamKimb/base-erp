@@ -1,0 +1,148 @@
+diff --git a/agriculture/agriculture/doctype/linked_location/__init__.py b/agriculture/agriculture/doctype/agriculture_linked_location/__init__.py
+similarity index 100%
+rename from agriculture/agriculture/doctype/linked_location/__init__.py
+rename to agriculture/agriculture/doctype/agriculture_linked_location/__init__.py
+diff --git a/agriculture/agriculture/doctype/linked_location/linked_location.json b/agriculture/agriculture/doctype/agriculture_linked_location/agriculture_linked_location.json
+similarity index 97%
+rename from agriculture/agriculture/doctype/linked_location/linked_location.json
+rename to agriculture/agriculture/doctype/agriculture_linked_location/agriculture_linked_location.json
+index a14ae3d..398c65b 100644
+--- a/agriculture/agriculture/doctype/linked_location/linked_location.json
++++ b/agriculture/agriculture/doctype/agriculture_linked_location/agriculture_linked_location.json
+@@ -60,7 +60,7 @@
+  "modified": "2018-11-04 03:27:58.120962", 
+  "modified_by": "Administrator", 
+  "module": "Agriculture", 
+- "name": "Linked Location", 
++ "name": "Agriculture Linked Location", 
+  "name_case": "", 
+  "owner": "Administrator", 
+  "permissions": [], 
+diff --git a/agriculture/agriculture/doctype/linked_location/linked_location.py b/agriculture/agriculture/doctype/agriculture_linked_location/agriculture_linked_location.py
+similarity index 80%
+rename from agriculture/agriculture/doctype/linked_location/linked_location.py
+rename to agriculture/agriculture/doctype/agriculture_linked_location/agriculture_linked_location.py
+index e1257f3..8926819 100644
+--- a/agriculture/agriculture/doctype/linked_location/linked_location.py
++++ b/agriculture/agriculture/doctype/agriculture_linked_location/agriculture_linked_location.py
+@@ -5,5 +5,5 @@
+ from frappe.model.document import Document
+ 
+ 
+-class LinkedLocation(Document):
++class AgricultureLinkedLocation(Document):
+ 	pass
+diff --git a/agriculture/agriculture/doctype/crop_cycle/crop_cycle.json b/agriculture/agriculture/doctype/crop_cycle/crop_cycle.json
+index a076718..3c9b350 100644
+--- a/agriculture/agriculture/doctype/crop_cycle/crop_cycle.json
++++ b/agriculture/agriculture/doctype/crop_cycle/crop_cycle.json
+@@ -132,7 +132,7 @@
+    "label": "Linked Location", 
+    "length": 0, 
+    "no_copy": 0, 
+-   "options": "Linked Location", 
++   "options": "Agriculture Linked Location", 
+    "permlevel": 0, 
+    "precision": "", 
+    "print_hide": 0, 
+diff --git a/agriculture/agriculture/setup.py b/agriculture/agriculture/setup.py
+index 8d5ed96..6235ca7 100644
+--- a/agriculture/agriculture/setup.py
++++ b/agriculture/agriculture/setup.py
+@@ -3,10 +3,8 @@ from frappe import _
+ from erpnext.setup.utils import insert_record
+ 
+ def setup_agriculture():
+-	if frappe.get_all('Agriculture Analysis Criteria'):
+-		# already setup
+-		return
+-	create_agriculture_data()
++	if not frappe.get_all('Agriculture Analysis Criteria'):
++		create_agriculture_data()
+ 	add_additional_permissions()
+ 
+ def create_agriculture_data():
+@@ -430,36 +428,20 @@ def create_agriculture_data():
+ 	insert_record(records)
+ 
+ def add_additional_permissions():
+-	frappe.get_doc({
+-		"doctype": "Custom DocPerm",
+-		"parent": "Location",
+-		"role": "Agriculture Manager",
+-		"create": 1,
+-		"delete": 1,
+-		"email": 1,
+-		"export": 1,
+-		"print": 1,
+-		"read": 1,
+-		"report": 1,
+-		"share": 1,
+-		"write": 1
+-	}).insert()
++	from frappe.permissions import add_permission
+ 
+-	frappe.get_doc({
+-		"doctype": "Custom DocPerm",
+-		"parent": "Location",
+-		"role": "Agriculture User",
+-		"email": 1,
+-		"export": 1,
+-		"print": 1,
+-		"read": 1,
+-		"report": 1,	
+-		"share": 1,
+-		"write": 1
+-	}).insert()
++	for role in ("Agriculture Manager", "Agriculture User"):
++		if frappe.db.exists("Custom DocPerm", {"parent": "Location", "role": role, "permlevel": 0, "if_owner": 0}):
++			continue
++		name = add_permission("Location", role)
++		permission = frappe.get_doc("Custom DocPerm", name)
++		for field in ("email", "export", "print", "read", "report", "share", "write"):
++			permission.set(field, 1)
++		if role == "Agriculture Manager":
++			permission.create = 1
++			permission.delete = 1
++		permission.save()
+ 
+ def cleanup_role_and_permissions():
+-	for role in ["Agriculture Manager", "Agriculture User"]:
+-		frappe.db.delete("Custom DocPerm", {"role": role})
+-		frappe.db.delete("Role", role)
+-	frappe.db.commit()
++	# Keep roles and permissions: users or other apps may still hold them.
++	return
+diff --git a/agriculture/agriculture/sidebar/agriculture/agriculture.json b/agriculture/agriculture/sidebar/agriculture/agriculture.json
+new file mode 100644
+index 0000000..536fb2a
+--- /dev/null
++++ b/agriculture/agriculture/sidebar/agriculture/agriculture.json
+@@ -0,0 +1,27 @@
++{
++ "app": "agriculture",
++ "doctype": "Sidebar",
++ "header_icon": "agriculture",
++ "items": [
++  {"label": "Home", "link_to": "Agriculture", "link_type": "Workspace", "type": "Link"},
++  {"label": "Crops & Lands", "type": "Section Break", "collapsible": 1},
++  {"label": "Crop", "link_to": "Crop", "link_type": "DocType", "type": "Link", "child": 1},
++  {"label": "Crop Cycle", "link_to": "Crop Cycle", "link_type": "DocType", "type": "Link", "child": 1},
++  {"label": "Location", "link_to": "Location", "link_type": "DocType", "type": "Link", "child": 1},
++  {"label": "Analytics", "type": "Section Break", "collapsible": 1},
++  {"label": "Plant Analysis", "link_to": "Plant Analysis", "link_type": "DocType", "type": "Link", "child": 1},
++  {"label": "Soil Analysis", "link_to": "Soil Analysis", "link_type": "DocType", "type": "Link", "child": 1},
++  {"label": "Water Analysis", "link_to": "Water Analysis", "link_type": "DocType", "type": "Link", "child": 1},
++  {"label": "Soil Texture", "link_to": "Soil Texture", "link_type": "DocType", "type": "Link", "child": 1},
++  {"label": "Weather", "link_to": "Weather", "link_type": "DocType", "type": "Link", "child": 1},
++  {"label": "Agriculture Analysis Criteria", "link_to": "Agriculture Analysis Criteria", "link_type": "DocType", "type": "Link", "child": 1},
++  {"label": "Diseases & Fertilizers", "type": "Section Break", "collapsible": 1},
++  {"label": "Disease", "link_to": "Disease", "link_type": "DocType", "type": "Link", "child": 1},
++  {"label": "Fertilizer", "link_to": "Fertilizer", "link_type": "DocType", "type": "Link", "child": 1}
++ ],
++ "modified": "2026-12-11 00:00:00.000000",
++ "module": "Agriculture",
++ "name": "Agriculture",
++ "standard": 1,
++ "title": "Agriculture"
++}

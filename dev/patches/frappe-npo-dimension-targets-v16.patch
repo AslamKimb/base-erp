@@ -1,0 +1,10 @@
+diff --git a/frappe_npo/hooks.py b/frappe_npo/hooks.py
+--- a/frappe_npo/hooks.py
++++ b/frappe_npo/hooks.py
+@@ -346,6 +346,5 @@ accounting_dimension_doctypes = [
+     "Beneficiary",
+     "Donor",
+     "Donation Allocation",
+-    "Donation Allocation Item",
+     "Disbursement Order",
+ ]

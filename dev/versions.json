@@ -121,6 +121,34 @@
       "patch_sha256": "a15abbc800939c0d358f78ac702127a7f9629a2662e63a7ab81ad545a903a783"
     },
     {
+      "name": "crm",
+      "repository": "https://github.com/frappe/crm.git",
+      "ref": "version-16",
+      "commit": "b625726a5a02a1610c8e4d79ddc907a5a7220638",
+      "patch": "dev/patches/crm-shared-permission-preservation-v16.patch",
+      "patch_sha256": "bc5abaa95d7cae83005068f4165fb9cc3cb3900101036d46d72de7d83c9306ea",
+      "patch_overlays": [
+        {
+          "path": "dev/patches/crm-native-sidebar-v16.patch",
+          "sha256": "fea270be70f6deef0e30b552360733bb5ed07101bb9dd580cf875b36551a8fd7"
+        }
+      ]
+    },
+    {
+      "name": "utility_billing",
+      "repository": "https://github.com/navariltd/utility-billing.git",
+      "ref": "version-16",
+      "commit": "7a03323904c8885d466f16b5da523a3d71fd3403"
+    },
+    {
+      "name": "kamra",
+      "repository": "https://github.com/Kamra-PMS/kamra-pms.git",
+      "ref": "version-16",
+      "commit": "90cf06b34e921815deb3cb062e32d2d358d15c4f",
+      "patch": "dev/patches/kamra-compat-v16.patch",
+      "patch_sha256": "ec2b48a74bdc73047d0e93d5c77872cd48a0e80cd387fc8a15bad5f0a92e6063"
+    },
+    {
       "name": "telephony",
       "repository": "https://github.com/frappe/telephony.git",
       "ref": "develop",

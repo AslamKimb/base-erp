@@ -24,6 +24,7 @@ REVIEWED_LEGACY = {
 		"shift_&_attendance", "tax_&_benefits", "tenure",
 	},
 	"uganda_compliance": {"uganda_compliance"},
+	"utility_billing": {"utility_&_rental"},
 	"visitormanagement": {"gate_desk", "rooms", "vms"},
 }
 

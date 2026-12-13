@@ -99,6 +99,10 @@ done
 bench --site "$site" set-config developer_mode 1
 bench --site "$site" enable-scheduler
 bench use "$site"
+# CRM's Vue frontend is not built by `bench build`; without it /crm 404s.
+if [ -d apps/crm/frontend ]; then
+	(cd apps/crm/frontend && yarn install --frozen-lockfile --ignore-scripts --non-interactive && yarn build)
+fi
 bench build
 bench --site "$site" migrate
 env/bin/python "$project/dev/prepare_sidebars.py" --site "$site" --verify

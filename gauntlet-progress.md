@@ -362,4 +362,16 @@ Open blockers before any live install:
 - Live smoke: `/api/method/ping` = 200, `/kamra` = 200, `/app/utility-billing` = 200, `/app/crm` = 200. Frappe container healthy after log ownership fix and restart.
 - Disposable containers, volume and network removed; local test bridge stopped. Live containers untouched.
 - Disposable gates before live install: migration, 12-export sidebar guard, settings preservation, 7/7 deferred-accounting tests, Kamra permission-fix runtime test, rendered login and authenticated Kamra UI API calls all passed.
-- Residual: deployment config/patches remain uncommitted; reproducible Linux frontend build and full image build not separately verified; rendered Apps tiles not inspected on live.
+- Deployment wiring committed as `ec254da` (`Pin CRM, Utility Billing and Kamra with replayable compatibility patches`): 8 files including the three pinned patches.
+- Apps tiles verified on live as Administrator: crm (`/crm`), utility_billing (`Utility & Rental`), kamra (`/kamra`) all present. Anonymous boot data omits crm by design (`check_app_permission` gate), not a packaging fault. Missing `sites/assets` links for the three apps were added; logo and Kamra frontend assets now return HTTP 200.
+- Image verification build started from `deployment/Containerfile` with vendor `.git` dirs at the pinned commits; result pending. No live stack swap.
+- Residual: reproducible Linux frontend build and full image build not yet verified; rendered Desk Apps tiles not visually inspected in a browser.
+
+## `/crm` 404 FIX — 2026-12-13
+
+- Symptom: `http://base-erp.localhost:8001/crm` → Page not found (reproduced HTTP 404).
+- Root cause: CRM's Vue frontend was never built. Its Vite build generates `crm/www/crm.html`; without it Frappe cannot render the `website_route_rules` `/crm/<path:app_path>` page, even though `www/crm.py` and the Apps tile registration were present.
+- Build evidence: Windows Vite build stalls (frappe-ui lucide/unplugin-vue-components scans; >30 min, killed twice). Offline Linux build in a throwaway container (host Yarn cache mounted read-only, bench layout with real `frappe/ui` sibling) succeeded: `built in 34.74s`, PWA precache 213 entries.
+- Deployed built `crm.html` + `public/frontend` (417 files) into the live bench app; cache cleared.
+- Verification: guest `/crm` and `/crm/leads` now return 403 from CRM's own permission gate (browser: "Not Permitted — You do not have permission to access Frappe CRM"); `/assets/crm/frontend/index.html` = 200. Authenticated Administrator passes the same `check_app_permission` gate (tile verified earlier).
+- Wiring: CRM `yarn install` + `yarn build` added to `deployment/Containerfile` (next to Kamra's npm build) and `dev/bootstrap.sh` (guarded, before `bench build`). Uncommitted pending user review.

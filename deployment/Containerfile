@@ -259,6 +259,7 @@ RUN --mount=type=cache,target=/home/frappe/.cache,uid=1000,gid=1000 \
     set -eu; \
     env/bin/python /opt/frappe/prepare_sidebars.py; \
     cd apps/kamra/frontend && npm ci --ignore-scripts --no-audit --no-fund && npm run build && cd ../..; \
+    cd apps/crm/frontend && yarn install --frozen-lockfile --ignore-scripts --non-interactive && yarn build && cd ../..; \
     bench build; \
     find apps -mindepth 1 -path '*/.git' -prune -exec rm -rf {} +
 

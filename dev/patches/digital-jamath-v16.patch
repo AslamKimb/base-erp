@@ -1,0 +1,598 @@
+diff --git a/digital_jamath/census/sidebar/digital_jamath/digital_jamath.json b/digital_jamath/census/sidebar/digital_jamath/digital_jamath.json
+new file mode 100644
+index 0000000..b43bb65
+--- /dev/null
++++ b/digital_jamath/census/sidebar/digital_jamath/digital_jamath.json
+@@ -0,0 +1,253 @@
++{
++ "app": "digital_jamath",
++ "doctype": "Sidebar",
++ "header_icon": "organization",
++ "items": [
++  {
++   "child": 0,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Digital Jamath",
++   "link_to": "Digital Jamath",
++   "link_type": "Workspace",
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "child": 0,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 1,
++   "is_default_module": 0,
++   "keep_closed": 1,
++   "label": "Community",
++   "show_arrow": 0,
++   "type": "Section Break"
++  },
++  {
++   "child": 1,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Households",
++   "link_to": "Jamath Household",
++   "link_type": "DocType",
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "child": 1,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Members",
++   "link_to": "Jamath Member",
++   "link_type": "DocType",
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "child": 1,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Subscriptions",
++   "link_to": "Jamath Membership",
++   "link_type": "DocType",
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "child": 1,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Staff & payroll",
++   "link_to": "Jamath Staff",
++   "link_type": "DocType",
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "child": 0,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 1,
++   "is_default_module": 0,
++   "keep_closed": 1,
++   "label": "Baitul Maal",
++   "show_arrow": 0,
++   "type": "Section Break"
++  },
++  {
++   "child": 1,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Fund Types",
++   "link_to": "Fund Type",
++   "link_type": "DocType",
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "child": 1,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Journal Entry",
++   "link_to": "Journal Entry",
++   "link_type": "DocType",
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "child": 1,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Payment Entry",
++   "link_to": "Payment Entry",
++   "link_type": "DocType",
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "child": 1,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Chart of Accounts",
++   "link_to": "Account",
++   "link_type": "DocType",
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "child": 1,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Jamath (Company)",
++   "link_to": "Company",
++   "link_type": "DocType",
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "child": 1,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Zakat / welfare grants",
++   "link_to": "Jamath Grant Application",
++   "link_type": "DocType",
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "child": 0,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 1,
++   "is_default_module": 0,
++   "keep_closed": 1,
++   "label": "Welfare & services",
++   "show_arrow": 0,
++   "type": "Section Break"
++  },
++  {
++   "child": 1,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Service tickets",
++   "link_to": "Jamath Service Request",
++   "link_type": "DocType",
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "child": 1,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Grant applications",
++   "link_to": "Jamath Grant Application",
++   "link_type": "DocType",
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "child": 1,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Announcements",
++   "link_to": "Jamath Announcement",
++   "link_type": "DocType",
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "child": 1,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Volunteers",
++   "link_to": "Jamath Volunteer",
++   "link_type": "DocType",
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "child": 1,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Compliance checklist",
++   "link_to": "Jamath Compliance Item",
++   "link_type": "DocType",
++   "show_arrow": 0,
++   "type": "Link"
++  }
++ ],
++ "modified": "2026-12-13 00:00:00.000000",
++ "module": "Census",
++ "name": "Digital Jamath",
++ "standard": 1,
++ "title": "Digital Jamath"
++}
+diff --git a/digital_jamath/cloud/demo_jamath.py b/digital_jamath/cloud/demo_jamath.py
+index 727b1a6..629a8d6 100644
+--- a/digital_jamath/cloud/demo_jamath.py
++++ b/digital_jamath/cloud/demo_jamath.py
+@@ -17,6 +17,15 @@ DEMO_ABBR = "DEMO"
+ MEMBERSHIP_PREFIX = "DEMO-"
+ 
+ 
++def _demo_enabled() -> bool:
++    """Base ERP compat patch: demo seeding/reset is opt-in via site_config.
++
++    Default off: installing this app must not create a known-password demo
++    System Manager, a demo company, or nightly data churn on a shared ERP.
++    """
++    return bool(frappe.conf.get("digital_jamath_enable_demo"))
++
++
+ def get_demo_credentials() -> dict:
+     return {
+         "company": DEMO_COMPANY,
+@@ -33,12 +42,18 @@ def get_demo_credentials() -> dict:
+ 
+ @frappe.whitelist(allow_guest=True)
+ def public_demo_credentials() -> dict:
++    if not _demo_enabled():
++        frappe.throw(
++            _("Demo Jamath is not enabled on this site."), frappe.PermissionError
++        )
+     ensure_demo_jamath()
+     return get_demo_credentials()
+ 
+ 
+ def ensure_demo_jamath():
+     """Idempotent: company + user + seed if empty."""
++    if not _demo_enabled():
++        return
+     _ensure_company()
+     _ensure_demo_user()
+     if not frappe.db.exists("Jamath Household", {"membership_id": f"{MEMBERSHIP_PREFIX}001"}):
+@@ -56,6 +71,8 @@ def ensure_demo_jamath():
+ 
+ def reset_demo_jamath():
+     """Nightly job: wipe demo-tagged records and reseed."""
++    if not _demo_enabled():
++        return
+     if not frappe.db.exists("Company", DEMO_COMPANY):
+         _ensure_company()
+ 
+diff --git a/digital_jamath/cloud/provision.py b/digital_jamath/cloud/provision.py
+index 14a646f..7a7596e 100644
+--- a/digital_jamath/cloud/provision.py
++++ b/digital_jamath/cloud/provision.py
+@@ -196,7 +196,9 @@ def _seed_starter_household(company: str, phone: str | None, contact_name: str |
+     return doc.name
+ 
+ 
+-@frappe.whitelist(allow_guest=True)
++# Base ERP compat patch: was allow_guest -- it creates a Company and a
++# privileged user (password returned over HTTP). Admin-only now.
++@frappe.whitelist()
+ def start_cloud_trial(
+     jamath_name: str,
+     email: str,
+@@ -210,6 +212,7 @@ def start_cloud_trial(
+     Self-serve: create Jamath workspace (Company) + admin login + 90-day trial.
+     Portal URL is tenant-scoped: /portal/j/{slug}/login
+     """
++    frappe.only_for("System Manager")
+     jamath_name = (jamath_name or "").strip()
+     email = (email or "").strip().lower()
+     phone = (phone or "").strip() or None
+diff --git a/digital_jamath/hooks.py b/digital_jamath/hooks.py
+index 9a23a4e..33f8b4b 100644
+--- a/digital_jamath/hooks.py
++++ b/digital_jamath/hooks.py
+@@ -8,20 +8,9 @@ app_license = "mit"
+ app_home = "/jamath"
+ app_logo_url = "/assets/digital_jamath/images/logo-mark.png?v=20260910i"
+ 
+-# Branding (Desk + website / login)
+-app_include_css = ["/assets/digital_jamath/css/branding.css?v=20260910i"]
+-app_include_js = ["/assets/digital_jamath/js/branding.js?v=20260910i"]
+-web_include_css = ["/assets/digital_jamath/css/branding.css?v=20260910i"]
+-web_include_js = ["/assets/digital_jamath/js/branding.js?v=20260910i"]
+-
+-website_context = {
+-    "favicon": "/assets/digital_jamath/images/favicon.ico?v=20260910i",
+-    "splash_image": "/assets/digital_jamath/images/logo-lockup.png?v=20260910i",
+-    "app_name": "Digital Jamath",
+-}
+-
+-update_website_context = "digital_jamath.branding.update_website_context"
+-extend_bootinfo = "digital_jamath.branding.extend_bootinfo"
++# Base ERP compat patch: global Desk/website branding hooks removed.
++# This app must not rebrand the whole site; its branding stays inside
++# its own /jamath surface and Apps tile.
+ 
+ # Committee console SPA (Vite/React/shadcn) — primary UX on top of ERPNext
+ add_to_apps_screen = [
+@@ -51,11 +40,8 @@ website_redirects = [
+ # ---------------
+ 
+ doc_events = {
+-    "*": {
+-        "before_insert": "digital_jamath.cloud.trial.trial_write_guard",
+-        "before_save": "digital_jamath.cloud.trial.trial_write_guard",
+-        "on_trash": "digital_jamath.cloud.trial.trial_write_guard",
+-    },
++    # Base ERP compat patch: site-wide trial write-guard on "*" removed;
++    # an expired pilot row must never lock out this shared ERP's users.
+     "Journal Entry": {
+         "before_submit": "digital_jamath.baitul_maal.validators.validate_fund_restrictions",
+         "on_cancel": "digital_jamath.baitul_maal.validators.validate_fund_on_cancel"
+@@ -66,12 +52,7 @@ doc_events = {
+     },
+ }
+ 
+-scheduler_events = {
+-    "daily": [
+-        "digital_jamath.cloud.trial.expire_due_trials",
+-        "digital_jamath.cloud.demo_jamath.reset_demo_jamath",
+-    ]
+-}
++# Base ERP compat patch: nightly demo-reset / trial-expiry jobs removed.
+ 
+ # Setup & Migrations
+ # ------------------
+diff --git a/digital_jamath/onboarding.py b/digital_jamath/onboarding.py
+index cc30bcd..277e2d5 100644
+--- a/digital_jamath/onboarding.py
++++ b/digital_jamath/onboarding.py
+@@ -138,6 +138,9 @@ def setup_jamath(
+     Simple 1-shot Jamath setup. Maps to ERPNext Company under the hood.
+     Call after Administrator login, or from after_install with defaults.
+     """
++    # Base ERP compat patch: this rewrites System Settings, Global Defaults
++    # and the Desk home page, so it must never be reachable by ordinary users.
++    frappe.only_for("System Manager")
+     jamath_name = (jamath_name or "").strip()
+     if not jamath_name:
+         frappe.throw(_("Please enter your Jamath name."))
+@@ -204,6 +207,8 @@ def bootstrap_demo_jamath_if_needed():
+     Called from after_install: finish ERPNext wizard so Administrator is not
+     stuck on Company Name — demo jamath can be renamed via setup_jamath.
+     """
++    if not frappe.conf.get("digital_jamath_enable_demo"):
++        return
+     if is_setup_complete():
+         return
+     try:
+diff --git a/digital_jamath/portal/demo.py b/digital_jamath/portal/demo.py
+index 5a13ef8..bbf5491 100644
+--- a/digital_jamath/portal/demo.py
++++ b/digital_jamath/portal/demo.py
+@@ -8,6 +8,8 @@ DEMO_MEMBERSHIP_ID = "JM-DEMO"
+ 
+ def ensure_demo_household() -> str | None:
+     """Create or refresh the demo household used by staging OTP. Returns household name."""
++    if not frappe.conf.get("digital_jamath_enable_demo"):
++        return None
+     if not frappe.db.table_exists("Jamath Household"):
+         return None
+ 
+diff --git a/digital_jamath/setup.py b/digital_jamath/setup.py
+index 97c9670..ea5b0a7 100644
+--- a/digital_jamath/setup.py
++++ b/digital_jamath/setup.py
+@@ -57,43 +57,21 @@ def after_install():
+     """Executed after digital_jamath app is installed on a site."""
+     create_default_fund_types()
+     setup_accounting_dimension()
+-    from digital_jamath.branding import (
+-        apply_website_settings,
+-        apply_navbar_settings,
+-        apply_system_settings,
+-    )
+-    apply_website_settings()
+-    apply_navbar_settings()
+-    apply_system_settings()
+-    from digital_jamath.onboarding import bootstrap_demo_jamath_if_needed
+-    bootstrap_demo_jamath_if_needed()
++    # Base ERP compat patch: no website/navbar/system branding rewrites,
++    # no demo company/user/household seeding. Only fund types, the scoped
++    # accounting dimension, and this app's own workspace are ensured.
+     from digital_jamath.workspace_setup import simplify_desk_for_jamath
+     simplify_desk_for_jamath()
+-    from digital_jamath.portal.demo import ensure_demo_household
+-    ensure_demo_household()
+-    from digital_jamath.cloud.demo_jamath import ensure_demo_jamath
+-    ensure_demo_jamath()
+ 
+ def after_migrate():
+     """Executed after running bench migrate."""
+     create_default_fund_types()
+     setup_accounting_dimension()
+-    from digital_jamath.branding import (
+-        apply_website_settings,
+-        apply_navbar_settings,
+-        apply_system_settings,
+-    )
+-    apply_website_settings()
+-    apply_navbar_settings()
+-    apply_system_settings()
+-    from digital_jamath.onboarding import bootstrap_demo_jamath_if_needed
+-    bootstrap_demo_jamath_if_needed()
++    # Base ERP compat patch: no website/navbar/system branding rewrites,
++    # no demo company/user/household seeding. Only fund types, the scoped
++    # accounting dimension, and this app's own workspace are ensured.
+     from digital_jamath.workspace_setup import simplify_desk_for_jamath
+     simplify_desk_for_jamath()
+-    from digital_jamath.portal.demo import ensure_demo_household
+-    ensure_demo_household()
+-    from digital_jamath.cloud.demo_jamath import ensure_demo_jamath
+-    ensure_demo_jamath()
+ 
+ def create_default_fund_types():
+     """Seed default Shariah Fund Types if they do not exist."""
+@@ -130,6 +108,10 @@ def setup_accounting_dimension():
+                 }
+             ] if frappe.defaults.get_user_default("Company") else []
+         })
++        # Base ERP compat patch: v16 Dynamic Link validation rejects the
++        # dimension_defaults child row (its document_type lives on the
++        # parent). The row is valid by construction; skip link checks.
++        dimension.flags.ignore_links = True
+         dimension.insert(ignore_permissions=True)
+     else:
+         dimension = frappe.get_doc("Accounting Dimension", {"document_type": "Fund Type"})
+diff --git a/digital_jamath/workspace_setup.py b/digital_jamath/workspace_setup.py
+index 9aed90b..8f850cd 100644
+--- a/digital_jamath/workspace_setup.py
++++ b/digital_jamath/workspace_setup.py
+@@ -41,12 +41,13 @@ DJ_WORKSPACE = "Digital Jamath"
+ 
+ 
+ def simplify_desk_for_jamath():
+-    """Idempotent: call from after_install / after_migrate / bench execute."""
+-    _disable_erpnext_onboarding()
+-    _hide_noisy_workspaces()
+-    _restore_home_workspace()
++    """Idempotent: call from after_install / after_migrate / bench execute.
++
++    Base ERP compat patch: ONLY this app's workspace (and its Sidebar) are
++    ensured. No other workspace is hidden, onboarding is not disabled, and
++    no default_app / per-user default_workspace is pinned.
++    """
+     _ensure_digital_jamath_workspace()
+-    _set_home_to_jamath_workspace()
+     frappe.clear_cache()
+ 
+ 
+@@ -187,8 +188,9 @@ def _ensure_digital_jamath_workspace():
+         ws.title = DJ_WORKSPACE
+         ws.icon = "organization"
+         ws.sequence_id = 0.1
+-        # Hub workspace — no single module, so breadcrumbs from any DJ DocType can return here
+-        ws.module = ""
++        # Base ERP compat patch: Workspace.module is mandatory on v16;
++        # Census is this app's first module (hub behaviour otherwise kept).
++        ws.module = "Census"
+         ws.flags.ignore_permissions = True
+         ws.flags.ignore_links = True
+         ws.save()
+@@ -201,7 +203,7 @@ def _ensure_digital_jamath_workspace():
+             "public": 1,
+             "is_hidden": 0,
+             "icon": "organization",
+-            "module": "",
++            "module": "Census",
+             "sequence_id": 0.1,
+             "content": frappe.as_json(content),
+             "shortcuts": shortcuts,
+@@ -211,9 +213,66 @@ def _ensure_digital_jamath_workspace():
+         ws.flags.ignore_links = True
+         ws.insert()
+ 
++    _ensure_digital_jamath_sidebar(flat_links)
+     frappe.db.commit()
+ 
+ 
++def _ensure_digital_jamath_sidebar(flat_links):
++    """Create the Digital Jamath Sidebar doc if app-file sync shipped none.
++
++    The shipped standard export (census/sidebar/digital_jamath/) is the
++    primary path; this is the fallback so the workspace never relies on a
++    computed sidebar. Items mirror the workspace's own links.
++    """
++    if frappe.db.exists("Sidebar", DJ_WORKSPACE):
++        return
++    items = [
++        {
++            "type": "Link",
++            "label": DJ_WORKSPACE,
++            "link_type": "Workspace",
++            "link_to": DJ_WORKSPACE,
++            "child": 0,
++            "indent": 0,
++        }
++    ]
++    for row in flat_links:
++        if row.get("type") == "Card Break":
++            items.append(
++                {
++                    "type": "Section Break",
++                    "label": row.get("label"),
++                    "child": 0,
++                    "indent": 1,
++                    "collapsible": 1,
++                    "keep_closed": 1,
++                }
++            )
++        elif row.get("type") == "Link":
++            items.append(
++                {
++                    "type": "Link",
++                    "label": row.get("label"),
++                    "link_type": row.get("link_type") or "DocType",
++                    "link_to": row.get("link_to"),
++                    "child": 1,
++                    "indent": 0,
++                }
++            )
++    frappe.get_doc(
++        {
++            "doctype": "Sidebar",
++            "name": DJ_WORKSPACE,
++            "title": DJ_WORKSPACE,
++            "app": "digital_jamath",
++            "module": "Census",
++            "standard": 0,
++            "header_icon": "organization",
++            "items": items,
++        }
++    ).insert(ignore_permissions=True, ignore_mandatory=True)
++
++
+ def _shortcut(doctype: str, label: str, icon: str) -> dict:
+     return {
+         "type": "DocType",

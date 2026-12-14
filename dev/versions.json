@@ -299,6 +299,22 @@
       "commit": "d9c2a9d644da4a760c72b62ed48689289dc82785",
       "patch": "dev/patches/tailoring_management-sidebar-v16.patch",
       "patch_sha256": "123daf92ef66a428eceb774b3fdd55f5d2987ee1ed8106e3094aab90611bcd76"
+    },
+    {
+      "name": "ury",
+      "repository": "https://github.com/ury-erp/ury.git",
+      "ref": "version-16",
+      "commit": "a3467bf80a5e0c7d27477ca1de38e5ce633937a8",
+      "patch": "dev/patches/ury-v16.patch",
+      "patch_sha256": "521feb435f6f059a61e8c2f9e490711a887a7993a304f5590653b5140da7f73b"
+    },
+    {
+      "name": "digital_jamath",
+      "repository": "https://github.com/digitaljamath/digitaljamath.git",
+      "ref": "main",
+      "commit": "80df08a0ddb6cc8a444f44ecb615a5689272a06f",
+      "patch": "dev/patches/digital-jamath-v16.patch",
+      "patch_sha256": "138b1bd49a349fcd7d47c5903d3b872a5596b365beb3fbbac65e138c00524130"
     }
   ]
 }

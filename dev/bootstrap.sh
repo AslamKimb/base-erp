@@ -54,7 +54,7 @@ uv pip install --quiet --no-deps gTTS==2.3.2 --python env/bin/python
 uv pip install --quiet easypost==10.6.0 --python env/bin/python
 
 # erpnext -> hrms -> visitormanagement order is required by their hooks.py.
-for app in frappe erpnext hrms uganda_compliance visitormanagement ask_alyf qms nest_qms posawesome expense_claudion payments telephony pol_crm crm utility_billing kamra helpdesk webshop healthcare lending churchit poultry livestock_management agriculture forecourt education frappe_npo nl_school frappoint vsd_fleet_ms cargo_management tailoring_management; do
+for app in frappe erpnext hrms uganda_compliance visitormanagement ask_alyf qms nest_qms posawesome expense_claudion payments telephony pol_crm crm utility_billing kamra helpdesk webshop healthcare lending churchit poultry livestock_management agriculture forecourt education frappe_npo nl_school frappoint vsd_fleet_ms cargo_management tailoring_management ury digital_jamath; do
 	bench setup requirements "$app"
 done
 # pdf_forms pins pymupdf<2, but ask_alyf and pymupdf4llm 2.1 need PyMuPDF 2.x here.
@@ -88,7 +88,7 @@ read_site_apps() {
 installed_apps=$(read_site_apps)
 # CRM must be installed before Utility Billing: Utility Billing declares crm as
 # a dependency and its hooks expect the CRM DocTypes to exist at install time.
-for app in erpnext hrms uganda_compliance visitormanagement ask_alyf pdf_forms qms nest_qms posawesome expense_claudion payments telephony pol_crm crm utility_billing kamra helpdesk webshop healthcare lending churchit poultry livestock_management agriculture forecourt education frappe_npo nl_school frappoint vsd_fleet_ms cargo_management tailoring_management; do
+for app in erpnext hrms uganda_compliance visitormanagement ask_alyf pdf_forms qms nest_qms posawesome expense_claudion payments telephony pol_crm crm utility_billing kamra helpdesk webshop healthcare lending churchit poultry livestock_management agriculture forecourt education frappe_npo nl_school frappoint vsd_fleet_ms cargo_management tailoring_management ury digital_jamath; do
 	if ! grep -Fxq "$app" <<< "$installed_apps"; then
 		# Only missing apps reach this path; force makes a partial failed install replayable.
 		bench --site "$site" install-app --force "$app"
@@ -102,6 +102,16 @@ bench use "$site"
 # CRM's Vue frontend is not built by `bench build`; without it /crm 404s.
 if [ -d apps/crm/frontend ]; then
 	(cd apps/crm/frontend && yarn install --frozen-lockfile --ignore-scripts --non-interactive && yarn build)
+fi
+# URY's SPAs are not built by `bench build` either; without them its routes 404.
+if [ -d apps/ury/frontend ]; then
+	(
+		cd apps/ury
+		yarn install --non-interactive --ignore-scripts
+		for d in frontend pos self-order serve; do (cd "$d" && yarn build); done
+		(cd urypos && yarn install --non-interactive --ignore-scripts && yarn build)
+		(cd mosaic && yarn install --non-interactive --ignore-scripts && yarn build)
+	)
 fi
 bench build
 bench --site "$site" migrate

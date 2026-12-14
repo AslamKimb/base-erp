@@ -44,6 +44,24 @@ GENERATED = {
 		"hrms/hr/page/organizational_chart/components/TeamToggle.vue",
 		"hrms/hr/page/organizational_chart/components/TreeNode.vue",
 	},
+	# URY ships no lockfiles; its SPA builds write these inside the checkout.
+	"ury": {
+		"yarn.lock",
+		"urypos/yarn.lock",
+		"mosaic/yarn.lock",
+		"ury/www/ury.html",
+		"ury/www/pos.html",
+		"ury/www/urypos.html",
+		"ury/www/mosaic.html",
+		"ury/www/order.html",
+		"ury/www/serve.html",
+		"ury/public/ury/",
+		"ury/public/pos/",
+		"ury/public/urypos/",
+		"ury/public/mosaic/",
+		"ury/public/order/",
+		"ury/public/serve/",
+	},
 }
 
 

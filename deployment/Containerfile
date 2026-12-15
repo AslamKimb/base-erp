@@ -47,12 +47,18 @@ COPY --chown=frappe:frappe .local/build-context/vendor/cargo_management/.git /op
 COPY --chown=frappe:frappe .local/build-context/vendor/tailoring_management/.git /opt/vendor/tailoring_management/.git
 COPY --chown=frappe:frappe .local/build-context/vendor/ury/.git /opt/vendor/ury/.git
 COPY --chown=frappe:frappe .local/build-context/vendor/digital_jamath/.git /opt/vendor/digital_jamath/.git
+COPY --chown=frappe:frappe .local/build-context/vendor/builder/.git /opt/vendor/builder/.git
+COPY --chown=frappe:frappe .local/build-context/vendor/commera/.git /opt/vendor/commera/.git
+COPY --chown=frappe:frappe .local/build-context/vendor/raven/.git /opt/vendor/raven/.git
+COPY --chown=frappe:frappe .local/build-context/vendor/insights/.git /opt/vendor/insights/.git
+COPY --chown=frappe:frappe .local/build-context/vendor/auto_service_management/.git /opt/vendor/auto_service_management/.git
+COPY --chown=frappe:frappe .local/build-context/vendor/frappe_sign/.git /opt/vendor/frappe_sign/.git
 COPY --chown=frappe:frappe dev/patches /opt/frappe/patches
 COPY --chown=frappe:frappe dev/constraints.txt /opt/frappe/constraints.txt
 
-ARG FRAPPE_COMMIT=691443faab06a0f8743487fc80386f1755eb7cad
-ARG ERPNEXT_COMMIT=76df2a3f07707d8741862b28f2dfa18078763580
-ARG HRMS_COMMIT=81ab63c79fcbc8e0129dd24b9d25c75d9302bafd
+ARG FRAPPE_COMMIT=314dec450f578db4f4cd1987b152563648b32010
+ARG ERPNEXT_COMMIT=316a03a7b660b672b40f23c75c920128a924669e
+ARG HRMS_COMMIT=5853ecbd9564134305cd8ea47323f2c273f4840a
 ARG UGANDA_COMPLIANCE_COMMIT=97f4bf0f09a178d959bba66357a08637ea1e7a70
 ARG VISITORMANAGEMENT_COMMIT=ce8f7479789c97609f819b9b502bc8eb117bb46d
 ARG ASK_ALYF_COMMIT=8cc9db0d53a0fa4975af250c2310b93846798e9f
@@ -85,9 +91,15 @@ ARG CARGO_MANAGEMENT_COMMIT=6a5fa34e6de29d98741556fa77a2edd289f779de
 ARG TAILORING_MANAGEMENT_COMMIT=d9c2a9d644da4a760c72b62ed48689289dc82785
 ARG URY_COMMIT=a3467bf80a5e0c7d27477ca1de38e5ce633937a8
 ARG DIGITAL_JAMATH_COMMIT=80df08a0ddb6cc8a444f44ecb615a5689272a06f
+ARG BUILDER_COMMIT=5deec024bf65ab38a24aaaddcc6fcd077d4c58bd
+ARG COMMERA_COMMIT=e001a988aba655c6fb1bb9f7897ab5a149b5d9dc
+ARG RAVEN_COMMIT=7a727dd5644e66305d84d080017710f3b24d30b8
+ARG INSIGHTS_COMMIT=0e9cf3a9a791091377aa38532600d185d874c807
+ARG AUTO_SERVICE_MANAGEMENT_COMMIT=8dd6363ff4ed68acc4961d8a70cc2950f27cc48b
+ARG FRAPPE_SIGN_COMMIT=b8c5491beb8c502779235d713f3360d93d36377c
 
 RUN set -eu; \
-    for app in frappe erpnext hrms uganda_compliance visitormanagement ask_alyf qms pdf_forms nest_qms posawesome expense_claudion payments telephony pol_crm crm utility_billing kamra helpdesk webshop healthcare lending churchit poultry livestock_management agriculture forecourt education frappe_npo nl_school frappoint vsd_fleet_ms cargo_management tailoring_management ury digital_jamath; do \
+    for app in frappe erpnext hrms uganda_compliance visitormanagement ask_alyf qms pdf_forms nest_qms posawesome expense_claudion payments telephony pol_crm crm utility_billing kamra helpdesk webshop healthcare lending churchit poultry livestock_management agriculture forecourt education frappe_npo nl_school frappoint vsd_fleet_ms cargo_management tailoring_management ury digital_jamath builder commera raven insights auto_service_management frappe_sign; do \
       git -C "/opt/vendor/${app}" reset --hard HEAD >/dev/null; \
     done; \
     git -C /opt/vendor/frappe update-ref refs/heads/version-16 "${FRAPPE_COMMIT}"; \
@@ -125,7 +137,13 @@ RUN set -eu; \
     git -C /opt/vendor/cargo_management remote set-url origin https://github.com/AgileShift/cargo_management.git; \
     git -C /opt/vendor/tailoring_management remote set-url origin https://github.com/nexgenerptechnologies/Tailoring-Management.git; \
     git -C /opt/vendor/ury remote set-url origin https://github.com/ury-erp/ury.git; \
-    git -C /opt/vendor/digital_jamath remote set-url origin https://github.com/digitaljamath/digitaljamath.git
+    git -C /opt/vendor/digital_jamath remote set-url origin https://github.com/digitaljamath/digitaljamath.git; \
+    git -C /opt/vendor/builder remote set-url origin https://github.com/frappe/builder.git; \
+    git -C /opt/vendor/commera remote set-url origin https://github.com/bwhtech/commera.git; \
+    git -C /opt/vendor/raven remote set-url origin https://github.com/frappe/raven.git; \
+    git -C /opt/vendor/insights remote set-url origin https://github.com/frappe/insights.git; \
+    git -C /opt/vendor/auto_service_management remote set-url origin https://github.com/AslamKimb/auto_service_management.git; \
+    git -C /opt/vendor/frappe_sign remote set-url origin https://github.com/buff0k/frappe_sign.git
 
 RUN set -eu; \
     test "$(git -C /opt/vendor/frappe rev-parse HEAD)" = "${FRAPPE_COMMIT}"; \
@@ -162,10 +180,16 @@ RUN set -eu; \
     test "$(git -C /opt/vendor/cargo_management rev-parse HEAD)" = "${CARGO_MANAGEMENT_COMMIT}"; \
     test "$(git -C /opt/vendor/tailoring_management rev-parse HEAD)" = "${TAILORING_MANAGEMENT_COMMIT}"; \
     test "$(git -C /opt/vendor/ury rev-parse HEAD)" = "${URY_COMMIT}"; \
-    test "$(git -C /opt/vendor/digital_jamath rev-parse HEAD)" = "${DIGITAL_JAMATH_COMMIT}"
+    test "$(git -C /opt/vendor/digital_jamath rev-parse HEAD)" = "${DIGITAL_JAMATH_COMMIT}"; \
+    test "$(git -C /opt/vendor/builder rev-parse HEAD)" = "${BUILDER_COMMIT}"; \
+    test "$(git -C /opt/vendor/commera rev-parse HEAD)" = "${COMMERA_COMMIT}"; \
+    test "$(git -C /opt/vendor/raven rev-parse HEAD)" = "${RAVEN_COMMIT}"; \
+    test "$(git -C /opt/vendor/insights rev-parse HEAD)" = "${INSIGHTS_COMMIT}"; \
+    test "$(git -C /opt/vendor/auto_service_management rev-parse HEAD)" = "${AUTO_SERVICE_MANAGEMENT_COMMIT}"; \
+    test "$(git -C /opt/vendor/frappe_sign rev-parse HEAD)" = "${FRAPPE_SIGN_COMMIT}"
 
 RUN set -eu; \
-    printf '%s  %s\n' '147ED9999FBE6703CC0E0D11E4B43B05518B8559BBBFFEA7DFE8898E09B7986C' /opt/frappe/patches/erpnext-approvals-v16-rebased.patch | sha256sum -c -; \
+    printf '%s  %s\n' '57f12761bd73709e3812ccfc39a2f6080dc5056c5564c959656150d074130c00' /opt/frappe/patches/erpnext-approvals-v16-rebased.patch | sha256sum -c -; \
     printf '%s  %s\n' '2aaaac6df265d2102f3024bf9e9272d0ee98bb84332b029cf0168c81371849bf' /opt/frappe/patches/uganda-compliance-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '01f1c04292524fd04cf671deb819f9b7f4396deae8d99139f12d11f48a74b45c' /opt/frappe/patches/visitor-management-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '38c8dc847bae301d92d22af690150433ed3dad97c799afecc190ce171e0d8387' /opt/frappe/patches/qms-v16.patch | sha256sum -c -; \
@@ -189,6 +213,10 @@ RUN set -eu; \
     printf '%s  %s\n' '123daf92ef66a428eceb774b3fdd55f5d2987ee1ed8106e3094aab90611bcd76' /opt/frappe/patches/tailoring_management-sidebar-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '521feb435f6f059a61e8c2f9e490711a887a7993a304f5590653b5140da7f73b' /opt/frappe/patches/ury-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '138b1bd49a349fcd7d47c5903d3b872a5596b365beb3fbbac65e138c00524130' /opt/frappe/patches/digital-jamath-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' '158fb511a32aac5007c797d4badc4ff2aa7864789b8401ecb1d65f9ecc904ab6' /opt/frappe/patches/builder-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' 'c9c73ec586a88bfcdc87ce25c46113adc8c4167556d3f7dd7c6b07ad5fd062b2' /opt/frappe/patches/raven-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' '72c99cbf88352da2b8808da1c2152402a80089a40828765f644f0192fe19ff3d' /opt/frappe/patches/commera-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' '1127eb2b1a6dd56e89a5c1c62e616d114f40185d0b3946e4acbb2db72f7aff3d' /opt/frappe/patches/auto-service-management-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '3fc811dc12ee59231a84af9adb40e19011e28ac4cc7b9ec61ad46b87824b6233' /opt/frappe/patches/frappoint-sidebar-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '91db66301236290d00aa3b9c80164a9af19d139614ccefe2f67337cfcdd4d7e6' /opt/frappe/patches/vsd_fleet_ms-sidebar-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' 'cab9b8f200ee6d5993bdd8fc1baaff8b71eb831808d967bb3404faffcab7d9ca' /opt/frappe/patches/cargo_management-sidebar-v16.patch | sha256sum -c -; \
@@ -210,6 +238,10 @@ RUN set -eu; \
     git -C /opt/vendor/tailoring_management apply /opt/frappe/patches/tailoring_management-sidebar-v16.patch; \
     git -C /opt/vendor/ury apply /opt/frappe/patches/ury-v16.patch; \
     git -C /opt/vendor/digital_jamath apply /opt/frappe/patches/digital-jamath-v16.patch; \
+    git -C /opt/vendor/builder apply /opt/frappe/patches/builder-v16.patch; \
+    git -C /opt/vendor/raven apply /opt/frappe/patches/raven-v16.patch; \
+    git -C /opt/vendor/commera apply /opt/frappe/patches/commera-v16.patch; \
+    git -C /opt/vendor/auto_service_management apply /opt/frappe/patches/auto-service-management-v16.patch; \
     git -C /opt/vendor/frappoint apply /opt/frappe/patches/frappoint-sidebar-v16.patch; \
     git -C /opt/vendor/frappe_npo apply /opt/frappe/patches/frappe_npo-designation-v16.patch; \
     git -C /opt/vendor/frappe_npo apply /opt/frappe/patches/frappe-npo-dimension-targets-v16.patch; \
@@ -243,18 +275,18 @@ RUN git -C apps/frappe apply /opt/frappe/patches/frappe-workspace-sidebar-routin
 # checkout there could silently discard the v16 compatibility patches.
 RUN --mount=type=cache,target=/home/frappe/.cache,uid=1000,gid=1000 \
     set -eu; \
-    for app in erpnext hrms uganda_compliance visitormanagement ask_alyf qms pdf_forms nest_qms posawesome expense_claudion payments telephony pol_crm crm utility_billing kamra helpdesk webshop healthcare lending churchit poultry livestock_management agriculture forecourt education frappe_npo nl_school frappoint vsd_fleet_ms cargo_management tailoring_management ury digital_jamath; do \
+    for app in erpnext hrms uganda_compliance visitormanagement ask_alyf qms pdf_forms nest_qms posawesome expense_claudion payments telephony pol_crm crm utility_billing kamra helpdesk webshop healthcare lending churchit poultry livestock_management agriculture forecourt education frappe_npo nl_school frappoint vsd_fleet_ms cargo_management tailoring_management ury digital_jamath builder commera raven insights auto_service_management frappe_sign; do \
       cp -a "/opt/vendor/${app}" "apps/${app}"; \
       env/bin/pip install -e "apps/${app}" --no-deps; \
     done; \
-    python3 -c "from pathlib import Path; p=Path('sites/apps.txt'); apps=[*filter(None, p.read_text().splitlines()), 'erpnext', 'hrms', 'uganda_compliance', 'visitormanagement', 'ask_alyf', 'qms', 'pdf_forms', 'nest_qms', 'posawesome', 'expense_claudion', 'payments', 'telephony', 'pol_crm', 'crm', 'utility_billing', 'kamra', 'helpdesk', 'webshop', 'healthcare', 'lending', 'churchit', 'poultry', 'livestock_management', 'agriculture', 'forecourt', 'education', 'frappe_npo', 'nl_school', 'frappoint', 'vsd_fleet_ms', 'cargo_management', 'tailoring_management', 'ury', 'digital_jamath']; p.write_text('\n'.join(dict.fromkeys(apps)) + '\n')"
+    python3 -c "from pathlib import Path; p=Path('sites/apps.txt'); apps=[*filter(None, p.read_text().splitlines()), 'erpnext', 'hrms', 'uganda_compliance', 'visitormanagement', 'ask_alyf', 'qms', 'pdf_forms', 'nest_qms', 'posawesome', 'expense_claudion', 'payments', 'telephony', 'pol_crm', 'crm', 'utility_billing', 'kamra', 'helpdesk', 'webshop', 'healthcare', 'lending', 'churchit', 'poultry', 'livestock_management', 'agriculture', 'forecourt', 'education', 'frappe_npo', 'nl_school', 'frappoint', 'vsd_fleet_ms', 'cargo_management', 'tailoring_management', 'ury', 'digital_jamath', 'builder', 'commera', 'raven', 'insights', 'auto_service_management', 'frappe_sign']; p.write_text('\n'.join(dict.fromkeys(apps)) + '\n')"
 
 # pdf_forms pins pymupdf<2 but pymupdf4llm/ask_alyf need 2.1. Like bootstrap.sh,
 # skip its requirements and install only pdf2image.
 RUN --mount=type=cache,target=/home/frappe/.cache,uid=1000,gid=1000 \
     --mount=type=cache,target=/home/frappe/.npm,uid=1000,gid=1000 \
     set -eu; \
-    for app in frappe erpnext hrms uganda_compliance visitormanagement ask_alyf qms nest_qms posawesome expense_claudion payments telephony pol_crm crm utility_billing kamra helpdesk webshop healthcare lending churchit poultry livestock_management agriculture forecourt education frappe_npo nl_school frappoint vsd_fleet_ms cargo_management tailoring_management ury digital_jamath; do bench setup requirements "$app"; done
+    for app in frappe erpnext hrms uganda_compliance visitormanagement ask_alyf qms nest_qms posawesome expense_claudion payments telephony pol_crm crm utility_billing kamra helpdesk webshop healthcare lending churchit poultry livestock_management agriculture forecourt education frappe_npo nl_school frappoint vsd_fleet_ms cargo_management tailoring_management ury digital_jamath builder commera raven insights auto_service_management frappe_sign; do bench setup requirements "$app"; done
 
 RUN set -eu; \
     env/bin/pip install --quiet --no-deps gTTS==2.3.2; \
@@ -273,6 +305,12 @@ RUN --mount=type=cache,target=/home/frappe/.cache,uid=1000,gid=1000 \
     cd apps/kamra/frontend && npm ci --ignore-scripts --no-audit --no-fund && npm run build && cd ../..; \
     cd apps/crm/frontend && yarn install --frozen-lockfile --ignore-scripts --non-interactive && yarn build && cd ../..; \
     cd apps/ury && yarn install --non-interactive --ignore-scripts && for d in frontend pos self-order serve; do (cd "$d" && yarn build); done && (cd urypos && yarn install --non-interactive --ignore-scripts && yarn build) && (cd mosaic && yarn install --non-interactive --ignore-scripts && yarn build) && cd ../..; \
+    git -C apps/builder submodule update --init --recursive; \
+    git -C apps/insights submodule update --init --recursive; \
+    cd apps/builder && yarn install --non-interactive --ignore-scripts && (cd frontend && yarn build) && cd ../..; \
+    cd apps/raven && yarn install --non-interactive --ignore-scripts && (cd apps/web && yarn build) && cd ../..; \
+    cd apps/insights && yarn install --non-interactive --ignore-scripts && (cd frontend && yarn build && yarn build:islands) && cd ../..; \
+    cd apps/commera && yarn install --non-interactive --ignore-scripts && yarn build && cd ../..; \
     bench build; \
     find apps -mindepth 1 -path '*/.git' -prune -exec rm -rf {} +
 

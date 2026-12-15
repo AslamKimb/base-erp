@@ -1,0 +1,225 @@
+diff --git a/raven/raven/sidebar/raven/raven.json b/raven/raven/sidebar/raven/raven.json
+new file mode 100644
+index 00000000..2c226a84
+--- /dev/null
++++ b/raven/raven/sidebar/raven/raven.json
+@@ -0,0 +1,219 @@
++{
++ "app": "raven",
++ "doctype": "Sidebar",
++ "header_icon": "message-1",
++ "items": [
++  {
++   "child": 0,
++   "collapsible": 1,
++   "icon": "message-1",
++   "indent": 0,
++   "keep_closed": 0,
++   "label": "Raven",
++   "link_to": "Raven",
++   "link_type": "Workspace",
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "child": 0,
++   "collapsible": 1,
++   "indent": 1,
++   "keep_closed": 1,
++   "label": "AI",
++   "show_arrow": 0,
++   "type": "Section Break"
++  },
++  {
++   "child": 1,
++   "collapsible": 1,
++   "icon": null,
++   "indent": 0,
++   "keep_closed": 0,
++   "label": "Bots",
++   "link_to": "Raven Bot",
++   "link_type": "DocType",
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "child": 1,
++   "collapsible": 1,
++   "icon": null,
++   "indent": 0,
++   "keep_closed": 0,
++   "label": "Functions",
++   "link_to": "Raven AI Function",
++   "link_type": "DocType",
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "child": 1,
++   "collapsible": 1,
++   "icon": null,
++   "indent": 0,
++   "keep_closed": 0,
++   "label": "Instruction Templates",
++   "link_to": "Raven Bot Instruction Template",
++   "link_type": "DocType",
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "child": 1,
++   "collapsible": 1,
++   "icon": null,
++   "indent": 0,
++   "keep_closed": 0,
++   "label": "Saved Prompts",
++   "link_to": "Raven Bot AI Prompt",
++   "link_type": "DocType",
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "child": 0,
++   "collapsible": 1,
++   "indent": 1,
++   "keep_closed": 1,
++   "label": "DocTypes",
++   "show_arrow": 0,
++   "type": "Section Break"
++  },
++  {
++   "child": 1,
++   "collapsible": 1,
++   "icon": null,
++   "indent": 0,
++   "keep_closed": 0,
++   "label": "Raven Users",
++   "link_to": "Raven User",
++   "link_type": "DocType",
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "child": 1,
++   "collapsible": 1,
++   "icon": null,
++   "indent": 0,
++   "keep_closed": 0,
++   "label": "Workspaces",
++   "link_to": "Raven Workspace",
++   "link_type": "DocType",
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "child": 1,
++   "collapsible": 1,
++   "icon": null,
++   "indent": 0,
++   "keep_closed": 0,
++   "label": "Workspace Members",
++   "link_to": "Raven Workspace Member",
++   "link_type": "DocType",
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "child": 1,
++   "collapsible": 1,
++   "icon": null,
++   "indent": 0,
++   "keep_closed": 0,
++   "label": "Channels",
++   "link_to": "Raven Channel",
++   "link_type": "DocType",
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "child": 1,
++   "collapsible": 1,
++   "icon": null,
++   "indent": 0,
++   "keep_closed": 0,
++   "label": "Members",
++   "link_to": "Raven Channel Member",
++   "link_type": "DocType",
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "child": 1,
++   "collapsible": 1,
++   "icon": null,
++   "indent": 0,
++   "keep_closed": 0,
++   "label": "Messages",
++   "link_to": "Raven Message",
++   "link_type": "DocType",
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "child": 1,
++   "collapsible": 1,
++   "icon": null,
++   "indent": 0,
++   "keep_closed": 0,
++   "label": "Message Reactions",
++   "link_to": "Raven Message Reaction",
++   "link_type": "DocType",
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "child": 1,
++   "collapsible": 1,
++   "icon": null,
++   "indent": 0,
++   "keep_closed": 0,
++   "label": "Raven Settings",
++   "link_to": "Raven Settings",
++   "link_type": "DocType",
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "child": 0,
++   "collapsible": 1,
++   "indent": 1,
++   "keep_closed": 1,
++   "label": "Integrations",
++   "show_arrow": 0,
++   "type": "Section Break"
++  },
++  {
++   "child": 1,
++   "collapsible": 1,
++   "icon": null,
++   "indent": 0,
++   "keep_closed": 0,
++   "label": "Message Actions",
++   "link_to": "Raven Message Action",
++   "link_type": "DocType",
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "child": 1,
++   "collapsible": 1,
++   "icon": null,
++   "indent": 0,
++   "keep_closed": 0,
++   "label": "Document Notifications",
++   "link_to": "Raven Document Notification",
++   "link_type": "DocType",
++   "show_arrow": 0,
++   "type": "Link"
++  }
++ ],
++ "modified": "2026-12-14 00:00:00.000000",
++ "module": "Raven",
++ "name": "Raven",
++ "standard": 1,
++ "title": "Raven"
++}

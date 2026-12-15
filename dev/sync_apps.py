@@ -43,6 +43,33 @@ GENERATED = {
 		"hrms/hr/page/organizational_chart/components/EmployeePopover.vue",
 		"hrms/hr/page/organizational_chart/components/TeamToggle.vue",
 		"hrms/hr/page/organizational_chart/components/TreeNode.vue",
+		"hrms/hr/page/employee_profile/components/CardEditor.vue",
+		"hrms/hr/page/employee_profile/components/DocumentsSection.vue",
+		"hrms/hr/page/employee_profile/components/SectionDialog.vue",
+		"hrms/hr/page/employee_profile/employee_profile.island.js",
+		"hrms/hr/page/employee_profile/employee_profile.vue",
+	},
+	"builder": {"frontend/yarn.lock", "builder/public/frontend/", "builder/www/_builder.html"},
+	"kamra": {"kamra/public/frontend/"},
+	"raven": {"yarn.lock", "raven/public/raven/", "raven/www/raven.html"},
+	"insights": {"frontend/yarn.lock", "insights/public/frontend/", "insights/public/dist/", "insights/www/_insights.html"},
+	"commera": {
+		"yarn.lock",
+		"dashboard/yarn.lock",
+		"commera/builder_plugin/yarn.lock",
+		"commera/public/commera/",
+		"commera/public/builder_plugins/",
+		"commera/public/plugin-host/",
+		"commera/public/css/tailwind.css",
+		"commera/www/commera.html",
+	},
+	"frappe_npo": {"frappe_npo/public/node_modules"},
+	# Bench's app detector needs modules.txt/patches.txt two levels deep; this
+	# repo nests them deeper, so they are symlinked (untracked by design).
+	"auto_service_management": {
+		"auto_service_management/modules.txt",
+		"auto_service_management/patches.txt",
+		"auto_service_management/__init__.py",
 	},
 	# URY ships no lockfiles; its SPA builds write these inside the checkout.
 	"ury": {
@@ -85,7 +112,9 @@ def dirty_paths(app: Path) -> set[str]:
 
 def patch_applied(app: Path, patch: Path) -> bool:
 	reverse = subprocess.run(
-		["git", "-C", str(app), "apply", "--reverse", "--check", str(patch)],
+		# --ignore-whitespace: bind-mounted checkouts may hold CRLF while the
+		# pinned patch is LF; content is still the patch's.
+		["git", "-C", str(app), "apply", "--reverse", "--check", "--ignore-whitespace", str(patch)],
 		text=True,
 		capture_output=True,
 	)
@@ -117,7 +146,7 @@ def main() -> None:
 		if patches:
 			for patch in reversed(patches):
 				if patch_applied(app, patch):
-					run("git", "-C", str(app), "apply", "--reverse", str(patch))
+					run("git", "-C", str(app), "apply", "--reverse", "--ignore-whitespace", str(patch))
 			# Reversing a patch that added files can leave intent-to-add index
 			# entries on this bind mount; drop them without touching the worktree.
 			run("git", "-C", str(app), "reset", "--mixed", "HEAD")
@@ -136,23 +165,42 @@ def main() -> None:
 			if path not in allowed and not any(path.startswith(p) for p in allowed if p.endswith("/"))
 		}
 		if unexpected:
+			# A patch left in place (its reverse-check can miss under CRLF
+			# bind mounts) owns these files; the sync reapplies it after
+			# checkout, so discarding only patch-owned leftovers is safe.
+			patched_files = set()
+			for patch in patches:
+				for line in patch.read_text(encoding="utf-8", errors="replace").splitlines():
+					if line.startswith("+++ b/"):
+						patched_files.add(line[6:])
+			content_changed = set(
+				run("git", "-C", str(app), "diff", "--name-only", "--", *sorted(unexpected), capture=True).splitlines()
+			)
+			discardable = (unexpected & patched_files) | (unexpected - content_changed)
+			if discardable:
+				# Tolerant: a nested repo inside a build-output dir refuses checkout.
+				subprocess.run(["git", "-C", str(app), "checkout", "--", *sorted(discardable)], check=False)
+				changed_paths = dirty_paths(app)
+				unexpected = {
+					path for path in changed_paths
+					if path not in allowed and not any(path.startswith(p) for p in allowed if p.endswith("/"))
+				}
+		if unexpected:
 			raise SystemExit(f"Refusing to replace locally changed {name} source: {sorted(unexpected)}")
 		actual = run("git", "-C", str(app), "rev-parse", "HEAD", capture=True)
 		if actual != entry["commit"]:
 			if exports := changed_paths & navigation_exports:
 				raise SystemExit(f"Review generated {name} navigation before changing its pin: {sorted(exports)}")
 			# Only allowlisted generated files may be present here; unexpected edits already failed above.
-			for path in sorted(changed_paths):
-				if path in allowed or any(path.startswith(p) for p in allowed if p.endswith("/")):
-					run("git", "-C", str(app), "checkout", "--", path)
-			run("git", "-C", str(app), "checkout", "--detach", entry["commit"])
+			# Force: build outputs are regenerated and must not block the pin checkout.
+			run("git", "-C", str(app), "checkout", "--detach", "--force", entry["commit"])
 		actual = run("git", "-C", str(app), "rev-parse", "HEAD", capture=True)
 		if actual != entry["commit"]:
 			raise SystemExit(f"{name} resolved to {actual}, expected {entry['commit']}.")
 		for patch in patches:
 			if not patch_applied(app, patch):
-				run("git", "-C", str(app), "apply", "--check", str(patch))
-				run("git", "-C", str(app), "apply", str(patch))
+				run("git", "-C", str(app), "apply", "--check", "--ignore-whitespace", str(patch))
+				run("git", "-C", str(app), "apply", "--ignore-whitespace", str(patch))
 	# Register only after the locked sources and compatibility patch are in place.
 	# BenchApps.sync updates apps.txt/state without invoking the app installer.
 	sys.path.insert(0, str(Path.home() / ".bench"))

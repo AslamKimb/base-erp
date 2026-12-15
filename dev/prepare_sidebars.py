@@ -18,6 +18,9 @@ REVIEWED_LEGACY = {
 	# Ships a curated native Sidebar with grouped workspace links; its v15 legacy
 	# fixture is intentionally not converted or used on v16.
 	"frappe_npo": {"frappe_npo"},
+	# Ships a curated native Sidebar (frappe_sign/sidebar/frappe_sign); its v15
+	# legacy fixture is intentionally not converted or used on v16.
+	"frappe_sign": {"frappe_sign"},
 	"healthcare": {"diagnostics", "healthcare", "inpatient", "insurance", "outpatient", "rehabilitation", "setup"},
 	"hrms": {
 		"expenses", "hr_setup", "leaves", "payroll", "performance", "recruitment",

@@ -7827,10 +7827,10 @@ index 0000000..aca06f5
 + "type": "Workspace"
 +}
 diff --git a/erpnext/hooks.py b/erpnext/hooks.py
-index 64d0a95..b4a61e1 100644
+index 9c1221d..a7f2659 100644
 --- a/erpnext/hooks.py
 +++ b/erpnext/hooks.py
-@@ -103,13 +103,19 @@ welcome_email = "erpnext.setup.utils.welcome_email"
+@@ -103,14 +103,20 @@ welcome_email = "erpnext.setup.utils.welcome_email"
  setup_wizard_requires = "assets/erpnext/js/setup_wizard.js"
  setup_wizard_stages = "erpnext.setup.setup_wizard.setup_wizard.get_setup_stages"
  
@@ -7842,6 +7842,7 @@ index 64d0a95..b4a61e1 100644
  
  after_app_install = "erpnext.setup.install.after_app_install"
  after_app_uninstall = "erpnext.setup.install.after_app_uninstall"
+ after_migrate = "erpnext.setup.doctype.territory.territory.restrict_customer_territory_permissions"
  
  # patches that must stop the migration when they fail, even with `bench migrate --skip-failing`
 -never_skip_patches = ["erpnext.patches.v16_0.update_serial_batch_entries"]
@@ -7852,7 +7853,10 @@ index 64d0a95..b4a61e1 100644
  
  boot_session = "erpnext.startup.boot.boot_session"
  notification_config = "erpnext.startup.notifications.get_notification_config"
-@@ -367,3 +373,7 @@ permission_query_conditions = {
+@@ -365,6 +371,10 @@ permission_query_conditions = {
+ 	"Process Period Closing Voucher": "erpnext.controllers.linked_company_permission.get_permission_query_conditions",
+ 	"Process Subscription": "erpnext.controllers.linked_company_permission.get_permission_query_conditions",
+ 	"Project Update": "erpnext.controllers.linked_company_permission.get_permission_query_conditions",
 +	"Approval Request": "erpnext.approvals.permissions.permission_query_conditions",
 +	"Approval Log": "erpnext.approvals.permissions.permission_query_conditions",
 +	"Approval Notification Delivery": "erpnext.approvals.permissions.permission_query_conditions",
@@ -7860,7 +7864,10 @@ index 64d0a95..b4a61e1 100644
  	"*": "erpnext.stock.doctype.company_restriction.company_restriction.get_inherited_permission_query_conditions",
  }
  
-@@ -388,3 +398,7 @@ has_permission = {
+@@ -386,6 +396,10 @@ has_permission = {
+ 	"Process Period Closing Voucher": "erpnext.controllers.linked_company_permission.has_permission",
+ 	"Process Subscription": "erpnext.controllers.linked_company_permission.has_permission",
+ 	"Project Update": "erpnext.controllers.linked_company_permission.has_permission",
 +	"Approval Request": "erpnext.approvals.permissions.has_permission",
 +	"Approval Log": "erpnext.approvals.permissions.has_permission",
 +	"Approval Notification Delivery": "erpnext.approvals.permissions.has_permission",
@@ -7868,7 +7875,7 @@ index 64d0a95..b4a61e1 100644
  	"*": "erpnext.stock.doctype.company_restriction.company_restriction.has_inherited_permission",
  }
  
-@@ -431,7 +445,13 @@ doc_events = {
+@@ -432,7 +446,13 @@ doc_events = {
  			"erpnext.support.doctype.service_level_agreement.service_level_agreement.apply",
  			"erpnext.setup.doctype.transaction_deletion_record.transaction_deletion_record.check_for_running_deletion_job",
  			"erpnext.stock.doctype.company_restriction.company_restriction.validate_transaction_company",
@@ -7882,7 +7889,7 @@ index 64d0a95..b4a61e1 100644
  	},
  	tuple(period_closing_doctypes): {
  		"validate": "erpnext.accounts.doctype.accounting_period.accounting_period.validate_accounting_period_on_doc_save",
-@@ -526,6 +546,10 @@ auto_cancel_exempted_doctypes = [
+@@ -541,6 +561,10 @@ auto_cancel_exempted_doctypes = [
  ]
  
  scheduler_events = {
@@ -7907,7 +7914,7 @@ index b8b12e9..22cb70d 100644
 +Approvals
 \ No newline at end of file
 diff --git a/erpnext/patches.txt b/erpnext/patches.txt
-index ba21e90..83b60ee 100644
+index eb63051..c92c62f 100644
 --- a/erpnext/patches.txt
 +++ b/erpnext/patches.txt
 @@ -553,6 +553,9 @@ erpnext.patches.v16_0.set_work_order_requested_and_picked_qty

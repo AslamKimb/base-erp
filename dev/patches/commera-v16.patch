@@ -1,0 +1,555 @@
+diff --git a/.github/workflows/e2e.yml b/.github/workflows/e2e.yml
+index 29c1a463..e203a964 100644
+--- a/.github/workflows/e2e.yml
++++ b/.github/workflows/e2e.yml
+@@ -211,7 +211,7 @@ jobs:
+           echo "STRIPE_WEBHOOK_SECRET=$webhook_secret" >> "$GITHUB_ENV"
+           # Keep test_site_3:8012 aligned with bucket3 in .github/scripts/run-e2e-shards.sh.
+           setsid stripe listen --api-key "$STRIPE_TEST_SECRET_KEY" --events checkout.session.completed \
+-            --forward-to "http://test_site_3:8012/api/method/commera.payment_gateways.api.handle_webhook?gateway=Stripe" \
++            --forward-to "http://test_site_3:8012/api/method/commera.commera_payments.api.handle_webhook?gateway=Stripe" \
+             </dev/null > stripe.log 2>&1 &
+           for attempt in $(seq 1 30); do
+             grep -q "Ready!" stripe.log && exit 0
+diff --git a/commera/api/admin/payments.py b/commera/api/admin/payments.py
+index e6ac7bd0..58057e8c 100644
+--- a/commera/api/admin/payments.py
++++ b/commera/api/admin/payments.py
+@@ -6,11 +6,11 @@ from frappe.utils import get_url
+ 
+ from commera.api.admin.integrations import describe_integration, save_integration
+ from commera.migrate import add_payment_mode
+-from commera.payment_gateways.connectors import get_connector_class, get_connector_doctypes
++from commera.commera_payments.connectors import get_connector_class, get_connector_doctypes
+ 
+ PROFILE_DOCTYPE = "Payment Gateway Profile"
+ PROFILE_SETTINGS_FIELDNAME = "gateway_settings"
+-WEBHOOK_PATH = "/api/method/commera.payment_gateways.api.handle_webhook?gateway={profile}"
++WEBHOOK_PATH = "/api/method/commera.commera_payments.api.handle_webhook?gateway={profile}"
+ CONFIRMATION_PATH = "/account/orders/confirmation"
+ CHECKOUT_PATH = "/cart/checkout"
+ RETURN_PATHS = {
+diff --git a/commera/api/payment_hooks.py b/commera/api/payment_hooks.py
+index 13023227..5dae4d31 100644
+--- a/commera/api/payment_hooks.py
++++ b/commera/api/payment_hooks.py
+@@ -6,7 +6,7 @@ from frappe.utils.data import flt, fmt_money
+ from commera import telemetry
+ from commera.api.payments import get_charge_amount, place_order
+ from commera.notifications import send_payment_failed_email
+-from commera.payment_gateways.connectors import PROFILE_DOCTYPE
++from commera.commera_payments.connectors import PROFILE_DOCTYPE
+ 
+ 
+ def on_payment_request_update(doc, method=None):
+diff --git a/commera/api/payments.py b/commera/api/payments.py
+index cacb81f9..c1ff3a4f 100644
+--- a/commera/api/payments.py
++++ b/commera/api/payments.py
+@@ -78,7 +78,7 @@ from commera.localization.address_states import normalize_phone, normalize_state
+ from commera.localization.market_prices import MarketPrices
+ from commera.order_access import get_order_link, set_order_access_key
+ from commera.paid_checkout import keep_accepted_addresses, keep_accepted_checkout, note_checkout_changes
+-from commera.payment_gateways.connectors import (
++from commera.commera_payments.connectors import (
+ 	PROFILE_DOCTYPE,
+ 	get_available_payment_modes,
+ 	get_payment_modes_for_currency,
+diff --git a/commera/commera_ecommerce/doctype/commera_settings/commera_settings.py b/commera/commera_ecommerce/doctype/commera_settings/commera_settings.py
+index 4c25cf80..9b7c9e67 100644
+--- a/commera/commera_ecommerce/doctype/commera_settings/commera_settings.py
++++ b/commera/commera_ecommerce/doctype/commera_settings/commera_settings.py
+@@ -15,7 +15,7 @@ from commera.localization.languages import (
+ from commera.localization.market_setup import validate_markets_for_store
+ from commera.localization.markets import find_market_by_prefix
+ from commera.notifications import validate_customer_emails
+-from commera.payment_gateways.connectors import get_available_payment_modes
++from commera.commera_payments.connectors import get_available_payment_modes
+ from commera.search.build import enqueue_full_rebuild
+ from commera.search.engine_cache import clear_search_engine, get_engine_class
+ from commera.search.http_client import SearchServerError
+diff --git a/commera/payment_gateways/__init__.py b/commera/commera_payments/__init__.py
+similarity index 100%
+rename from commera/payment_gateways/__init__.py
+rename to commera/commera_payments/__init__.py
+diff --git a/commera/payment_gateways/api.py b/commera/commera_payments/api.py
+similarity index 100%
+rename from commera/payment_gateways/api.py
+rename to commera/commera_payments/api.py
+diff --git a/commera/payment_gateways/connectors.py b/commera/commera_payments/connectors.py
+similarity index 100%
+rename from commera/payment_gateways/connectors.py
+rename to commera/commera_payments/connectors.py
+diff --git a/commera/payment_gateways/doctype/__init__.py b/commera/commera_payments/doctype/__init__.py
+similarity index 100%
+rename from commera/payment_gateways/doctype/__init__.py
+rename to commera/commera_payments/doctype/__init__.py
+diff --git a/commera/payment_gateways/doctype/gateway_payment_request/__init__.py b/commera/commera_payments/doctype/gateway_payment_request/__init__.py
+similarity index 100%
+rename from commera/payment_gateways/doctype/gateway_payment_request/__init__.py
+rename to commera/commera_payments/doctype/gateway_payment_request/__init__.py
+diff --git a/commera/payment_gateways/doctype/gateway_payment_request/gateway_payment_request.json b/commera/commera_payments/doctype/gateway_payment_request/gateway_payment_request.json
+similarity index 99%
+rename from commera/payment_gateways/doctype/gateway_payment_request/gateway_payment_request.json
+rename to commera/commera_payments/doctype/gateway_payment_request/gateway_payment_request.json
+index 565f345e..c2138869 100644
+--- a/commera/payment_gateways/doctype/gateway_payment_request/gateway_payment_request.json
++++ b/commera/commera_payments/doctype/gateway_payment_request/gateway_payment_request.json
+@@ -264,7 +264,7 @@
+  "links": [],
+  "modified": "2026-08-16 00:00:00.000000",
+  "modified_by": "Administrator",
+- "module": "Payment Gateways",
++ "module": "Commera Payments",
+  "name": "Gateway Payment Request",
+  "naming_rule": "Random",
+  "owner": "Administrator",
+diff --git a/commera/payment_gateways/doctype/gateway_payment_request/gateway_payment_request.py b/commera/commera_payments/doctype/gateway_payment_request/gateway_payment_request.py
+similarity index 96%
+rename from commera/payment_gateways/doctype/gateway_payment_request/gateway_payment_request.py
+rename to commera/commera_payments/doctype/gateway_payment_request/gateway_payment_request.py
+index 91223951..6096b878 100644
+--- a/commera/payment_gateways/doctype/gateway_payment_request/gateway_payment_request.py
++++ b/commera/commera_payments/doctype/gateway_payment_request/gateway_payment_request.py
+@@ -5,7 +5,7 @@ import frappe
+ from bwh_payments_core.engine.payment_request import GatewayPaymentRequestMixin
+ from frappe.model.document import Document
+ 
+-RETURN_ENDPOINT = "/api/method/commera.payment_gateways.api.return_from_gateway"
++RETURN_ENDPOINT = "/api/method/commera.commera_payments.api.return_from_gateway"
+ 
+ 
+ class GatewayPaymentRequest(Document, GatewayPaymentRequestMixin):
+diff --git a/commera/payment_gateways/doctype/gateway_payment_request/test_gateway_payment_request.py b/commera/commera_payments/doctype/gateway_payment_request/test_gateway_payment_request.py
+similarity index 98%
+rename from commera/payment_gateways/doctype/gateway_payment_request/test_gateway_payment_request.py
+rename to commera/commera_payments/doctype/gateway_payment_request/test_gateway_payment_request.py
+index 3e5987fe..2f235ee5 100644
+--- a/commera/payment_gateways/doctype/gateway_payment_request/test_gateway_payment_request.py
++++ b/commera/commera_payments/doctype/gateway_payment_request/test_gateway_payment_request.py
+@@ -8,8 +8,8 @@ from bwh_payments_core.engine.payment_request import refund_on_payment_entry
+ from frappe.tests import IntegrationTestCase
+ from frappe.utils.data import flt
+ 
+-from commera.payment_gateways import api
+-from commera.payment_gateways.doctype.gateway_payment_request.gateway_payment_request import RETURN_ENDPOINT
++from commera.commera_payments import api
++from commera.commera_payments.doctype.gateway_payment_request.gateway_payment_request import RETURN_ENDPOINT
+ 
+ GATEWAY = "Stripe Test Gateway"
+ WEBHOOK_SECRET = "whsec_test_secret"
+@@ -238,5 +238,5 @@ class TestGatewayPaymentRequest(IntegrationTestCase):
+ 	def test_the_old_bwh_payments_webhook_url_routes_to_commera(self):
+ 		self.assertEqual(
+ 			frappe.get_hooks("override_whitelisted_methods")["bwh_payments.bwh_payments.webhook.handle"][-1],
+-			"commera.payment_gateways.api.handle_webhook",
++			"commera.commera_payments.api.handle_webhook",
+ 		)
+diff --git a/commera/payment_gateways/doctype/gateway_refund/__init__.py b/commera/commera_payments/doctype/gateway_refund/__init__.py
+similarity index 100%
+rename from commera/payment_gateways/doctype/gateway_refund/__init__.py
+rename to commera/commera_payments/doctype/gateway_refund/__init__.py
+diff --git a/commera/payment_gateways/doctype/gateway_refund/gateway_refund.json b/commera/commera_payments/doctype/gateway_refund/gateway_refund.json
+similarity index 98%
+rename from commera/payment_gateways/doctype/gateway_refund/gateway_refund.json
+rename to commera/commera_payments/doctype/gateway_refund/gateway_refund.json
+index a09a16b9..3ee86758 100644
+--- a/commera/payment_gateways/doctype/gateway_refund/gateway_refund.json
++++ b/commera/commera_payments/doctype/gateway_refund/gateway_refund.json
+@@ -101,7 +101,7 @@
+  "links": [],
+  "modified": "2026-10-12 01:27:40.560701",
+  "modified_by": "Administrator",
+- "module": "Payment Gateways",
++ "module": "Commera Payments",
+  "name": "Gateway Refund",
+  "naming_rule": "Random",
+  "owner": "Administrator",
+diff --git a/commera/payment_gateways/doctype/gateway_refund/gateway_refund.py b/commera/commera_payments/doctype/gateway_refund/gateway_refund.py
+similarity index 100%
+rename from commera/payment_gateways/doctype/gateway_refund/gateway_refund.py
+rename to commera/commera_payments/doctype/gateway_refund/gateway_refund.py
+diff --git a/commera/payment_gateways/doctype/payment_gateway_profile/__init__.py b/commera/commera_payments/doctype/payment_gateway_profile/__init__.py
+similarity index 100%
+rename from commera/payment_gateways/doctype/payment_gateway_profile/__init__.py
+rename to commera/commera_payments/doctype/payment_gateway_profile/__init__.py
+diff --git a/commera/payment_gateways/doctype/payment_gateway_profile/payment_gateway_profile.json b/commera/commera_payments/doctype/payment_gateway_profile/payment_gateway_profile.json
+similarity index 97%
+rename from commera/payment_gateways/doctype/payment_gateway_profile/payment_gateway_profile.json
+rename to commera/commera_payments/doctype/payment_gateway_profile/payment_gateway_profile.json
+index fe33b8e8..e73f089e 100644
+--- a/commera/payment_gateways/doctype/payment_gateway_profile/payment_gateway_profile.json
++++ b/commera/commera_payments/doctype/payment_gateway_profile/payment_gateway_profile.json
+@@ -36,7 +36,7 @@
+  "links": [],
+  "modified": "2026-08-16 00:00:00.000000",
+  "modified_by": "Administrator",
+- "module": "Payment Gateways",
++ "module": "Commera Payments",
+  "name": "Payment Gateway Profile",
+  "naming_rule": "Set by user",
+  "owner": "Administrator",
+diff --git a/commera/payment_gateways/doctype/payment_gateway_profile/payment_gateway_profile.py b/commera/commera_payments/doctype/payment_gateway_profile/payment_gateway_profile.py
+similarity index 95%
+rename from commera/payment_gateways/doctype/payment_gateway_profile/payment_gateway_profile.py
+rename to commera/commera_payments/doctype/payment_gateway_profile/payment_gateway_profile.py
+index ab6a1f19..83909230 100644
+--- a/commera/payment_gateways/doctype/payment_gateway_profile/payment_gateway_profile.py
++++ b/commera/commera_payments/doctype/payment_gateway_profile/payment_gateway_profile.py
+@@ -6,7 +6,7 @@ from bwh_payments_core.contract import PaymentGatewayBase
+ from frappe import _
+ from frappe.model.document import Document
+ 
+-from commera.payment_gateways.connectors import clear_available_payment_modes
++from commera.commera_payments.connectors import clear_available_payment_modes
+ 
+ 
+ class PaymentGatewayProfile(Document):
+diff --git a/commera/payment_gateways/doctype/razorpay_gateway_settings/__init__.py b/commera/commera_payments/doctype/razorpay_gateway_settings/__init__.py
+similarity index 100%
+rename from commera/payment_gateways/doctype/razorpay_gateway_settings/__init__.py
+rename to commera/commera_payments/doctype/razorpay_gateway_settings/__init__.py
+diff --git a/commera/payment_gateways/doctype/razorpay_gateway_settings/razorpay_gateway_settings.json b/commera/commera_payments/doctype/razorpay_gateway_settings/razorpay_gateway_settings.json
+similarity index 99%
+rename from commera/payment_gateways/doctype/razorpay_gateway_settings/razorpay_gateway_settings.json
+rename to commera/commera_payments/doctype/razorpay_gateway_settings/razorpay_gateway_settings.json
+index d3d50ae8..3c5d3984 100644
+--- a/commera/payment_gateways/doctype/razorpay_gateway_settings/razorpay_gateway_settings.json
++++ b/commera/commera_payments/doctype/razorpay_gateway_settings/razorpay_gateway_settings.json
+@@ -134,7 +134,7 @@
+  "links": [],
+  "modified": "2026-11-24 12:00:00.000000",
+  "modified_by": "Administrator",
+- "module": "Payment Gateways",
++ "module": "Commera Payments",
+  "name": "Razorpay Gateway Settings",
+  "owner": "Administrator",
+  "permissions": [
+diff --git a/commera/payment_gateways/doctype/razorpay_gateway_settings/razorpay_gateway_settings.py b/commera/commera_payments/doctype/razorpay_gateway_settings/razorpay_gateway_settings.py
+similarity index 100%
+rename from commera/payment_gateways/doctype/razorpay_gateway_settings/razorpay_gateway_settings.py
+rename to commera/commera_payments/doctype/razorpay_gateway_settings/razorpay_gateway_settings.py
+diff --git a/commera/payment_gateways/doctype/stripe_gateway_settings/__init__.py b/commera/commera_payments/doctype/stripe_gateway_settings/__init__.py
+similarity index 100%
+rename from commera/payment_gateways/doctype/stripe_gateway_settings/__init__.py
+rename to commera/commera_payments/doctype/stripe_gateway_settings/__init__.py
+diff --git a/commera/payment_gateways/doctype/stripe_gateway_settings/stripe_gateway_settings.json b/commera/commera_payments/doctype/stripe_gateway_settings/stripe_gateway_settings.json
+similarity index 98%
+rename from commera/payment_gateways/doctype/stripe_gateway_settings/stripe_gateway_settings.json
+rename to commera/commera_payments/doctype/stripe_gateway_settings/stripe_gateway_settings.json
+index bfeb7163..f6c4240d 100644
+--- a/commera/payment_gateways/doctype/stripe_gateway_settings/stripe_gateway_settings.json
++++ b/commera/commera_payments/doctype/stripe_gateway_settings/stripe_gateway_settings.json
+@@ -99,7 +99,7 @@
+  "links": [],
+  "modified": "2026-11-24 12:00:00.000000",
+  "modified_by": "Administrator",
+- "module": "Payment Gateways",
++ "module": "Commera Payments",
+  "name": "Stripe Gateway Settings",
+  "owner": "Administrator",
+  "permissions": [
+diff --git a/commera/payment_gateways/doctype/stripe_gateway_settings/stripe_gateway_settings.py b/commera/commera_payments/doctype/stripe_gateway_settings/stripe_gateway_settings.py
+similarity index 100%
+rename from commera/payment_gateways/doctype/stripe_gateway_settings/stripe_gateway_settings.py
+rename to commera/commera_payments/doctype/stripe_gateway_settings/stripe_gateway_settings.py
+diff --git a/commera/payment_gateways/doctype/tabby_gateway_settings/__init__.py b/commera/commera_payments/doctype/tabby_gateway_settings/__init__.py
+similarity index 100%
+rename from commera/payment_gateways/doctype/tabby_gateway_settings/__init__.py
+rename to commera/commera_payments/doctype/tabby_gateway_settings/__init__.py
+diff --git a/commera/payment_gateways/doctype/tabby_gateway_settings/tabby_gateway_settings.json b/commera/commera_payments/doctype/tabby_gateway_settings/tabby_gateway_settings.json
+similarity index 98%
+rename from commera/payment_gateways/doctype/tabby_gateway_settings/tabby_gateway_settings.json
+rename to commera/commera_payments/doctype/tabby_gateway_settings/tabby_gateway_settings.json
+index e583fec1..01a3a465 100644
+--- a/commera/payment_gateways/doctype/tabby_gateway_settings/tabby_gateway_settings.json
++++ b/commera/commera_payments/doctype/tabby_gateway_settings/tabby_gateway_settings.json
+@@ -125,7 +125,7 @@
+  "links": [],
+  "modified": "2026-11-24 12:00:00.000000",
+  "modified_by": "Administrator",
+- "module": "Payment Gateways",
++ "module": "Commera Payments",
+  "name": "Tabby Gateway Settings",
+  "owner": "Administrator",
+  "permissions": [
+diff --git a/commera/payment_gateways/doctype/tabby_gateway_settings/tabby_gateway_settings.py b/commera/commera_payments/doctype/tabby_gateway_settings/tabby_gateway_settings.py
+similarity index 100%
+rename from commera/payment_gateways/doctype/tabby_gateway_settings/tabby_gateway_settings.py
+rename to commera/commera_payments/doctype/tabby_gateway_settings/tabby_gateway_settings.py
+diff --git a/commera/payment_gateways/doctype/telr_gateway_settings/__init__.py b/commera/commera_payments/doctype/telr_gateway_settings/__init__.py
+similarity index 100%
+rename from commera/payment_gateways/doctype/telr_gateway_settings/__init__.py
+rename to commera/commera_payments/doctype/telr_gateway_settings/__init__.py
+diff --git a/commera/payment_gateways/doctype/telr_gateway_settings/telr_gateway_settings.json b/commera/commera_payments/doctype/telr_gateway_settings/telr_gateway_settings.json
+similarity index 98%
+rename from commera/payment_gateways/doctype/telr_gateway_settings/telr_gateway_settings.json
+rename to commera/commera_payments/doctype/telr_gateway_settings/telr_gateway_settings.json
+index a63ac917..706252d6 100644
+--- a/commera/payment_gateways/doctype/telr_gateway_settings/telr_gateway_settings.json
++++ b/commera/commera_payments/doctype/telr_gateway_settings/telr_gateway_settings.json
+@@ -118,7 +118,7 @@
+  "links": [],
+  "modified": "2026-11-24 12:00:00.000000",
+  "modified_by": "Administrator",
+- "module": "Payment Gateways",
++ "module": "Commera Payments",
+  "name": "Telr Gateway Settings",
+  "owner": "Administrator",
+  "permissions": [
+diff --git a/commera/payment_gateways/doctype/telr_gateway_settings/telr_gateway_settings.py b/commera/commera_payments/doctype/telr_gateway_settings/telr_gateway_settings.py
+similarity index 100%
+rename from commera/payment_gateways/doctype/telr_gateway_settings/telr_gateway_settings.py
+rename to commera/commera_payments/doctype/telr_gateway_settings/telr_gateway_settings.py
+diff --git a/commera/payment_gateways/tests/__init__.py b/commera/commera_payments/tests/__init__.py
+similarity index 100%
+rename from commera/payment_gateways/tests/__init__.py
+rename to commera/commera_payments/tests/__init__.py
+diff --git a/commera/payment_gateways/tests/test_connectors.py b/commera/commera_payments/tests/test_connectors.py
+similarity index 93%
+rename from commera/payment_gateways/tests/test_connectors.py
+rename to commera/commera_payments/tests/test_connectors.py
+index aec69ca1..2dbb2513 100644
+--- a/commera/payment_gateways/tests/test_connectors.py
++++ b/commera/commera_payments/tests/test_connectors.py
+@@ -4,7 +4,7 @@ import frappe
+ from frappe.model.base_document import get_controller
+ from frappe.tests import IntegrationTestCase
+ 
+-from commera.payment_gateways import connectors
++from commera.commera_payments import connectors
+ from commera.plugins.providers import ProviderNotRegisteredError
+ 
+ GATEWAY_SETTINGS = [
+@@ -47,7 +47,7 @@ class TestPaymentConnectors(IntegrationTestCase):
+ 
+ 	def test_bwh_payments_cannot_be_installed_alongside_commera(self):
+ 		self.assertIn(
+-			"commera.payment_gateways.connectors.refuse_bwh_payments", frappe.get_hooks("before_app_install")
++			"commera.commera_payments.connectors.refuse_bwh_payments", frappe.get_hooks("before_app_install")
+ 		)
+ 		with self.assertRaises(frappe.ValidationError):
+ 			connectors.refuse_bwh_payments("bwh_payments")
+diff --git a/commera/payment_gateways/tests/test_move_bwh_payments.py b/commera/commera_payments/tests/test_move_bwh_payments.py
+similarity index 97%
+rename from commera/payment_gateways/tests/test_move_bwh_payments.py
+rename to commera/commera_payments/tests/test_move_bwh_payments.py
+index 247a2e79..50a44072 100644
+--- a/commera/payment_gateways/tests/test_move_bwh_payments.py
++++ b/commera/commera_payments/tests/test_move_bwh_payments.py
+@@ -42,9 +42,9 @@ class TestMoveBwhPaymentsIntoCommera(IntegrationTestCase):
+ 
+ 		remove_app.assert_called_once_with("bwh_payments")
+ 		self.assertFalse(frappe.db.exists("Module Def", "BWH Payments"))
+-		self.assertEqual(frappe.db.get_value("Module Def", "Payment Gateways", "app_name"), "commera")
++		self.assertEqual(frappe.db.get_value("Module Def", "Commera Payments", "app_name"), "commera")
+ 		for doctype in PAYMENT_DOCTYPES:
+-			self.assertEqual(frappe.db.get_value("DocType", doctype, "module"), "Payment Gateways", doctype)
++			self.assertEqual(frappe.db.get_value("DocType", doctype, "module"), "Commera Payments", doctype)
+ 
+ 	def test_a_site_that_never_had_bwh_payments_is_left_alone(self):
+ 		with patch.object(move_bwh_payments_into_commera, "remove_from_installed_apps") as remove_app:
+diff --git a/commera/hooks.py b/commera/hooks.py
+index a470073d..5b1d1c40 100644
+--- a/commera/hooks.py
++++ b/commera/hooks.py
+@@ -102,9 +102,9 @@ before_uninstall = "commera.customizations.delete_customizations"
+ after_app_install = [
+ 	"commera.storefront_plugins.sync_storefront_apps",
+ 	"commera.shipping.providers.validate_providers",
+-	"commera.payment_gateways.connectors.validate_connectors",
++	"commera.commera_payments.connectors.validate_connectors",
+ ]
+-before_app_install = "commera.payment_gateways.connectors.refuse_bwh_payments"
++before_app_install = "commera.commera_payments.connectors.refuse_bwh_payments"
+ before_app_uninstall = "commera.shipping.providers.disable_app_profiles"
+ 
+ commera_hooks = {
+@@ -812,7 +812,7 @@ override_whitelisted_methods = {
+ 	# Carriers set up before the move still post to the bwh_shipping URL; drop once they use the new one.
+ 	"bwh_shipping.bwh_shipping.webhook.handle": "commera.shipping.webhook.handle",
+ 	# Gateway dashboards set up before the move still post to the bwh_payments URL.
+-	"bwh_payments.bwh_payments.webhook.handle": "commera.payment_gateways.api.handle_webhook",
++	"bwh_payments.bwh_payments.webhook.handle": "commera.commera_payments.api.handle_webhook",
+ }
+ #
+ # each overriding function accepts a `data` argument;
+diff --git a/commera/migrate.py b/commera/migrate.py
+index ca63f677..6aa10be3 100644
+--- a/commera/migrate.py
++++ b/commera/migrate.py
+@@ -14,7 +14,7 @@ from commera.indexes import ensure_performance_indexes
+ from commera.localization import StorefrontLanguages
+ from commera.naming import add_naming_series
+ from commera.notifications import seed_customer_emails
+-from commera.payment_gateways.connectors import get_available_payment_modes, validate_connectors
++from commera.commera_payments.connectors import get_available_payment_modes, validate_connectors
+ from commera.plugin_events import add_plugin_user, validate_plugins
+ from commera.plugins.registry import get_registry
+ from commera.print_views import set_default_invoice_print_format
+diff --git a/commera/modules.txt b/commera/modules.txt
+index 18b4f028..f29ada5e 100644
+--- a/commera/modules.txt
++++ b/commera/modules.txt
+@@ -3,4 +3,4 @@ Commera Ecommerce
+ Shop Themes
+ Discounts
+ Shipping
+-Payment Gateways
++Commera Payments
+diff --git a/commera/patches/move_bwh_payments_into_commera.py b/commera/patches/move_bwh_payments_into_commera.py
+index 939296c9..43b9e175 100644
+--- a/commera/patches/move_bwh_payments_into_commera.py
++++ b/commera/patches/move_bwh_payments_into_commera.py
+@@ -4,7 +4,9 @@ from frappe.installer import remove_from_installed_apps
+ from frappe.model.rename_doc import get_link_fields, update_link_field_values
+ 
+ OLD_MODULE = "BWH Payments"
+-MODULE = "Payment Gateways"
++# Base ERP compat patch: commera's module is Commera Payments (the payments
++# app owns "Payment Gateways"), so legacy records must move here.
++MODULE = "Commera Payments"
+ OLD_APP = "bwh_payments"
+ 
+ 
+diff --git a/commera/plugin_events.py b/commera/plugin_events.py
+index ea148141..e9d01e54 100644
+--- a/commera/plugin_events.py
++++ b/commera/plugin_events.py
+@@ -457,6 +457,10 @@ def add_plugin_user(setup_args=None):
+ 	# Frappe counts any System User as its setup wizard done, then skips the country slide and ERPNext fails.
+ 	if not frappe.is_setup_complete():
+ 		return
++	# Base ERP compat patch: creating a service user holding every desk role on
++	# an existing shared site is opt-in (site_config commera_manage_plugins_user).
++	if not frappe.conf.get("commera_manage_plugins_user"):
++		return
+ 	if not frappe.db.exists("User", PLUGINS_USER):
+ 		user = frappe.new_doc("User")
+ 		user.update(
+diff --git a/commera/scaffold/payment_gateway.py b/commera/scaffold/payment_gateway.py
+index f78c5e93..5c3d077c 100644
+--- a/commera/scaffold/payment_gateway.py
++++ b/commera/scaffold/payment_gateway.py
+@@ -11,7 +11,7 @@ from frappe import scrub
+ from frappe.utils.boilerplate import _create_app_boilerplate
+ from frappe.utils.change_log import get_app_branch
+ 
+-from commera.payment_gateways.connectors import KIND
++from commera.commera_payments.connectors import KIND
+ from commera.scaffold import COMMERA_ROOT, AppScaffold, get_app_from_folder
+ 
+ LABEL_PATTERN = re.compile(r"[A-Za-z][A-Za-z0-9 ]{0,60}")
+diff --git a/commera/tests/test_admin_integrations.py b/commera/tests/test_admin_integrations.py
+index 73c2d2bf..9116827c 100644
+--- a/commera/tests/test_admin_integrations.py
++++ b/commera/tests/test_admin_integrations.py
+@@ -15,7 +15,7 @@ from commera.api.admin.integrations import (
+ 	get_link_options,
+ )
+ from commera.api.admin.payments import get_payment_integrations, save_payment_integration
+-from commera.payment_gateways.connectors import get_available_payment_modes, get_connector_doctypes
++from commera.commera_payments.connectors import get_available_payment_modes, get_connector_doctypes
+ from commera.tests.test_payment_hooks import patch_app_hooks
+ 
+ SLUG = "razorpay"
+diff --git a/commera/tests/test_cart_checkout.py b/commera/tests/test_cart_checkout.py
+index 88149823..78658137 100644
+--- a/commera/tests/test_cart_checkout.py
++++ b/commera/tests/test_cart_checkout.py
+@@ -725,7 +725,7 @@ class TestCartCheckout(IntegrationTestCase):
+ 			return True
+ 
+ 		with patch(
+-			"commera.payment_gateways.doctype.gateway_payment_request.gateway_payment_request"
++			"commera.commera_payments.doctype.gateway_payment_request.gateway_payment_request"
+ 			".GatewayPaymentRequest.release_if_unpaid",
+ 			release,
+ 		):
+diff --git a/commera/tests/test_checkout_hooks.py b/commera/tests/test_checkout_hooks.py
+index 4abbfa9a..3c777be7 100644
+--- a/commera/tests/test_checkout_hooks.py
++++ b/commera/tests/test_checkout_hooks.py
+@@ -25,7 +25,7 @@ from commera.api.shipping import (
+ 	set_delivery_option,
+ )
+ from commera.core import _get_cart_quotation
+-from commera.payment_gateways.doctype.gateway_payment_request.test_gateway_payment_request import (
++from commera.commera_payments.doctype.gateway_payment_request.test_gateway_payment_request import (
+ 	GATEWAY,
+ 	configure_stripe_gateway,
+ 	remove_stripe_gateway,
+diff --git a/commera/tests/test_market_payment_methods.py b/commera/tests/test_market_payment_methods.py
+index e39a63a4..71bb42c1 100644
+--- a/commera/tests/test_market_payment_methods.py
++++ b/commera/tests/test_market_payment_methods.py
+@@ -43,7 +43,7 @@ class TestMarketPaymentMethods(MarketCartTestCase):
+ 			("get_available_payment_modes", {"return_value": list(currencies)}),
+ 			("get_supported_currencies", {"side_effect": currencies.get}),
+ 		):
+-			patcher = patch(f"commera.payment_gateways.connectors.{target}", **kwargs)
++			patcher = patch(f"commera.commera_payments.connectors.{target}", **kwargs)
+ 			patcher.start()
+ 			self.addCleanup(patcher.stop)
+ 		item_code = self.item("PAYMENTS", market_sale=300)
+diff --git a/commera/tests/test_payment_hooks.py b/commera/tests/test_payment_hooks.py
+index 79896a91..5f4b21b3 100644
+--- a/commera/tests/test_payment_hooks.py
++++ b/commera/tests/test_payment_hooks.py
+@@ -25,7 +25,7 @@ from commera.api.payments import (
+ )
+ from commera.api.shipping import get_charge_amount, get_order_charge_lines
+ from commera.jobs import delete_old_draft_quotations, sync_pending_gateway_payments
+-from commera.payment_gateways.doctype.gateway_payment_request.test_gateway_payment_request import (
++from commera.commera_payments.doctype.gateway_payment_request.test_gateway_payment_request import (
+ 	GATEWAY,
+ 	configure_stripe_gateway,
+ 	remove_stripe_gateway,
+diff --git a/commera/tests/test_sdk_checkout.py b/commera/tests/test_sdk_checkout.py
+index c9aa6e89..d9179357 100644
+--- a/commera/tests/test_sdk_checkout.py
++++ b/commera/tests/test_sdk_checkout.py
+@@ -43,7 +43,7 @@ BILLING_ADDRESS = {
+ }
+ SHIPPING_ADDRESS = {**BILLING_ADDRESS, "address_line1": "2 Shipping Street"}
+ GATEWAY_REQUEST_CLASS = (
+-	"commera.payment_gateways.doctype.gateway_payment_request.gateway_payment_request.GatewayPaymentRequest"
++	"commera.commera_payments.doctype.gateway_payment_request.gateway_payment_request.GatewayPaymentRequest"
+ )
+ 
+ 
+diff --git a/commera/tests/test_server_cart.py b/commera/tests/test_server_cart.py
+index c19b54ca..3f2d7b60 100644
+--- a/commera/tests/test_server_cart.py
++++ b/commera/tests/test_server_cart.py
+@@ -664,7 +664,7 @@ class TestServerCart(DiscountCodeTestCase):
+ 		cart_sdk.add_lines([{"item_code": self.cap, "qty": 2}])
+ 
+ 		with patch(
+-			"commera.payment_gateways.doctype.gateway_payment_request.gateway_payment_request"
++			"commera.commera_payments.doctype.gateway_payment_request.gateway_payment_request"
+ 			".GatewayPaymentRequest.release_if_unpaid",
+ 			return_value=False,
+ 		):
+@@ -680,7 +680,7 @@ class TestServerCart(DiscountCodeTestCase):
+ 
+ 		with (
+ 			patch(
+-				"commera.payment_gateways.doctype.gateway_payment_request.gateway_payment_request"
++				"commera.commera_payments.doctype.gateway_payment_request.gateway_payment_request"
+ 				".GatewayPaymentRequest.release_if_unpaid",
+ 				return_value=False,
+ 			),
+diff --git a/commera/www/cart/checkout.py b/commera/www/cart/checkout.py
+index e9a2372f..7894811c 100644
+--- a/commera/www/cart/checkout.py
++++ b/commera/www/cart/checkout.py
+@@ -28,7 +28,7 @@ from commera.localization.address_countries import AddressCountries
+ from commera.localization.cart_currency import get_cart_delivery_configuration
+ from commera.localization.market_prices import MarketPrices
+ from commera.localization.resolver import get_localization
+-from commera.payment_gateways.connectors import get_available_payment_modes
++from commera.commera_payments.connectors import get_available_payment_modes
+ from commera.sdk.catalog import set_product_titles
+ from commera.utils import (
+ 	format_addresses,

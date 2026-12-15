@@ -1,0 +1,30 @@
+diff --git a/builder/builder/sidebar/frappe_builder/frappe_builder.json b/builder/builder/sidebar/frappe_builder/frappe_builder.json
+new file mode 100644
+index 00000000..9d4b2588
+--- /dev/null
++++ b/builder/builder/sidebar/frappe_builder/frappe_builder.json
+@@ -0,0 +1,24 @@
++{
++ "app": "builder",
++ "doctype": "Sidebar",
++ "header_icon": "getting-started",
++ "items": [
++  {
++   "child": 0,
++   "collapsible": 1,
++   "icon": "getting-started",
++   "indent": 0,
++   "keep_closed": 0,
++   "label": "Frappe Builder",
++   "link_to": "Frappe Builder",
++   "link_type": "Workspace",
++   "show_arrow": 0,
++   "type": "Link"
++  }
++ ],
++ "modified": "2026-12-14 00:00:00.000000",
++ "module": "Builder",
++ "name": "Frappe Builder",
++ "standard": 1,
++ "title": "Frappe Builder"
++}

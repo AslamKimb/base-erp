@@ -28,7 +28,7 @@
       "name": "frappe",
       "repository": "https://github.com/frappe/frappe.git",
       "ref": "version-16",
-      "commit": "691443faab06a0f8743487fc80386f1755eb7cad",
+      "commit": "314dec450f578db4f4cd1987b152563648b32010",
       "patch": "dev/patches/frappe-workspace-sidebar-routing.patch",
       "patch_sha256": "9ded7097b78762d19bba5fee5d4eeeff92d999956e6b499a65947b79cf6cd4af"
     },
@@ -36,15 +36,15 @@
       "name": "erpnext",
       "repository": "https://github.com/frappe/erpnext.git",
       "ref": "version-16",
-      "commit": "76df2a3f07707d8741862b28f2dfa18078763580",
+      "commit": "316a03a7b660b672b40f23c75c920128a924669e",
       "patch": "dev/patches/erpnext-approvals-v16-rebased.patch",
-      "patch_sha256": "147ed9999fbe6703cc0e0d11e4b43b05518b8559bbbffea7dfe8898e09b7986c"
+      "patch_sha256": "57f12761bd73709e3812ccfc39a2f6080dc5056c5564c959656150d074130c00"
     },
     {
       "name": "hrms",
       "repository": "https://github.com/frappe/hrms.git",
       "ref": "version-16",
-      "commit": "81ab63c79fcbc8e0129dd24b9d25c75d9302bafd"
+      "commit": "5853ecbd9564134305cd8ea47323f2c273f4840a"
     },
     {
       "name": "uganda_compliance",
@@ -315,6 +315,50 @@
       "commit": "80df08a0ddb6cc8a444f44ecb615a5689272a06f",
       "patch": "dev/patches/digital-jamath-v16.patch",
       "patch_sha256": "138b1bd49a349fcd7d47c5903d3b872a5596b365beb3fbbac65e138c00524130"
+    },
+    {
+      "name": "builder",
+      "repository": "https://github.com/frappe/builder.git",
+      "ref": "develop",
+      "commit": "5deec024bf65ab38a24aaaddcc6fcd077d4c58bd",
+      "patch": "dev/patches/builder-v16.patch",
+      "patch_sha256": "158fb511a32aac5007c797d4badc4ff2aa7864789b8401ecb1d65f9ecc904ab6"
+    },
+    {
+      "name": "commera",
+      "repository": "https://github.com/bwhtech/commera.git",
+      "ref": "develop",
+      "commit": "e001a988aba655c6fb1bb9f7897ab5a149b5d9dc",
+      "patch": "dev/patches/commera-v16.patch",
+      "patch_sha256": "72c99cbf88352da2b8808da1c2152402a80089a40828765f644f0192fe19ff3d"
+    },
+    {
+      "name": "raven",
+      "repository": "https://github.com/frappe/raven.git",
+      "ref": "develop",
+      "commit": "7a727dd5644e66305d84d080017710f3b24d30b8",
+      "patch": "dev/patches/raven-v16.patch",
+      "patch_sha256": "c9c73ec586a88bfcdc87ce25c46113adc8c4167556d3f7dd7c6b07ad5fd062b2"
+    },
+    {
+      "name": "insights",
+      "repository": "https://github.com/frappe/insights.git",
+      "ref": "develop",
+      "commit": "0e9cf3a9a791091377aa38532600d185d874c807"
+    },
+    {
+      "name": "auto_service_management",
+      "repository": "https://github.com/AslamKimb/auto_service_management.git",
+      "ref": "version-16",
+      "commit": "8dd6363ff4ed68acc4961d8a70cc2950f27cc48b",
+      "patch": "dev/patches/auto-service-management-v16.patch",
+      "patch_sha256": "1127eb2b1a6dd56e89a5c1c62e616d114f40185d0b3946e4acbb2db72f7aff3d"
+    },
+    {
+      "name": "frappe_sign",
+      "repository": "https://github.com/buff0k/frappe_sign.git",
+      "ref": "version-16",
+      "commit": "b8c5491beb8c502779235d713f3360d93d36377c"
     }
   ]
 }

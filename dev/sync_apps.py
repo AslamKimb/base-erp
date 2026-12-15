@@ -70,6 +70,7 @@ GENERATED = {
 		"auto_service_management/modules.txt",
 		"auto_service_management/patches.txt",
 		"auto_service_management/__init__.py",
+		"auto_service_management/public",
 	},
 	# URY ships no lockfiles; its SPA builds write these inside the checkout.
 	"ury": {

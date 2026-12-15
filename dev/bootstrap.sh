@@ -35,6 +35,9 @@ bench set-config -g redis_socketio redis://redis-queue:6379
 # Host port 9000 belongs to the Educa stack; serve socketio on 9001 here. The same
 # value is what frappe.boot hands the browser, so both sides agree.
 bench set-config -g socketio_port 9001
+# Realtime auth fetches the web server from inside the container; the public
+# hostname does not resolve there, so point it at container loopback.
+bench set-config -g webserver_host 127.0.0.1
 sed -i '/^redis_/d' Procfile
 # The Python reloader imports the whole app twice and watches the Windows bind
 # mount; both cost minutes at boot.

@@ -1,0 +1,145 @@
+diff --git a/cargo_management/dock/cargo_management/cargo_management.json b/cargo_management/dock/cargo_management/cargo_management.json
+new file mode 100644
+index 0000000..d17c2c0
+--- /dev/null
++++ b/cargo_management/dock/cargo_management/cargo_management.json
+@@ -0,0 +1,30 @@
++{
++ "doctype": "Dock",
++ "name": "cargo_management",
++ "app": "cargo_management",
++ "standard": 1,
++ "user": "",
++ "modified": "2026-12-16 00:00:00.000000",
++ "items": [
++  {
++   "link_type": "Sidebar",
++   "link_to": "Parcels",
++   "icon": "stock"
++  },
++  {
++   "link_type": "Sidebar",
++   "link_to": "Shipment Management",
++   "icon": "branch"
++  },
++  {
++   "link_type": "Sidebar",
++   "link_to": "Support Management",
++   "icon": "support"
++  },
++  {
++   "link_type": "Sidebar",
++   "link_to": "Warehouse Management",
++   "icon": "warehouse"
++  }
++ ]
++}
+diff --git a/cargo_management/shipment_management/sidebar/shipment_management/shipment_management.json b/cargo_management/shipment_management/sidebar/shipment_management/shipment_management.json
+index 09256c5..4937f93 100644
+--- a/cargo_management/shipment_management/sidebar/shipment_management/shipment_management.json
++++ b/cargo_management/shipment_management/sidebar/shipment_management/shipment_management.json
+@@ -5,7 +5,7 @@
+  "docstatus": 0,
+  "doctype": "Sidebar",
+  "editor_roles": [],
+- "header_icon": "hammer",
++ "header_icon": "branch",
+  "idx": 0,
+  "items": [
+   {
+@@ -13,7 +13,7 @@
+    "child": 0,
+    "collapsible": 1,
+    "hidden": 0,
+-   "icon": "wallpaper",
++   "icon": "branch",
+    "indent": 0,
+    "is_default_module": 0,
+    "item_type": "Workspace",
+@@ -41,7 +41,8 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "container"
+   },
+   {
+    "added": 0,
+@@ -58,7 +59,8 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "receipt-text"
+   }
+  ],
+  "modified": "2026-12-09 08:49:16.016287",
+diff --git a/cargo_management/support_management/sidebar/support_management/support_management.json b/cargo_management/support_management/sidebar/support_management/support_management.json
+index 3dc1518..be13797 100644
+--- a/cargo_management/support_management/sidebar/support_management/support_management.json
++++ b/cargo_management/support_management/sidebar/support_management/support_management.json
+@@ -5,7 +5,7 @@
+  "docstatus": 0,
+  "doctype": "Sidebar",
+  "editor_roles": [],
+- "header_icon": "hammer",
++ "header_icon": "support",
+  "idx": 0,
+  "items": [
+   {
+@@ -13,7 +13,7 @@
+    "child": 0,
+    "collapsible": 1,
+    "hidden": 0,
+-   "icon": "wallpaper",
++   "icon": "notification-with-indicator",
+    "indent": 0,
+    "is_default_module": 0,
+    "item_type": "Workspace",
+diff --git a/cargo_management/warehouse_management/sidebar/warehouse_management/warehouse_management.json b/cargo_management/warehouse_management/sidebar/warehouse_management/warehouse_management.json
+index fbcc617..7fd9931 100644
+--- a/cargo_management/warehouse_management/sidebar/warehouse_management/warehouse_management.json
++++ b/cargo_management/warehouse_management/sidebar/warehouse_management/warehouse_management.json
+@@ -5,7 +5,7 @@
+  "docstatus": 0,
+  "doctype": "Sidebar",
+  "editor_roles": [],
+- "header_icon": "hammer",
++ "header_icon": "warehouse",
+  "idx": 0,
+  "items": [
+   {
+@@ -13,7 +13,7 @@
+    "child": 0,
+    "collapsible": 1,
+    "hidden": 0,
+-   "icon": "wallpaper",
++   "icon": "git-compare-arrows",
+    "indent": 0,
+    "is_default_module": 0,
+    "item_type": "Workspace",
+@@ -41,7 +41,8 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "arrow-right-from-line"
+   }
+  ],
+  "modified": "2026-12-09 08:49:28.028192",
+diff --git a/cargo_management/warehouse_management/workspace/warehouse_operations/warehouse_operations.json b/cargo_management/warehouse_management/workspace/warehouse_operations/warehouse_operations.json
+index 7831ef2..6927964 100644
+--- a/cargo_management/warehouse_management/workspace/warehouse_operations/warehouse_operations.json
++++ b/cargo_management/warehouse_management/workspace/warehouse_operations/warehouse_operations.json
+@@ -8,7 +8,7 @@
+  "doctype": "Workspace",
+  "for_user": "",
+  "hide_custom": 0,
+- "icon": "",
++ "icon": "warehouse",
+  "idx": 3,
+  "is_hidden": 0,
+  "label": "Warehouse Operations",

@@ -1,0 +1,357 @@
+diff --git a/vsd_fleet_ms/dock/vsd_fleet_ms/vsd_fleet_ms.json b/vsd_fleet_ms/dock/vsd_fleet_ms/vsd_fleet_ms.json
+new file mode 100644
+index 0000000..df48a68
+--- /dev/null
++++ b/vsd_fleet_ms/dock/vsd_fleet_ms/vsd_fleet_ms.json
+@@ -0,0 +1,15 @@
++{
++ "doctype": "Dock",
++ "name": "vsd_fleet_ms",
++ "app": "vsd_fleet_ms",
++ "standard": 1,
++ "user": "",
++ "modified": "2026-12-16 00:00:00.000000",
++ "items": [
++  {
++   "link_type": "Sidebar",
++   "link_to": "VSD Fleet MS",
++   "icon": "truck"
++  }
++ ]
++}
+diff --git a/vsd_fleet_ms/vsd_fleet_ms/sidebar/vsd_fleet_ms/vsd_fleet_ms.json b/vsd_fleet_ms/vsd_fleet_ms/sidebar/vsd_fleet_ms/vsd_fleet_ms.json
+index 3234b8e..9a192ed 100644
+--- a/vsd_fleet_ms/vsd_fleet_ms/sidebar/vsd_fleet_ms/vsd_fleet_ms.json
++++ b/vsd_fleet_ms/vsd_fleet_ms/sidebar/vsd_fleet_ms/vsd_fleet_ms.json
+@@ -5,7 +5,7 @@
+  "docstatus": 0,
+  "doctype": "Sidebar",
+  "editor_roles": [],
+- "header_icon": "hammer",
++ "header_icon": "truck",
+  "idx": 0,
+  "items": [
+   {
+@@ -31,14 +31,15 @@
+    "child": 0,
+    "collapsible": 1,
+    "hidden": 0,
+-   "indent": 1,
++   "indent": 0,
+    "is_default_module": 0,
+    "item_type": "Section",
+    "keep_closed": 0,
+    "label": "Masters",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Section Break"
++   "type": "Section Break",
++   "icon": "truck"
+   },
+   {
+    "added": 0,
+@@ -55,7 +56,8 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "truck"
+   },
+   {
+    "added": 0,
+@@ -72,7 +74,8 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "container"
+   },
+   {
+    "added": 0,
+@@ -89,7 +92,8 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "user-check"
+   },
+   {
+    "added": 0,
+@@ -106,21 +110,23 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "fuel"
+   },
+   {
+    "added": 0,
+    "child": 0,
+    "collapsible": 1,
+    "hidden": 0,
+-   "indent": 1,
++   "indent": 0,
+    "is_default_module": 0,
+    "item_type": "Section",
+    "keep_closed": 0,
+    "label": "Settings",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Section Break"
++   "type": "Section Break",
++   "icon": "settings"
+   },
+   {
+    "added": 0,
+@@ -137,21 +143,23 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "sliders-horizontal"
+   },
+   {
+    "added": 0,
+    "child": 0,
+    "collapsible": 1,
+    "hidden": 0,
+-   "indent": 1,
++   "indent": 0,
+    "is_default_module": 0,
+    "item_type": "Section",
+    "keep_closed": 0,
+    "label": "Trips",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Section Break"
++   "type": "Section Break",
++   "icon": "map-pin"
+   },
+   {
+    "added": 0,
+@@ -168,7 +176,8 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "map-pin"
+   },
+   {
+    "added": 0,
+@@ -185,7 +194,8 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "tag"
+   },
+   {
+    "added": 0,
+@@ -202,7 +212,8 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "package"
+   },
+   {
+    "added": 0,
+@@ -219,7 +230,8 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "receipt-text"
+   },
+   {
+    "added": 0,
+@@ -236,21 +248,23 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "clipboard-check"
+   },
+   {
+    "added": 0,
+    "child": 0,
+    "collapsible": 1,
+    "hidden": 0,
+-   "indent": 1,
++   "indent": 0,
+    "is_default_module": 0,
+    "item_type": "Section",
+    "keep_closed": 0,
+    "label": "Transactions",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Section Break"
++   "type": "Section Break",
++   "icon": "receipt-text"
+   },
+   {
+    "added": 0,
+@@ -267,7 +281,8 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "package-check"
+   },
+   {
+    "added": 0,
+@@ -284,7 +299,8 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "truck"
+   },
+   {
+    "added": 0,
+@@ -301,7 +317,8 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "fuel"
+   },
+   {
+    "added": 0,
+@@ -318,7 +335,8 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "hand-coins"
+   },
+   {
+    "added": 0,
+@@ -335,7 +353,8 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "repeat-2"
+   },
+   {
+    "added": 0,
+@@ -352,21 +371,23 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "triangle-alert"
+   },
+   {
+    "added": 0,
+    "child": 0,
+    "collapsible": 1,
+    "hidden": 0,
+-   "indent": 1,
++   "indent": 0,
+    "is_default_module": 0,
+    "item_type": "Section",
+    "keep_closed": 0,
+    "label": "Transport Records",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Section Break"
++   "type": "Section Break",
++   "icon": "history"
+   },
+   {
+    "added": 0,
+@@ -383,7 +404,8 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "scroll-text"
+   },
+   {
+    "added": 0,
+@@ -400,21 +422,23 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "file-text"
+   },
+   {
+    "added": 0,
+    "child": 0,
+    "collapsible": 1,
+    "hidden": 0,
+-   "indent": 1,
++   "indent": 0,
+    "is_default_module": 0,
+    "item_type": "Section",
+    "keep_closed": 0,
+    "label": "Reports",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Section Break"
++   "type": "Section Break",
++   "icon": "file-chart-column"
+   },
+   {
+    "added": 0,
+@@ -431,7 +455,8 @@
+    "link_type": "Report",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "chart-line"
+   },
+   {
+    "added": 0,
+@@ -448,7 +473,8 @@
+    "link_type": "Report",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "fuel"
+   }
+  ],
+  "modified": "2026-12-09 11:02:06.941118",
+diff --git a/vsd_fleet_ms/vsd_fleet_ms/workspace/fleet_ms/fleet_ms.json b/vsd_fleet_ms/vsd_fleet_ms/workspace/fleet_ms/fleet_ms.json
+index 9fd678b..87d5508 100644
+--- a/vsd_fleet_ms/vsd_fleet_ms/workspace/fleet_ms/fleet_ms.json
++++ b/vsd_fleet_ms/vsd_fleet_ms/workspace/fleet_ms/fleet_ms.json
+@@ -7,7 +7,7 @@
+  "doctype": "Workspace",
+  "for_user": "",
+  "hide_custom": 0,
+- "icon": "map",
++ "icon": "truck",
+  "idx": 0,
+  "is_hidden": 0,
+  "label": "Fleet MS",
+@@ -275,4 +275,4 @@
+  "sequence_id": 1.0,
+  "shortcuts": [],
+  "title": "Fleet MS"
+-}
+\ No newline at end of file
++}

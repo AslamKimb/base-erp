@@ -1,0 +1,12 @@
+diff --git a/frappoint/hooks.py b/frappoint/hooks.py
+index 61d79bf..c68859c 100644
+--- a/frappoint/hooks.py
++++ b/frappoint/hooks.py
+@@ -80,7 +80,6 @@ fixtures = [
+ 
+ # include js, css files in header of desk.html
+ # app_include_css = "/assets/frappoint/css/frappoint.css"
+-app_include_js = ["/assets/frappoint/booking_desk/booking_desk.bundle.js"]
+ 
+ # include js, css files in header of web template
+ # web_include_css = "/assets/frappoint/css/frappoint.css"

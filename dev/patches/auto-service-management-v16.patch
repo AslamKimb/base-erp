@@ -1171,7 +1171,7 @@ index 35bdad3..37d0683 100644
  			column("Odometer", "odometer_at_closure", "Float"),
 diff --git a/auto_service_management/auto_service_management/auto_service_management/sidebar/customer_intake/customer_intake.json b/auto_service_management/auto_service_management/auto_service_management/sidebar/customer_intake/customer_intake.json
 new file mode 100644
-index 0000000..d8d0a6e
+index 0000000..175c985
 --- /dev/null
 +++ b/auto_service_management/auto_service_management/auto_service_management/sidebar/customer_intake/customer_intake.json
 @@ -0,0 +1,96 @@
@@ -1195,7 +1195,7 @@ index 0000000..d8d0a6e
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "users",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Customers",
@@ -1207,7 +1207,7 @@ index 0000000..d8d0a6e
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "car-front",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Find Vehicle",
@@ -1219,7 +1219,7 @@ index 0000000..d8d0a6e
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "clipboard-list",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Repair Job",
@@ -1231,7 +1231,7 @@ index 0000000..d8d0a6e
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "scan-search",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Walkaround Inspection",
@@ -1243,7 +1243,7 @@ index 0000000..d8d0a6e
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "search-check",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Diagnosis Report",
@@ -1255,7 +1255,7 @@ index 0000000..d8d0a6e
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "signature",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Customer Authorization",
@@ -1273,7 +1273,7 @@ index 0000000..d8d0a6e
 +}
 diff --git a/auto_service_management/auto_service_management/auto_service_management/sidebar/fleet_history/fleet_history.json b/auto_service_management/auto_service_management/auto_service_management/sidebar/fleet_history/fleet_history.json
 new file mode 100644
-index 0000000..71154f2
+index 0000000..8702d60
 --- /dev/null
 +++ b/auto_service_management/auto_service_management/auto_service_management/sidebar/fleet_history/fleet_history.json
 @@ -0,0 +1,84 @@
@@ -1297,7 +1297,7 @@ index 0000000..71154f2
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "caravan",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Fleet Service Campaign",
@@ -1309,7 +1309,7 @@ index 0000000..71154f2
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "file-input",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Customer LPO",
@@ -1321,7 +1321,7 @@ index 0000000..71154f2
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "users",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Customers",
@@ -1333,7 +1333,7 @@ index 0000000..71154f2
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "car-front",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Find Vehicle",
@@ -1345,7 +1345,7 @@ index 0000000..71154f2
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "history",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Service History",
@@ -1363,7 +1363,7 @@ index 0000000..71154f2
 +}
 diff --git a/auto_service_management/auto_service_management/auto_service_management/sidebar/parts_billing/parts_billing.json b/auto_service_management/auto_service_management/auto_service_management/sidebar/parts_billing/parts_billing.json
 new file mode 100644
-index 0000000..9017464
+index 0000000..7b623c3
 --- /dev/null
 +++ b/auto_service_management/auto_service_management/auto_service_management/sidebar/parts_billing/parts_billing.json
 @@ -0,0 +1,108 @@
@@ -1387,7 +1387,7 @@ index 0000000..9017464
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "package-search",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Jobs Waiting for Parts",
@@ -1399,7 +1399,7 @@ index 0000000..9017464
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "package",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Material Requests",
@@ -1411,7 +1411,7 @@ index 0000000..9017464
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "file-text",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Sales Orders",
@@ -1423,7 +1423,7 @@ index 0000000..9017464
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "receipt-text",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Sales Invoices",
@@ -1435,7 +1435,7 @@ index 0000000..9017464
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "circle-dollar-sign",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Payment Entries",
@@ -1447,7 +1447,7 @@ index 0000000..9017464
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "package-search",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Parts Used by Repair Job",
@@ -1459,7 +1459,7 @@ index 0000000..9017464
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "circle-dollar-sign",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Repair Revenue by Period",
@@ -1477,7 +1477,7 @@ index 0000000..9017464
 +}
 diff --git a/auto_service_management/auto_service_management/auto_service_management/sidebar/quality_release/quality_release.json b/auto_service_management/auto_service_management/auto_service_management/sidebar/quality_release/quality_release.json
 new file mode 100644
-index 0000000..1afccd5
+index 0000000..5fc5c80
 --- /dev/null
 +++ b/auto_service_management/auto_service_management/auto_service_management/sidebar/quality_release/quality_release.json
 @@ -0,0 +1,84 @@
@@ -1501,7 +1501,7 @@ index 0000000..1afccd5
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "clipboard-check",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "QC Queue",
@@ -1513,7 +1513,7 @@ index 0000000..1afccd5
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "shield-check",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Gate Pass",
@@ -1525,7 +1525,7 @@ index 0000000..1afccd5
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "history",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Service History",
@@ -1537,7 +1537,7 @@ index 0000000..1afccd5
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "shield-check",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Gate Pass Register",
@@ -1549,7 +1549,7 @@ index 0000000..1afccd5
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "history",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Vehicle Service History",
@@ -1567,7 +1567,7 @@ index 0000000..1afccd5
 +}
 diff --git a/auto_service_management/auto_service_management/auto_service_management/sidebar/workshop_management/workshop_management.json b/auto_service_management/auto_service_management/auto_service_management/sidebar/workshop_management/workshop_management.json
 new file mode 100644
-index 0000000..f65a671
+index 0000000..01a6b60
 --- /dev/null
 +++ b/auto_service_management/auto_service_management/auto_service_management/sidebar/workshop_management/workshop_management.json
 @@ -0,0 +1,60 @@
@@ -1591,7 +1591,7 @@ index 0000000..f65a671
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "clipboard-list",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "New Repair Job",
@@ -1603,7 +1603,7 @@ index 0000000..f65a671
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "clipboard-list",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Open Repair Jobs",
@@ -1615,7 +1615,7 @@ index 0000000..f65a671
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "car-front",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Find Vehicle",
@@ -1633,7 +1633,7 @@ index 0000000..f65a671
 +}
 diff --git a/auto_service_management/auto_service_management/auto_service_management/sidebar/workshop_operations/workshop_operations.json b/auto_service_management/auto_service_management/auto_service_management/sidebar/workshop_operations/workshop_operations.json
 new file mode 100644
-index 0000000..ba26436
+index 0000000..578002e
 --- /dev/null
 +++ b/auto_service_management/auto_service_management/auto_service_management/sidebar/workshop_operations/workshop_operations.json
 @@ -0,0 +1,144 @@
@@ -1657,7 +1657,7 @@ index 0000000..ba26436
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "clipboard-clock",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Repair Queue",
@@ -1669,7 +1669,7 @@ index 0000000..ba26436
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "wrench",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Repair Job Service",
@@ -1681,7 +1681,7 @@ index 0000000..ba26436
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "warehouse",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Workshop Bay",
@@ -1693,7 +1693,7 @@ index 0000000..ba26436
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "copy",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Service Templates",
@@ -1705,7 +1705,7 @@ index 0000000..ba26436
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "calendar-clock",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Daily Workshop Load",
@@ -1717,7 +1717,7 @@ index 0000000..ba26436
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "warehouse",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Workshop Bay View",
@@ -1729,7 +1729,7 @@ index 0000000..ba26436
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "chart-gantt",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Jobs by Status",
@@ -1741,7 +1741,7 @@ index 0000000..ba26436
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "triangle-alert",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Delayed Jobs",
@@ -1753,7 +1753,7 @@ index 0000000..ba26436
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "gauge",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Technician Productivity",
@@ -1765,7 +1765,7 @@ index 0000000..ba26436
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "clock",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Labour Hours by Technician",
@@ -1783,7 +1783,7 @@ index 0000000..ba26436
 +}
 diff --git a/auto_service_management/auto_service_management/auto_service_management/sidebar/workshop_reports/workshop_reports.json b/auto_service_management/auto_service_management/auto_service_management/sidebar/workshop_reports/workshop_reports.json
 new file mode 100644
-index 0000000..85717a5
+index 0000000..1ba9223
 --- /dev/null
 +++ b/auto_service_management/auto_service_management/auto_service_management/sidebar/workshop_reports/workshop_reports.json
 @@ -0,0 +1,216 @@
@@ -1807,7 +1807,7 @@ index 0000000..85717a5
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "clipboard-list",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Open Repair Jobs",
@@ -1819,7 +1819,7 @@ index 0000000..85717a5
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "calendar-clock",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Daily Workshop Load",
@@ -1831,7 +1831,7 @@ index 0000000..85717a5
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "warehouse",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Workshop Bay View",
@@ -1843,7 +1843,7 @@ index 0000000..85717a5
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "chart-gantt",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Jobs by Status",
@@ -1855,7 +1855,7 @@ index 0000000..85717a5
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "package-search",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Jobs Waiting for Parts",
@@ -1867,7 +1867,7 @@ index 0000000..85717a5
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "gauge",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Technician Productivity",
@@ -1879,7 +1879,7 @@ index 0000000..85717a5
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "clock",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Labour Hours by Technician",
@@ -1891,7 +1891,7 @@ index 0000000..85717a5
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "package-search",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Parts Used by Repair Job",
@@ -1903,7 +1903,7 @@ index 0000000..85717a5
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "history",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Vehicle Service History",
@@ -1915,7 +1915,7 @@ index 0000000..85717a5
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "triangle-alert",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Delayed Jobs",
@@ -1927,7 +1927,7 @@ index 0000000..85717a5
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "circle-dollar-sign",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Repair Revenue by Period",
@@ -1939,7 +1939,7 @@ index 0000000..85717a5
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "shield-check",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Gate Pass Register",
@@ -1951,7 +1951,7 @@ index 0000000..85717a5
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "hand-coins",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Corporate Credit Releases",
@@ -1963,7 +1963,7 @@ index 0000000..85717a5
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "badge-percent",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Discount and Price Change Audit",
@@ -1975,7 +1975,7 @@ index 0000000..85717a5
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "wallet-cards",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Customer LPO Utilization",
@@ -1987,7 +1987,7 @@ index 0000000..85717a5
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "list-tree",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Customer LPO Vehicle Progress",
@@ -2005,7 +2005,7 @@ index 0000000..85717a5
 +}
 diff --git a/auto_service_management/auto_service_management/auto_service_management/sidebar/workshop_setup/workshop_setup.json b/auto_service_management/auto_service_management/auto_service_management/sidebar/workshop_setup/workshop_setup.json
 new file mode 100644
-index 0000000..3a9214d
+index 0000000..b7c1df3
 --- /dev/null
 +++ b/auto_service_management/auto_service_management/auto_service_management/sidebar/workshop_setup/workshop_setup.json
 @@ -0,0 +1,108 @@
@@ -2029,7 +2029,7 @@ index 0000000..3a9214d
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "settings",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Auto Service Settings",
@@ -2041,7 +2041,7 @@ index 0000000..3a9214d
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "warehouse",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Workshop Bays",
@@ -2053,7 +2053,7 @@ index 0000000..3a9214d
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "car-front",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Vehicle Makes",
@@ -2065,7 +2065,7 @@ index 0000000..3a9214d
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "car-front",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Vehicle Models",
@@ -2077,7 +2077,7 @@ index 0000000..3a9214d
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "copy",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Service Templates",
@@ -2089,7 +2089,7 @@ index 0000000..3a9214d
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "shield-alert",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Repair Job Overrides",
@@ -2101,7 +2101,7 @@ index 0000000..3a9214d
 +  {
 +   "child": 1,
 +   "collapsible": 1,
-+   "icon": null,
++   "icon": "history",
 +   "indent": 0,
 +   "keep_closed": 0,
 +   "label": "Repair Job Logs",
@@ -2677,6 +2677,87 @@ index a83582c..f2de86f 100644
  			_doctype_link("Service History", "Service History", "history"),
  		),
  	},
+diff --git a/auto_service_management/auto_service_management/dock/auto_service_management/auto_service_management.json b/auto_service_management/auto_service_management/dock/auto_service_management/auto_service_management.json
+new file mode 100644
+index 0000000..727e375
+--- /dev/null
++++ b/auto_service_management/auto_service_management/dock/auto_service_management/auto_service_management.json
+@@ -0,0 +1,75 @@
++{
++ "app": "auto_service_management",
++ "doctype": "Dock",
++ "items": [
++  {
++   "added": 1,
++   "hidden": 0,
++   "icon": "layout-dashboard",
++   "link_to": "Workshop Management",
++   "link_type": "Sidebar",
++   "title": "Workshop Management"
++  },
++  {
++   "added": 1,
++   "hidden": 0,
++   "icon": "clipboard-list",
++   "link_to": "Customer Intake",
++   "link_type": "Sidebar",
++   "title": "Customer Intake"
++  },
++  {
++   "added": 1,
++   "hidden": 0,
++   "icon": "wrench",
++   "link_to": "Workshop Operations",
++   "link_type": "Sidebar",
++   "title": "Workshop Operations"
++  },
++  {
++   "added": 1,
++   "hidden": 0,
++   "icon": "receipt-text",
++   "link_to": "Parts & Billing",
++   "link_type": "Sidebar",
++   "title": "Parts & Billing"
++  },
++  {
++   "added": 1,
++   "hidden": 0,
++   "icon": "shield-check",
++   "link_to": "Quality & Release",
++   "link_type": "Sidebar",
++   "title": "Quality & Release"
++  },
++  {
++   "added": 1,
++   "hidden": 0,
++   "icon": "caravan",
++   "link_to": "Fleet & History",
++   "link_type": "Sidebar",
++   "title": "Fleet & History"
++  },
++  {
++   "added": 1,
++   "hidden": 0,
++   "icon": "file-chart-column",
++   "link_to": "Workshop Reports",
++   "link_type": "Sidebar",
++   "title": "Workshop Reports"
++  },
++  {
++   "added": 1,
++   "hidden": 0,
++   "icon": "settings",
++   "link_to": "Workshop Setup",
++   "link_type": "Sidebar",
++   "title": "Workshop Setup"
++  }
++ ],
++ "modified": "2026-12-15 00:00:00.000000",
++ "mount_on": "auto_service_management",
++ "name": "auto_service_management",
++ "standard": 1,
++ "user": ""
++}
 diff --git a/auto_service_management/auto_service_management/doctype/repair_job_service/repair_job_service.json b/auto_service_management/auto_service_management/doctype/repair_job_service/repair_job_service.json
 index e8ee7a5..1e84b08 100644
 --- a/auto_service_management/auto_service_management/doctype/repair_job_service/repair_job_service.json
@@ -3008,6 +3089,14 @@ index 34285d1..45bdd17 100644
    "permlevel": 0,
    "placeholder": null,
    "precision": null,
+diff --git a/auto_service_management/public b/auto_service_management/public
+new file mode 120000
+index 0000000..b11cfe7
+--- /dev/null
++++ b/auto_service_management/public
+@@ -0,0 +1 @@
++auto_service_management/public
+\ No newline at end of file
 diff --git a/gauntlet-progress.md b/gauntlet-progress.md
 index 298d06c..a4126b6 100644
 --- a/gauntlet-progress.md

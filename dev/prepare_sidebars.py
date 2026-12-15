@@ -35,6 +35,11 @@ REVIEWED_LEGACY = {
 # with a public workspace must ship a native Sidebar export.
 COMPUTED_OK = {"helpdesk", "pol_crm", "uganda_compliance"}
 
+# Apps that also get a generated Dock mounting their converted sidebars.
+# Poultry deliberately has seven different menus under one module: merging
+# them would lose its workspace-specific navigation.
+DOCK_APPS = {"poultry", "education", "nl_school"}
+
 # Fixture stems, in dock order. Poultry deliberately has seven different menus
 # under one module: merging them would lose its workspace-specific navigation.
 CONVERT = {
@@ -55,8 +60,8 @@ def generated_paths(app):
 		return set()
 	module, stems = CONVERT[app]
 	paths = {f"{app}/{module}/sidebar/{stem}/{stem}.json" for stem in stems}
-	if app == "poultry":
-		paths.add("poultry/dock/poultry/poultry.json")
+	if app in DOCK_APPS:
+		paths.add(f"{app}/dock/{app}/{app}.json")
 	return paths
 
 
@@ -107,8 +112,8 @@ def prepare(apps_dir, site=None, verify=False):
 			path = root / module / "sidebar" / stem / f"{stem}.json"
 			exports[path] = doc
 			sidebars.append(doc)
-		if app == "poultry":
-			exports[root / "dock/poultry/poultry.json"] = {
+		if app in DOCK_APPS:
+			exports[root / "dock" / app / f"{app}.json"] = {
 				"doctype": "Dock", "name": app, "app": app, "standard": 1, "user": "",
 				"modified": max(doc["modified"] for doc in sidebars),
 				"items": [

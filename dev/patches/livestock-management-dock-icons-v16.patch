@@ -1,0 +1,267 @@
+diff --git a/livestock_management/dock/livestock_management/livestock_management.json b/livestock_management/dock/livestock_management/livestock_management.json
+index ca17bff..55630f4 100644
+--- a/livestock_management/dock/livestock_management/livestock_management.json
++++ b/livestock_management/dock/livestock_management/livestock_management.json
+@@ -8,7 +8,7 @@
+   {
+    "added": 1,
+    "hidden": 0,
+-   "icon": "file-check",
++   "icon": "beef",
+    "link_to": "Livestock",
+    "link_type": "Sidebar",
+    "title": "Livestock Management"
+diff --git a/livestock_management/livestock_management/sidebar/livestock/livestock.json b/livestock_management/livestock_management/sidebar/livestock/livestock.json
+index 8b5ad42..8e723e5 100644
+--- a/livestock_management/livestock_management/sidebar/livestock/livestock.json
++++ b/livestock_management/livestock_management/sidebar/livestock/livestock.json
+@@ -18,7 +18,8 @@
+    "link_type": "Workspace",
+    "open_in_new_tab": 0,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "home"
+   },
+   {
+    "added": 0,
+@@ -48,7 +49,8 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "list-todo"
+   },
+   {
+    "added": 0,
+@@ -64,7 +66,8 @@
+    "navigate_to_tab": "",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "file-input"
+   },
+   {
+    "added": 0,
+@@ -79,7 +82,8 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "scale"
+   },
+   {
+    "added": 0,
+@@ -94,7 +98,8 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "calendar-days"
+   },
+   {
+    "added": 0,
+@@ -108,7 +113,8 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Section Break"
++   "type": "Section Break",
++   "icon": "stethoscope"
+   },
+   {
+    "added": 0,
+@@ -123,7 +129,8 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "heart-pulse"
+   },
+   {
+    "added": 0,
+@@ -138,7 +145,8 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "activity"
+   },
+   {
+    "added": 0,
+@@ -168,7 +176,8 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "heart-handshake"
+   },
+   {
+    "added": 0,
+@@ -183,7 +192,8 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "egg"
+   },
+   {
+    "added": 0,
+@@ -197,7 +207,8 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Section Break"
++   "type": "Section Break",
++   "icon": "file-chart-column"
+   },
+   {
+    "added": 0,
+@@ -212,7 +223,8 @@
+    "link_type": "Report",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "utensils-crossed"
+   },
+   {
+    "added": 0,
+@@ -227,7 +239,8 @@
+    "link_type": "Report",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "chart-column"
+   },
+   {
+    "added": 0,
+@@ -242,7 +255,8 @@
+    "link_type": "Report",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "siren"
+   },
+   {
+    "added": 0,
+@@ -257,7 +271,8 @@
+    "link_type": "Report",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "package-check"
+   },
+   {
+    "added": 0,
+@@ -272,7 +287,8 @@
+    "link_type": "Report",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "chart-line"
+   },
+   {
+    "added": 0,
+@@ -302,7 +318,8 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "boxes"
+   },
+   {
+    "added": 0,
+@@ -317,7 +334,8 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "layers"
+   },
+   {
+    "added": 0,
+@@ -332,7 +350,8 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "warehouse"
+   },
+   {
+    "added": 0,
+@@ -347,7 +366,8 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "folder-kanban"
+   },
+   {
+    "added": 0,
+@@ -362,7 +382,8 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "flask-conical"
+   },
+   {
+    "added": 0,
+@@ -377,7 +398,8 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "clipboard-list"
+   },
+   {
+    "added": 0,
+@@ -392,7 +414,8 @@
+    "link_type": "DocType",
+    "open_in_new_tab": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "type": "Link",
++   "icon": "bell-ring"
+   }
+  ],
+  "modified": "2026-10-23 17:23:59.820894",
+@@ -401,5 +424,6 @@
+  "name": "Livestock",
+  "owner": "Administrator",
+  "standard": 1,
+- "title": "Livestock"
++ "title": "Livestock",
++ "header_icon": "beef"
+ }
+diff --git a/livestock_management/livestock_management/workspace/livestock/livestock.json b/livestock_management/livestock_management/workspace/livestock/livestock.json
+index 731655d..c320df2 100644
+--- a/livestock_management/livestock_management/workspace/livestock/livestock.json
++++ b/livestock_management/livestock_management/workspace/livestock/livestock.json
+@@ -402,5 +402,6 @@
+  ],
+  "standard": 1,
+  "title": "Livestock",
+- "type": "Workspace"
++ "type": "Workspace",
++ "icon": "beef"
+ }

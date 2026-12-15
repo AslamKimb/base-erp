@@ -202,7 +202,13 @@
       "ref": "develop",
       "commit": "d00ab3af4bd8e80cf8024d596d88e2e56adad37a",
       "patch": "dev/patches/livestock-management-compat-v16.patch",
-      "patch_sha256": "4a74f469cacca9c42935ab3b11057e3a488531883e6e00deb246e57b62f07d04"
+      "patch_sha256": "4a74f469cacca9c42935ab3b11057e3a488531883e6e00deb246e57b62f07d04",
+      "patch_overlays": [
+        {
+          "path": "dev/patches/livestock-management-dock-icons-v16.patch",
+          "sha256": "05da65c9a9e681ff3eeab659b7f8291ad0e012f421fc16d29ac504d77218f756"
+        }
+      ]
     },
     {
       "name": "agriculture",
@@ -210,7 +216,13 @@
       "ref": "develop",
       "commit": "109c8815ff1cec73340b39cc66a946896f055804",
       "patch": "dev/patches/agriculture-compat-v16.patch",
-      "patch_sha256": "f7bac7481f5d90c329764223eb7112527aafda08e96b05c48a8f25ead4cb28ed"
+      "patch_sha256": "f7bac7481f5d90c329764223eb7112527aafda08e96b05c48a8f25ead4cb28ed",
+      "patch_overlays": [
+        {
+          "path": "dev/patches/agriculture-dock-icons-v16.patch",
+          "sha256": "cd9f38b970c9a712ed209ba8dcb5a359bc2a3e939196709929ecbf590373a1ed"
+        }
+      ]
     },
     {
       "name": "forecourt",
@@ -224,7 +236,9 @@
       "name": "education",
       "repository": "https://github.com/navariltd/education.git",
       "ref": "version-16",
-      "commit": "3fa7911aa6d02e92a5de68fd39b02f49f7f61c11"
+      "commit": "3fa7911aa6d02e92a5de68fd39b02f49f7f61c11",
+      "patch": "dev/patches/education-workspace-v16.patch",
+      "patch_sha256": "af0fd33889bc41c729d7d8839a734cd116371d2138bb33e03d945c98daba4921"
     },
     {
       "name": "frappe_npo",
@@ -246,7 +260,7 @@
       "ref": "version-16",
       "commit": "df14ec40a8fe89d1bc82e556797f106458c6a498",
       "patch": "dev/patches/nl-school-home-v16.patch",
-      "patch_sha256": "ff546608fa6c1c61115adc2526f5d6855306824443da2b5e8aaef346e72975d1"
+      "patch_sha256": "5def356c0b7e876f29829b44f21cb619dcc364c7e2044154f5b786a4703b0b33"
     },
     {
       "name": "frappoint",
@@ -254,7 +268,13 @@
       "ref": "version-16",
       "commit": "65a47893bc229fec869e7d1048131a6a2451e837",
       "patch": "dev/patches/frappoint-sidebar-v16.patch",
-      "patch_sha256": "3fc811dc12ee59231a84af9adb40e19011e28ac4cc7b9ec61ad46b87824b6233"
+      "patch_sha256": "3fc811dc12ee59231a84af9adb40e19011e28ac4cc7b9ec61ad46b87824b6233",
+      "patch_overlays": [
+        {
+          "path": "dev/patches/frappoint-desk-include-v16.patch",
+          "sha256": "6ac3c92f7d620793040591425e7589ad16f4b1fe549cb89bdd2433983194838b"
+        }
+      ]
     },
     {
       "name": "vsd_fleet_ms",
@@ -267,6 +287,10 @@
         {
           "path": "dev/patches/vsd_fleet_ms-sidebar-v16.patch",
           "sha256": "91db66301236290d00aa3b9c80164a9af19d139614ccefe2f67337cfcdd4d7e6"
+        },
+        {
+          "path": "dev/patches/vsd_fleet_ms-dock-icons-v16.patch",
+          "sha256": "d17f486002510e3f4e52a086f35ff6e9096925a290a436720cc3c34cb164194f"
         }
       ]
     },
@@ -289,6 +313,10 @@
         {
           "path": "dev/patches/cargo-management-controls-v16.patch",
           "sha256": "c77e5acec1f6ea86c1c6eceb508717a5652d447d1a6eb39833d6e1a44a69cd49"
+        },
+        {
+          "path": "dev/patches/cargo-management-dock-icons-v16.patch",
+          "sha256": "d44b585341668718f52dc77b2c013ad4719d258b86a98229e956f6913cb45cf2"
         }
       ]
     },
@@ -352,7 +380,7 @@
       "ref": "version-16",
       "commit": "8dd6363ff4ed68acc4961d8a70cc2950f27cc48b",
       "patch": "dev/patches/auto-service-management-v16.patch",
-      "patch_sha256": "1127eb2b1a6dd56e89a5c1c62e616d114f40185d0b3946e4acbb2db72f7aff3d"
+      "patch_sha256": "a7e741c3f13b2da2f64f7b4c02ab81c90b8f20917deb4ed873916c0d8a664950"
     },
     {
       "name": "frappe_sign",

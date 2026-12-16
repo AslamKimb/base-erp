@@ -279,6 +279,66 @@ index 893b072..024d732 100644
   "modified_by": "Administrator",
   "module": "Visitor Management",
   "name": "Visitor Group Member",
+diff --git a/visitormanagement/visitor_management/doctype/visitor_invitation/visitor_invitation.js b/visitormanagement/visitor_management/doctype/visitor_invitation/visitor_invitation.js
+index 4042603..5370f91 100644
+--- a/visitormanagement/visitor_management/doctype/visitor_invitation/visitor_invitation.js
++++ b/visitormanagement/visitor_management/doctype/visitor_invitation/visitor_invitation.js
+@@ -8,6 +8,14 @@ const HOST_ON_BEHALF_ROLES = ["System Manager", "Front Office Executive"];
+ // What the server said this user may do with this invitation (set in the
+ // controller's onload). The link is a bearer credential, so the browser never
+ // decides this from role permissions.
++function fill_inv_if_blank(frm, fieldname, value) {
++	if (!value) return;
++	const current = frm.doc[fieldname];
++	if (current === undefined || current === null || String(current).trim() === "") {
++		frm.set_value(fieldname, value);
++	}
++}
++
+ function invitationAccess(frm) {
+ 	return frm.doc.__onload || {};
+ }
+@@ -99,6 +107,40 @@ frappe.ui.form.on("Visitor Invitation", {
+ 		}
+ 	},
+ 
++	visitor_profile(frm) {
++		const picked = frm.doc.visitor_profile;
++		if (!picked) return;
++		frappe.call({
++			method: "visitormanagement.visitor_management.doctype.visitor_pass.visitor_pass.get_visitor_profile_details",
++			args: { name: picked },
++			callback: (r) => {
++				if (!r.message || frm.doc.visitor_profile !== picked) return;
++				fill_inv_if_blank(frm, "visitor_full_name", r.message.visitor_full_name);
++				fill_inv_if_blank(frm, "visitor_mobile", r.message.mobile_number);
++				fill_inv_if_blank(frm, "visitor_email", r.message.email_id);
++			},
++		});
++	},
++
++	reference_job_applicant(frm) {
++		if (!frm.doc.reference_job_applicant) return;
++		const picked = frm.doc.reference_job_applicant;
++		frappe.call({
++			method: "visitormanagement.visitor_management.link_details.get_link_details",
++			args: {
++				doctype: "Job Applicant",
++				name: picked,
++				reference_doctype: "Visitor Invitation",
++			},
++			callback: (r) => {
++				if (!r.message || frm.doc.reference_job_applicant !== picked) return;
++				fill_inv_if_blank(frm, "visitor_full_name", r.message.applicant_name);
++				fill_inv_if_blank(frm, "visitor_mobile", r.message.phone_number);
++				fill_inv_if_blank(frm, "visitor_email", r.message.email_id);
++			},
++		});
++	},
++
+ 	visit_date(frm) {
+ 		if (frm.doc.visit_date && !frm.doc.invitation_expires_on) {
+ 			frm.set_value("invitation_expires_on", `${frm.doc.visit_date} 23:59:59`);
 diff --git a/visitormanagement/visitor_management/doctype/visitor_invitation/visitor_invitation.json b/visitormanagement/visitor_management/doctype/visitor_invitation/visitor_invitation.json
 index db32fba..a4cfcc1 100644
 --- a/visitormanagement/visitor_management/doctype/visitor_invitation/visitor_invitation.json
@@ -314,7 +374,7 @@ index db32fba..a4cfcc1 100644
   "module": "Visitor Management",
   "name": "Visitor Invitation",
 diff --git a/visitormanagement/visitor_management/doctype/visitor_invitation/visitor_invitation.py b/visitormanagement/visitor_management/doctype/visitor_invitation/visitor_invitation.py
-index ec885aa..3f66dfc 100644
+index ec885aa..50cfc7c 100644
 --- a/visitormanagement/visitor_management/doctype/visitor_invitation/visitor_invitation.py
 +++ b/visitormanagement/visitor_management/doctype/visitor_invitation/visitor_invitation.py
 @@ -193,6 +193,20 @@ def get_web_form_context(token: str | None):
@@ -338,8 +398,53 @@ index ec885aa..3f66dfc 100644
  def existing_pass_for(invitation):
  	"""The Visitor Pass this invitation already produced, if it really is its own.
  
+@@ -455,8 +469,44 @@ class VisitorInvitation(Document):
+ 			# the host has extended it, so it is no longer expired.
+ 			self.invitation_status = "Sent" if self.invitation_token and self.invitation_sent_on else "Draft"
+ 
++		self._fill_visitor_from_links()
+ 		self._apply_hospitality_defaults()
+ 
++	def _fill_visitor_from_links(self):
++		"""Fill-if-blank the visitor identity from the picked profile / job
++		applicant, mirroring the form handlers, so API/import saves match.
++		Disabled profiles are skipped, as in visitor_profile_for_pass.
++		"""
++		if self.get("visitor_profile"):
++			values = frappe.db.get_value(
++				"Visitor Profile",
++				self.visitor_profile,
++				["full_name", "mobile_number", "email_id", "disabled"],
++				as_dict=True,
++			) or {}
++			if not values.get("disabled"):
++				for target, source in (
++					("visitor_full_name", "full_name"),
++					("visitor_mobile", "mobile_number"),
++					("visitor_email", "email_id"),
++				):
++					if values.get(source) and not self.get(target):
++						self.set(target, values[source])
++		if self.get("reference_job_applicant"):
++			values = frappe.db.get_value(
++				"Job Applicant",
++				self.reference_job_applicant,
++				["applicant_name", "phone_number", "email_id"],
++				as_dict=True,
++			) or {}
++			for target, source in (
++				("visitor_full_name", "applicant_name"),
++				("visitor_mobile", "phone_number"),
++				("visitor_email", "email_id"),
++			):
++				if values.get(source) and not self.get(target):
++					self.set(target, values[source])
++
+ 	def _keep_tracking_fields(self):
+ 		"""Keep TRACKING_FIELDS as the app recorded them, whatever was posted.
+ 
 diff --git a/visitormanagement/visitor_management/doctype/visitor_pass/visitor_pass.js b/visitormanagement/visitor_management/doctype/visitor_pass/visitor_pass.js
-index b984bb8..98722fd 100644
+index b984bb8..4681a15 100644
 --- a/visitormanagement/visitor_management/doctype/visitor_pass/visitor_pass.js
 +++ b/visitormanagement/visitor_management/doctype/visitor_pass/visitor_pass.js
 @@ -220,6 +220,7 @@ frappe.ui.form.on("Visitor Pass", {
@@ -350,7 +455,57 @@ index b984bb8..98722fd 100644
  		add_hospitality_buttons(frm);
  		add_gate_buttons(frm);
  		render_hospitality_progress(frm);
-@@ -1383,3 +1384,73 @@ function render_hospitality_progress(frm) {
+@@ -327,6 +328,49 @@ frappe.ui.form.on("Visitor Pass", {
+ 		}
+ 	},
+ 
++	visitor_profile(frm) {
++		const picked = frm.doc.visitor_profile;
++		if (!picked) {
++			return;
++		}
++		frappe.call({
++			method: "visitormanagement.visitor_management.doctype.visitor_pass.visitor_pass.get_visitor_profile_details",
++			args: { name: picked },
++			callback: function (r) {
++				if (!r.message || frm.doc.visitor_profile !== picked) {
++					return;
++				}
++				fill_if_blank(frm, "visitor_full_name", r.message.visitor_full_name);
++				fill_if_blank(frm, "mobile_number", r.message.mobile_number);
++				fill_if_blank(frm, "email_id", r.message.email_id);
++				fill_if_blank(frm, "custom_nationality", r.message.custom_nationality);
++				fill_if_blank(frm, "company__organisation", r.message.company__organisation);
++			},
++		});
++	},
++
++	visitor_contact(frm) {
++		if (!frm.doc.visitor_contact) {
++			return;
++		}
++		frappe.call({
++			method: LINK_DETAILS_METHOD,
++			args: {
++				doctype: "Contact",
++				name: frm.doc.visitor_contact,
++				reference_doctype: frm.doctype,
++			},
++			callback: function (r) {
++				if (r.message) {
++					fill_if_blank(frm, "visitor_full_name", r.message.full_name);
++					fill_if_blank(frm, "mobile_number", r.message.mobile_no);
++					fill_if_blank(frm, "email_id", r.message.email_id);
++					fill_if_blank(frm, "company__organisation", r.message.company_name);
++				}
++			},
++		});
++	},
++
+ 	person_to_visit(frm) {
+ 		// Was `fetch_from` on the three host fields, which needs READ on the whole
+ 		// Employee record; this returns only the name and department (see
+@@ -1383,3 +1427,73 @@ function render_hospitality_progress(frm) {
  			// No access to the request, or it was removed: the pass shows nothing extra.
  		});
  }
@@ -425,18 +580,19 @@ index b984bb8..98722fd 100644
 +	});
 +}
 diff --git a/visitormanagement/visitor_management/doctype/visitor_pass/visitor_pass.json b/visitormanagement/visitor_management/doctype/visitor_pass/visitor_pass.json
-index 0f00380..53ea280 100644
+index 0f00380..4359bf1 100644
 --- a/visitormanagement/visitor_management/doctype/visitor_pass/visitor_pass.json
 +++ b/visitormanagement/visitor_management/doctype/visitor_pass/visitor_pass.json
-@@ -23,6 +23,7 @@
+@@ -23,6 +23,8 @@
    "visitor_invitation",
    "section_break_identity_details",
    "visitor_full_name",
 +  "visitor_profile",
++  "visitor_contact",
    "visitor_summary",
    "mobile_number",
    "mobile_digits",
-@@ -258,6 +259,14 @@
+@@ -258,6 +260,14 @@
     "label": "Visitor Full Name",
     "reqd": 1
    },
@@ -451,7 +607,19 @@ index 0f00380..53ea280 100644
    {
     "fieldname": "visitor_summary",
     "fieldtype": "Data",
-@@ -1157,7 +1166,7 @@
+@@ -1151,13 +1161,19 @@
+    "options": "User",
+    "print_hide": 1,
+    "read_only": 1
++  },
++  {
++   "fieldname": "visitor_contact",
++   "fieldtype": "Link",
++   "label": "Visitor Contact",
++   "options": "Contact"
+   }
+  ],
+  "grid_page_length": 50,
   "index_web_pages_for_search": 1,
   "is_submittable": 1,
   "links": [],
@@ -461,25 +629,27 @@ index 0f00380..53ea280 100644
   "module": "Visitor Management",
   "name": "Visitor Pass",
 diff --git a/visitormanagement/visitor_management/doctype/visitor_pass/visitor_pass.py b/visitormanagement/visitor_management/doctype/visitor_pass/visitor_pass.py
-index 0883ab9..a519209 100644
+index 0883ab9..43d8060 100644
 --- a/visitormanagement/visitor_management/doctype/visitor_pass/visitor_pass.py
 +++ b/visitormanagement/visitor_management/doctype/visitor_pass/visitor_pass.py
-@@ -126,6 +126,14 @@ LAYOUT_FIELDS = {
+@@ -126,6 +126,16 @@ LAYOUT_FIELDS = {
  	],
  }
  
 +# Identity copied from a linked Visitor Profile into this visit's own snapshot.
-+# The profile has no company field, so company__organisation is never filled here.
++# The profile has no company field; company__organisation is chained from the
++# profile's linked Contact in _snapshot_from_visitor_profile.
 +PROFILE_IDENTITY_FIELDS = {
 +	"visitor_full_name": "full_name",
 +	"mobile_number": "mobile_number",
 +	"email_id": "email_id",
++	"custom_nationality": "nationality",
 +}
 +
  
  def _get_visitor_type_doc(visitor_type_name):
  	"""Fetch the linked Visitor Type master record (cached — this is a small,
-@@ -219,6 +227,9 @@ class VisitorPass(Document):
+@@ -219,6 +229,9 @@ class VisitorPass(Document):
  			return
  		# A newly typed ID number becomes the real one before the checks below.
  		self._take_typed_id_numbers()
@@ -489,10 +659,48 @@ index 0883ab9..a519209 100644
  		self._lock_details_while_pending()
  		self._sanitize_free_text()
  		self._fill_from_linked_records()
-@@ -361,6 +372,19 @@ class VisitorPass(Document):
+@@ -360,6 +373,70 @@ class VisitorPass(Document):
+ 			{"host_name": "employee_name", "host_department": "department", "host_email": "user_id"},
  		)
  		fill_from_link(self, "job_applicant_link", "Job Applicant", {"position_applied": "job_title"})
- 
++		# Server backstops for the client-only fills: supplier/contractor, CRM
++		# reference and picked Contact fill only blank fields on save, whoever
++		# saves the pass (API/import/portal paths included).
++		for link_field in ("supplier_link", "contractor_link"):
++			name = self.get(link_field)
++			if name:
++				values = frappe.db.get_value(
++					"Supplier", name, ["supplier_name", "mobile_no", "email_id"], as_dict=True
++				) or {}
++				_fill_if_blank(self, "visitor_full_name", values.get("supplier_name"))
++				_fill_if_blank(self, "mobile_number", values.get("mobile_no"))
++				_fill_if_blank(self, "email_id", values.get("email_id"))
++				_fill_if_blank(self, "company__organisation", values.get("supplier_name"))
++		if self.get("visitor_contact"):
++			values = frappe.db.get_value(
++				"Contact",
++				self.visitor_contact,
++				["full_name", "mobile_no", "email_id", "company_name"],
++				as_dict=True,
++			) or {}
++			_fill_if_blank(self, "visitor_full_name", values.get("full_name"))
++			_fill_if_blank(self, "mobile_number", values.get("mobile_no"))
++			_fill_if_blank(self, "email_id", values.get("email_id"))
++			_fill_if_blank(self, "company__organisation", values.get("company_name"))
++		if self.get("crm_lead_opportunity") and self.get("crm_reference_type"):
++			try:
++				details = get_crm_reference_details(self.crm_reference_type, self.crm_lead_opportunity)
++			except Exception:
++				details = {}
++			for fieldname in (
++				"visitor_full_name",
++				"mobile_number",
++				"email_id",
++				"company__organisation",
++				"sales_executive",
++			):
++				_fill_if_blank(self, fieldname, details.get(fieldname))
++
 +	def _snapshot_from_visitor_profile(self):
 +		"""Freeze a returning visitor's identity on the pass, once.
 +
@@ -504,23 +712,88 @@ index 0883ab9..a519209 100644
 +			return
 +		if not (self.is_new() or self.has_value_changed("visitor_profile")):
 +			return
-+		fill_from_link(self, "visitor_profile", "Visitor Profile", PROFILE_IDENTITY_FIELDS)
-+
++		# Preserve typed values: only non-empty profile values are copied, so a
++		# profile with a blank mobile/email cannot blank what was typed on the pass.
++		values = frappe.db.get_value(
++			"Visitor Profile",
++			self.visitor_profile,
++			list(PROFILE_IDENTITY_FIELDS.values()) + ["contact"],
++			as_dict=True,
++		) or {}
++		for target, source in PROFILE_IDENTITY_FIELDS.items():
++			if values.get(source):
++				self.set(target, values.get(source))
++		if values.get("contact") and not self.get("company__organisation"):
++			company = frappe.db.get_value("Contact", values.get("contact"), "company_name")
++			if company:
++				self.set("company__organisation", company)
+ 
  	def _refuse_generic_web_form_save(self):
  		"""Anonymous passes come in through portal.submit_pre_registration only.
+@@ -3309,6 +3386,42 @@ CRM_REFERENCE_FIELDS = {
+ }
  
+ 
++def _fill_if_blank(doc, fieldname, value):
++	if value and not doc.get(fieldname):
++		doc.set(fieldname, value)
++
++
++@frappe.whitelist()
++def get_visitor_profile_details(name: str | None = None) -> dict:
++	"""Identity a pass copies from its linked Visitor Profile (plus the chained
++	Contact company). Read on the profile is required, exactly as its picker
++	permission hook scopes; disabled profiles return nothing.
++	"""
++	if not name or not frappe.db.exists("Visitor Profile", name):
++		return {}
++	frappe.has_permission("Visitor Profile", "read", doc=name, throw=True)
++	values = frappe.db.get_value(
++		"Visitor Profile",
++		name,
++		["full_name", "mobile_number", "email_id", "nationality", "contact", "disabled"],
++		as_dict=True,
++	) or {}
++	if values.get("disabled"):
++		return {}
++	company = (
++		frappe.db.get_value("Contact", values.get("contact"), "company_name")
++		if values.get("contact")
++		else None
++	)
++	return {
++		"visitor_full_name": values.get("full_name"),
++		"mobile_number": values.get("mobile_number"),
++		"email_id": values.get("email_id"),
++		"custom_nationality": values.get("nationality"),
++		"company__organisation": company,
++	}
++
++
+ @frappe.whitelist()
+ def get_crm_reference_details(reference_type: str, reference_name: str | None = None) -> dict:
+ 	"""The visitor details a Customer pass takes from a Lead, Opportunity or Customer.
 diff --git a/visitormanagement/visitor_management/doctype/visitor_profile/__init__.py b/visitormanagement/visitor_management/doctype/visitor_profile/__init__.py
 new file mode 100644
 index 0000000..e69de29
 diff --git a/visitormanagement/visitor_management/doctype/visitor_profile/visitor_profile.js b/visitormanagement/visitor_management/doctype/visitor_profile/visitor_profile.js
 new file mode 100644
-index 0000000..e9255f6
+index 0000000..67b89dc
 --- /dev/null
 +++ b/visitormanagement/visitor_management/doctype/visitor_profile/visitor_profile.js
-@@ -0,0 +1,61 @@
+@@ -0,0 +1,90 @@
 +// Deliberate Contact linking. The `contact` field stays a plain Link (V1 schema);
 +// its picker is restricted in JS so no DocPerm is needed on Contact.
 +const LINK_QUERY = "visitormanagement.visitor_management.link_queries.search";
++const LINK_DETAILS = "visitormanagement.visitor_management.link_details.get_link_details";
++
++function fill_profile_if_blank(frm, fieldname, value) {
++	if (!value) return;
++	const current = frm.doc[fieldname];
++	if (current === undefined || current === null || String(current).trim() === "") {
++		frm.set_value(fieldname, value);
++	}
++}
 +const CONTACT_ACTIONS = "visitormanagement.visitor_management.visitor_contact";
 +
 +function showDuplicateWarning(warning) {
@@ -542,6 +815,26 @@ index 0000000..e9255f6
 +		// Frappe passes reference_doctype = "Visitor Profile" to the query, which
 +		// authorises the picker via read on this form only.
 +		frm.set_query("contact", () => ({ query: LINK_QUERY }));
++	},
++
++	contact(frm) {
++		// Picking an existing Contact copies its identity into blank profile
++		// fields. Linking itself stays deliberate (buttons below); this only
++		// fills the form, exactly like the server backstop in validate().
++		if (!frm.doc.contact) {
++			return;
++		}
++		const picked = frm.doc.contact;
++		frappe.call({
++			method: LINK_DETAILS,
++			args: { doctype: "Contact", name: picked, reference_doctype: "Visitor Profile" },
++			callback: (r) => {
++				if (!r.message || frm.doc.contact !== picked) return;
++				fill_profile_if_blank(frm, "full_name", r.message.full_name);
++				fill_profile_if_blank(frm, "mobile_number", r.message.mobile_no);
++				fill_profile_if_blank(frm, "email_id", r.message.email_id);
++			},
++		});
 +	},
 +
 +	refresh(frm) {
@@ -791,12 +1084,13 @@ index 0000000..d06205c
 +}
 diff --git a/visitormanagement/visitor_management/doctype/visitor_profile/visitor_profile.py b/visitormanagement/visitor_management/doctype/visitor_profile/visitor_profile.py
 new file mode 100644
-index 0000000..919930f
+index 0000000..ea26755
 --- /dev/null
 +++ b/visitormanagement/visitor_management/doctype/visitor_profile/visitor_profile.py
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,24 @@
 +# For license information, please see license.txt
 +
++import frappe
 +from frappe.model.document import Document
 +
 +
@@ -805,8 +1099,34 @@ index 0000000..919930f
 +		# Expression naming assigns `name` before validate (set_new_name runs at
 +		# insert line 719, validate at 724), so mirror it into the stored ID here.
 +		self.visitor_id = self.name
++		# Fill-if-blank from the linked Contact (mirrors the form handler), so
++		# imports/API-created profiles get the same snapshot. Never overwrites
++		# typed values and never writes back to the Contact.
++		if self.contact:
++			values = frappe.db.get_value(
++				"Contact", self.contact, ["full_name", "mobile_no", "email_id"], as_dict=True
++			) or {}
++			if values.get("full_name") and not self.full_name:
++				self.full_name = values["full_name"]
++			if values.get("mobile_no") and not self.mobile_number:
++				self.mobile_number = values["mobile_no"]
++			if values.get("email_id") and not self.email_id:
++				self.email_id = values["email_id"]
+diff --git a/visitormanagement/visitor_management/link_details.py b/visitormanagement/visitor_management/link_details.py
+index 3a650bc..181a7c8 100644
+--- a/visitormanagement/visitor_management/link_details.py
++++ b/visitormanagement/visitor_management/link_details.py
+@@ -31,6 +31,8 @@ LINK_DETAIL_FIELDS = {
+ 	"Employee": ("employee_name", "department"),
+ 	"Job Applicant": ("applicant_name", "phone_number", "email_id", "job_title"),
+ 	"Supplier": ("supplier_name", "mobile_no", "email_id"),
++	"Customer": ("customer_name", "mobile_no", "email_id"),
++	"Contact": ("full_name", "mobile_no", "email_id", "company_name"),
+ }
+ 
+ 
 diff --git a/visitormanagement/visitor_management/link_queries.py b/visitormanagement/visitor_management/link_queries.py
-index d9ee03b..b9d4c4b 100644
+index d9ee03b..b62ac7e 100644
 --- a/visitormanagement/visitor_management/link_queries.py
 +++ b/visitormanagement/visitor_management/link_queries.py
 @@ -1,5 +1,5 @@
@@ -826,34 +1146,46 @@ index d9ee03b..b9d4c4b 100644
  - only the record name and its title are returned — never the master itself.
  """
  
-@@ -38,6 +40,9 @@ LINK_CONTEXTS = {
+@@ -38,6 +40,11 @@ LINK_CONTEXTS = {
  		"Conference Room Booking",
  	),
  	"Supplier": ("Visitor Pass", "Hospitality Request"),
-+	# A Contact is linked deliberately from the Visitor Profile master only. The
-+	# picker grants nothing on Contact; read on Visitor Profile is the capability.
-+	"Contact": ("Visitor Profile",),
++	# A Contact is picked from the Visitor Profile, a Visitor Pass (as the
++	# visitor's own contact) or an Invitation. The picker grants nothing on
++	# Contact; read on the referencing VMS DocType is the capability.
++	"Contact": ("Visitor Profile", "Visitor Pass", "Visitor Invitation"),
++	"Customer": ("Visitor Pass",),
  	"Job Applicant": ("Visitor Pass", "Visitor Invitation"),
  	"Maintenance Visit": ("Visitor Pass",),
  }
-@@ -51,6 +56,7 @@ DEFAULT_CONTEXT = "Visitor Pass"
+@@ -51,6 +58,8 @@ DEFAULT_CONTEXT = "Visitor Pass"
  TITLE_FIELDS = {
  	"Employee": "employee_name",
  	"Supplier": "supplier_name",
 +	"Contact": "full_name",
++	"Customer": "customer_name",
  	"Job Applicant": "applicant_name",
  	"Maintenance Visit": "customer_name",
  }
-@@ -60,6 +66,9 @@ TITLE_FIELDS = {
+@@ -60,6 +69,10 @@ TITLE_FIELDS = {
  FILTERABLE_FIELDS = {
  	"Employee": {"name", "status", "user_id", "department", "company", "designation"},
  	"Supplier": {"name", "disabled", "supplier_group"},
 +	# Deliberately narrow: no email/mobile filter here, so the picker cannot be
 +	# used to enumerate Contacts by a known address or phone number.
 +	"Contact": {"name", "full_name", "status"},
++	"Customer": {"name", "disabled"},
  	"Job Applicant": {"name", "status", "job_title"},
  	"Maintenance Visit": {"name", "docstatus", "customer", "completion_status"},
  }
+@@ -68,6 +81,7 @@ FILTERABLE_FIELDS = {
+ DEFAULT_FILTERS = {
+ 	"Employee": {"status": "Active"},
+ 	"Supplier": {"disabled": 0},
++	"Customer": {"disabled": 0},
+ }
+ 
+ 
 diff --git a/visitormanagement/visitor_management/org_context.py b/visitormanagement/visitor_management/org_context.py
 new file mode 100644
 index 0000000..02ded72

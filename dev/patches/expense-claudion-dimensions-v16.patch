@@ -1,0 +1,310 @@
+diff --git a/expense_claudion/expense_claudion/doctype/expense_entry/expense_entry.js b/expense_claudion/expense_claudion/doctype/expense_entry/expense_entry.js
+index 2abd267..5d6650b 100644
+--- a/expense_claudion/expense_claudion/doctype/expense_entry/expense_entry.js
++++ b/expense_claudion/expense_claudion/doctype/expense_entry/expense_entry.js
+@@ -1,3 +1,5 @@
++frappe.provide("erpnext.accounts.dimensions");
++
+ frappe.ui.form.on('Expense Entry', {
+     setup(frm) {
+         frm.set_query('claimant_type', () => ({
+@@ -16,11 +18,20 @@ frappe.ui.form.on('Expense Entry', {
+     },
+ 
+     onload(frm) {
++        erpnext.accounts.dimensions.setup_dimension_filters(frm, frm.doctype);
++
+         if (frm.is_new()) {
+             frm.set_value('claimant_type', null);
++            if (!frm.doc.company) {
++                frm.set_value('company', frappe.defaults.get_default('company'));
++            }
+         }
+     },
+ 
++    company(frm) {
++        erpnext.accounts.dimensions.update_dimension(frm, frm.doctype);
++    },
++
+     claimant_type(frm) {
+         frm.set_value('party', null);
+     },
+@@ -46,6 +57,8 @@ frappe.ui.form.on('Expense Entry', {
+         });
+     },
+     refresh(frm) {
++    erpnext.accounts.dimensions.update_dimension(frm, frm.doctype);
++
+     if (frm.is_new()) return;
+ 
+     if (frm.doc.docstatus === 0) {
+diff --git a/expense_claudion/expense_claudion/doctype/expense_entry/expense_entry.json b/expense_claudion/expense_claudion/doctype/expense_entry/expense_entry.json
+index e177073..2d417cf 100644
+--- a/expense_claudion/expense_claudion/doctype/expense_entry/expense_entry.json
++++ b/expense_claudion/expense_claudion/doctype/expense_entry/expense_entry.json
+@@ -14,6 +14,9 @@
+   "payment_method",
+   "payable_account",
+   "tax_account",
++  "accounting_dimensions_section",
++  "project",
++  "dimension_col_break",
+   "cost_center",
+   "column_break_lcik",
+   "posting_date",
+@@ -57,7 +60,8 @@
+    "fieldname": "company",
+    "fieldtype": "Link",
+    "label": "Company",
+-   "options": "Company"
++   "options": "Company",
++   "reqd": 1
+   },
+   {
+    "fieldname": "posting_date",
+@@ -164,6 +168,22 @@
+    "fieldtype": "Currency",
+    "label": "Grand Total",
+    "read_only": 1
++  },
++  {
++   "fieldname": "accounting_dimensions_section",
++   "fieldtype": "Section Break",
++   "label": "Accounting Dimensions"
++  },
++  {
++   "fieldname": "dimension_col_break",
++   "fieldtype": "Column Break"
++  },
++  {
++   "allow_on_submit": 1,
++   "fieldname": "project",
++   "fieldtype": "Link",
++   "label": "Project",
++   "options": "Project"
+   }
+  ],
+  "grid_page_length": 50,
+@@ -197,4 +217,4 @@
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": []
+-}
+\ No newline at end of file
++}
+diff --git a/expense_claudion/expense_claudion/doctype/expense_entry/expense_entry.py b/expense_claudion/expense_claudion/doctype/expense_entry/expense_entry.py
+index 1080117..04c8126 100644
+--- a/expense_claudion/expense_claudion/doctype/expense_entry/expense_entry.py
++++ b/expense_claudion/expense_claudion/doctype/expense_entry/expense_entry.py
+@@ -2,14 +2,64 @@
+ # License: see license.txt
+ 
+ import frappe
++from frappe import _
+ from frappe.model.document import Document
+ from frappe.utils import flt
++from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (
++    get_accounting_dimensions,
++    get_checks_for_pl_and_bs_accounts,
++)
+ from erpnext.accounts.general_ledger import make_gl_entries
+ from erpnext.accounts.utils import get_account_currency
+ 
+ 
+ class ExpenseEntry(Document):
+ 
++    def validate(self):
++        self.set_default_accounting_dimension()
++        self.validate_company_in_accounting_dimension()
++
++    def set_default_accounting_dimension(self):
++        # Mirror HRMS Expense Claim: fill mandatory BS dims on parent,
++        # mandatory PL dims on lines, only when empty.
++        for dim in get_checks_for_pl_and_bs_accounts():
++            if dim.company != self.company:
++                continue
++            field = frappe.scrub(dim.fieldname)
++            if self.meta.get_field(field):
++                if not self.get(field) and dim.mandatory_for_bs:
++                    self.set(field, dim.default_dimension)
++            for row in self.get("expense_lines") or []:
++                if row.meta.get_field(field):
++                    if not row.get(field) and dim.mandatory_for_pl:
++                        row.set(field, dim.default_dimension)
++
++    def validate_company_in_accounting_dimension(self):
++        dimension_list = []
++        for dimension in get_accounting_dimensions(as_list=False):
++            if frappe.db.get_value("DocField", {"parent": dimension.document_type, "fieldname": "company"}):
++                dimension_list.append(dimension.document_type)
++        dimension_list = list(dict.fromkeys(dimension_list + ["Project", "Cost Center"]))
++        self._validate_dimension_company(dimension_list)
++        for row in self.get("expense_lines") or []:
++            self._validate_dimension_company(dimension_list, row)
++
++    def _validate_dimension_company(self, dimension_list, row=None):
++        for dimension in dimension_list:
++            fieldname = frappe.scrub(dimension)
++            target = row if row is not None else self
++            if not target.meta.get_field(fieldname):
++                continue
++            value = target.get(fieldname)
++            if value:
++                company = frappe.get_cached_value(dimension, value, "company")
++                if company and company != self.company:
++                    frappe.throw(
++                        _("{0}: {1} does not belong to the Company: {2}").format(
++                            dimension, frappe.bold(value), self.company
++                        )
++                    )
++
+     def on_submit(self):
+         self.make_gl_entries()
+ 
+@@ -45,6 +95,7 @@ class ExpenseEntry(Document):
+                     credit=0,
+                     against_account=self.payable_account,
+                     remarks=row.description or self.remarks or "Expense",
++                    item=row,
+                 )
+             )
+ 
+@@ -84,6 +135,7 @@ class ExpenseEntry(Document):
+         credit=0,
+         against_account=None,
+         remarks=None,
++        item=None,
+     ):
+         """
+         Correct GL Entry for ERPNext v15
+@@ -108,7 +160,7 @@ class ExpenseEntry(Document):
+         debit = flt(debit)
+         credit = flt(credit)
+ 
+-        return frappe._dict({
++        gl_dict = {
+             "posting_date": self.posting_date,
+             "company": self.company,
+             "voucher_type": self.doctype,
+@@ -129,7 +181,19 @@ class ExpenseEntry(Document):
+             "against": against_account,
+             "against_account": against_account,
+ 
+-            "cost_center": self.cost_center,
++            "cost_center": (item.get("cost_center") if item else None) or self.cost_center,
++            "project": (item.get("project") if item else None) or self.get("project"),
+             "remarks": remarks,
+             "is_opening": "No",
+-        })
+\ No newline at end of file
++        }
++
++        # Accounting dimensions (HRMS parity): row values win over parent.
++        for dimension in get_accounting_dimensions():
++            value = self.get(dimension)
++            if item and item.get(dimension):
++                value = item.get(dimension)
++            if isinstance(value, list | dict):
++                continue
++            gl_dict[dimension] = value
++
++        return frappe._dict(gl_dict)
+\ No newline at end of file
+diff --git a/expense_claudion/expense_claudion/doctype/expense_lines/expense_lines.json b/expense_claudion/expense_claudion/doctype/expense_lines/expense_lines.json
+index 4c851ca..e62520d 100644
+--- a/expense_claudion/expense_claudion/doctype/expense_lines/expense_lines.json
++++ b/expense_claudion/expense_claudion/doctype/expense_lines/expense_lines.json
+@@ -8,6 +8,10 @@
+  "field_order": [
+   "expense_type",
+   "account",
++  "accounting_dimensions_section",
++  "cost_center",
++  "project",
++  "dimension_col_break",
+   "description",
+   "amount",
+   "tax_template",
+@@ -85,6 +89,35 @@
+    "label": "Total",
+    "read_only": 1,
+    "width": "1"
++  },
++  {
++   "fieldname": "accounting_dimensions_section",
++   "fieldtype": "Section Break",
++   "label": "Accounting Dimensions"
++  },
++  {
++   "fieldname": "dimension_col_break",
++   "fieldtype": "Column Break"
++  },
++  {
++   "allow_on_submit": 1,
++   "columns": 2,
++   "fieldname": "cost_center",
++   "fieldtype": "Link",
++   "in_list_view": 1,
++   "label": "Cost Center",
++   "options": "Cost Center",
++   "width": "1"
++  },
++  {
++   "allow_on_submit": 1,
++   "columns": 2,
++   "fieldname": "project",
++   "fieldtype": "Link",
++   "in_list_view": 1,
++   "label": "Project",
++   "options": "Project",
++   "width": "1"
+   }
+  ],
+  "grid_page_length": 50,
+@@ -101,4 +134,4 @@
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": []
+-}
+\ No newline at end of file
++}
+diff --git a/expense_claudion/hooks.py b/expense_claudion/hooks.py
+index fa80dba..44bfa31 100644
+--- a/expense_claudion/hooks.py
++++ b/expense_claudion/hooks.py
+@@ -260,3 +260,4 @@ add_to_apps_screen = [
+ 
+ after_migrate = "expense_claudion.navigation.restore_hrms_expenses_workspace"
+ 
++accounting_dimension_doctypes = ["Expense Entry", "Expense Lines"]
+diff --git a/expense_claudion/patches.txt b/expense_claudion/patches.txt
+index f15c3a9..9ce6e35 100644
+--- a/expense_claudion/patches.txt
++++ b/expense_claudion/patches.txt
+@@ -3,4 +3,5 @@
+ # Read docs to understand patches: https://frappeframework.com/docs/v14/user/en/database-migrations
+ 
+ [post_model_sync]
+-# Patches added in this section will be executed after doctypes are migrated
+\ No newline at end of file
++# Patches added in this section will be executed after doctypes are migrated
++expense_claudion.patches.v16.add_accounting_dimensions_to_expense_entry
+diff --git a/expense_claudion/patches/v16/__init__.py b/expense_claudion/patches/v16/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/expense_claudion/patches/v16/add_accounting_dimensions_to_expense_entry.py b/expense_claudion/patches/v16/add_accounting_dimensions_to_expense_entry.py
+new file mode 100644
+index 0000000..7eac514
+--- /dev/null
++++ b/expense_claudion/patches/v16/add_accounting_dimensions_to_expense_entry.py
+@@ -0,0 +1,10 @@
++import frappe
++
++
++def execute():
++    from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (
++        create_accounting_dimensions_for_doctype,
++    )
++
++    for doctype in ("Expense Entry", "Expense Lines"):
++        create_accounting_dimensions_for_doctype(doctype)

@@ -60,7 +60,7 @@
       "ref": "version-16",
       "commit": "ce8f7479789c97609f819b9b502bc8eb117bb46d",
       "patch": "dev/patches/visitor-management-v16.patch",
-      "patch_sha256": "01f1c04292524fd04cf671deb819f9b7f4396deae8d99139f12d11f48a74b45c"
+      "patch_sha256": "37e173b732d674151d2a7d7dc8582af0fa46676240df0b15b5a88afcdb9b368a"
     },
     {
       "name": "ask_alyf",
@@ -74,7 +74,7 @@
       "ref": "main",
       "commit": "353b7f363095c1f96247c953151507c2a0d3bf38",
       "patch": "dev/patches/qms-v16.patch",
-      "patch_sha256": "38c8dc847bae301d92d22af690150433ed3dad97c799afecc190ce171e0d8387"
+      "patch_sha256": "beb0238d6a04cf4d566500c32dd2a2e54a65efaaacff0d1456821b150ebcfbd6"
     },
     {
       "name": "pdf_forms",
@@ -109,6 +109,10 @@
         {
           "path": "dev/patches/expense-claudion-workspace-v16.patch",
           "sha256": "477935cf3a53ca8c7f858bd6103e7012668eb2180b2961e94a6e4f5c39181dda"
+        },
+        {
+          "path": "dev/patches/expense-claudion-dimensions-v16.patch",
+          "sha256": "dde3b5ad0024f89aacf78a9aeb13f9af1fd61224b0de06e90873cc3fe145aab3"
         }
       ]
     },
@@ -380,7 +384,7 @@
       "ref": "version-16",
       "commit": "8dd6363ff4ed68acc4961d8a70cc2950f27cc48b",
       "patch": "dev/patches/auto-service-management-v16.patch",
-      "patch_sha256": "a7e741c3f13b2da2f64f7b4c02ab81c90b8f20917deb4ed873916c0d8a664950"
+      "patch_sha256": "7cd88a83024b2bb4110e2d715d87a4d0464624b8706e7a096793bd6a79518fcd"
     },
     {
       "name": "frappe_sign",

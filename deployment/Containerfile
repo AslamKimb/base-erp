@@ -191,12 +191,13 @@ RUN set -eu; \
 RUN set -eu; \
     printf '%s  %s\n' '57f12761bd73709e3812ccfc39a2f6080dc5056c5564c959656150d074130c00' /opt/frappe/patches/erpnext-approvals-v16-rebased.patch | sha256sum -c -; \
     printf '%s  %s\n' '2aaaac6df265d2102f3024bf9e9272d0ee98bb84332b029cf0168c81371849bf' /opt/frappe/patches/uganda-compliance-v16.patch | sha256sum -c -; \
-    printf '%s  %s\n' '01f1c04292524fd04cf671deb819f9b7f4396deae8d99139f12d11f48a74b45c' /opt/frappe/patches/visitor-management-v16.patch | sha256sum -c -; \
-    printf '%s  %s\n' '38c8dc847bae301d92d22af690150433ed3dad97c799afecc190ce171e0d8387' /opt/frappe/patches/qms-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' '37e173b732d674151d2a7d7dc8582af0fa46676240df0b15b5a88afcdb9b368a' /opt/frappe/patches/visitor-management-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' 'beb0238d6a04cf4d566500c32dd2a2e54a65efaaacff0d1456821b150ebcfbd6' /opt/frappe/patches/qms-v16.patch | sha256sum -c -; \
     printf '0cd06ac05cb420f3deed22e863059a99dc7ac911d4dc50f33d14357d03b6c64e  /opt/frappe/patches/nest-qms-apps-screen-v16.patch\n' /opt/frappe/patches/nest-qms-apps-screen-v16.patch | sha256sum -c -; \
     printf 'a82f29d5e5804ff6a17ac56d7a81d5c764a75332a0fba71d3fca9a7f50065b1c  /opt/frappe/patches/posawesome-apps-screen-v16.patch\n' /opt/frappe/patches/posawesome-apps-screen-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '00e4a1fd04f679e364914f1860b4922e9205674c50ace586e4a729a614190c65' /opt/frappe/patches/expense-claudion-apps-screen-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '477935cf3a53ca8c7f858bd6103e7012668eb2180b2961e94a6e4f5c39181dda' /opt/frappe/patches/expense-claudion-workspace-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' 'dde3b5ad0024f89aacf78a9aeb13f9af1fd61224b0de06e90873cc3fe145aab3' /opt/frappe/patches/expense-claudion-dimensions-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '9ded7097b78762d19bba5fee5d4eeeff92d999956e6b499a65947b79cf6cd4af' /opt/frappe/patches/frappe-workspace-sidebar-routing.patch | sha256sum -c -; \
     printf '%s  %s\n' '5def356c0b7e876f29829b44f21cb619dcc364c7e2044154f5b786a4703b0b33' /opt/frappe/patches/nl-school-home-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '6046c9717aeb90f4240f955a2f66763315cb719e895bd9c1564609725c155eef' /opt/frappe/patches/fleet-management-apps-screen-v16.patch | sha256sum -c -; \
@@ -216,7 +217,7 @@ RUN set -eu; \
     printf '%s  %s\n' '158fb511a32aac5007c797d4badc4ff2aa7864789b8401ecb1d65f9ecc904ab6' /opt/frappe/patches/builder-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' 'c9c73ec586a88bfcdc87ce25c46113adc8c4167556d3f7dd7c6b07ad5fd062b2' /opt/frappe/patches/raven-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '72c99cbf88352da2b8808da1c2152402a80089a40828765f644f0192fe19ff3d' /opt/frappe/patches/commera-v16.patch | sha256sum -c -; \
-    printf '%s  %s\n' 'a7e741c3f13b2da2f64f7b4c02ab81c90b8f20917deb4ed873916c0d8a664950' /opt/frappe/patches/auto-service-management-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' '7cd88a83024b2bb4110e2d715d87a4d0464624b8706e7a096793bd6a79518fcd' /opt/frappe/patches/auto-service-management-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '3fc811dc12ee59231a84af9adb40e19011e28ac4cc7b9ec61ad46b87824b6233' /opt/frappe/patches/frappoint-sidebar-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '91db66301236290d00aa3b9c80164a9af19d139614ccefe2f67337cfcdd4d7e6' /opt/frappe/patches/vsd_fleet_ms-sidebar-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' 'cab9b8f200ee6d5993bdd8fc1baaff8b71eb831808d967bb3404faffcab7d9ca' /opt/frappe/patches/cargo_management-sidebar-v16.patch | sha256sum -c -; \
@@ -238,6 +239,7 @@ RUN set -eu; \
     git -C /opt/vendor/posawesome apply /opt/frappe/patches/posawesome-apps-screen-v16.patch; \
     git -C /opt/vendor/expense_claudion apply /opt/frappe/patches/expense-claudion-apps-screen-v16.patch; \
     git -C /opt/vendor/expense_claudion apply /opt/frappe/patches/expense-claudion-workspace-v16.patch; \
+    git -C /opt/vendor/expense_claudion apply /opt/frappe/patches/expense-claudion-dimensions-v16.patch; \
     git -C /opt/vendor/nl_school apply /opt/frappe/patches/nl-school-home-v16.patch; \
     git -C /opt/vendor/vsd_fleet_ms apply /opt/frappe/patches/fleet-management-apps-screen-v16.patch; \
     git -C /opt/vendor/cargo_management apply /opt/frappe/patches/cargo-management-apps-screen-v16.patch; \

@@ -309,6 +309,19 @@ index b4d6465..7e19a78 100644
  		"read_only": 1,
  	},
  	{
+diff --git a/auto_service_management/auto_service_management/auto_service_management/dashboard_chart/closed_repair_revenue_trend/closed_repair_revenue_trend.json b/auto_service_management/auto_service_management/auto_service_management/dashboard_chart/closed_repair_revenue_trend/closed_repair_revenue_trend.json
+index 1fee092..9743de4 100644
+--- a/auto_service_management/auto_service_management/auto_service_management/dashboard_chart/closed_repair_revenue_trend/closed_repair_revenue_trend.json
++++ b/auto_service_management/auto_service_management/auto_service_management/dashboard_chart/closed_repair_revenue_trend/closed_repair_revenue_trend.json
+@@ -4,7 +4,7 @@
+  "chart_type": "Sum",
+  "doctype": "Dashboard Chart",
+  "document_type": "Repair Job",
+- "filters_json": "[[\"Repair Job\",\"job_status\",\"in\",[\"Closed\",\"Closed - Diagnosis Only\"]]]",
++ "filters_json": "[[\"Repair Job\",\"job_status\",\"in\",[\"Closed\"]]]",
+  "is_public": 1,
+  "is_standard": 1,
+  "module": "Auto Service Management",
 diff --git a/auto_service_management/auto_service_management/auto_service_management/dashboard_overrides.py b/auto_service_management/auto_service_management/auto_service_management/dashboard_overrides.py
 index 9b0210f..21db693 100644
 --- a/auto_service_management/auto_service_management/auto_service_management/dashboard_overrides.py
@@ -1045,6 +1058,20 @@ index 4c05bdf..4dec26b 100644
   "show_full_number": 0,
   "show_percentage_stats": 1,
   "stats_time_interval": "Monthly",
+diff --git a/auto_service_management/auto_service_management/auto_service_management/number_card/open_repair_jobs/open_repair_jobs.json b/auto_service_management/auto_service_management/auto_service_management/number_card/open_repair_jobs/open_repair_jobs.json
+index 70a37bc..2fea4ea 100644
+--- a/auto_service_management/auto_service_management/auto_service_management/number_card/open_repair_jobs/open_repair_jobs.json
++++ b/auto_service_management/auto_service_management/auto_service_management/number_card/open_repair_jobs/open_repair_jobs.json
+@@ -1,7 +1,7 @@
+ {
+- "document_type": "Repair Job",
+  "doctype": "Number Card",
+- "filters_json": "[[\"Repair Job\",\"job_status\",\"not in\",[\"Closed\",\"Closed - Diagnosis Only\",\"Cancelled\"]]]",
++ "document_type": "Repair Job",
++ "filters_json": "[[\"Repair Job\",\"job_status\",\"not in\",[\"Closed\",\"Cancelled\"]]]",
+  "function": "Count",
+  "is_public": 1,
+  "is_standard": 1,
 diff --git a/auto_service_management/auto_service_management/auto_service_management/printing.py b/auto_service_management/auto_service_management/auto_service_management/printing.py
 index 60ce9fb..5010033 100644
 --- a/auto_service_management/auto_service_management/auto_service_management/printing.py

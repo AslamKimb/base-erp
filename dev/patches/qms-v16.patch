@@ -1,7 +1,5 @@
 diff --git a/pyproject.toml b/pyproject.toml
-old mode 100755
-new mode 100644
-index 696483e..f7d8b81
+index 696483e..f7d8b81 100755
 --- a/pyproject.toml
 +++ b/pyproject.toml
 @@ -9,7 +9,6 @@ readme = "README.md"
@@ -12,9 +10,6 @@ index 696483e..f7d8b81
  ]
  
  [build-system]
-diff --git a/qms/__init__.py b/qms/__init__.py
-old mode 100755
-new mode 100644
 diff --git a/qms/api/__init__.py b/qms/api/__init__.py
 new file mode 100644
 index 0000000..e69de29
@@ -46,9 +41,6 @@ index 0000000..f3242ef
 +	# A role alone is not enough: membership must grant any usable department
 +	# capability, not just view/register.
 +	return any(da.allowed_departments(user, capability) for capability in _CAPABILITIES)
-diff --git a/qms/config/__init__.py b/qms/config/__init__.py
-old mode 100755
-new mode 100644
 diff --git a/qms/department_access.py b/qms/department_access.py
 new file mode 100644
 index 0000000..d41355d
@@ -865,9 +857,7 @@ index 0000000..5d3a92e
 +		"video_url": _VIDEO_URL,
 +	}
 diff --git a/qms/hooks.py b/qms/hooks.py
-old mode 100755
-new mode 100644
-index 7085271..408a9cb
+index 7085271..408a9cb 100755
 --- a/qms/hooks.py
 +++ b/qms/hooks.py
 @@ -10,16 +10,16 @@ app_license = "mit"
@@ -929,9 +919,6 @@ index 7085271..408a9cb
  # DocType Class
  # ---------------
  # Override standard doctype classes
-diff --git a/qms/modules.txt b/qms/modules.txt
-old mode 100755
-new mode 100644
 diff --git a/qms/notification_scope.py b/qms/notification_scope.py
 new file mode 100644
 index 0000000..690d83d
@@ -1033,10 +1020,262 @@ index 0000000..690d83d
 +		frappe.publish_realtime(
 +			event=event, message=message, user=user, after_commit=True
 +		)
+diff --git a/qms/party_details.py b/qms/party_details.py
+new file mode 100644
+index 0000000..6b77588
+--- /dev/null
++++ b/qms/party_details.py
+@@ -0,0 +1,248 @@
++"""Permission-safe party pickers and ticket autofill for Queue.
++
++Queue operators pick a Customer, Supplier, Contact, Visitor Profile or
++Employee for a ticket and the ticket's name/phone/email/company snapshot
++fills from that record. Operators typically have no read on those masters,
++so — following the Visitor Management link_queries/link_details pattern —
++nothing is granted on the masters: access is decided by Queue permission,
++the search returns only (name, title), and details return an allowlisted
++field tuple only. No tax IDs, addresses, ID proofs or bank data ever leave.
++"""
++
++import frappe
++from frappe import _
++
++PARTY_DOCTYPES = ("Customer", "Supplier", "Contact", "Visitor Profile", "Employee")
++
++TITLE_FIELDS = {
++	"Customer": "customer_name",
++	"Supplier": "supplier_name",
++	"Contact": "full_name",
++	"Visitor Profile": "full_name",
++	"Employee": "employee_name",
++}
++
++DEFAULT_FILTERS = {
++	"Customer": {"disabled": 0},
++	"Supplier": {"disabled": 0},
++	"Visitor Profile": {"disabled": 0},
++	"Employee": {"status": "Active"},
++}
++
++FILTERABLE_FIELDS = {
++	"Customer": {"name", "disabled"},
++	"Supplier": {"name", "disabled"},
++	"Contact": {"name", "full_name", "status"},
++	"Visitor Profile": {"name", "disabled"},
++	"Employee": {"name", "status", "company"},
++}
++
++# Snapshot precedence when several party links are set on one ticket.
++PICK_PRECEDENCE = (
++	("visitor_profile", "Visitor Profile"),
++	("customer", "Customer"),
++	("supplier", "Supplier"),
++	("contact", "Contact"),
++	("requesting_employee", "Employee"),
++)
++
++SNAPSHOT_FIELDS = (
++	("customer_name", "full_name"),
++	("customer_phone", "mobile_number"),
++	("email_id", "email_id"),
++	("party_company_name", "company_name"),
++)
++
++
++def _authorize():
++	if frappe.session.user == "Administrator":
++		return
++	if frappe.has_permission("Queue", "create") or frappe.has_permission("Queue", "read"):
++		return
++	frappe.throw(_("You need access to Queue tickets to pick a party."), frappe.PermissionError)
++
++
++@frappe.whitelist()
++@frappe.validate_and_sanitize_search_inputs
++def search_party(doctype, txt, searchfield, start, page_len, filters=None):
++	"""Custom link query for party pickers — returns (name, title) rows only."""
++	if doctype not in PARTY_DOCTYPES:
++		frappe.throw(_("{0} cannot be picked here.").format(doctype), frappe.PermissionError)
++	_authorize()
++
++	title_field = TITLE_FIELDS[doctype]
++	conditions = _filters(doctype, filters)
++	or_filters = []
++	if txt:
++		or_filters = [
++			[doctype, "name", "like", f"%{txt}%"],
++			[doctype, title_field, "like", f"%{txt}%"],
++		]
++
++	return frappe.get_all(
++		doctype,
++		filters=conditions,
++		or_filters=or_filters,
++		fields=["name", title_field],
++		order_by=f"{title_field} asc",
++		limit_start=start,
++		limit_page_length=page_len,
++		as_list=True,
++	)
++
++
++def _filters(doctype, filters):
++	allowed = FILTERABLE_FIELDS[doctype]
++	conditions = []
++	given = set()
++	if isinstance(filters, str):
++		filters = frappe.parse_json(filters)
++	if isinstance(filters, dict):
++		filters = [
++			[doctype, field, *(value if isinstance(value, list | tuple) else ["=", value])]
++			for field, value in filters.items()
++		]
++	for row in filters or []:
++		row = list(row)
++		if len(row) == 3:
++			row = [doctype, *row]
++		if len(row) != 4 or row[0] != doctype or row[1] not in allowed:
++			frappe.throw(
++				_("Filter {0} is not allowed for {1}.").format(row, _(doctype)),
++				frappe.PermissionError,
++			)
++		conditions.append(row)
++		given.add(row[1])
++	for field, value in DEFAULT_FILTERS.get(doctype, {}).items():
++		if field not in given:
++			conditions.append([doctype, field, "=", value])
++	return conditions
++
++
++def _contact_details(contact_name):
++	if not contact_name:
++		return {}
++	values = frappe.db.get_value(
++		"Contact", contact_name, ["full_name", "mobile_no", "email_id", "company_name"], as_dict=True
++	) or {}
++	if not values.get("company_name"):
++		linked = frappe.get_all(
++			"Dynamic Link",
++			filters={"parent": contact_name, "parenttype": "Contact"},
++			fields=["link_name"],
++			limit=1,
++		)
++		if linked:
++			values["company_name"] = linked[0].link_name
++	return values
++
++
++def _fetch_party(party_type, party_name):
++	"""Normalized snapshot dict for one party record; allowlisted fields only."""
++	if party_type not in PARTY_DOCTYPES or not party_name:
++		return {}
++
++	if party_type in ("Customer", "Supplier"):
++		primary = "customer_primary_contact" if party_type == "Customer" else "supplier_primary_contact"
++		title = "customer_name" if party_type == "Customer" else "supplier_name"
++		values = frappe.db.get_value(
++			party_type, party_name, [title, "mobile_no", "email_id", primary], as_dict=True
++		)
++		if not values:
++			return {}
++		contact = _contact_details(values.get(primary))
++		return {
++			"party_type": party_type,
++			"party_name": party_name,
++			"full_name": contact.get("full_name") or values.get(title),
++			"mobile_number": contact.get("mobile_no") or values.get("mobile_no"),
++			"email_id": contact.get("email_id") or values.get("email_id"),
++			"company_name": values.get(title),
++			"contact": values.get(primary) or None,
++		}
++
++	if party_type == "Contact":
++		contact = _contact_details(party_name)
++		if not contact:
++			return {}
++		return {
++			"party_type": party_type,
++			"party_name": party_name,
++			"full_name": contact.get("full_name"),
++			"mobile_number": contact.get("mobile_no"),
++			"email_id": contact.get("email_id"),
++			"company_name": contact.get("company_name"),
++			"contact": party_name,
++		}
++
++	if party_type == "Visitor Profile":
++		values = frappe.db.get_value(
++			"Visitor Profile",
++			party_name,
++			["full_name", "mobile_number", "email_id", "contact", "disabled"],
++			as_dict=True,
++		)
++		if not values or values.get("disabled"):
++			return {}
++		contact = _contact_details(values.get("contact"))
++		return {
++			"party_type": party_type,
++			"party_name": party_name,
++			"full_name": values.get("full_name"),
++			"mobile_number": values.get("mobile_number"),
++			"email_id": values.get("email_id"),
++			"company_name": contact.get("company_name"),
++			"contact": values.get("contact") or None,
++		}
++
++	# Employee (requesting_employee is the host/requester, never the assignee)
++	values = frappe.db.get_value(
++		"Employee",
++		party_name,
++		["employee_name", "cell_number", "company_email", "personal_email", "company", "status"],
++		as_dict=True,
++	)
++	if not values:
++		return {}
++	return {
++		"party_type": party_type,
++		"party_name": party_name,
++		"full_name": values.get("employee_name"),
++		"mobile_number": values.get("cell_number"),
++		"email_id": values.get("company_email") or values.get("personal_email"),
++		"company_name": values.get("company"),
++		"contact": None,
++	}
++
++
++@frappe.whitelist()
++def get_party_details(party_type, party_name):
++	"""Snapshot values for the Desk form's party pickers."""
++	_authorize()
++	return _fetch_party(party_type, party_name)
++
++
++def fill_party_snapshot(doc):
++	"""Server-side snapshot: runs on new tickets and when a party link changes,
++	so Desk, API and import paths all fill identically. The highest-precedence
++	picked party wins; empty source values never blank typed data on new docs.
++	"""
++	is_new = bool(getattr(doc, "is_new", None) and doc.is_new())
++	for field, party_type in PICK_PRECEDENCE:
++		name = doc.get(field)
++		if not name:
++			continue
++		if not is_new and not doc.has_value_changed(field):
++			continue
++		details = _fetch_party(party_type, name)
++		if not details:
++			continue
++		for target, key in SNAPSHOT_FIELDS:
++			value = details.get(key)
++			if value:
++				doc.set(target, value)
++			elif not is_new:
++				doc.set(target, None)
++		if field != "contact" and details.get("contact") and not doc.get("contact"):
++			doc.contact = details["contact"]
++		break
 diff --git a/qms/patches.txt b/qms/patches.txt
-old mode 100755
-new mode 100644
-index f15c3a9..16271c2
+index f15c3a9..16271c2 100755
 --- a/qms/patches.txt
 +++ b/qms/patches.txt
 @@ -1,6 +1,15 @@
@@ -1760,9 +1999,6 @@ index 0000000..c0bfaab
 +		values = {key: value for key, value in row.items() if key != "doctype"}
 +		doc.append("items", {"doctype": child_doctype, **values})
 +	doc.save(ignore_permissions=True)
-diff --git a/qms/public/.gitkeep b/qms/public/.gitkeep
-old mode 100755
-new mode 100644
 diff --git a/qms/public/css/queue_dashboard.css b/qms/public/css/queue_dashboard.css
 index 66dacbc..87a150c 100644
 --- a/qms/public/css/queue_dashboard.css
@@ -2355,15 +2591,6 @@ index 0000000..3b7975f
 +    <path d="M73 76v7"/>
 +  </g>
 +</svg>
-diff --git a/qms/queue/__init__.py b/qms/queue/__init__.py
-old mode 100755
-new mode 100644
-diff --git a/qms/queue_management_system/.frappe b/qms/queue_management_system/.frappe
-old mode 100755
-new mode 100644
-diff --git a/qms/queue_management_system/__init__.py b/qms/queue_management_system/__init__.py
-old mode 100755
-new mode 100644
 diff --git a/qms/queue_management_system/audio.py b/qms/queue_management_system/audio.py
 new file mode 100644
 index 0000000..701ac03
@@ -2394,9 +2621,6 @@ index 0000000..701ac03
 +	to the committed ticket. Kept so existing call sites stay intact.
 +	"""
 +	return
-diff --git a/qms/queue_management_system/doctype/__init__.py b/qms/queue_management_system/doctype/__init__.py
-old mode 100755
-new mode 100644
 diff --git a/qms/queue_management_system/doctype/departmennt/departmennt.js b/qms/queue_management_system/doctype/departmennt/departmennt.js
 index d9051b8..c3b18bc 100644
 --- a/qms/queue_management_system/doctype/departmennt/departmennt.js
@@ -2739,13 +2963,8 @@ index 623c77b..411e5d4 100644
 +		# Persisted-member guard: editing members requires administer on the
 +		# department as saved, so a caller cannot self-grant in the same save.
 +		frappe.get_attr("qms.department_access.assert_can_change_members")(self)
-diff --git a/qms/queue_management_system/doctype/office/__init__.py b/qms/queue_management_system/doctype/office/__init__.py
-old mode 100755
-new mode 100644
 diff --git a/qms/queue_management_system/doctype/office/office.js b/qms/queue_management_system/doctype/office/office.js
-old mode 100755
-new mode 100644
-index 062b9e5..ffd5afa
+index 062b9e5..ffd5afa 100755
 --- a/qms/queue_management_system/doctype/office/office.js
 +++ b/qms/queue_management_system/doctype/office/office.js
 @@ -1,116 +1,139 @@
@@ -2994,9 +3213,7 @@ index 062b9e5..ffd5afa
 +	});
 +}
 diff --git a/qms/queue_management_system/doctype/office/office.json b/qms/queue_management_system/doctype/office/office.json
-old mode 100755
-new mode 100644
-index 970a5bf..0903f81
+index 970a5bf..0903f81 100755
 --- a/qms/queue_management_system/doctype/office/office.json
 +++ b/qms/queue_management_system/doctype/office/office.json
 @@ -7,10 +7,12 @@
@@ -3067,9 +3284,7 @@ index 970a5bf..0903f81
   ],
   "row_format": "Dynamic",
 diff --git a/qms/queue_management_system/doctype/office/office.py b/qms/queue_management_system/doctype/office/office.py
-old mode 100755
-new mode 100644
-index d16440a..8deae27
+index d16440a..8deae27 100755
 --- a/qms/queue_management_system/doctype/office/office.py
 +++ b/qms/queue_management_system/doctype/office/office.py
 @@ -1,149 +1,46 @@
@@ -3246,19 +3461,11 @@ index d16440a..8deae27
 -
 +def complete(ticket_name, remark=None):
 +    return operations.complete(ticket_name, remark=remark)
-diff --git a/qms/queue_management_system/doctype/office/test_office.py b/qms/queue_management_system/doctype/office/test_office.py
-old mode 100755
-new mode 100644
-diff --git a/qms/queue_management_system/doctype/queue/__init__.py b/qms/queue_management_system/doctype/queue/__init__.py
-old mode 100755
-new mode 100644
 diff --git a/qms/queue_management_system/doctype/queue/queue.js b/qms/queue_management_system/doctype/queue/queue.js
-old mode 100755
-new mode 100644
-index fb84b05..a681899
+index fb84b05..c6a73b6 100755
 --- a/qms/queue_management_system/doctype/queue/queue.js
 +++ b/qms/queue_management_system/doctype/queue/queue.js
-@@ -1,198 +1,149 @@
+@@ -1,198 +1,202 @@
  // Copyright (c) 2025, Samuael Ketema and contributors
  // For license information, please see license.txt
  
@@ -3286,7 +3493,27 @@ index fb84b05..a681899
 +		departmentsLoaded = false;
 +		departmentLoadFailed = false;
 +		SERVER_OWNED.forEach((field) => frm.set_df_property(field, "read_only", 1));
++		// Party pickers use the permission-safe search (Queue operators need
++		// no read on Customer/Supplier/Contact/Visitor Profile/Employee).
++		["customer", "supplier", "contact", "visitor_profile", "requesting_employee"].forEach(
++			(field) => frm.set_query(field, () => ({ query: "qms.party_details.search_party" }))
++		);
 +		loadRegisterDepartments(frm);
++	},
++	customer(frm) {
++		fetchPartyDetails(frm, "Customer", frm.doc.customer);
++	},
++	supplier(frm) {
++		fetchPartyDetails(frm, "Supplier", frm.doc.supplier);
++	},
++	contact(frm) {
++		fetchPartyDetails(frm, "Contact", frm.doc.contact);
++	},
++	visitor_profile(frm) {
++		fetchPartyDetails(frm, "Visitor Profile", frm.doc.visitor_profile);
++	},
++	requesting_employee(frm) {
++		fetchPartyDetails(frm, "Employee", frm.doc.requesting_employee);
 +	},
  	refresh(frm) {
 -		// Add a custom print button
@@ -3325,7 +3552,17 @@ index fb84b05..a681899
 -	)}`;
 -
 -	let appName = frappe.boot.sysdefaults.qms || "Queue Management System";
--
++// Party autofill: picking a known party fills name/phone/email/company on
++// the ticket. An explicit pick replaces the snapshot; a failed/empty fetch
++// never touches typed values. Guarded against stale responses.
++const PARTY_LINK_FIELD = {
++	Customer: "customer",
++	Supplier: "supplier",
++	Contact: "contact",
++	"Visitor Profile": "visitor_profile",
++	Employee: "requesting_employee",
++};
+ 
 -	// Open a new print window
 -	let print_window = window.open("", "Print Ticket");
 -	print_window.document.write(`
@@ -3437,14 +3674,8 @@ index fb84b05..a681899
 -
 -	print_window.document.close();
 -	print_window.print();
-+// Auto-select on every new form once the scoped list has loaded, including a
-+// second new Queue opened later in the same session. Never writes server-owned fields.
-+function autoSelectDepartment(frm) {
-+	if (!departmentsLoaded || !frm.is_new() || frm.doc.department) return;
-+	const names = registerDepartments.map((row) => row.name).filter(Boolean);
-+	if (names.length === 1) frm.set_value("department", names[0]);
- }
- 
+-}
+-
 -// Function to get the number of people ahead in the queue
 -async function getPeopleAhead(frm) {
 -	let filters = {
@@ -3461,6 +3692,48 @@ index fb84b05..a681899
 -			filters: filters,
 -			fields: ["name"],
 -			order_by: "date, time",
++function fetchPartyDetails(frm, party_type, party_name) {
++	if (!party_name) return;
++	frappe.call({
++		method: "qms.party_details.get_party_details",
++		args: { party_type, party_name },
++		callback: (response) => {
++			const details = (response && response.message) || {};
++			if (!details.full_name && !details.mobile_number && !details.email_id && !details.company_name) {
++				return;
++			}
++			if (frm.doc[PARTY_LINK_FIELD[party_type]] !== party_name) return;
++			frm.set_value("customer_name", details.full_name || "");
++			frm.set_value("customer_phone", details.mobile_number || "");
++			frm.set_value("email_id", details.email_id || "");
++			frm.set_value("party_company_name", details.company_name || "");
++			if (details.contact && !frm.doc.contact && party_type !== "Contact") {
++				frm.set_value("contact", details.contact);
++			}
+ 		},
+ 	});
+-
+-	return queues.message.length;
+ }
+ 
+-async function getDeptInfo(frm) {
+-	let filters = {
+-		name: frm.doc.department,
+-	};
++// Auto-select on every new form once the scoped list has loaded, including a
++// second new Queue opened later in the same session. Never writes server-owned fields.
++function autoSelectDepartment(frm) {
++	if (!departmentsLoaded || !frm.is_new() || frm.doc.department) return;
++	const names = registerDepartments.map((row) => row.name).filter(Boolean);
++	if (names.length === 1) frm.set_value("department", names[0]);
++}
+ 
+-	let dept = await frappe.call({
+-		method: "frappe.client.get_list",
+-		args: {
+-			doctype: "Departmennt",
+-			filters: filters,
+-			fields: ["name", "office_number"],
 +// The Department picker is restricted to the scoped register projection only.
 +// Service is legacy history and is hidden from the normal queue path.
 +function loadRegisterDepartments(frm) {
@@ -3489,23 +3762,8 @@ index fb84b05..a681899
 +			frappe.msgprint(__("Could not load register departments: {0}", [detail]));
  		},
  	});
--
--	return queues.message.length;
- }
- 
--async function getDeptInfo(frm) {
--	let filters = {
--		name: frm.doc.department,
--	};
--
--	let dept = await frappe.call({
--		method: "frappe.client.get_list",
--		args: {
--			doctype: "Departmennt",
--			filters: filters,
--			fields: ["name", "office_number"],
--		},
--	});
++}
++
 +// Local ticket preview only: no public route and no third-party QR service.
 +// Every dynamic value is escaped before it reaches the print window.
 +async function printTicket(frm) {
@@ -3590,12 +3848,19 @@ index fb84b05..a681899
 +	}).length;
 +}
 diff --git a/qms/queue_management_system/doctype/queue/queue.json b/qms/queue_management_system/doctype/queue/queue.json
-old mode 100755
-new mode 100644
-index 2f3bd73..8ea6ebb
+index 2f3bd73..f4b6670 100755
 --- a/qms/queue_management_system/doctype/queue/queue.json
 +++ b/qms/queue_management_system/doctype/queue/queue.json
-@@ -21,7 +21,26 @@
+@@ -12,6 +12,8 @@
+   "ticket_number",
+   "customer_name",
+   "customer_phone",
++  "email_id",
++  "party_company_name",
+   "called_time",
+   "completed_at",
+   "column_break_pgyu",
+@@ -21,7 +23,26 @@
    "status",
    "assigned_office",
    "assigned_user",
@@ -3623,7 +3888,7 @@ index 2f3bd73..8ea6ebb
   ],
   "fields": [
    {
-@@ -49,21 +68,21 @@
+@@ -49,21 +70,21 @@
     "fieldtype": "Data",
     "in_list_view": 1,
     "label": "Customer Name",
@@ -3649,7 +3914,7 @@ index 2f3bd73..8ea6ebb
    },
    {
     "fieldname": "column_break_pgyu",
-@@ -130,6 +149,117 @@
+@@ -130,6 +151,128 @@
     "label": "Department",
     "options": "Departmennt",
     "reqd": 1
@@ -3764,10 +4029,21 @@ index 2f3bd73..8ea6ebb
 +   "fieldname": "idempotency_key",
 +   "fieldtype": "Data",
 +   "label": "Idempotency Key"
++  },
++  {
++   "fieldname": "email_id",
++   "fieldtype": "Data",
++   "label": "Email ID",
++   "options": "Email"
++  },
++  {
++   "fieldname": "party_company_name",
++   "fieldtype": "Data",
++   "label": "Company / Organisation"
    }
   ],
   "index_web_pages_for_search": 1,
-@@ -152,6 +282,28 @@
+@@ -152,10 +295,32 @@
     "role": "System Manager",
     "share": 1,
     "write": 1
@@ -3796,10 +4072,14 @@ index 2f3bd73..8ea6ebb
    }
   ],
   "row_format": "Dynamic",
+  "sort_field": "creation",
+  "sort_order": "DESC",
+  "states": []
+-}
+\ No newline at end of file
++}
 diff --git a/qms/queue_management_system/doctype/queue/queue.py b/qms/queue_management_system/doctype/queue/queue.py
-old mode 100755
-new mode 100644
-index ed28450..7551a8b
+index ed28450..7551a8b 100755
 --- a/qms/queue_management_system/doctype/queue/queue.py
 +++ b/qms/queue_management_system/doctype/queue/queue.py
 @@ -2,289 +2,106 @@
@@ -4160,19 +4440,8 @@ index ed28450..7551a8b
      )
 -    return ticket
 \ No newline at end of file
-diff --git a/qms/queue_management_system/doctype/queue/test_queue.py b/qms/queue_management_system/doctype/queue/test_queue.py
-old mode 100755
-new mode 100644
-diff --git a/qms/queue_management_system/doctype/queue_call/__init__.py b/qms/queue_management_system/doctype/queue_call/__init__.py
-old mode 100755
-new mode 100644
-diff --git a/qms/queue_management_system/doctype/queue_call/queue_call.js b/qms/queue_management_system/doctype/queue_call/queue_call.js
-old mode 100755
-new mode 100644
 diff --git a/qms/queue_management_system/doctype/queue_call/queue_call.json b/qms/queue_management_system/doctype/queue_call/queue_call.json
-old mode 100755
-new mode 100644
-index a9b0408..fd2d5c9
+index a9b0408..fd2d5c9 100755
 --- a/qms/queue_management_system/doctype/queue_call/queue_call.json
 +++ b/qms/queue_management_system/doctype/queue_call/queue_call.json
 @@ -72,6 +72,18 @@
@@ -4194,12 +4463,6 @@ index a9b0408..fd2d5c9
    }
   ],
   "row_format": "Dynamic",
-diff --git a/qms/queue_management_system/doctype/queue_call/queue_call.py b/qms/queue_management_system/doctype/queue_call/queue_call.py
-old mode 100755
-new mode 100644
-diff --git a/qms/queue_management_system/doctype/queue_call/test_queue_call.py b/qms/queue_management_system/doctype/queue_call/test_queue_call.py
-old mode 100755
-new mode 100644
 diff --git a/qms/queue_management_system/doctype/queue_department_access/__init__.py b/qms/queue_management_system/doctype/queue_department_access/__init__.py
 new file mode 100644
 index 0000000..e69de29
@@ -4702,13 +4965,8 @@ index 0000000..ae9d6af
 +			)
 +			if not youtube_embed:
 +				frappe.throw("Video URL must be a YouTube embed link or a local /files/ path.")
-diff --git a/qms/queue_management_system/doctype/service/__init__.py b/qms/queue_management_system/doctype/service/__init__.py
-old mode 100755
-new mode 100644
 diff --git a/qms/queue_management_system/doctype/service/service.js b/qms/queue_management_system/doctype/service/service.js
-old mode 100755
-new mode 100644
-index edef767..81bdd24
+index edef767..81bdd24 100755
 --- a/qms/queue_management_system/doctype/service/service.js
 +++ b/qms/queue_management_system/doctype/service/service.js
 @@ -1,8 +1,47 @@
@@ -4764,9 +5022,7 @@ index edef767..81bdd24
 +	});
 +}
 diff --git a/qms/queue_management_system/doctype/service/service.json b/qms/queue_management_system/doctype/service/service.json
-old mode 100755
-new mode 100644
-index 6727788..bcfaf47
+index 6727788..bcfaf47 100755
 --- a/qms/queue_management_system/doctype/service/service.json
 +++ b/qms/queue_management_system/doctype/service/service.json
 @@ -7,7 +7,14 @@
@@ -4849,9 +5105,7 @@ index 6727788..bcfaf47
   ],
   "sort_field": "creation",
 diff --git a/qms/queue_management_system/doctype/service/service.py b/qms/queue_management_system/doctype/service/service.py
-old mode 100755
-new mode 100644
-index 708408d..fcb8a26
+index 708408d..fcb8a26 100755
 --- a/qms/queue_management_system/doctype/service/service.py
 +++ b/qms/queue_management_system/doctype/service/service.py
 @@ -1,9 +1,18 @@
@@ -4875,15 +5129,12 @@ index 708408d..fcb8a26
 +					self.erp_department, department_company, self.company
 +				)
 +			)
-diff --git a/qms/queue_management_system/doctype/service/test_service.py b/qms/queue_management_system/doctype/service/test_service.py
-old mode 100755
-new mode 100644
 diff --git a/qms/queue_management_system/operations.py b/qms/queue_management_system/operations.py
 new file mode 100644
-index 0000000..cc08751
+index 0000000..6d65d5f
 --- /dev/null
 +++ b/qms/queue_management_system/operations.py
-@@ -0,0 +1,763 @@
+@@ -0,0 +1,778 @@
 +"""Shared, POST-only queue operations for QMS.
 +
 +The QMS ``Departmennt`` is the sole operational authority. Service is kept as
@@ -5058,6 +5309,9 @@ index 0000000..cc08751
 +		doc.erp_department = routing.get("erp_department")
 +		_department_access("Queue", ptype="write", doc=doc, capability="operate")
 +
++	from qms.party_details import fill_party_snapshot
++
++	fill_party_snapshot(doc)
 +	_assert_admission(doc)
 +	setattr(doc, _PREPARED_FLAG, True)
 +	return doc
@@ -5273,6 +5527,9 @@ index 0000000..cc08751
 +	customer_phone=None,
 +	visitor_pass=None,
 +	contact=None,
++	customer=None,
++	supplier=None,
++	visitor_profile=None,
 +	requesting_employee=None,
 +	priority=None,
 +	idempotency_key=None,
@@ -5309,6 +5566,9 @@ index 0000000..cc08751
 +	ticket.customer_phone = customer_phone
 +	ticket.visitor_pass = visitor_pass
 +	ticket.contact = contact
++	ticket.customer = customer
++	ticket.supplier = supplier
++	ticket.visitor_profile = visitor_profile
 +	ticket.requesting_employee = requesting_employee
 +	ticket.priority = priority or "Normal Guest"
 +	ticket.idempotency_key = idempotency_key
@@ -5323,13 +5583,19 @@ index 0000000..cc08751
 +def join_queue_from_pass(visitor_pass, department=None, service=None):
 +	"""Snapshot a Visitor Pass into join_queue; never writes VMS state."""
 +	pass_doc = frappe.get_doc("Visitor Pass", visitor_pass)
++	visitor_profile = pass_doc.get("visitor_profile")
++	# The profile's own Contact (a Visitor Profile name is not a Contact).
++	contact = (
++		frappe.db.get_value("Visitor Profile", visitor_profile, "contact") if visitor_profile else None
++	)
 +	return join_queue(
 +		department=department,
 +		service=service,
 +		customer_name=pass_doc.get("visitor_full_name"),
 +		customer_phone=pass_doc.get("mobile_number"),
 +		visitor_pass=visitor_pass,
-+		contact=pass_doc.get("visitor_profile"),
++		visitor_profile=visitor_profile,
++		contact=contact,
 +		requesting_employee=pass_doc.get("person_to_visit"),
 +	)
 +
@@ -5647,9 +5913,6 @@ index 0000000..cc08751
 +
 +		rows = [row for row in rows if matches(row)][offset:offset + limit]
 +	return rows
-diff --git a/qms/queue_management_system/page/__init__.py b/qms/queue_management_system/page/__init__.py
-old mode 100755
-new mode 100644
 diff --git a/qms/queue_management_system/page/department_access/__init__.py b/qms/queue_management_system/page/department_access/__init__.py
 new file mode 100644
 index 0000000..e69de29
@@ -6831,9 +7094,6 @@ index 0000000..ff8d8ce
 +  "system_page": 0,
 +  "title": "Department Queues"
 +}
-diff --git a/qms/queue_management_system/page/queue_dashboard/__init__.py b/qms/queue_management_system/page/queue_dashboard/__init__.py
-old mode 100755
-new mode 100644
 diff --git a/qms/queue_management_system/page/queue_dashboard/queue_dashboard.css b/qms/queue_management_system/page/queue_dashboard/queue_dashboard.css
 new file mode 100644
 index 0000000..2e8a783
@@ -7014,9 +7274,7 @@ index 0000000..a5c5f7f
 +	setInterval(fetchQueueList, 30000);
 +};
 diff --git a/qms/queue_management_system/page/queue_dashboard/queue_dashboard.json b/qms/queue_management_system/page/queue_dashboard/queue_dashboard.json
-old mode 100755
-new mode 100644
-index d45bcd8..5ca5b37
+index d45bcd8..5ca5b37 100755
 --- a/qms/queue_management_system/page/queue_dashboard/queue_dashboard.json
 +++ b/qms/queue_management_system/page/queue_dashboard/queue_dashboard.json
 @@ -13,11 +13,14 @@
@@ -13596,9 +13854,7 @@ index 08f9339..1c72a97 100644
 \ No newline at end of file
 +}
 diff --git a/qms/queue_management_system/workspace/queue_list/queue_list.json b/qms/queue_management_system/workspace/queue_list/queue_list.json
-old mode 100755
-new mode 100644
-index 90fdc6d..0c7aa0c
+index 90fdc6d..0c7aa0c 100755
 --- a/qms/queue_management_system/workspace/queue_list/queue_list.json
 +++ b/qms/queue_management_system/workspace/queue_list/queue_list.json
 @@ -35,9 +35,9 @@
@@ -13621,16 +13877,8 @@ index 90fdc6d..0c7aa0c
 -}
 \ No newline at end of file
 +}
-diff --git a/qms/templates/__init__.py b/qms/templates/__init__.py
-old mode 100755
-new mode 100644
-diff --git a/qms/templates/pages/__init__.py b/qms/templates/pages/__init__.py
-old mode 100755
-new mode 100644
 diff --git a/qms/templates/pages/queue_dashboard.html b/qms/templates/pages/queue_dashboard.html
-old mode 100755
-new mode 100644
-index 5556dcc..8c3f2d7
+index 5556dcc..8c3f2d7 100755
 --- a/qms/templates/pages/queue_dashboard.html
 +++ b/qms/templates/pages/queue_dashboard.html
 @@ -1,49 +1,51 @@

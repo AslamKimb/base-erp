@@ -190,6 +190,7 @@ RUN set -eu; \
 
 RUN set -eu; \
     printf '%s  %s\n' '57f12761bd73709e3812ccfc39a2f6080dc5056c5564c959656150d074130c00' /opt/frappe/patches/erpnext-approvals-v16-rebased.patch | sha256sum -c -; \
+    printf '%s  %s\n' '4b820a72f5f599f61a32053213c5e651c6754a1cf512c9ce6baf22518f062882' /opt/frappe/patches/erpnext-approvals-extensions-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '2aaaac6df265d2102f3024bf9e9272d0ee98bb84332b029cf0168c81371849bf' /opt/frappe/patches/uganda-compliance-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '37e173b732d674151d2a7d7dc8582af0fa46676240df0b15b5a88afcdb9b368a' /opt/frappe/patches/visitor-management-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' 'beb0238d6a04cf4d566500c32dd2a2e54a65efaaacff0d1456821b150ebcfbd6' /opt/frappe/patches/qms-v16.patch | sha256sum -c -; \
@@ -202,6 +203,7 @@ RUN set -eu; \
     printf '%s  %s\n' '5def356c0b7e876f29829b44f21cb619dcc364c7e2044154f5b786a4703b0b33' /opt/frappe/patches/nl-school-home-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '6046c9717aeb90f4240f955a2f66763315cb719e895bd9c1564609725c155eef' /opt/frappe/patches/fleet-management-apps-screen-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '4a6261ddaf4482e3a395a91c611e8873a7d8ed23468c99350737d48aacc569e2' /opt/frappe/patches/frappe_npo-designation-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' 'd8298827cbe1257972063cdad841cb5bb4cb00803bb6fbed6039cb9ccfd0062f' /opt/frappe/patches/frappe-npo-project-location-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' 'c918121c4f13026f23b827eec570985c77be708183d90336651c95986d3270b3' /opt/frappe/patches/frappe-npo-dimension-targets-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' 'a15abbc800939c0d358f78ac702127a7f9629a2662e63a7ab81ad545a903a783' /opt/frappe/patches/pol-crm-test-import-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' 'bc5abaa95d7cae83005068f4165fb9cc3cb3900101036d46d72de7d83c9306ea' /opt/frappe/patches/crm-shared-permission-preservation-v16.patch | sha256sum -c -; \
@@ -232,6 +234,7 @@ RUN set -eu; \
 
 RUN set -eu; \
     git -C /opt/vendor/erpnext apply /opt/frappe/patches/erpnext-approvals-v16-rebased.patch; \
+    git -C /opt/vendor/erpnext apply /opt/frappe/patches/erpnext-approvals-extensions-v16.patch; \
     git -C /opt/vendor/uganda_compliance apply /opt/frappe/patches/uganda-compliance-v16.patch; \
     git -C /opt/vendor/visitormanagement apply /opt/frappe/patches/visitor-management-v16.patch; \
     git -C /opt/vendor/qms apply /opt/frappe/patches/qms-v16.patch; \
@@ -253,6 +256,7 @@ RUN set -eu; \
     git -C /opt/vendor/frappoint apply /opt/frappe/patches/frappoint-sidebar-v16.patch; \
     git -C /opt/vendor/frappe_npo apply /opt/frappe/patches/frappe_npo-designation-v16.patch; \
     git -C /opt/vendor/frappe_npo apply /opt/frappe/patches/frappe-npo-dimension-targets-v16.patch; \
+    git -C /opt/vendor/frappe_npo apply /opt/frappe/patches/frappe-npo-project-location-v16.patch; \
     git -C /opt/vendor/pol_crm apply /opt/frappe/patches/pol-crm-test-import-v16.patch; \
     git -C /opt/vendor/crm apply /opt/frappe/patches/crm-shared-permission-preservation-v16.patch; \
     git -C /opt/vendor/crm apply /opt/frappe/patches/crm-native-sidebar-v16.patch; \

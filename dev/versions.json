@@ -38,7 +38,13 @@
       "ref": "version-16",
       "commit": "316a03a7b660b672b40f23c75c920128a924669e",
       "patch": "dev/patches/erpnext-approvals-v16-rebased.patch",
-      "patch_sha256": "57f12761bd73709e3812ccfc39a2f6080dc5056c5564c959656150d074130c00"
+      "patch_sha256": "57f12761bd73709e3812ccfc39a2f6080dc5056c5564c959656150d074130c00",
+      "patch_overlays": [
+        {
+          "path": "dev/patches/erpnext-approvals-extensions-v16.patch",
+          "sha256": "4b820a72f5f599f61a32053213c5e651c6754a1cf512c9ce6baf22518f062882"
+        }
+      ]
     },
     {
       "name": "hrms",
@@ -255,6 +261,10 @@
         {
           "path": "dev/patches/frappe-npo-dimension-targets-v16.patch",
           "sha256": "c918121c4f13026f23b827eec570985c77be708183d90336651c95986d3270b3"
+        },
+        {
+          "path": "dev/patches/frappe-npo-project-location-v16.patch",
+          "sha256": "d8298827cbe1257972063cdad841cb5bb4cb00803bb6fbed6039cb9ccfd0062f"
         }
       ]
     },

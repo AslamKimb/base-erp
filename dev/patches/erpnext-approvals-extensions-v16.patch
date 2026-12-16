@@ -1,0 +1,1808 @@
+diff --git a/erpnext/approvals/api.py b/erpnext/approvals/api.py
+index cba7f07034..dd362c809d 100644
+--- a/erpnext/approvals/api.py
++++ b/erpnext/approvals/api.py
+@@ -208,6 +208,71 @@ def withdraw_request(
+ 	)
+ 
+ 
++@frappe.whitelist(methods=MUTATION)
++@_handle
++def hold(
++	reference_doctype,
++	reference_name,
++	reason=None,
++	expected_modified=None,
++	expected_cycle=0,
++	expected_revision=0,
++	operation_id=None,
++):
++	_required(reference_doctype=reference_doctype, reference_name=reference_name)
++	return service.hold(
++		reference_doctype,
++		reference_name,
++		reason=reason,
++		expected_modified=expected_modified,
++		expected_cycle=cint(expected_cycle),
++		expected_revision=cint(expected_revision),
++		operation_id=operation_id,
++	)
++
++
++@frappe.whitelist(methods=MUTATION)
++@_handle
++def resume(
++	reference_doctype,
++	reference_name,
++	expected_modified=None,
++	expected_cycle=0,
++	expected_revision=0,
++	operation_id=None,
++):
++	_required(reference_doctype=reference_doctype, reference_name=reference_name)
++	return service.resume(
++		reference_doctype,
++		reference_name,
++		expected_modified=expected_modified,
++		expected_cycle=cint(expected_cycle),
++		expected_revision=cint(expected_revision),
++		operation_id=operation_id,
++	)
++
++
++@frappe.whitelist(methods=MUTATION)
++@_handle
++def nudge(
++	reference_doctype,
++	reference_name,
++	expected_modified=None,
++	expected_cycle=0,
++	expected_revision=0,
++	operation_id=None,
++):
++	_required(reference_doctype=reference_doctype, reference_name=reference_name)
++	return service.nudge(
++		reference_doctype,
++		reference_name,
++		expected_modified=expected_modified,
++		expected_cycle=cint(expected_cycle),
++		expected_revision=cint(expected_revision),
++		operation_id=operation_id,
++	)
++
++
+ @frappe.whitelist(methods=MUTATION)
+ @_handle
+ def force_approve(
+diff --git a/erpnext/approvals/doctype/approval_delegation/__init__.py b/erpnext/approvals/doctype/approval_delegation/__init__.py
+new file mode 100644
+index 0000000000..e69de29bb2
+diff --git a/erpnext/approvals/doctype/approval_delegation/approval_delegation.json b/erpnext/approvals/doctype/approval_delegation/approval_delegation.json
+new file mode 100644
+index 0000000000..7e5832d032
+--- /dev/null
++++ b/erpnext/approvals/doctype/approval_delegation/approval_delegation.json
+@@ -0,0 +1,86 @@
++{
++ "actions": [],
++ "creation": "2026-12-16 12:00:00.000000",
++ "doctype": "DocType",
++ "editable_grid": 1,
++ "engine": "InnoDB",
++ "field_order": [
++  "approver",
++  "delegate",
++  "from_date",
++  "to_date",
++  "is_active",
++  "reason"
++ ],
++ "fields": [
++  {
++   "fieldname": "approver",
++   "fieldtype": "Link",
++   "in_list_view": 1,
++   "label": "Approver",
++   "options": "User",
++   "reqd": 1
++  },
++  {
++   "fieldname": "delegate",
++   "fieldtype": "Link",
++   "in_list_view": 1,
++   "label": "Delegate",
++   "options": "User",
++   "reqd": 1
++  },
++  {
++   "fieldname": "from_date",
++   "fieldtype": "Date",
++   "in_list_view": 1,
++   "label": "From Date",
++   "reqd": 1
++  },
++  {
++   "fieldname": "to_date",
++   "fieldtype": "Date",
++   "in_list_view": 1,
++   "label": "To Date",
++   "reqd": 1
++  },
++  {
++   "default": "1",
++   "fieldname": "is_active",
++   "fieldtype": "Check",
++   "in_list_view": 1,
++   "label": "Is Active"
++  },
++  {
++   "fieldname": "reason",
++   "fieldtype": "Small Text",
++   "label": "Reason"
++  }
++ ],
++ "istable": false,
++ "links": [],
++ "modified": "2026-12-16 12:00:00.000000",
++ "modified_by": "Administrator",
++ "module": "Approvals",
++ "name": "Approval Delegation",
++ "owner": "Administrator",
++ "permissions": [
++  {
++   "create": 1,
++   "delete": 1,
++   "read": 1,
++   "role": "System Manager",
++   "write": 1
++  },
++  {
++   "create": 1,
++   "delete": 1,
++   "if_owner": 1,
++   "read": 1,
++   "role": "All",
++   "write": 1
++  }
++ ],
++ "sort_field": "creation",
++ "sort_order": "ASC",
++ "states": []
++}
+diff --git a/erpnext/approvals/doctype/approval_delegation/approval_delegation.py b/erpnext/approvals/doctype/approval_delegation/approval_delegation.py
+new file mode 100644
+index 0000000000..061e007d58
+--- /dev/null
++++ b/erpnext/approvals/doctype/approval_delegation/approval_delegation.py
+@@ -0,0 +1,19 @@
++# Copyright (c) 2026, Base ERP and contributors
++# License: GNU General Public License (v3). See license.txt
++
++import frappe
++from frappe import _
++from frappe.model.document import Document
++
++
++class ApprovalDelegation(Document):
++	def validate(self):
++		if self.approver == self.delegate:
++			frappe.throw(_("An approver cannot delegate to themselves."))
++		for fieldname in ("approver", "delegate"):
++			user = self.get(fieldname)
++			details = frappe.db.get_value("User", user, ["enabled", "user_type"], as_dict=True)
++			if not details or not details.enabled or details.user_type != "System User":
++				frappe.throw(_("{0} must be an enabled System User.").format(user))
++		if self.from_date and self.to_date and self.from_date > self.to_date:
++			frappe.throw(_("From Date cannot be after To Date."))
+diff --git a/erpnext/approvals/doctype/approval_doctype_rule/approval_doctype_rule.json b/erpnext/approvals/doctype/approval_doctype_rule/approval_doctype_rule.json
+index d498748e33..458a075904 100644
+--- a/erpnext/approvals/doctype/approval_doctype_rule/approval_doctype_rule.json
++++ b/erpnext/approvals/doctype/approval_doctype_rule/approval_doctype_rule.json
+@@ -7,24 +7,30 @@
+  "editable_grid": 1,
+  "engine": "InnoDB",
+  "field_order": [
+-    "document_type",
+-    "enabled",
+-    "assignment_source",
+-    "approval_mode",
+-    "allow_self_approval",
+-    "reset_on_edit",
+-    "approvers"
+-  ],
+-  "fields": [
+-   {
+-    "fieldname": "document_type",
+-    "fieldtype": "Link",
+-    "in_list_view": 1,
+-    "label": "Document Type",
+-    "options": "DocType",
+-    "read_only": 0,
+-    "reqd": 1
+-   },
++  "document_type",
++  "enabled",
++  "assignment_source",
++  "approval_mode",
++  "allow_self_approval",
++  "reset_on_edit",
++  "approvers",
++  "routing_section",
++  "amount_field",
++  "department_field",
++  "routing_rules",
++  "editable_section",
++  "editable_fields"
++ ],
++ "fields": [
++  {
++   "fieldname": "document_type",
++   "fieldtype": "Link",
++   "in_list_view": 1,
++   "label": "Document Type",
++   "options": "DocType",
++   "read_only": 0,
++   "reqd": 1
++  },
+   {
+    "default": "0",
+    "fieldname": "enabled",
+@@ -34,7 +40,7 @@
+   },
+   {
+    "default": "DocType",
+-    "description": "DocType uses this rule's ordered approvers. Select Document only when document-level roster editing is explicitly allowed.",
++   "description": "DocType uses this rule's ordered approvers. Select Document only when document-level roster editing is explicitly allowed.",
+    "fieldname": "assignment_source",
+    "fieldtype": "Select",
+    "in_list_view": 1,
+@@ -70,11 +76,49 @@
+    "fieldtype": "Table",
+    "label": "Approvers",
+    "options": "Approval Rule Approver"
++  },
++  {
++   "collapsible": 1,
++   "fieldname": "routing_section",
++   "fieldtype": "Section Break",
++   "label": "Routing Rules"
++  },
++  {
++   "description": "Numeric field used for amount bands. Leave blank to auto-detect grand_total, total, amount, net_total.",
++   "fieldname": "amount_field",
++   "fieldtype": "Data",
++   "label": "Amount Field"
++  },
++  {
++   "default": "department",
++   "fieldname": "department_field",
++   "fieldtype": "Data",
++   "label": "Department Field"
++  },
++  {
++   "description": "First matching rule by priority replaces the approvers above.",
++   "fieldname": "routing_rules",
++   "fieldtype": "Table",
++   "label": "Routing Rules",
++   "options": "Approval Routing Rule Link"
++  },
++  {
++   "collapsible": 1,
++   "fieldname": "editable_section",
++   "fieldtype": "Section Break",
++   "label": "Editable During Approval"
++  },
++  {
++   "description": "Only non-financial fields can be listed. Everything else stays locked while an approval is pending.",
++   "fieldname": "editable_fields",
++   "fieldtype": "Table",
++   "label": "Editable Fields",
++   "options": "Approval Editable Field"
+   }
+  ],
+  "istable": 0,
+  "links": [],
+-  "modified": "2026-11-17 12:00:00.000000",
++ "modified": "2026-12-16 12:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "Approvals",
+  "name": "Approval DocType Rule",
+diff --git a/erpnext/approvals/doctype/approval_doctype_rule/approval_doctype_rule.py b/erpnext/approvals/doctype/approval_doctype_rule/approval_doctype_rule.py
+index 038061c9b1..abf0015a0e 100644
+--- a/erpnext/approvals/doctype/approval_doctype_rule/approval_doctype_rule.py
++++ b/erpnext/approvals/doctype/approval_doctype_rule/approval_doctype_rule.py
+@@ -31,6 +31,9 @@ class ApprovalDocTypeRule(Document):
+ 		self.assignment_source = self.get("assignment_source") or "DocType"
+ 		self.approval_mode = self.get("approval_mode") or "Sequential"
+ 		self.validate_approver_sequences()
++		if self.document_type:
++			self.validate_editable_fields()
++			self.validate_routing_rules()
+ 		if not cint(self.enabled):
+ 			return
+ 
+@@ -96,6 +99,47 @@ class ApprovalDocTypeRule(Document):
+ 		if sorted(sequences) != list(range(1, len(sequences) + 1)):
+ 			frappe.throw(_("Approver sequence numbers must be consecutive starting at 1."))
+ 
++	def validate_editable_fields(self):
++		"""Only non-financial fields may stay editable during approval."""
++		from erpnext.approvals.service import (
++			EDITABLE_FIELDTYPES,
++			EDITABLE_SPECIAL_FIELDS,
++			PROJECTION_FIELDS,
++		)
++
++		meta = frappe.get_meta(self.document_type)
++		seen = set()
++		for row in self.get("editable_fields") or []:
++			fieldname = (row.fieldname or "").strip()
++			if not fieldname:
++				frappe.throw(_("Every editable field row needs a fieldname."))
++			if fieldname in seen:
++				frappe.throw(_("Editable field {0} is listed twice.").format(fieldname))
++			seen.add(fieldname)
++			row.fieldname = fieldname
++			if fieldname in PROJECTION_FIELDS:
++				frappe.throw(_("Approval projection fields cannot be editable."))
++			df = meta.get_field(fieldname)
++			if not df:
++				if fieldname in EDITABLE_SPECIAL_FIELDS:
++					row.label = fieldname
++					continue
++				frappe.throw(_("{0} has no field named {1}.").format(self.document_type, fieldname))
++			if df.fieldtype not in EDITABLE_FIELDTYPES:
++				frappe.throw(
++					_("{0} ({1}) can never be editable during approval.").format(fieldname, df.fieldtype)
++				)
++			row.label = df.label
++
++	def validate_routing_rules(self):
++		seen = set()
++		for row in self.get("routing_rules") or []:
++			if not row.routing_rule:
++				frappe.throw(_("Every routing rule row needs a rule."))
++			if row.routing_rule in seen:
++				frappe.throw(_("Routing rule {0} is linked twice.").format(row.routing_rule))
++			seen.add(row.routing_rule)
++
+ 	def on_update(self):
+ 		before = self.get_doc_before_save()
+ 		before_values = self._policy_values(before) if before else None
+@@ -138,4 +182,8 @@ class ApprovalDocTypeRule(Document):
+ 				}
+ 				for row in approvers
+ 			],
++			"amount_field": doc.get("amount_field"),
++			"department_field": doc.get("department_field"),
++			"routing_rules": [row.routing_rule for row in doc.get("routing_rules") or []],
++			"editable_fields": [row.fieldname for row in doc.get("editable_fields") or []],
+ 		}
+diff --git a/erpnext/approvals/doctype/approval_editable_field/__init__.py b/erpnext/approvals/doctype/approval_editable_field/__init__.py
+new file mode 100644
+index 0000000000..e69de29bb2
+diff --git a/erpnext/approvals/doctype/approval_editable_field/approval_editable_field.json b/erpnext/approvals/doctype/approval_editable_field/approval_editable_field.json
+new file mode 100644
+index 0000000000..231b7b289c
+--- /dev/null
++++ b/erpnext/approvals/doctype/approval_editable_field/approval_editable_field.json
+@@ -0,0 +1,39 @@
++{
++ "actions": [],
++ "creation": "2026-12-16 12:00:00.000000",
++ "doctype": "DocType",
++ "editable_grid": 1,
++ "engine": "InnoDB",
++ "field_order": [
++  "fieldname",
++  "label"
++ ],
++ "fields": [
++  {
++   "description": "Fieldname on the governed document that may be edited during approval.",
++   "fieldname": "fieldname",
++   "fieldtype": "Data",
++   "in_list_view": 1,
++   "label": "Fieldname",
++   "reqd": 1
++  },
++  {
++   "fieldname": "label",
++   "fieldtype": "Data",
++   "in_list_view": 1,
++   "label": "Label",
++   "read_only": 1
++  }
++ ],
++ "istable": true,
++ "links": [],
++ "modified": "2026-12-16 12:00:00.000000",
++ "modified_by": "Administrator",
++ "module": "Approvals",
++ "name": "Approval Editable Field",
++ "owner": "Administrator",
++ "permissions": [],
++ "sort_field": "creation",
++ "sort_order": "ASC",
++ "states": []
++}
+diff --git a/erpnext/approvals/doctype/approval_editable_field/approval_editable_field.py b/erpnext/approvals/doctype/approval_editable_field/approval_editable_field.py
+new file mode 100644
+index 0000000000..bdb594c6d6
+--- /dev/null
++++ b/erpnext/approvals/doctype/approval_editable_field/approval_editable_field.py
+@@ -0,0 +1,5 @@
++from frappe.model.document import Document
++
++
++class ApprovalEditableField(Document):
++	pass
+diff --git a/erpnext/approvals/doctype/approval_log/approval_log.json b/erpnext/approvals/doctype/approval_log/approval_log.json
+index 9d0e48db8b..1b3b741163 100644
+--- a/erpnext/approvals/doctype/approval_log/approval_log.json
++++ b/erpnext/approvals/doctype/approval_log/approval_log.json
+@@ -62,7 +62,7 @@
+    "in_list_view": 1,
+    "in_standard_filter": 1,
+    "label": "Event",
+-   "options": "Request\nAssign\nList Edit\nApprove\nReject\nWithdraw Rejection\nWithdraw Request\nReset\nOverride\nPolicy Change\nSubmit\nCancel\nRetire",
++   "options": "Request\nAssign\nList Edit\nApprove\nReject\nWithdraw Rejection\nWithdraw Request\nReset\nOverride\nPolicy Change\nSubmit\nCancel\nRetire\nHold\nResume\nNudge\nField Edit\nDelegate Action\nRouting",
+    "reqd": 1,
+    "search_index": 1
+   },
+@@ -162,7 +162,7 @@
+   }
+  ],
+  "links": [],
+- "modified": "2026-11-15 12:00:00.000000",
++ "modified": "2026-12-16 12:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "Approvals",
+  "name": "Approval Log",
+diff --git a/erpnext/approvals/doctype/approval_request/approval_request.json b/erpnext/approvals/doctype/approval_request/approval_request.json
+index 64913e6152..f848417aa0 100644
+--- a/erpnext/approvals/doctype/approval_request/approval_request.json
++++ b/erpnext/approvals/doctype/approval_request/approval_request.json
+@@ -19,10 +19,20 @@
+   "current_sequence",
+   "requester",
+   "requested_at",
++  "hold_section",
++  "on_hold",
++  "hold_reason",
++  "held_by",
++  "held_on",
++  "column_break_hold",
++  "last_nudged_on",
++  "nudge_count",
+   "policy_tab",
+   "policy_revision",
+   "assignment_source",
+   "step_count",
++  "routing_rule",
++  "editable_fields",
+   "revision",
+   "allow_self_approval",
+   "reset_on_edit",
+@@ -119,7 +129,7 @@
+    "in_list_view": 1,
+    "in_standard_filter": 1,
+    "label": "Status",
+-   "options": "Pending\nIn Progress\nApproved\nRejected",
++   "options": "Pending\nIn Progress\nOn Hold\nApproved\nRejected",
+    "read_only": 1,
+    "reqd": 1,
+    "search_index": 1
+@@ -310,10 +320,72 @@
+    "permlevel": 1,
+    "read_only": 1,
+    "reqd": 1
++  },
++  {
++   "fieldname": "hold_section",
++   "fieldtype": "Section Break",
++   "label": "Hold and Reminders"
++  },
++  {
++   "default": "0",
++   "fieldname": "on_hold",
++   "fieldtype": "Check",
++   "label": "On Hold",
++   "read_only": 1
++  },
++  {
++   "fieldname": "hold_reason",
++   "fieldtype": "Small Text",
++   "label": "Hold Reason",
++   "read_only": 1
++  },
++  {
++   "fieldname": "held_by",
++   "fieldtype": "Link",
++   "label": "Held By",
++   "options": "User",
++   "read_only": 1
++  },
++  {
++   "fieldname": "held_on",
++   "fieldtype": "Datetime",
++   "label": "Held On",
++   "read_only": 1
++  },
++  {
++   "fieldname": "column_break_hold",
++   "fieldtype": "Column Break"
++  },
++  {
++   "fieldname": "last_nudged_on",
++   "fieldtype": "Datetime",
++   "label": "Last Nudged On",
++   "read_only": 1
++  },
++  {
++   "default": "0",
++   "fieldname": "nudge_count",
++   "fieldtype": "Int",
++   "label": "Nudge Count",
++   "read_only": 1
++  },
++  {
++   "fieldname": "routing_rule",
++   "fieldtype": "Link",
++   "label": "Routing Rule",
++   "options": "Approval Routing Rule",
++   "read_only": 1
++  },
++  {
++   "fieldname": "editable_fields",
++   "fieldtype": "Table",
++   "label": "Editable Fields",
++   "options": "Approval Editable Field",
++   "read_only": 1
+   }
+  ],
+  "links": [],
+- "modified": "2026-11-15 12:00:00.000000",
++ "modified": "2026-12-16 12:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "Approvals",
+  "name": "Approval Request",
+diff --git a/erpnext/approvals/doctype/approval_request_approver/approval_request_approver.json b/erpnext/approvals/doctype/approval_request_approver/approval_request_approver.json
+index 7befe2d7ac..fa6288d09b 100644
+--- a/erpnext/approvals/doctype/approval_request_approver/approval_request_approver.json
++++ b/erpnext/approvals/doctype/approval_request_approver/approval_request_approver.json
+@@ -12,7 +12,9 @@
+   "approved_on",
+   "rejected_on",
+   "remarks",
+-  "action_revision"
++  "action_revision",
++  "acted_by",
++  "acted_as_delegate_for"
+  ],
+  "fields": [
+   {
+@@ -71,11 +73,25 @@
+    "fieldtype": "Int",
+    "label": "Action Revision",
+    "read_only": 1
++  },
++  {
++   "fieldname": "acted_by",
++   "fieldtype": "Link",
++   "label": "Acted By",
++   "options": "User",
++   "read_only": 1
++  },
++  {
++   "fieldname": "acted_as_delegate_for",
++   "fieldtype": "Link",
++   "label": "Acted As Delegate For",
++   "options": "User",
++   "read_only": 1
+   }
+  ],
+  "istable": 1,
+  "links": [],
+- "modified": "2026-11-15 12:00:00.000000",
++ "modified": "2026-12-16 12:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "Approvals",
+  "name": "Approval Request Approver",
+diff --git a/erpnext/approvals/doctype/approval_routing_rule/__init__.py b/erpnext/approvals/doctype/approval_routing_rule/__init__.py
+new file mode 100644
+index 0000000000..e69de29bb2
+diff --git a/erpnext/approvals/doctype/approval_routing_rule/approval_routing_rule.json b/erpnext/approvals/doctype/approval_routing_rule/approval_routing_rule.json
+new file mode 100644
+index 0000000000..177e7675fa
+--- /dev/null
++++ b/erpnext/approvals/doctype/approval_routing_rule/approval_routing_rule.json
+@@ -0,0 +1,84 @@
++{
++ "actions": [],
++ "creation": "2026-12-16 12:00:00.000000",
++ "doctype": "DocType",
++ "editable_grid": 1,
++ "engine": "InnoDB",
++ "field_order": [
++  "title",
++  "priority",
++  "min_amount",
++  "max_amount",
++  "department",
++  "condition",
++  "approvers"
++ ],
++ "fields": [
++  {
++   "fieldname": "title",
++   "fieldtype": "Data",
++   "in_list_view": 1,
++   "label": "Title",
++   "reqd": 1
++  },
++  {
++   "default": "100",
++   "fieldname": "priority",
++   "fieldtype": "Int",
++   "in_list_view": 1,
++   "label": "Priority",
++   "reqd": 1
++  },
++  {
++   "fieldname": "min_amount",
++   "fieldtype": "Currency",
++   "in_list_view": 1,
++   "label": "Min Amount"
++  },
++  {
++   "fieldname": "max_amount",
++   "fieldtype": "Currency",
++   "in_list_view": 1,
++   "label": "Max Amount"
++  },
++  {
++   "fieldname": "department",
++   "fieldtype": "Link",
++   "label": "Department",
++   "options": "Department"
++  },
++  {
++   "description": "Optional Python expression evaluated with doc and frappe. Example: doc.grand_total > 1000000",
++   "fieldname": "condition",
++   "fieldtype": "Code",
++   "label": "Condition",
++   "options": "Python"
++  },
++  {
++   "fieldname": "approvers",
++   "fieldtype": "Table",
++   "label": "Approvers",
++   "options": "Approval Rule Approver"
++  }
++ ],
++ "istable": false,
++ "links": [],
++ "modified": "2026-12-16 12:00:00.000000",
++ "modified_by": "Administrator",
++ "module": "Approvals",
++ "name": "Approval Routing Rule",
++ "owner": "Administrator",
++ "permissions": [
++  {
++   "create": 1,
++   "delete": 1,
++   "read": 1,
++   "role": "System Manager",
++   "write": 1
++  }
++ ],
++ "sort_field": "creation",
++ "sort_order": "ASC",
++ "states": [],
++ "autoname": "format:AROUTE-{#####}"
++}
+diff --git a/erpnext/approvals/doctype/approval_routing_rule/approval_routing_rule.py b/erpnext/approvals/doctype/approval_routing_rule/approval_routing_rule.py
+new file mode 100644
+index 0000000000..6dbd13dddf
+--- /dev/null
++++ b/erpnext/approvals/doctype/approval_routing_rule/approval_routing_rule.py
+@@ -0,0 +1,18 @@
++# Copyright (c) 2026, Base ERP and contributors
++# License: GNU General Public License (v3). See license.txt
++
++import frappe
++from frappe import _
++from frappe.model.document import Document
++from frappe.utils import flt
++
++
++class ApprovalRoutingRule(Document):
++	def validate(self):
++		# Blank Currency values come back as 0; 0 means "no bound".
++		min_amount = flt(self.min_amount)
++		max_amount = flt(self.max_amount)
++		if min_amount and max_amount and min_amount > max_amount:
++			frappe.throw(_("Min Amount cannot be greater than Max Amount."))
++		if not self.approvers:
++			frappe.throw(_("A routing rule needs at least one approver."))
+diff --git a/erpnext/approvals/doctype/approval_routing_rule_link/__init__.py b/erpnext/approvals/doctype/approval_routing_rule_link/__init__.py
+new file mode 100644
+index 0000000000..e69de29bb2
+diff --git a/erpnext/approvals/doctype/approval_routing_rule_link/approval_routing_rule_link.json b/erpnext/approvals/doctype/approval_routing_rule_link/approval_routing_rule_link.json
+new file mode 100644
+index 0000000000..2d98ddf46c
+--- /dev/null
++++ b/erpnext/approvals/doctype/approval_routing_rule_link/approval_routing_rule_link.json
+@@ -0,0 +1,31 @@
++{
++ "actions": [],
++ "creation": "2026-12-16 12:00:00.000000",
++ "doctype": "DocType",
++ "editable_grid": 1,
++ "engine": "InnoDB",
++ "field_order": [
++  "routing_rule"
++ ],
++ "fields": [
++  {
++   "fieldname": "routing_rule",
++   "fieldtype": "Link",
++   "in_list_view": 1,
++   "label": "Routing Rule",
++   "options": "Approval Routing Rule",
++   "reqd": 1
++  }
++ ],
++ "istable": true,
++ "links": [],
++ "modified": "2026-12-16 12:00:00.000000",
++ "modified_by": "Administrator",
++ "module": "Approvals",
++ "name": "Approval Routing Rule Link",
++ "owner": "Administrator",
++ "permissions": [],
++ "sort_field": "creation",
++ "sort_order": "ASC",
++ "states": []
++}
+diff --git a/erpnext/approvals/doctype/approval_routing_rule_link/approval_routing_rule_link.py b/erpnext/approvals/doctype/approval_routing_rule_link/approval_routing_rule_link.py
+new file mode 100644
+index 0000000000..39e9efba65
+--- /dev/null
++++ b/erpnext/approvals/doctype/approval_routing_rule_link/approval_routing_rule_link.py
+@@ -0,0 +1,5 @@
++from frappe.model.document import Document
++
++
++class ApprovalRoutingRuleLink(Document):
++	pass
+diff --git a/erpnext/approvals/service.py b/erpnext/approvals/service.py
+index 60accbed9f..c5ad4022ac 100644
+--- a/erpnext/approvals/service.py
++++ b/erpnext/approvals/service.py
+@@ -22,7 +22,7 @@ from uuid import uuid4
+ 
+ import frappe
+ from frappe import _
+-from frappe.utils import add_to_date, cint, get_datetime, get_url_to_form, now_datetime, strip_html
++from frappe.utils import add_to_date, cint, flt, get_datetime, get_url_to_form, now_datetime, strip_html
+ 
+ SETTINGS_DOCTYPE = "Approval Settings"
+ RULE_DOCTYPE = "Approval DocType Rule"
+@@ -35,9 +35,16 @@ OPERATION_DOCTYPE = "Approval Operation"
+ 
+ STATUS_PENDING = "Pending"
+ STATUS_IN_PROGRESS = "In Progress"
++STATUS_ON_HOLD = "On Hold"
+ STATUS_APPROVED = "Approved"
+ STATUS_REJECTED = "Rejected"
+ 
++ROUTING_RULE_DOCTYPE = "Approval Routing Rule"
++DELEGATION_DOCTYPE = "Approval Delegation"
++NUDGE_INTERVAL_MINUTES = 60
++EDITABLE_FIELDTYPES = {"Data", "Small Text", "Text", "Long Text", "Select", "Check"}
++EDITABLE_SPECIAL_FIELDS = {"_user_tags"}
++
+ PROJECTION_NOT_REQUIRED = "Not Required"
+ PROJECTION_PENDING = "Pending Approval"
+ PROJECTION_APPROVED = "Approved"
+@@ -126,6 +133,10 @@ ERROR_MESSAGES = {
+ 	"INVALID_TRANSITION": _("This action is not valid for the current approval state."),
+ 	"INVALID_ROSTER": _("The approver list is not valid."),
+ 	"DELIVERY_DEFERRED": _("Notification delivery was deferred."),
++	"ON_HOLD": _("This approval is on hold. Resume it before acting."),
++	"NUDGE_THROTTLED": _("This approval was nudged within the last hour."),
++	"INVALID_ROUTING": _("The routing rule is not configured correctly."),
++	"INVALID_ROUTING_CONDITION": _("A routing rule condition could not be evaluated."),
+ }
+ 
+ 
+@@ -259,6 +270,7 @@ def _rule_snapshot(rule):
+ 		"reset_on_edit": 1 if rule.reset_on_edit is None else cint(rule.reset_on_edit),
+ 		"assignment_source": rule.assignment_source or "DocType",
+ 		"step_count": len(rule.approvers or []),
++		"editable_fields": editable_fieldnames(rule),
+ 		"policy_revision": cint(frappe.db.get_single_value(SETTINGS_DOCTYPE, "policy_revision", for_update=True)) or 1,
+ 	}
+ 
+@@ -393,10 +405,11 @@ def _child_payload(row, child_doctype):
+ 	return payload
+ 
+ 
+-def canonical_snapshot(doc) -> str:
++def canonical_snapshot(doc, exclude=()) -> str:
++	excluded = set(exclude or ())
+ 	payload = {}
+ 	for df in doc.meta.fields:
+-		if df.fieldname in SKIPPED_FIELDS or df.fieldtype in SKIPPED_FIELDTYPES:
++		if df.fieldname in SKIPPED_FIELDS or df.fieldname in excluded or df.fieldtype in SKIPPED_FIELDTYPES:
+ 			continue
+ 		if df.fieldtype in ("Table", "Table MultiSelect"):
+ 			payload[df.fieldname] = [
+@@ -407,8 +420,8 @@ def canonical_snapshot(doc) -> str:
+ 	return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+ 
+ 
+-def content_hash(doc) -> str:
+-	return hashlib.sha256(canonical_snapshot(doc).encode("utf-8")).hexdigest()
++def content_hash(doc, exclude=()) -> str:
++	return hashlib.sha256(canonical_snapshot(doc, exclude=exclude).encode("utf-8")).hexdigest()
+ 
+ 
+ def _load_reference(document_type, name, for_update=False):
+@@ -435,6 +448,60 @@ def _reference_title(document_type, name):
+ 	return name
+ 
+ 
++def editable_fieldnames(source):
++	"""Fieldnames from an Approval Editable Field table (doc or request)."""
++	names = []
++	for row in source.get("editable_fields") or []:
++		fieldname = row.get("fieldname") if isinstance(row, dict) else row.fieldname
++		if fieldname:
++			names.append(fieldname)
++	return names
++
++
++def _routing_amount_field(rule, reference):
++	if rule.get("amount_field"):
++		return rule.amount_field
++	for fieldname in ("grand_total", "total", "amount", "net_total", "total_amount"):
++		if reference.meta.has_field(fieldname):
++			return fieldname
++	return None
++
++
++def match_routing_rule(rule, reference):
++	"""The first linked routing rule (priority ascending) whose filters match."""
++	links = [row.routing_rule for row in (rule.get("routing_rules") or []) if row.get("routing_rule")]
++	if not links:
++		return None
++	routes = [frappe.get_doc(ROUTING_RULE_DOCTYPE, name) for name in links]
++	routes.sort(key=lambda route: (cint(route.priority), route.name))
++	amount_field = _routing_amount_field(rule, reference)
++	amount = flt(reference.get(amount_field)) if amount_field else 0
++	department_field = rule.get("department_field") or "department"
++	department = reference.get(department_field) if reference.meta.has_field(department_field) else None
++	for route in routes:
++		# A blank Currency comes back from the database as 0: zero means "no
++		# bound" here, since a band above 0 with an upper bound of 0 is empty.
++		if flt(route.get("min_amount")) and flt(amount) < flt(route.min_amount):
++			continue
++		if flt(route.get("max_amount")) and flt(amount) > flt(route.max_amount):
++			continue
++		if route.get("department") and route.department != department:
++			continue
++		condition = (route.get("condition") or "").strip()
++		if condition:
++			try:
++				matched = frappe.safe_eval(condition, None, {"doc": reference.as_dict(), "frappe": frappe})
++			except Exception as exc:
++				raise ApprovalError(
++					"INVALID_ROUTING_CONDITION",
++					_("Routing rule {0} has an invalid condition: {1}").format(route.name, exc),
++				)
++			if not matched:
++				continue
++		return route
++	return None
++
++
+ def _user_companies(user):
+ 	try:
+ 		from frappe.permissions import get_user_permissions
+@@ -779,6 +846,8 @@ def _cfg(config, key, default=None):
+ 
+ def create_cycle(reference, rule, cycle, requester, approvers=None, previous=None):
+ 	snapshot = canonical_snapshot(reference)
++	editable = list(_cfg(rule, "editable_fields") or [])
++	approved_snapshot = canonical_snapshot(reference, exclude=editable)
+ 	reset_on_edit = _cfg(rule, "reset_on_edit")
+ 	request = frappe.new_doc(REQUEST_DOCTYPE)
+ 	request.update(
+@@ -800,7 +869,8 @@ def create_cycle(reference, rule, cycle, requester, approvers=None, previous=Non
+ 			"reference_owner": reference.owner,
+ 			"reference_company": _reference_company(reference),
+ 			"business_snapshot": snapshot,
+-			"content_hash": hashlib.sha256(snapshot.encode("utf-8")).hexdigest(),
++			"content_hash": hashlib.sha256(approved_snapshot.encode("utf-8")).hexdigest(),
++			"routing_rule": _cfg(rule, "routing_rule"),
+ 			"snapshot_schema_version": 1,
+ 			"reference_modified": reference.modified,
+ 			"revision": 1,
+@@ -808,6 +878,8 @@ def create_cycle(reference, rule, cycle, requester, approvers=None, previous=Non
+ 			"is_closed": 0,
+ 		}
+ 	)
++	for fieldname in editable:
++		request.append("editable_fields", {"fieldname": fieldname})
+ 	for row in _approver_rows(approvers or []):
+ 		request.append("approvers", row)
+ 	request.status, request.current_sequence = _recompute(request)
+@@ -888,10 +960,10 @@ def _candidate_eligible(user, reference, requester, allow_self):
+ 	)
+ 
+ 
+-def _resolve_roster(rule, reference, requester):
++def _resolve_roster(rule, reference, requester, approvers=None):
+ 	rows = []
+ 	users = set()
+-	for step in sorted(rule.approvers or [], key=lambda item: cint(item.sequence)):
++	for step in sorted(approvers if approvers is not None else rule.approvers or [], key=lambda item: cint(item.sequence)):
+ 		role = step.approver if step.approver_type == "Role" else None
+ 		if role in ("All", "Guest", "System User"):
+ 			candidates = frappe.get_all("User", filters={"enabled": 1, "user_type": "System User"}, pluck="name")
+@@ -996,8 +1068,8 @@ def request_approval(
+ 			_require_projection_fields(reference_doctype)
+ 			current = get_current_request(reference_doctype, reference_name, for_update=True)
+ 			_check_expected(reference, current, expected_modified, expected_cycle, expected_revision)
+-			snapshot = canonical_snapshot(reference)
+-			hash_value = hashlib.sha256(snapshot.encode("utf-8")).hexdigest()
++			editable = editable_fieldnames(rule)
++			hash_value = content_hash(reference, exclude=editable)
+ 			previous = None
+ 			if current:
+ 				if current.is_closed:
+@@ -1011,7 +1083,8 @@ def request_approval(
+ 				else:
+ 					if (
+ 						current.status in (STATUS_PENDING, STATUS_IN_PROGRESS, STATUS_APPROVED)
+-						and current.content_hash == hash_value
++						and current.content_hash
++						== content_hash(reference, exclude=editable_fieldnames(current))
+ 					):
+ 						raise ApprovalConflict("APPROVAL_EXISTS")
+ 					seal_cycle(
+@@ -1022,7 +1095,26 @@ def request_approval(
+ 						details={"reason": _("Explicit approval requested again."), "before_hash": current.content_hash},
+ 					)
+ 				previous = current
+-			roster = _resolve_roster(rule, reference, actor) if configuration["assignment_source"] == "DocType" else []
++			routing_rule = (
++				match_routing_rule(rule, reference)
++				if configuration["assignment_source"] == "DocType"
++				else None
++			)
++			configuration["routing_rule"] = routing_rule.name if routing_rule else None
++			source_approvers = list(rule.approvers or [])
++			if routing_rule is not None:
++				source_approvers = list(routing_rule.approvers or [])
++				if not source_approvers:
++					raise ApprovalError(
++						"INVALID_ROUTING",
++						_("Routing rule {0} has no approvers.").format(routing_rule.name),
++					)
++			configuration["step_count"] = len({cint(step.sequence) for step in source_approvers})
++			roster = (
++				_resolve_roster(rule, reference, actor, source_approvers)
++				if configuration["assignment_source"] == "DocType"
++				else []
++			)
+ 			if configuration["assignment_source"] == "Document":
+ 				configuration["step_count"] = 0
+ 			request = create_cycle(reference, configuration, _max_cycle(reference_doctype, reference_name) + 1, actor, approvers=roster, previous=previous)
+@@ -1047,10 +1139,10 @@ def request_approval(
+ 			_notify(
+ 				request,
+ 				event,
+-				list(_managers()) + [actor] + [
++				list(_managers()) + [actor] + _expand_delegates(
+ 					row.approver for row in request.approvers
+ 					if request.approval_mode == MODE_PARALLEL or cint(row.sequence) == cint(request.current_sequence)
+-				],
++				),
+ 				_("Approval requested: {0} {1}").format(reference_doctype, reference_name),
+ 				_("Approval was requested for {0} {1}.").format(
+ 					reference_doctype, reference_name
+@@ -1210,6 +1302,9 @@ def approve(
+ 			if remarks:
+ 				_validate_reason(remarks)
+ 			previous_status = request.status
++			_delegated = row.approver if actor != row.approver else None
++			row.acted_by = actor
++			row.acted_as_delegate_for = _delegated
+ 			row.status = STATUS_APPROVED
+ 			row.approved_on = now_datetime()
+ 			row.remarks = (remarks or "").strip() or row.remarks
+@@ -1235,7 +1330,7 @@ def approve(
+ 				previous_state=f"{previous_status} / Open",
+ 				next_state=f"{request.status}",
+ 				after_hash=request.content_hash,
+-				details={"approver": actor, "sequence": cint(row.sequence)},
++				details={"approver": row.approver, "acted_by": actor, "sequence": cint(row.sequence)},
+ 				correlation_id=correlation_id(operation_id),
+ 			)
+ 			_notify_after_decision(request, event, previous_status)
+@@ -1274,6 +1369,9 @@ def reject(
+ 			row, reference = _eligible_row(request, actor)
+ 			_assert_content_unchanged(request, reference)
+ 			previous_status = request.status
++			_delegated = row.approver if actor != row.approver else None
++			row.acted_by = actor
++			row.acted_as_delegate_for = _delegated
+ 			row.status = STATUS_REJECTED
+ 			row.rejected_on = now_datetime()
+ 			row.remarks = remarks
+@@ -1296,7 +1394,7 @@ def reject(
+ 				previous_state=f"{previous_status} / Open",
+ 				next_state=STATUS_REJECTED,
+ 				after_hash=request.content_hash,
+-				details={"approver": actor, "sequence": cint(row.sequence)},
++				details={"approver": row.approver, "acted_by": actor, "sequence": cint(row.sequence)},
+ 				correlation_id=correlation_id(operation_id),
+ 			)
+ 			_notify_after_decision(request, event, previous_status)
+@@ -1305,6 +1403,233 @@ def reject(
+ 	return run_idempotent("reject", operation_id, payload, callback)
+ 
+ 
++def _expand_delegates(users):
++	result = []
++	for user in users or []:
++		if not user:
++			continue
++		result.append(user)
++		result.extend(active_delegates(user))
++	return list(dict.fromkeys(result))
++
++
++def active_delegates(user, on_date=None):
++	"""Delegates covering today for an approver (enabled System Users only)."""
++	if not user or user == "Guest":
++		return []
++	today = on_date or frappe.utils.today()
++	rows = frappe.get_all(
++		DELEGATION_DOCTYPE,
++		filters={
++			"approver": user,
++			"is_active": 1,
++			"from_date": ("<=", today),
++			"to_date": (">=", today),
++		},
++		pluck="delegate",
++	)
++	return [row for row in dict.fromkeys(rows) if row != user and _enabled_user(row)]
++
++
++def _open_approvers(request):
++	rows = request.approvers or []
++	if request.approval_mode == MODE_SEQUENTIAL:
++		return [
++			row.approver
++			for row in rows
++			if cint(row.sequence) == cint(request.current_sequence) and row.status == STATUS_PENDING
++		]
++	return [row.approver for row in rows if row.status == STATUS_PENDING]
++
++
++def _authorize_hold(request, actor):
++	if is_system_manager(actor):
++		return
++	if not _pending_row_for(request, actor):
++		raise ApprovalDenied(_("Only a current approver or a System Manager may hold or resume this approval."))
++
++
++def _authorize_nudge(request, actor):
++	if is_system_manager(actor) or request.requester == actor:
++		return
++	if _pending_row_for(request, actor):
++		return
++	raise ApprovalDenied(_("Only the requester, an approver or a System Manager may nudge this approval."))
++
++
++def hold(
++	reference_doctype,
++	reference_name,
++	reason=None,
++	expected_modified=None,
++	expected_cycle=0,
++	expected_revision=0,
++	operation_id=None,
++):
++	require_authenticated()
++	actor = frappe.session.user
++	payload = {
++		"reference_doctype": reference_doctype,
++		"reference_name": reference_name,
++		"reason": reason,
++		"expected_modified": expected_modified,
++		"expected_cycle": cint(expected_cycle),
++		"expected_revision": cint(expected_revision),
++	}
++
++	def callback():
++		with service_context():
++			request = _locked_open_request(reference_doctype, reference_name, expected_cycle, expected_revision, expected_modified)
++			_authorize_hold(request, actor)
++			if request.status == STATUS_ON_HOLD:
++				raise ApprovalError("INVALID_TRANSITION", _("This approval is already on hold."))
++			if request.status in (STATUS_APPROVED, STATUS_REJECTED):
++				raise ApprovalError("INVALID_TRANSITION")
++			_validate_reason(reason or "")
++			previous_status = request.status
++			_save_request(
++				request,
++				on_hold=1,
++				hold_reason=(reason or "").strip() or None,
++				held_by=actor,
++				held_on=now_datetime(),
++				status=STATUS_ON_HOLD,
++			)
++			event = append_evidence(
++				request,
++				"Hold",
++				actor=actor,
++				reason=(reason or "").strip() or None,
++				previous_state=previous_status,
++				next_state=STATUS_ON_HOLD,
++			)
++			_notify(
++				request,
++				event,
++				[request.requester],
++				_("Approval on hold: {0} {1}").format(reference_doctype, reference_name),
++				_("The approval was put on hold by {0}.").format(actor),
++			)
++			return _result(request, event)
++
++	return run_idempotent("hold", operation_id, payload, callback)
++
++
++def resume(
++	reference_doctype,
++	reference_name,
++	expected_modified=None,
++	expected_cycle=0,
++	expected_revision=0,
++	operation_id=None,
++):
++	require_authenticated()
++	actor = frappe.session.user
++	payload = {
++		"reference_doctype": reference_doctype,
++		"reference_name": reference_name,
++		"expected_modified": expected_modified,
++		"expected_cycle": cint(expected_cycle),
++		"expected_revision": cint(expected_revision),
++	}
++
++	def callback():
++		with service_context():
++			request = _locked_open_request(reference_doctype, reference_name, expected_cycle, expected_revision, expected_modified)
++			if request.status != STATUS_ON_HOLD:
++				raise ApprovalError("INVALID_TRANSITION", _("This approval is not on hold."))
++			if not (
++				is_system_manager(actor)
++				or request.held_by == actor
++				or _pending_row_for(request, actor)
++			):
++				raise ApprovalDenied(_("Only the holder, a current approver or a System Manager may resume."))
++			previous_status = request.status
++			status, sequence = _recompute(request)
++			_save_request(
++				request,
++				on_hold=0,
++				hold_reason=None,
++				held_by=None,
++				held_on=None,
++				status=status,
++				current_sequence=sequence,
++			)
++			event = append_evidence(
++				request,
++				"Resume",
++				actor=actor,
++				previous_state=previous_status,
++				next_state=status,
++			)
++			_notify(
++				request,
++				event,
++				_expand_delegates(_open_approvers(request)) + [request.requester],
++				_("Approval resumed: {0} {1}").format(reference_doctype, reference_name),
++				_("The approval is active again."),
++			)
++			return _result(request, event)
++
++	return run_idempotent("resume", operation_id, payload, callback)
++
++
++def nudge(
++	reference_doctype,
++	reference_name,
++	expected_modified=None,
++	expected_cycle=0,
++	expected_revision=0,
++	operation_id=None,
++):
++	require_authenticated()
++	actor = frappe.session.user
++	payload = {
++		"reference_doctype": reference_doctype,
++		"reference_name": reference_name,
++		"expected_modified": expected_modified,
++		"expected_cycle": cint(expected_cycle),
++		"expected_revision": cint(expected_revision),
++	}
++
++	def callback():
++		with service_context():
++			request = _locked_open_request(reference_doctype, reference_name, expected_cycle, expected_revision, expected_modified)
++			_authorize_nudge(request, actor)
++			if request.status in (STATUS_APPROVED, STATUS_REJECTED):
++				raise ApprovalError("INVALID_TRANSITION")
++			if request.last_nudged_on and get_datetime(request.last_nudged_on) > add_to_date(
++				now_datetime(), minutes=-NUDGE_INTERVAL_MINUTES
++			):
++				raise ApprovalError("NUDGE_THROTTLED")
++			recipients = _expand_delegates(_open_approvers(request))
++			if not recipients:
++				raise ApprovalError("UNASSIGNED_APPROVERS")
++			_save_request(
++				request,
++				last_nudged_on=now_datetime(),
++				nudge_count=cint(request.nudge_count) + 1,
++			)
++			event = append_evidence(
++				request,
++				"Nudge",
++				actor=actor,
++				previous_state=request.status,
++				next_state=request.status,
++				details={"recipients": recipients},
++			)
++			_notify(
++				request,
++				event,
++				recipients + [request.requester],
++				_("Approval reminder: {0} {1}").format(reference_doctype, reference_name),
++				_("Waiting for approval from {0}.").format(", ".join(recipients)),
++			)
++			return _result(request, event)
++
++	return run_idempotent("nudge", operation_id, payload, callback)
++
++
+ def withdraw_rejection_and_approve(
+ 	reference_doctype,
+ 	reference_name,
+@@ -1624,6 +1949,8 @@ def _locked_open_request(reference_doctype, reference_name, expected_cycle, expe
+ 
+ 
+ def _eligible_row(request, actor):
++	if request.status == STATUS_ON_HOLD:
++		raise ApprovalError("ON_HOLD")
+ 	if request.status == STATUS_REJECTED:
+ 		raise ApprovalError("APPROVAL_REJECTED")
+ 	if request.status == STATUS_APPROVED:
+@@ -1644,7 +1971,7 @@ def _eligible_row(request, actor):
+ 
+ 
+ def _assert_content_unchanged(request, reference):
+-	if content_hash(reference) != request.content_hash:
++	if content_hash(reference, exclude=editable_fieldnames(request)) != request.content_hash:
+ 		raise ApprovalConflict("CONTENT_CHANGED")
+ 
+ 
+@@ -1702,10 +2029,14 @@ def _notify_after_decision(request, event, previous_status):
+ 	else:
+ 		if request.approval_mode == MODE_SEQUENTIAL:
+ 			recipients.extend(
+-				row.approver for row in request.approvers if cint(row.sequence) == cint(request.current_sequence)
++				_expand_delegates(
++					row.approver for row in request.approvers if cint(row.sequence) == cint(request.current_sequence)
++				)
+ 			)
+ 		else:
+-			recipients.extend(row.approver for row in request.approvers if _can_act(request, row.approver))
++			recipients.extend(
++				_expand_delegates(row.approver for row in request.approvers if _can_act(request, row.approver))
++			)
+ 		subject = _("Approval needed: {0} {1}").format(request.reference_doctype, request.reference_name)
+ 		message = _("The document is waiting for your approval.")
+ 	_notify(request, event, recipients, subject, message)
+@@ -1775,6 +2106,38 @@ def _forged_projection_error(document_type, name, doc):
+ 	return None
+ 
+ 
++def _record_editable_changes(request, doc):
++	"""Log allowlisted field edits and refresh the stored snapshot."""
++	full_snapshot = canonical_snapshot(doc)
++	if full_snapshot == request.business_snapshot:
++		return
++	before = json.loads(request.business_snapshot or "{}")
++	after = json.loads(full_snapshot or "{}")
++	changes = {}
++	for fieldname in editable_fieldnames(request):
++		old, new = before.get(fieldname), after.get(fieldname)
++		if old == new:
++			continue
++		if isinstance(old, str):
++			old = old[:500]
++		if isinstance(new, str):
++			new = new[:500]
++		changes[fieldname] = [old, new]
++	if changes:
++		append_evidence(
++			request,
++			"Field Edit",
++			actor=frappe.session.user,
++			previous_state=f"{request.status} / Open",
++			next_state=f"{request.status} / Open",
++			details={"fields": changes},
++		)
++	frappe.db.set_value(
++		REQUEST_DOCTYPE, request.name, "business_snapshot", full_snapshot, update_modified=False
++	)
++	request.business_snapshot = full_snapshot
++
++
+ def validate_reference(doc, method=None):
+ 	"""Wildcard validate hook: detect content divergence and forged projections."""
+ 	if getattr(frappe.flags, "in_document_approval", False):
+@@ -1803,9 +2166,17 @@ def validate_reference(doc, method=None):
+ 		)
+ 	frappe.db.get_value(doc.doctype, doc.name, "modified", for_update=True)
+ 	current = get_current_request(doc.doctype, doc.name, for_update=True)
+-	hash_value = content_hash(doc)
++	hash_value = content_hash(doc, exclude=editable_fieldnames(current) if current else ())
+ 	if current and cint(current.is_current) and not cint(current.is_closed):
+ 		if current.content_hash != hash_value:
++			# A rejected cycle may be corrected and resets as before; every other
++			# open cycle locks business fields (System Manager may still edit).
++			if not is_system_manager() and current.status != STATUS_REJECTED:
++				raise frappe.PermissionError(
++					_(
++						"Business fields are locked while approval {0} is pending. Withdraw the request before editing."
++					).format(current.name)
++				)
+ 			if cint(current.reset_on_edit):
+ 				previous_rows = _approver_rows(current.approvers)
+ 				seal_cycle(
+@@ -1823,6 +2194,8 @@ def validate_reference(doc, method=None):
+ 						"policy_revision": current.policy_revision,
+ 						"assignment_source": current.get("assignment_source") or "Document",
+ 						"step_count": current.get("step_count"),
++						"editable_fields": editable_fieldnames(current),
++						"routing_rule": current.get("routing_rule"),
+ 					},
+ 					_max_cycle(doc.doctype, doc.name) + 1,
+ 					current.requester,
+@@ -1853,6 +2226,7 @@ def validate_reference(doc, method=None):
+ 			# the service on every action and at submit.
+ 			_set_projection_in_memory(doc, PROJECTION_PENDING if current.status != STATUS_REJECTED else PROJECTION_REJECTED, current.name, current.cycle, _mirror_rows(current))
+ 			return
++		_record_editable_changes(current, doc)
+ 		_set_projection_in_memory(doc, _status_for(current), current.name, current.cycle, _mirror_rows(current))
+ 		return
+ 	if current:
+@@ -1884,7 +2258,7 @@ def before_submit(doc, method=None):
+ 		raise ApprovalError("APPROVAL_REQUIRED")
+ 	if cint(request.is_closed):
+ 		raise ApprovalError("APPROVAL_CLOSED", _("This approval cycle is closed. Request approval again."))
+-	if content_hash(doc) != request.content_hash:
++	if content_hash(doc, exclude=editable_fieldnames(request)) != request.content_hash:
+ 		raise ApprovalConflict("CONTENT_CHANGED")
+ 	if request.status == STATUS_REJECTED:
+ 		raise ApprovalError("APPROVAL_REJECTED")
+@@ -1983,24 +2357,36 @@ def _can_read_request(request, user=None):
+ 		return None
+ 	if cint(request.is_current) and not cint(request.is_closed) and request.status != STATUS_APPROVED:
+ 		for row in request.approvers or []:
+-			if row.approver == user and _current_eligibility(request, row, user):
++			if (row.approver == user or user in active_delegates(row.approver)) and _current_eligibility(request, row, user):
+ 				return "assignee"
+ 	return None
+ 
+ 
++def _pending_row_for(request, user):
++	return next(
++		(
++			item
++			for item in request.approvers or []
++			if item.status == STATUS_PENDING
++			and (item.approver == user or user in active_delegates(item.approver))
++			and not any(
++				cint(other.sequence) == cint(item.sequence) and other.status == STATUS_APPROVED
++				for other in request.approvers
++			)
++			and (request.approval_mode != MODE_SEQUENTIAL or cint(item.sequence) == cint(request.current_sequence))
++			and _current_eligibility(request, item, user)
++		),
++		None,
++	)
++
++
+ def _can_act(request, user=None):
+ 	user = user or frappe.session.user
+-	if not cint(request.is_current) or cint(request.is_closed) or request.status in (STATUS_REJECTED, STATUS_APPROVED):
++	if not cint(request.is_current) or cint(request.is_closed) or request.status in (STATUS_REJECTED, STATUS_APPROVED, STATUS_ON_HOLD):
+ 		return None
+ 	if not _enabled_user(user) or not user_company_allowed(user, request.reference_company):
+ 		return None
+-	row = next(
+-		(item for item in request.approvers or [] if item.approver == user and item.status == STATUS_PENDING
+-		 and not any(cint(other.sequence) == cint(item.sequence) and other.status == STATUS_APPROVED for other in request.approvers)
+-		 and (request.approval_mode != MODE_SEQUENTIAL or cint(item.sequence) == cint(request.current_sequence))
+-		 and _current_eligibility(request, item, user)),
+-		None,
+-	)
++	row = _pending_row_for(request, user)
+ 	if not row:
+ 		return None
+ 	if not cint(request.allow_self_approval) and user in (request.requester, request.reference_owner):
+@@ -2025,7 +2411,7 @@ def _request_payload(request, viewer):
+ 		reference = _load_reference(request.reference_doctype, request.reference_name)
+ 	except ApprovalNotFound:
+ 		reference = None
+-	changed = bool(reference) and content_hash(reference) != request.content_hash
++	changed = bool(reference) and content_hash(reference, exclude=editable_fieldnames(request)) != request.content_hash
+ 	can_manage = viewer == "manager"
+ 	act_row = _can_act(request)
+ 	payload = {
+@@ -2053,6 +2439,13 @@ def _request_payload(request, viewer):
+ 		"is_closed": cint(request.is_closed),
+ 		"closed_at": request.closed_at,
+ 		"closed_reason": request.closed_reason,
++		"on_hold": cint(request.on_hold),
++		"hold_reason": request.hold_reason,
++		"held_by": request.held_by,
++		"held_on": request.held_on,
++		"last_nudged_on": request.last_nudged_on,
++		"nudge_count": cint(request.nudge_count),
++		"routing_rule": request.get("routing_rule"),
+ 		"content_hash": request.content_hash,
+ 		"content_changed": changed,
+ 		"override_by": request.override_by if can_manage else None,
+@@ -2066,6 +2459,8 @@ def _request_payload(request, viewer):
+ 				"approved_on": row.approved_on,
+ 				"rejected_on": row.rejected_on,
+ 				"remarks": row.remarks,
++				"acted_by": row.get("acted_by"),
++				"acted_as_delegate_for": row.get("acted_as_delegate_for"),
+ 			}
+ 			for row in request.approvers or []
+ 		],
+@@ -2095,6 +2490,29 @@ def _request_payload(request, viewer):
+ 				and (request.requester == frappe.session.user or can_manage)
+ 			),
+ 			"can_retire": bool(can_manage and not (get_rule(request.reference_doctype) and cint(get_rule(request.reference_doctype).enabled))),
++			"can_hold": bool(
++				not cint(request.is_closed)
++				and request.status not in (STATUS_APPROVED, STATUS_REJECTED, STATUS_ON_HOLD)
++				and (can_manage or _pending_row_for(request, frappe.session.user))
++			),
++			"can_resume": bool(
++				not cint(request.is_closed)
++				and request.status == STATUS_ON_HOLD
++				and (
++					can_manage
++					or request.held_by == frappe.session.user
++					or _pending_row_for(request, frappe.session.user)
++				)
++			),
++			"can_nudge": bool(
++				not cint(request.is_closed)
++				and request.status not in (STATUS_APPROVED, STATUS_REJECTED)
++				and (
++					can_manage
++					or request.requester == frappe.session.user
++					or _pending_row_for(request, frappe.session.user)
++				)
++			),
+ 		},
+ 		"reference_title": _reference_title(request.reference_doctype, request.reference_name) if viewer != "assignee" else request.reference_name,
+ 	}
+@@ -2139,7 +2557,7 @@ def current_state(reference_doctype, reference_name):
+ 	request = get_current_request(reference_doctype, reference_name)
+ 	rule = get_rule(reference_doctype)
+ 	user = frappe.session.user
+-	changed = bool(request) and content_hash(reference) != request.content_hash
++	changed = bool(request) and content_hash(reference, exclude=editable_fieldnames(request)) != request.content_hash
+ 	row = (
+ 		next((item for item in (request.approvers or []) if item.approver == user), None)
+ 		if request
+@@ -2202,6 +2620,30 @@ def current_state(reference_doctype, reference_name):
+ 			and not request.override_by
+ 			and not changed
+ 		),
++		"on_hold": bool(request and request.status == STATUS_ON_HOLD),
++		"field_lock": bool(
++			open_cycle and request.status != STATUS_REJECTED and not is_system_manager()
++		),
++		"editable_fields": editable_fieldnames(request) if request else [],
++		"can_hold": bool(
++			open_cycle
++			and request.status not in (STATUS_APPROVED, STATUS_REJECTED, STATUS_ON_HOLD)
++			and (is_system_manager() or _pending_row_for(request, user))
++		),
++		"can_resume": bool(
++			open_cycle
++			and request.status == STATUS_ON_HOLD
++			and (is_system_manager() or request.held_by == user or _pending_row_for(request, user))
++		),
++		"can_nudge": bool(
++			open_cycle
++			and request.status not in (STATUS_APPROVED, STATUS_REJECTED)
++			and (
++				is_system_manager()
++				or request.requester == user
++				or _pending_row_for(request, user)
++			)
++		),
+ 	}
+ 
+ 
+diff --git a/erpnext/approvals/sidebar/approvals/approvals.json b/erpnext/approvals/sidebar/approvals/approvals.json
+index 7a69e068c4..52e074c030 100644
+--- a/erpnext/approvals/sidebar/approvals/approvals.json
++++ b/erpnext/approvals/sidebar/approvals/approvals.json
+@@ -100,6 +100,38 @@
+    "open_in_new_tab": 0,
+    "show_arrow": 0,
+    "type": "Link"
++  },
++  {
++   "added": 0,
++   "child": 1,
++   "collapsible": 1,
++   "hidden": 0,
++   "icon": "workflow",
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Approval Routing Rule",
++   "link_to": "Approval Routing Rule",
++   "link_type": "DocType",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "added": 0,
++   "child": 1,
++   "collapsible": 1,
++   "hidden": 0,
++   "icon": "user-check",
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Approval Delegation",
++   "link_to": "Approval Delegation",
++   "link_type": "DocType",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link"
+   }
+  ],
+  "modified": "2026-11-17 12:00:00.000000",
+diff --git a/erpnext/approvals/tests/test_routing_and_editable.py b/erpnext/approvals/tests/test_routing_and_editable.py
+new file mode 100644
+index 0000000000..65dd3dba50
+--- /dev/null
++++ b/erpnext/approvals/tests/test_routing_and_editable.py
+@@ -0,0 +1,45 @@
++# Copyright (c) 2026, Base ERP and contributors
++# License: GNU General Public License (v3). See license.txt
++
++"""Unit layer for the routing filters and the editable-field content hash.
++
++No database writes happen here; every case builds an in-memory document.
++"""
++
++import frappe
++from frappe.tests.classes import UnitTestCase
++
++from erpnext.approvals import service
++
++
++def material_request():
++	doc = frappe.new_doc("Material Request")
++	doc.update(
++		{
++			"title": "unit",
++			"material_request_type": "Material Issue",
++			"transaction_date": "2026-01-01",
++			"schedule_date": "2026-01-04",
++		}
++	)
++	return doc
++
++
++class TestEditableContent(UnitTestCase):
++	def test_allowlisted_field_is_not_content(self):
++		doc = material_request()
++		doc.title = "before"
++		before = service.content_hash(doc, exclude=["title"])
++		doc.title = "after"
++		self.assertEqual(before, service.content_hash(doc, exclude=["title"]))
++		self.assertNotEqual(service.content_hash(doc), service.content_hash(doc, exclude=["title"]))
++
++	def test_no_allowlist_hashes_everything(self):
++		doc = material_request()
++		self.assertEqual(service.content_hash(doc), service.content_hash(doc, exclude=[]))
++
++	def test_editable_fieldnames_skips_empty_rows(self):
++		request = frappe._dict(
++			editable_fields=[frappe._dict(fieldname="title"), frappe._dict(fieldname="")]
++		)
++		self.assertEqual(service.editable_fieldnames(request), ["title"])
+diff --git a/erpnext/approvals/workspace/approvals/approvals.json b/erpnext/approvals/workspace/approvals/approvals.json
+index aca06f546b..70935aa921 100644
+--- a/erpnext/approvals/workspace/approvals/approvals.json
++++ b/erpnext/approvals/workspace/approvals/approvals.json
+@@ -45,7 +45,7 @@
+    "hidden": 0,
+    "is_query_report": 0,
+    "label": "Setup",
+-   "link_count": 2,
++   "link_count": 4,
+    "onboard": 0,
+    "type": "Card Break"
+   },
+@@ -68,6 +68,26 @@
+    "link_type": "DocType",
+    "onboard": 0,
+    "type": "Link"
++  },
++  {
++   "hidden": 0,
++   "is_query_report": 0,
++   "label": "Approval Routing Rule",
++   "link_count": 0,
++   "link_to": "Approval Routing Rule",
++   "link_type": "DocType",
++   "onboard": 0,
++   "type": "Link"
++  },
++  {
++   "hidden": 0,
++   "is_query_report": 0,
++   "label": "Approval Delegation",
++   "link_count": 0,
++   "link_to": "Approval Delegation",
++   "link_type": "DocType",
++   "onboard": 0,
++   "type": "Link"
+   }
+  ],
+  "modified": "2026-11-17 12:00:00.000000",
+diff --git a/erpnext/dock/erpnext/erpnext.json b/erpnext/dock/erpnext/erpnext.json
+index 0f7d1dacc2..c87cebad1f 100644
+--- a/erpnext/dock/erpnext/erpnext.json
++++ b/erpnext/dock/erpnext/erpnext.json
+@@ -100,6 +100,14 @@
+    "link_to": "Portal",
+    "link_type": "Sidebar",
+    "title": "Portal"
++  },
++  {
++   "added": 0,
++   "hidden": 0,
++   "icon": "check-check",
++   "link_to": "Approvals",
++   "link_type": "Sidebar",
++   "title": "Approvals"
+   }
+  ],
+  "modified": "2026-10-08 19:00:00.000000",
+diff --git a/erpnext/public/js/approvals/form.js b/erpnext/public/js/approvals/form.js
+index 6f48032d5b..195be746cb 100644
+--- a/erpnext/public/js/approvals/form.js
++++ b/erpnext/public/js/approvals/form.js
+@@ -15,6 +15,31 @@ const APPROVAL_STATUS_COLORS = {
+ 	Rejected: "red",
+ };
+ 
++const APPROVAL_PROJECTION_FIELDS = ["approval_status", "approval_request", "approval_cycle", "approvers"];
++const APPROVAL_LAYOUT_FIELDTYPES = [
++	"Section Break",
++	"Column Break",
++	"Tab Break",
++	"Button",
++	"HTML",
++	"Heading",
++	"Fold",
++];
++
++// While a request is open, every business field is locked except the
++// allowlisted ones; the server enforces the same rule on save. Rejected
++// cycles stay editable so the document can be corrected.
++function apply_approval_field_lock(frm, state) {
++	if (!state.field_lock) return;
++	const keep = new Set([...(state.editable_fields || []), ...APPROVAL_PROJECTION_FIELDS]);
++	frm.meta.fields.forEach((df) => {
++		if (APPROVAL_LAYOUT_FIELDTYPES.includes(df.fieldtype)) return;
++		if (keep.has(df.fieldname) || df.read_only) return;
++		frm.set_df_property(df.fieldname, "read_only", 1);
++	});
++	frm.refresh_fields();
++}
++
+ function approval_operation_id() {
+ 	if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID();
+ 	return `op-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+@@ -111,6 +136,9 @@ function approval_summary(state, dirty) {
+ 	} else if (state.rule_enabled) {
+ 		parts.push(__("Not requested"));
+ 	}
++	if (state.on_hold) {
++		parts.push(__("On hold by {0}", [state.held_by || __("an approver")]));
++	}
+ 	if (state.can_act && !dirty) parts.push(__("Your approval is required."));
+ 	if (state.content_changed) {
+ 		parts.push(__("Content changed since this request; request a new cycle before anyone acts."));
+@@ -126,6 +154,7 @@ function render_approval_actions(frm) {
+ 	approval_state(frm)
+ 		.then((state) => {
+ 			const dirty = frm.is_dirty();
++			apply_approval_field_lock(frm, state);
+ 			frm.dashboard.set_headline(
+ 				`<strong>${frappe.utils.escape_html(__("Approval"))}: ${frappe.utils.escape_html(
+ 					__(status)
+@@ -151,6 +180,44 @@ function render_approval_actions(frm) {
+ 			}
+ 			if (dirty) return;
+ 
++			if (state.can_resume) {
++				frm.add_custom_button(
++					__("Resume Approval"),
++					() => {
++						frappe.confirm(__("Resume this approval?"), () =>
++							approval_call(frm, "resume", args, {}, "Approval resumed.")
++						);
++					},
++					__("Approval")
++				);
++			}
++			if (state.can_hold) {
++				frm.add_custom_button(
++					__("Hold Approval"),
++					() => {
++						const dialog = frappe.prompt(
++							[{ fieldname: "reason", fieldtype: "Small Text", label: __("Reason (optional)") }],
++							(values) => approval_call(frm, "hold", args, values, "Approval put on hold.", dialog),
++							__("Hold Approval"),
++							__("Hold")
++						);
++					},
++					__("Approval")
++				);
++			}
++			if (state.can_nudge) {
++				frm.add_custom_button(
++					__("Nudge Approver"),
++					() => {
++						frappe.confirm(
++							__("Send a reminder to the current approver (at most once an hour)?"),
++							() => approval_call(frm, "nudge", args, {}, "Reminder sent.")
++						);
++					},
++					__("Approval")
++				);
++			}
++
+ 			if (state.can_request) {
+ 				frm.add_custom_button(
+ 					state.request ? __("Request Approval Again") : __("Request Approval"),

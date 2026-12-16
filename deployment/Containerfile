@@ -219,7 +219,7 @@ RUN set -eu; \
     printf '%s  %s\n' '158fb511a32aac5007c797d4badc4ff2aa7864789b8401ecb1d65f9ecc904ab6' /opt/frappe/patches/builder-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' 'c9c73ec586a88bfcdc87ce25c46113adc8c4167556d3f7dd7c6b07ad5fd062b2' /opt/frappe/patches/raven-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '72c99cbf88352da2b8808da1c2152402a80089a40828765f644f0192fe19ff3d' /opt/frappe/patches/commera-v16.patch | sha256sum -c -; \
-    printf '%s  %s\n' '7cd88a83024b2bb4110e2d715d87a4d0464624b8706e7a096793bd6a79518fcd' /opt/frappe/patches/auto-service-management-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' 'c15e54d696090bb875b5841df8fefefabcc152cc990ea62724f1b8f5fa24517f' /opt/frappe/patches/auto-service-management-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '3fc811dc12ee59231a84af9adb40e19011e28ac4cc7b9ec61ad46b87824b6233' /opt/frappe/patches/frappoint-sidebar-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '91db66301236290d00aa3b9c80164a9af19d139614ccefe2f67337cfcdd4d7e6' /opt/frappe/patches/vsd_fleet_ms-sidebar-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' 'cab9b8f200ee6d5993bdd8fc1baaff8b71eb831808d967bb3404faffcab7d9ca' /opt/frappe/patches/cargo_management-sidebar-v16.patch | sha256sum -c -; \

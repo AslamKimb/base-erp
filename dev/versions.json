@@ -394,7 +394,7 @@
       "ref": "version-16",
       "commit": "8dd6363ff4ed68acc4961d8a70cc2950f27cc48b",
       "patch": "dev/patches/auto-service-management-v16.patch",
-      "patch_sha256": "7cd88a83024b2bb4110e2d715d87a4d0464624b8706e7a096793bd6a79518fcd"
+      "patch_sha256": "c15e54d696090bb875b5841df8fefefabcc152cc990ea62724f1b8f5fa24517f"
     },
     {
       "name": "frappe_sign",

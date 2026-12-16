@@ -3291,3 +3291,6 @@ index e449087..93a9c74 100644
 -- [ ] Repair Job, Project, LPO, Customer Vehicle, portal, Job Card, Summary, and optional-evidence regressions are recorded.
 +- [ ] Repair Job, Project, LPO, ASM Customer Vehicle, portal, Job Card, Summary, and optional-evidence regressions are recorded.
  - [ ] Documentation, PROGRESS.md, coherence evidence, and the downstream execution map reconcile before separate implementation authorization.
+diff --git a/auto_service_management/__init__.py b/auto_service_management/__init__.py
+new file mode 100644
+index 0000000..e69de29

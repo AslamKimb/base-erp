@@ -120,14 +120,17 @@ services:
           echo "waiting for configurator...";
           sleep 5;
         done;
+        env/bin/python /usr/local/bin/select-apps > /dev/null;
         if [ -f "sites/${SITE_NAME}/site_config.json" ] && bench --site "${SITE_NAME}" list-apps >/dev/null 2>&1; then
           echo "site ${SITE_NAME} already exists; skipping bench new-site";
         elif [ -f "sites/${SITE_NAME}/site_config.json" ]; then
           echo "site ${SITE_NAME} has an unusable configuration; set the original DB_ROOT_PASSWORD or remove the fresh deployment volumes" >&2;
           exit 1;
         else
-          bench new-site "${SITE_NAME}" --mariadb-root-password "${DB_ROOT_PASSWORD}" --mariadb-user-host-login-scope=% --admin-password "${ADMIN_PASSWORD}" --install-app erpnext --set-default;
+          bench new-site "${SITE_NAME}" --mariadb-root-password "${DB_ROOT_PASSWORD}" --mariadb-user-host-login-scope=% --admin-password "${ADMIN_PASSWORD}" --set-default;
         fi
+    environment:
+      INSTALL_APPS: ${INSTALL_APPS:-erpnext}
     volumes: *app-volumes
     depends_on:
       configurator:
@@ -154,15 +157,17 @@ services:
         env/bin/python /opt/frappe/prepare_sidebars.py --site "${SITE_NAME}";
         bench --site "${SITE_NAME}" set-config developer_mode 1;
         bench --site "${SITE_NAME}" enable-scheduler;
-        for app in erpnext hrms uganda_compliance visitormanagement ask_alyf pdf_forms qms nest_qms posawesome expense_claudion payments telephony pol_crm helpdesk webshop healthcare lending churchit poultry livestock_management agriculture forecourt education frappe_npo nl_school frappoint vsd_fleet_ms cargo_management tailoring_management; do
+        for app in $(env/bin/python /usr/local/bin/select-apps); do
           bench --site "${SITE_NAME}" list-apps > /tmp/installed-apps.txt;
           if ! grep -qx "$$app" /tmp/installed-apps.txt; then
-            bench --site "${SITE_NAME}" install-app "$$app";
+            bench --site "${SITE_NAME}" install-app --force "$$app";
           fi;
         done;
         bench --site "${SITE_NAME}" migrate;
         env/bin/python /opt/frappe/prepare_sidebars.py --site "${SITE_NAME}" --verify;
         bench --site "${SITE_NAME}" clear-cache
+    environment:
+      INSTALL_APPS: ${INSTALL_APPS:-erpnext}
     volumes: *app-volumes
     depends_on:
       create-site:

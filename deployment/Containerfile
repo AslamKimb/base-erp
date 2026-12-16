@@ -346,11 +346,13 @@ RUN apt-get update -qq \
     && chown -R frappe:frappe /etc/nginx/conf.d /var/log/nginx /var/cache/nginx /var/lib/nginx
 
 COPY deployment/sync_assets.py /usr/local/bin/sync-assets
+COPY deployment/select_apps.py /usr/local/bin/select-apps
 COPY deployment/resources/core/nginx/nginx-template.conf /templates/nginx/frappe.conf.template
 COPY deployment/resources/core/nginx/nginx-entrypoint.sh /usr/local/bin/nginx-entrypoint.sh
 COPY deployment/resources/core/nginx/security_headers.conf /etc/nginx/snippets/security_headers.conf
 COPY deployment/resources/wait-for-it /usr/local/bin/wait-for-it
 RUN chmod 755 /usr/local/bin/sync-assets \
+    && chmod 755 /usr/local/bin/select-apps \
     && chmod 755 /usr/local/bin/nginx-entrypoint.sh \
     && chmod 755 /usr/local/bin/wait-for-it \
     && chmod 644 /templates/nginx/frappe.conf.template \

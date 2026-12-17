@@ -328,8 +328,8 @@ RUN --mount=type=cache,target=/home/frappe/.cache,uid=1000,gid=1000 \
     --mount=type=cache,target=/home/frappe/.npm,uid=1000,gid=1000 \
     set -eu; \
     env/bin/python /opt/frappe/prepare_sidebars.py; \
-    cd apps/kamra/frontend && npm ci --ignore-scripts --no-audit --no-fund && npm run build && cd ../..; \
-    cd apps/crm/frontend && yarn install --frozen-lockfile --ignore-scripts --non-interactive && yarn build && cd ../..; \
+    cd apps/kamra/frontend && npm ci --ignore-scripts --no-audit --no-fund && npm run build && cd ../../..; \
+    cd apps/crm/frontend && yarn install --frozen-lockfile --ignore-scripts --non-interactive && yarn build && cd ../../..; \
     cd apps/ury && yarn install --non-interactive --ignore-scripts && for d in frontend pos self-order serve; do (cd "$d" && yarn build); done && (cd urypos && yarn install --non-interactive --ignore-scripts && yarn build) && (cd mosaic && yarn install --non-interactive --ignore-scripts && yarn build) && cd ../..; \
     git -C apps/builder submodule update --init --recursive; \
     git -C apps/insights submodule update --init --recursive; \

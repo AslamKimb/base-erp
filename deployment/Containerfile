@@ -100,6 +100,7 @@ ARG FRAPPE_SIGN_COMMIT=b8c5491beb8c502779235d713f3360d93d36377c
 
 RUN set -eu; \
     for app in frappe erpnext hrms uganda_compliance visitormanagement ask_alyf qms pdf_forms nest_qms posawesome expense_claudion payments telephony pol_crm crm utility_billing kamra helpdesk webshop healthcare lending churchit poultry livestock_management agriculture forecourt education frappe_npo nl_school frappoint vsd_fleet_ms cargo_management tailoring_management ury digital_jamath builder commera raven insights auto_service_management frappe_sign; do \
+      git -C "/opt/vendor/${app}" config core.symlinks true; \
       git -C "/opt/vendor/${app}" reset --hard HEAD >/dev/null; \
     done; \
     git -C /opt/vendor/frappe update-ref refs/heads/version-16 "${FRAPPE_COMMIT}"; \
@@ -327,14 +328,6 @@ COPY --chown=frappe:frappe dev/prepare_sidebars.py /opt/frappe/prepare_sidebars.
 RUN --mount=type=cache,target=/home/frappe/.cache,uid=1000,gid=1000 \
     --mount=type=cache,target=/home/frappe/.npm,uid=1000,gid=1000 \
     set -eu; \
-    for p in apps/*/*/public; do \
-      if [ -L "$p" ] && [ -d "$p" ]; then \
-        real="$(readlink -f "$p")"; \
-        rm "$p"; \
-        cp -a "$real" "$p"; \
-        echo "materialized symlinked public dir: $p"; \
-      fi; \
-    done; \
     env/bin/python /opt/frappe/prepare_sidebars.py; \
     cd apps/kamra/frontend && npm ci --ignore-scripts --no-audit --no-fund && npm run build && cd ../../..; \
     cd apps/crm/frontend && yarn install --frozen-lockfile --ignore-scripts --non-interactive && yarn build && cd ../../..; \

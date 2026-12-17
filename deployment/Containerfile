@@ -327,6 +327,14 @@ COPY --chown=frappe:frappe dev/prepare_sidebars.py /opt/frappe/prepare_sidebars.
 RUN --mount=type=cache,target=/home/frappe/.cache,uid=1000,gid=1000 \
     --mount=type=cache,target=/home/frappe/.npm,uid=1000,gid=1000 \
     set -eu; \
+    for p in apps/*/*/public; do \
+      if [ -L "$p" ] && [ -d "$p" ]; then \
+        real="$(readlink -f "$p")"; \
+        rm "$p"; \
+        cp -a "$real" "$p"; \
+        echo "materialized symlinked public dir: $p"; \
+      fi; \
+    done; \
     env/bin/python /opt/frappe/prepare_sidebars.py; \
     cd apps/kamra/frontend && npm ci --ignore-scripts --no-audit --no-fund && npm run build && cd ../../..; \
     cd apps/crm/frontend && yarn install --frozen-lockfile --ignore-scripts --non-interactive && yarn build && cd ../../..; \

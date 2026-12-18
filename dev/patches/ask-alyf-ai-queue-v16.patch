@@ -1,0 +1,18 @@
+diff --git a/ask_alyf/ask_alyf/api.py b/ask_alyf/ask_alyf/api.py
+index 1884cc3..1d6649b 100644
+--- a/ask_alyf/ask_alyf/api.py
++++ b/ask_alyf/ask_alyf/api.py
+@@ -484,10 +484,11 @@ def send_message(
+ 
+ 	# An agent turn runs many model round trips and can read source, so the
+ 	# short queue's 300s death penalty kills it mid-run and the turn's
+-	# checkpoint is lost with it. The long queue is the one meant for slow work.
++	# checkpoint is lost with it. The dedicated ai queue is drained by its own
++	# worker, so a backlog of scheduled jobs can never starve a chat turn.
+ 	enqueue(
+ 		"ask_alyf.ask_alyf.api.process_message_job",
+-		queue="long",
++		queue="ai",
+ 		timeout=AGENT_JOB_TIMEOUT,
+ 		enqueue_after_commit=True,
+ 		job_id=job_id,

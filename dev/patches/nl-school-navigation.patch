@@ -1,0 +1,1126 @@
+diff --git a/nl_school/hooks.py b/nl_school/hooks.py
+index dd17f1a..0eecc93 100644
+--- a/nl_school/hooks.py
++++ b/nl_school/hooks.py
+@@ -1,11 +1,11 @@
+ app_name = "nl_school"
+-app_title = "Scholarship Management"
++app_title = "Junior School"
+ app_publisher = "Navari"
+-app_description = "Scholarship Management"
++app_description = "Junior School"
+ app_email = "mania@navari.co.ke"
+ app_license = "agpl-3.0"
+ app_logo_url = "/assets/nl_school/images/junior-school.svg"
+-app_home = "/desk/scholarship"
++app_home = "/desk/junior-school"
+ 
+ # Apps
+ # ------------------
+diff --git a/nl_school/junior_school_customization/workspace/junior_school/junior_school.json b/nl_school/junior_school_customization/workspace/junior_school/junior_school.json
+index 6c70dbe..a966b8a 100644
+--- a/nl_school/junior_school_customization/workspace/junior_school/junior_school.json
++++ b/nl_school/junior_school_customization/workspace/junior_school/junior_school.json
+@@ -5,7 +5,7 @@
+    "label": "Class Enrollment Trend"
+   }
+  ],
+- "content": "[{\"id\":\"3xRrHXm32F\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Junior School</span>\",\"col\":12}},{\"id\":\"bWDk5If37I\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Class Enrollment Trend\",\"col\":12}},{\"id\":\"Hkm2pHj20D\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Closed Assessment Plans\",\"col\":4}},{\"id\":\"sMCW_38DRY\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Open Assessment Plans\",\"col\":4}},{\"id\":\"BksRHW_Oki\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Shortcuts</b></span>\",\"col\":12}},{\"id\":\"AOgjF_tSLq\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"School\",\"col\":3}},{\"id\":\"6A5Nxo-QvK\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Timetable Generator\",\"col\":3}},{\"id\":\"44HyUw5H6_\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Timetable Generation Result\",\"col\":3}},{\"id\":\"XcDOk5l7y5\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"School Timetable\",\"col\":3}},{\"id\":\"W_bweq20hb\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"pDXjZ5-yoV\",\"type\":\"card\",\"data\":{\"card_name\":\"Tools\",\"col\":4}},{\"id\":\"y84R1HRSzU\",\"type\":\"card\",\"data\":{\"card_name\":\"Reports\",\"col\":4}},{\"id\":\"cl0MqeKqWV\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Dashboards</b></span>\",\"col\":12}},{\"id\":\"ydLENSvWtn\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Student Overview \",\"col\":3}}]",
++ "content": "[{\"id\":\"ca6bc9d640\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"33bcfdb184\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Your Shortcuts</b></span>\",\"col\":12}},{\"id\":\"de1b831615\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Student Overview \",\"col\":3}},{\"id\":\"14083701aa\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"School\",\"col\":3}},{\"id\":\"31aa3944db\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Timetable Generator\",\"col\":3}},{\"id\":\"87eb905d3c\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Timetable Generation Result\",\"col\":3}},{\"id\":\"607a3c0ae0\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"School Timetable\",\"col\":3}},{\"id\":\"54b7266355\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"c7d390ccb4\",\"type\":\"card\",\"data\":{\"card_name\":\"Students & Alumni\",\"col\":4}},{\"id\":\"68c87429f9\",\"type\":\"card\",\"data\":{\"card_name\":\"Academics & Timetable\",\"col\":4}},{\"id\":\"76b910146a\",\"type\":\"card\",\"data\":{\"card_name\":\"Mentorship & Wellbeing\",\"col\":4}},{\"id\":\"064f150dd8\",\"type\":\"card\",\"data\":{\"card_name\":\"Staff & Tools\",\"col\":4}},{\"id\":\"e3daff02d4\",\"type\":\"card\",\"data\":{\"card_name\":\"Reports\",\"col\":4}}]",
+  "creation": "2025-07-22 11:34:13.106766",
+  "custom_blocks": [],
+  "docstatus": 0,
+@@ -21,33 +21,76 @@
+   {
+    "hidden": 0,
+    "is_query_report": 0,
+-   "label": "Tools",
+-   "link_count": 4,
++   "label": "Students & Alumni",
++   "link_count": 0,
++   "onboard": 0,
++   "type": "Card Break"
++  },
++  {
++   "dependencies": "",
++   "hidden": 0,
++   "is_query_report": 0,
++   "label": "Student Transfer",
++   "link_count": 0,
++   "link_to": "Student Transfer",
+    "link_type": "DocType",
+    "onboard": 0,
++   "type": "Link"
++  },
++  {
++   "dependencies": "",
++   "hidden": 0,
++   "is_query_report": 0,
++   "label": "Alumni",
++   "link_count": 0,
++   "link_to": "Alumni",
++   "link_type": "DocType",
++   "onboard": 0,
++   "type": "Link"
++  },
++  {
++   "dependencies": "",
++   "hidden": 0,
++   "is_query_report": 0,
++   "label": "Onboarding Status",
++   "link_count": 0,
++   "link_to": "Onboarding Status",
++   "link_type": "DocType",
++   "onboard": 0,
++   "type": "Link"
++  },
++  {
++   "hidden": 0,
++   "is_query_report": 0,
++   "label": "Academics & Timetable",
++   "link_count": 0,
++   "onboard": 0,
+    "type": "Card Break"
+   },
+   {
++   "dependencies": "",
+    "hidden": 0,
+    "is_query_report": 0,
+-   "label": "Enhanced Program Enrollment Tool",
++   "label": "Session",
+    "link_count": 0,
+-   "link_to": "Enhanced Program Enrollment Tool",
++   "link_to": "Session",
+    "link_type": "DocType",
+    "onboard": 0,
+    "type": "Link"
+   },
+   {
++   "dependencies": "",
+    "hidden": 0,
+    "is_query_report": 0,
+-   "label": "Enhanced Student Attendance Tool",
++   "label": "Extra Curricular Activity",
+    "link_count": 0,
+-   "link_to": "Enhanced Student Attendance Tool",
++   "link_to": "Extra Curricular Activity",
+    "link_type": "DocType",
+    "onboard": 0,
+    "type": "Link"
+   },
+   {
++   "dependencies": "",
+    "hidden": 0,
+    "is_query_report": 0,
+    "label": "Subject Scheduling Tool",
+@@ -58,25 +101,207 @@
+    "type": "Link"
+   },
+   {
++   "dependencies": "",
+    "hidden": 0,
+    "is_query_report": 0,
+-   "label": "Student Report Generation Tool",
++   "label": "Timetable Generator",
+    "link_count": 0,
+-   "link_to": "Student Report Generation Tool",
++   "link_to": "Timetable Generator",
+    "link_type": "DocType",
+    "onboard": 0,
+    "type": "Link"
+   },
+   {
++   "dependencies": "",
+    "hidden": 0,
+    "is_query_report": 0,
+-   "label": "Reports",
+-   "link_count": 8,
++   "label": "Timetable Generation Result",
++   "link_count": 0,
++   "link_to": "Timetable Generation Result",
++   "link_type": "DocType",
++   "onboard": 0,
++   "type": "Link"
++  },
++  {
++   "dependencies": "",
++   "hidden": 0,
++   "is_query_report": 0,
++   "label": "Subject Group",
++   "link_count": 0,
++   "link_to": "Subject Group",
++   "link_type": "DocType",
++   "onboard": 0,
++   "type": "Link"
++  },
++  {
++   "dependencies": "",
++   "hidden": 0,
++   "is_query_report": 0,
++   "label": "Break",
++   "link_count": 0,
++   "link_to": "Break",
+    "link_type": "DocType",
+    "onboard": 0,
++   "type": "Link"
++  },
++  {
++   "hidden": 0,
++   "is_query_report": 0,
++   "label": "Mentorship & Wellbeing",
++   "link_count": 0,
++   "onboard": 0,
+    "type": "Card Break"
+   },
+   {
++   "dependencies": "",
++   "hidden": 0,
++   "is_query_report": 0,
++   "label": "Mentorship Activity",
++   "link_count": 0,
++   "link_to": "Mentorship Activity",
++   "link_type": "DocType",
++   "onboard": 0,
++   "type": "Link"
++  },
++  {
++   "dependencies": "",
++   "hidden": 0,
++   "is_query_report": 0,
++   "label": "Parental Engagement",
++   "link_count": 0,
++   "link_to": "Parental Engagement",
++   "link_type": "DocType",
++   "onboard": 0,
++   "type": "Link"
++  },
++  {
++   "dependencies": "",
++   "hidden": 0,
++   "is_query_report": 0,
++   "label": "Satisfaction",
++   "link_count": 0,
++   "link_to": "Satisfaction",
++   "link_type": "DocType",
++   "onboard": 0,
++   "type": "Link"
++  },
++  {
++   "dependencies": "",
++   "hidden": 0,
++   "is_query_report": 0,
++   "label": "Mentor",
++   "link_count": 0,
++   "link_to": "Mentor",
++   "link_type": "DocType",
++   "onboard": 0,
++   "type": "Link"
++  },
++  {
++   "dependencies": "",
++   "hidden": 0,
++   "is_query_report": 0,
++   "label": "Mentorship Activity Template",
++   "link_count": 0,
++   "link_to": "Mentorship Activity Template",
++   "link_type": "DocType",
++   "onboard": 0,
++   "type": "Link"
++  },
++  {
++   "hidden": 0,
++   "is_query_report": 0,
++   "label": "Staff & Tools",
++   "link_count": 0,
++   "onboard": 0,
++   "type": "Card Break"
++  },
++  {
++   "dependencies": "",
++   "hidden": 0,
++   "is_query_report": 0,
++   "label": "Enhanced Student Attendance Tool",
++   "link_count": 0,
++   "link_to": "Enhanced Student Attendance Tool",
++   "link_type": "DocType",
++   "onboard": 0,
++   "type": "Link"
++  },
++  {
++   "dependencies": "",
++   "hidden": 0,
++   "is_query_report": 0,
++   "label": "Teacher Transfer",
++   "link_count": 0,
++   "link_to": "Teacher Transfer",
++   "link_type": "DocType",
++   "onboard": 0,
++   "type": "Link"
++  },
++  {
++   "dependencies": "",
++   "hidden": 0,
++   "is_query_report": 0,
++   "label": "Automated Program Enrollment Tool",
++   "link_count": 0,
++   "link_to": "Automated Program Enrollment Tool",
++   "link_type": "DocType",
++   "onboard": 0,
++   "type": "Link"
++  },
++  {
++   "dependencies": "",
++   "hidden": 0,
++   "is_query_report": 0,
++   "label": "Enhanced Program Enrollment Tool",
++   "link_count": 0,
++   "link_to": "Enhanced Program Enrollment Tool",
++   "link_type": "DocType",
++   "onboard": 0,
++   "type": "Link"
++  },
++  {
++   "hidden": 0,
++   "is_query_report": 0,
++   "label": "Reports",
++   "link_count": 0,
++   "onboard": 0,
++   "type": "Card Break"
++  },
++  {
++   "dependencies": "",
++   "hidden": 0,
++   "is_query_report": 1,
++   "label": "Academic Performance Summary",
++   "link_count": 0,
++   "link_to": "Academic Performance Summary",
++   "link_type": "Report",
++   "onboard": 0,
++   "type": "Link"
++  },
++  {
++   "dependencies": "",
++   "hidden": 0,
++   "is_query_report": 1,
++   "label": "Annual Performance Comparison",
++   "link_count": 0,
++   "link_to": "Annual Performance Comparison",
++   "link_type": "Report",
++   "onboard": 0,
++   "type": "Link"
++  },
++  {
++   "dependencies": "",
++   "hidden": 0,
++   "is_query_report": 1,
++   "label": "Assessment Group Analysis",
++   "link_count": 0,
++   "link_to": "Assessment Group Analysis",
++   "link_type": "Report",
++   "onboard": 0,
++   "type": "Link"
++  },
++  {
++   "dependencies": "",
+    "hidden": 0,
+    "is_query_report": 1,
+    "label": "Average Performance per Stream",
+@@ -87,26 +312,62 @@
+    "type": "Link"
+   },
+   {
++   "dependencies": "",
+    "hidden": 0,
+    "is_query_report": 1,
+-   "label": "Analysis Report",
++   "label": "Average Performance per Stream Chart",
+    "link_count": 0,
+-   "link_to": "Analysis Report",
++   "link_to": "Average Performance per Stream Chart",
+    "link_type": "Report",
+    "onboard": 0,
+    "type": "Link"
+   },
+   {
++   "dependencies": "",
+    "hidden": 0,
+    "is_query_report": 1,
+-   "label": "Annual Performance Comparison",
++   "label": "Stream Wise Performance",
+    "link_count": 0,
+-   "link_to": "Annual Performance Comparison",
++   "link_to": "Stream Wise Performance",
++   "link_type": "Report",
++   "onboard": 0,
++   "type": "Link"
++  },
++  {
++   "dependencies": "",
++   "hidden": 0,
++   "is_query_report": 1,
++   "label": "Most Improved Students",
++   "link_count": 0,
++   "link_to": "Most Improved Students",
++   "link_type": "Report",
++   "onboard": 0,
++   "type": "Link"
++  },
++  {
++   "dependencies": "",
++   "hidden": 0,
++   "is_query_report": 1,
++   "label": "Enhanced Final Assessment Grades",
++   "link_count": 0,
++   "link_to": "Enhanced Final Assessment Grades",
++   "link_type": "Report",
++   "onboard": 0,
++   "type": "Link"
++  },
++  {
++   "dependencies": "",
++   "hidden": 0,
++   "is_query_report": 1,
++   "label": "Analysis Report",
++   "link_count": 0,
++   "link_to": "Analysis Report",
+    "link_type": "Report",
+    "onboard": 0,
+    "type": "Link"
+   },
+   {
++   "dependencies": "",
+    "hidden": 0,
+    "is_query_report": 1,
+    "label": "Departmental Analysis Report",
+@@ -117,47 +378,51 @@
+    "type": "Link"
+   },
+   {
++   "dependencies": "",
+    "hidden": 0,
+    "is_query_report": 1,
+-   "label": "Assessment Group Analysis",
++   "label": "Enhanced Absent Student",
+    "link_count": 0,
+-   "link_to": "Assessment Group Analysis",
++   "link_to": "Enhanced Absent Student",
+    "link_type": "Report",
+    "onboard": 0,
+    "type": "Link"
+   },
+   {
++   "dependencies": "",
+    "hidden": 0,
+    "is_query_report": 1,
+-   "label": "Most Improved Students",
++   "label": "Mental Well-Being",
+    "link_count": 0,
+-   "link_to": "Most Improved Students",
++   "link_to": "Mental Well-Being",
+    "link_type": "Report",
+    "onboard": 0,
+    "type": "Link"
+   },
+   {
++   "dependencies": "",
+    "hidden": 0,
+    "is_query_report": 1,
+-   "label": "Academic Performance Summary",
++   "label": "Parental Engagement",
+    "link_count": 0,
+-   "link_to": "Academic Performance Summary",
++   "link_to": "Parental Engagement",
+    "link_type": "Report",
+    "onboard": 0,
+    "type": "Link"
+   },
+   {
++   "dependencies": "",
+    "hidden": 0,
+    "is_query_report": 1,
+-   "label": "Stream Wise Performance",
++   "label": "Satisfaction Report",
+    "link_count": 0,
+-   "link_to": "Stream Wise Performance",
++   "link_to": "Satisfaction Report",
+    "link_type": "Report",
+    "onboard": 0,
+    "type": "Link"
+   }
+  ],
+- "modified": "2025-07-22 12:43:09.183669",
++ "modified": "2026-12-18 05:50:41.207100",
+  "modified_by": "Administrator",
+  "module": "Junior School Customization",
+  "name": "Junior School",
+@@ -216,5 +481,6 @@
+    "type": "Page"
+   }
+  ],
+- "title": "Junior School"
+-}
+\ No newline at end of file
++ "title": "Junior School",
++ "type": "Workspace"
++}
+diff --git a/nl_school/workspace_sidebar/junior_school.json b/nl_school/workspace_sidebar/junior_school.json
+index 5c69e2c..76047b9 100644
+--- a/nl_school/workspace_sidebar/junior_school.json
++++ b/nl_school/workspace_sidebar/junior_school.json
+@@ -7,398 +7,461 @@
+  "idx": 0,
+  "items": [
+   {
+-   "child": 0,
+-   "collapsible": 1,
++   "type": "Link",
++   "label": "Home",
++   "link_type": "Workspace",
++   "link_to": "Junior School",
+    "icon": "home",
++   "child": 0,
+    "indent": 0,
++   "collapsible": 1,
+    "keep_closed": 0,
+-   "label": "Home",
+-   "link_to": "Junior School",
+-   "link_type": "Workspace",
+-   "show_arrow": 0,
+-   "type": "Link"
++   "show_arrow": 0
+   },
+   {
++   "type": "Section Break",
++   "label": "Students & Alumni",
++   "link_type": "DocType",
++   "link_to": "",
+    "child": 0,
++   "indent": 1,
+    "collapsible": 1,
+-   "icon": "building-2",
+-   "indent": 0,
+-   "keep_closed": 0,
+-   "label": "School",
+-   "link_to": "Company",
+-   "link_type": "DocType",
++   "keep_closed": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "icon": "users"
+   },
+   {
+-   "child": 0,
+-   "collapsible": 1,
+-   "icon": "table_2",
++   "type": "Link",
++   "label": "Student Transfer",
++   "link_type": "DocType",
++   "link_to": "Student Transfer",
++   "child": 1,
+    "indent": 0,
++   "collapsible": 1,
+    "keep_closed": 0,
+-   "label": "Timetable Generator",
+-   "link_to": "Timetable Generator",
+-   "link_type": "DocType",
+    "show_arrow": 0,
+-   "type": "Link"
++   "icon": "arrow-right-left"
+   },
+   {
+-   "child": 0,
+-   "collapsible": 1,
+-   "icon": "table-2",
++   "type": "Link",
++   "label": "Alumni",
++   "link_type": "DocType",
++   "link_to": "Alumni",
++   "child": 1,
+    "indent": 0,
++   "collapsible": 1,
+    "keep_closed": 0,
+-   "label": "Timetable  Generation Result",
+-   "link_to": "Timetable Generation Result",
+-   "link_type": "DocType",
+    "show_arrow": 0,
+-   "type": "Link"
++   "icon": "graduation-cap"
+   },
+   {
+-   "child": 0,
+-   "collapsible": 1,
+-   "icon": "table-rows-split",
++   "type": "Link",
++   "label": "Onboarding Status",
++   "link_type": "DocType",
++   "link_to": "Onboarding Status",
++   "child": 1,
+    "indent": 0,
++   "collapsible": 1,
+    "keep_closed": 0,
+-   "label": "School Timetable",
+-   "link_to": "school-timetable",
+-   "link_type": "Page",
+    "show_arrow": 0,
+-   "type": "Link"
++   "icon": "list-checks"
+   },
+   {
++   "type": "Section Break",
++   "label": "Academics & Timetable",
++   "link_type": "DocType",
++   "link_to": "",
+    "child": 0,
+-   "collapsible": 1,
+-   "icon": "setting-gear",
+    "indent": 1,
++   "collapsible": 1,
+    "keep_closed": 1,
+-   "label": "Setup",
+-   "link_type": "DocType",
+    "show_arrow": 0,
+-   "type": "Section Break"
++   "icon": "calendar"
+   },
+   {
++   "type": "Link",
++   "label": "Session",
++   "link_type": "DocType",
++   "link_to": "Session",
+    "child": 1,
+-   "collapsible": 1,
+    "indent": 0,
++   "collapsible": 1,
+    "keep_closed": 0,
+-   "label": "Enhanced Program Enrollment Tool",
+-   "link_to": "Enhanced Program Enrollment Tool",
+-   "link_type": "DocType",
+    "show_arrow": 0,
+-   "type": "Link"
++   "icon": "calendar"
+   },
+   {
++   "type": "Link",
++   "label": "Extra Curricular Activity",
++   "link_type": "DocType",
++   "link_to": "Extra Curricular Activity",
+    "child": 1,
+-   "collapsible": 1,
+    "indent": 0,
++   "collapsible": 1,
+    "keep_closed": 0,
+-   "label": "Automated Program Enrollment Tool",
+-   "link_to": "Automated Program Enrollment Tool",
+-   "link_type": "DocType",
+    "show_arrow": 0,
+-   "type": "Link"
++   "icon": "star"
+   },
+   {
++   "type": "Link",
++   "label": "Subject Scheduling Tool",
++   "link_type": "DocType",
++   "link_to": "Subject Scheduling Tool",
+    "child": 1,
+-   "collapsible": 1,
+    "indent": 0,
++   "collapsible": 1,
+    "keep_closed": 0,
+-   "label": "Enhanced Student Attendance Tool",
+-   "link_to": "Enhanced Student Attendance Tool",
+-   "link_type": "DocType",
+    "show_arrow": 0,
+-   "type": "Link"
++   "icon": "pencil"
+   },
+   {
++   "type": "Link",
++   "label": "Timetable Generator",
++   "link_type": "DocType",
++   "link_to": "Timetable Generator",
+    "child": 1,
+-   "collapsible": 1,
+    "indent": 0,
++   "collapsible": 1,
+    "keep_closed": 0,
+-   "label": "Subject Group",
+-   "link_to": "Subject Group",
+-   "link_type": "DocType",
+    "show_arrow": 0,
+-   "type": "Link"
++   "icon": "repeat"
+   },
+   {
++   "type": "Link",
++   "label": "Timetable Generation Result",
++   "link_type": "DocType",
++   "link_to": "Timetable Generation Result",
+    "child": 1,
+-   "collapsible": 1,
+    "indent": 0,
++   "collapsible": 1,
+    "keep_closed": 0,
+-   "label": "Subject Scheduling Tool",
+-   "link_to": "Subject Scheduling Tool",
+-   "link_type": "DocType",
+    "show_arrow": 0,
+-   "type": "Link"
++   "icon": "list"
+   },
+   {
++   "type": "Link",
++   "label": "Subject Group",
++   "link_type": "DocType",
++   "link_to": "Subject Group",
+    "child": 1,
+-   "collapsible": 1,
+    "indent": 0,
++   "collapsible": 1,
+    "keep_closed": 0,
++   "show_arrow": 0,
++   "icon": "book-open"
++  },
++  {
++   "type": "Link",
+    "label": "Break",
++   "link_type": "DocType",
+    "link_to": "Break",
++   "child": 1,
++   "indent": 0,
++   "collapsible": 1,
++   "keep_closed": 0,
++   "show_arrow": 0,
++   "icon": "clock"
++  },
++  {
++   "type": "Section Break",
++   "label": "Mentorship & Wellbeing",
+    "link_type": "DocType",
++   "link_to": "",
++   "child": 0,
++   "indent": 1,
++   "collapsible": 1,
++   "keep_closed": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "icon": "heart-handshake"
+   },
+   {
++   "type": "Link",
++   "label": "Mentorship Activity",
++   "link_type": "DocType",
++   "link_to": "Mentorship Activity",
+    "child": 1,
+-   "collapsible": 1,
+-   "icon": "",
+    "indent": 0,
++   "collapsible": 1,
+    "keep_closed": 0,
++   "show_arrow": 0,
++   "icon": "activity"
++  },
++  {
++   "type": "Link",
+    "label": "Parental Engagement",
+-   "link_to": "Parental Engagement",
+    "link_type": "DocType",
++   "link_to": "Parental Engagement",
++   "child": 1,
++   "indent": 0,
++   "collapsible": 1,
++   "keep_closed": 0,
+    "show_arrow": 0,
+-   "type": "Link"
++   "icon": "users"
+   },
+   {
++   "type": "Link",
++   "label": "Satisfaction",
++   "link_type": "DocType",
++   "link_to": "Satisfaction",
+    "child": 1,
+-   "collapsible": 1,
+    "indent": 0,
++   "collapsible": 1,
+    "keep_closed": 0,
+-   "label": "Mentor",
+-   "link_to": "Mentor",
+-   "link_type": "DocType",
+    "show_arrow": 0,
+-   "type": "Link"
++   "icon": "star"
+   },
+   {
++   "type": "Link",
++   "label": "Mentor",
++   "link_type": "DocType",
++   "link_to": "Mentor",
+    "child": 1,
+-   "collapsible": 1,
+    "indent": 0,
++   "collapsible": 1,
+    "keep_closed": 0,
+-   "label": "Mentorship Activity Template",
+-   "link_to": "Mentorship Activity Template",
+-   "link_type": "DocType",
+    "show_arrow": 0,
+-   "type": "Link"
++   "icon": "user-check"
+   },
+   {
++   "type": "Link",
++   "label": "Mentorship Activity Template",
++   "link_type": "DocType",
++   "link_to": "Mentorship Activity Template",
+    "child": 1,
+-   "collapsible": 1,
+    "indent": 0,
++   "collapsible": 1,
+    "keep_closed": 0,
+-   "label": "Mentorship Activity",
+-   "link_to": "Mentorship Activity",
++   "show_arrow": 0,
++   "icon": "layout-template"
++  },
++  {
++   "type": "Section Break",
++   "label": "Staff & Tools",
+    "link_type": "DocType",
++   "link_to": "",
++   "child": 0,
++   "indent": 1,
++   "collapsible": 1,
++   "keep_closed": 1,
+    "show_arrow": 0,
+-   "type": "Link"
++   "icon": "wrench"
+   },
+   {
++   "type": "Link",
++   "label": "Enhanced Student Attendance Tool",
++   "link_type": "DocType",
++   "link_to": "Enhanced Student Attendance Tool",
+    "child": 1,
+-   "collapsible": 1,
+    "indent": 0,
++   "collapsible": 1,
+    "keep_closed": 0,
+-   "label": "Satisfaction",
+-   "link_to": "Satisfaction",
+-   "link_type": "DocType",
+    "show_arrow": 0,
+-   "type": "Link"
++   "icon": "calendar-check"
+   },
+   {
++   "type": "Link",
++   "label": "Teacher Transfer",
++   "link_type": "DocType",
++   "link_to": "Teacher Transfer",
+    "child": 1,
+-   "collapsible": 1,
+    "indent": 0,
++   "collapsible": 1,
+    "keep_closed": 0,
+-   "label": "Satisfaction Scores",
+-   "link_to": "Satisfaction Scores",
+-   "link_type": "DocType",
+    "show_arrow": 0,
+-   "type": "Link"
++   "icon": "arrow-right-left"
+   },
+   {
++   "type": "Link",
++   "label": "Automated Program Enrollment Tool",
++   "link_type": "DocType",
++   "link_to": "Automated Program Enrollment Tool",
+    "child": 1,
+-   "collapsible": 1,
+    "indent": 0,
++   "collapsible": 1,
+    "keep_closed": 0,
+-   "label": "Alumni",
+-   "link_to": "Alumni",
+-   "link_type": "DocType",
+    "show_arrow": 0,
+-   "type": "Link"
++   "icon": "workflow"
+   },
+   {
++   "type": "Link",
++   "label": "Enhanced Program Enrollment Tool",
++   "link_type": "DocType",
++   "link_to": "Enhanced Program Enrollment Tool",
+    "child": 1,
+-   "collapsible": 1,
+    "indent": 0,
++   "collapsible": 1,
+    "keep_closed": 0,
+-   "label": "Extra Curricular Activity",
+-   "link_to": "Extra Curricular Activity",
+-   "link_type": "DocType",
+    "show_arrow": 0,
+-   "type": "Link"
++   "icon": "user-plus"
+   },
+   {
++   "type": "Section Break",
++   "label": "Reports",
++   "link_type": "DocType",
++   "link_to": "",
+    "child": 0,
+-   "collapsible": 1,
+-   "icon": "sheet",
+    "indent": 1,
++   "collapsible": 1,
+    "keep_closed": 1,
+-   "label": "Reports",
+-   "link_type": "DocType",
+    "show_arrow": 0,
+-   "type": "Section Break"
++   "icon": "sheet"
+   },
+   {
++   "type": "Link",
++   "label": "Academic Performance Summary",
++   "link_type": "Report",
++   "link_to": "Academic Performance Summary",
+    "child": 1,
+-   "collapsible": 1,
+    "indent": 0,
++   "collapsible": 1,
+    "keep_closed": 0,
+-   "label": "Academic Performance Summary",
+-   "link_to": "Academic Performance Summary",
+-   "link_type": "Report",
+-   "show_arrow": 0,
+-   "type": "Link"
++   "show_arrow": 0
+   },
+   {
++   "type": "Link",
++   "label": "Annual Performance Comparison",
++   "link_type": "Report",
++   "link_to": "Annual Performance Comparison",
+    "child": 1,
+-   "collapsible": 1,
+    "indent": 0,
++   "collapsible": 1,
+    "keep_closed": 0,
+-   "label": "Annual Performance Comparison",
+-   "link_to": "Annual Performance Comparison",
+-   "link_type": "Report",
+-   "show_arrow": 0,
+-   "type": "Link"
++   "show_arrow": 0
+   },
+   {
++   "type": "Link",
++   "label": "Assessment Group Analysis",
++   "link_type": "Report",
++   "link_to": "Assessment Group Analysis",
+    "child": 1,
+-   "collapsible": 1,
+    "indent": 0,
++   "collapsible": 1,
+    "keep_closed": 0,
+-   "label": "Assessment Group Analysis",
+-   "link_to": "Assessment Group Analysis",
+-   "link_type": "Report",
+-   "show_arrow": 0,
+-   "type": "Link"
++   "show_arrow": 0
+   },
+   {
++   "type": "Link",
++   "label": "Average Performance per Stream",
++   "link_type": "Report",
++   "link_to": "Average Performance per Stream",
+    "child": 1,
+-   "collapsible": 1,
+    "indent": 0,
++   "collapsible": 1,
+    "keep_closed": 0,
+-   "label": "Average Performance per Stream",
+-   "link_to": "Average Performance per Stream",
+-   "link_type": "Report",
+-   "show_arrow": 0,
+-   "type": "Link"
++   "show_arrow": 0
+   },
+   {
++   "type": "Link",
++   "label": "Average Performance per Stream Chart",
++   "link_type": "Report",
++   "link_to": "Average Performance per Stream Chart",
+    "child": 1,
+-   "collapsible": 1,
+    "indent": 0,
++   "collapsible": 1,
+    "keep_closed": 0,
+-   "label": "Average Performance per Stream Chart",
+-   "link_to": "Average Performance per Stream Chart",
+-   "link_type": "Report",
+-   "show_arrow": 0,
+-   "type": "Link"
++   "show_arrow": 0
+   },
+   {
++   "type": "Link",
++   "label": "Stream Wise Performance",
++   "link_type": "Report",
++   "link_to": "Stream Wise Performance",
+    "child": 1,
+-   "collapsible": 1,
+    "indent": 0,
++   "collapsible": 1,
+    "keep_closed": 0,
+-   "label": "Stream Wise Performance",
+-   "link_to": "Stream Wise Performance",
+-   "link_type": "Report",
+-   "show_arrow": 0,
+-   "type": "Link"
++   "show_arrow": 0
+   },
+   {
++   "type": "Link",
++   "label": "Most Improved Students",
++   "link_type": "Report",
++   "link_to": "Most Improved Students",
+    "child": 1,
+-   "collapsible": 1,
+    "indent": 0,
++   "collapsible": 1,
+    "keep_closed": 0,
+-   "label": "Most Improved Students",
+-   "link_to": "Most Improved Students",
+-   "link_type": "Report",
+-   "show_arrow": 0,
+-   "type": "Link"
++   "show_arrow": 0
+   },
+   {
++   "type": "Link",
++   "label": "Enhanced Final Assessment Grades",
++   "link_type": "Report",
++   "link_to": "Enhanced Final Assessment Grades",
+    "child": 1,
+-   "collapsible": 1,
+    "indent": 0,
++   "collapsible": 1,
+    "keep_closed": 0,
+-   "label": "Enhanced Final Assessment Grades",
+-   "link_to": "Enhanced Final Assessment Grades",
+-   "link_type": "Report",
+-   "show_arrow": 0,
+-   "type": "Link"
++   "show_arrow": 0
+   },
+   {
++   "type": "Link",
++   "label": "Analysis Report",
++   "link_type": "Report",
++   "link_to": "Analysis Report",
+    "child": 1,
+-   "collapsible": 1,
+    "indent": 0,
++   "collapsible": 1,
+    "keep_closed": 0,
+-   "label": "Analysis Report",
+-   "link_to": "Analysis Report",
+-   "link_type": "Report",
+-   "show_arrow": 0,
+-   "type": "Link"
++   "show_arrow": 0
+   },
+   {
++   "type": "Link",
++   "label": "Departmental Analysis Report",
++   "link_type": "Report",
++   "link_to": "Departmental Analysis Report",
+    "child": 1,
+-   "collapsible": 1,
+    "indent": 0,
++   "collapsible": 1,
+    "keep_closed": 0,
+-   "label": "Departmental Analysis Report",
+-   "link_to": "Departmental Analysis Report",
+-   "link_type": "Report",
+-   "show_arrow": 0,
+-   "type": "Link"
++   "show_arrow": 0
+   },
+   {
++   "type": "Link",
++   "label": "Enhanced Absent Student",
++   "link_type": "Report",
++   "link_to": "Enhanced Absent Student",
+    "child": 1,
+-   "collapsible": 1,
+    "indent": 0,
++   "collapsible": 1,
+    "keep_closed": 0,
+-   "label": "Enhanced Absent Student",
+-   "link_to": "Enhanced Absent Student",
+-   "link_type": "Report",
+-   "show_arrow": 0,
+-   "type": "Link"
++   "show_arrow": 0
+   },
+   {
++   "type": "Link",
++   "label": "Mental Well-Being",
++   "link_type": "Report",
++   "link_to": "Mental Well-Being",
+    "child": 1,
+-   "collapsible": 1,
+    "indent": 0,
++   "collapsible": 1,
+    "keep_closed": 0,
+-   "label": "Mental Well-Being",
+-   "link_to": "Mental Well-Being",
+-   "link_type": "Report",
+-   "show_arrow": 0,
+-   "type": "Link"
++   "show_arrow": 0
+   },
+   {
++   "type": "Link",
++   "label": "Parental Engagement",
++   "link_type": "Report",
++   "link_to": "Parental Engagement",
+    "child": 1,
+-   "collapsible": 1,
+    "indent": 0,
++   "collapsible": 1,
+    "keep_closed": 0,
+-   "label": "Parental Engagement",
+-   "link_to": "Parental Engagement",
+-   "link_type": "Report",
+-   "show_arrow": 0,
+-   "type": "Link"
++   "show_arrow": 0
+   },
+   {
++   "type": "Link",
++   "label": "Satisfaction Report",
++   "link_type": "Report",
++   "link_to": "Satisfaction Report",
+    "child": 1,
+-   "collapsible": 1,
+    "indent": 0,
++   "collapsible": 1,
+    "keep_closed": 0,
+-   "label": "Satisfaction Report ",
+-   "link_to": "Satisfaction Report",
+-   "link_type": "Report",
+-   "show_arrow": 0,
+-   "type": "Link"
++   "show_arrow": 0
+   }
+  ],
+- "modified": "2026-02-13 16:22:30.283135",
++ "modified": "2026-12-18 05:50:41.180061",
+  "modified_by": "Administrator",
+  "module": "Junior School Customization",
+  "name": "Junior School",

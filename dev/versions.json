@@ -72,7 +72,9 @@
       "name": "ask_alyf",
       "repository": "https://github.com/alyf-de/ask_alyf.git",
       "ref": "version-16",
-      "commit": "8cc9db0d53a0fa4975af250c2310b93846798e9f"
+      "commit": "8cc9db0d53a0fa4975af250c2310b93846798e9f",
+      "patch": "dev/patches/ask-alyf-ai-queue-v16.patch",
+      "patch_sha256": "d36f456dd02a6e1e46078cf7fb78ece271228e0b4e098fa8c35384a5a2ecfa90"
     },
     {
       "name": "qms",
@@ -123,14 +125,6 @@
       ]
     },
     {
-      "name": "pol_crm",
-      "repository": "https://github.com/emgghost/frappe-pol-crm.git",
-      "ref": "main",
-      "commit": "f794212aefbf3d380da4c0cf0394a0452b0f7c10",
-      "patch": "dev/patches/pol-crm-test-import-v16.patch",
-      "patch_sha256": "a15abbc800939c0d358f78ac702127a7f9629a2662e63a7ab81ad545a903a783"
-    },
-    {
       "name": "crm",
       "repository": "https://github.com/frappe/crm.git",
       "ref": "version-16",
@@ -140,7 +134,7 @@
       "patch_overlays": [
         {
           "path": "dev/patches/crm-native-sidebar-v16.patch",
-          "sha256": "fea270be70f6deef0e30b552360733bb5ed07101bb9dd580cf875b36551a8fd7"
+          "sha256": "94e729ff95a9bdaa5df16e07dc0152345d07b486703b320665984b688dc66b14"
         }
       ]
     },
@@ -168,7 +162,9 @@
       "name": "helpdesk",
       "repository": "https://github.com/frappe/helpdesk.git",
       "ref": "version-16",
-      "commit": "937f42f453c59e0ab4267360a50b687f6d5b3f45"
+      "commit": "937f42f453c59e0ab4267360a50b687f6d5b3f45",
+      "patch": "dev/patches/helpdesk-navigation-v16.patch",
+      "patch_sha256": "5a25521d1f6cc09737a6c45062d45953f5262b2bd462c17b825e6f8d3437835e"
     },
     {
       "name": "webshop",
@@ -226,13 +222,7 @@
       "ref": "develop",
       "commit": "109c8815ff1cec73340b39cc66a946896f055804",
       "patch": "dev/patches/agriculture-compat-v16.patch",
-      "patch_sha256": "f7bac7481f5d90c329764223eb7112527aafda08e96b05c48a8f25ead4cb28ed",
-      "patch_overlays": [
-        {
-          "path": "dev/patches/agriculture-dock-icons-v16.patch",
-          "sha256": "cd9f38b970c9a712ed209ba8dcb5a359bc2a3e939196709929ecbf590373a1ed"
-        }
-      ]
+      "patch_sha256": "5eef41cbff5e1a03e178fcbd21272a16de45e8d739c518a0bdd095cfd6755f5f"
     },
     {
       "name": "forecourt",
@@ -240,15 +230,15 @@
       "ref": "main",
       "commit": "7377531869db0dab56dab400dddd892cc121b68f",
       "patch": "dev/patches/forecourt-compat-v16.patch",
-      "patch_sha256": "f79251ba29d6fcd5587662bce373ba82ab7fac4c7fba239386ea962584fa1fa1"
+      "patch_sha256": "a09746e37bb63d32703c42d8bad90c23e57c7af061d22e7bdfe0df67ff6f2044"
     },
     {
       "name": "education",
       "repository": "https://github.com/navariltd/education.git",
-      "ref": "version-16",
-      "commit": "3fa7911aa6d02e92a5de68fd39b02f49f7f61c11",
-      "patch": "dev/patches/education-workspace-v16.patch",
-      "patch_sha256": "af0fd33889bc41c729d7d8839a734cd116371d2138bb33e03d945c98daba4921"
+      "ref": "develop",
+      "commit": "f2531b4a17256633a48c43c103042dd4d771a787",
+      "patch": "dev/patches/education-navigation.patch",
+      "patch_sha256": "d8247f6e22028bd71f32fbfaa534ef02db727fcb2c4a7769a96637e4cf4fc59e"
     },
     {
       "name": "frappe_npo",
@@ -265,6 +255,10 @@
         {
           "path": "dev/patches/frappe-npo-project-location-v16.patch",
           "sha256": "d8298827cbe1257972063cdad841cb5bb4cb00803bb6fbed6039cb9ccfd0062f"
+        },
+        {
+          "path": "dev/patches/frappe-npo-dock-v16.patch",
+          "sha256": "0abaed6934cdf98ded3d0cc856a147f56ec17907accf9da0c4aa8ca0fe36977d"
         }
       ]
     },
@@ -273,8 +267,8 @@
       "repository": "https://github.com/navariltd/Junior-School.git",
       "ref": "version-16",
       "commit": "df14ec40a8fe89d1bc82e556797f106458c6a498",
-      "patch": "dev/patches/nl-school-home-v16.patch",
-      "patch_sha256": "5def356c0b7e876f29829b44f21cb619dcc364c7e2044154f5b786a4703b0b33"
+      "patch": "dev/patches/nl-school-navigation.patch",
+      "patch_sha256": "649ce095486419a2c00e59dd5f3707431d70f305b66f5e0184190a0eb00e2404"
     },
     {
       "name": "frappoint",
@@ -282,7 +276,7 @@
       "ref": "version-16",
       "commit": "65a47893bc229fec869e7d1048131a6a2451e837",
       "patch": "dev/patches/frappoint-sidebar-v16.patch",
-      "patch_sha256": "3fc811dc12ee59231a84af9adb40e19011e28ac4cc7b9ec61ad46b87824b6233",
+      "patch_sha256": "7026344803df94a2dda1d6a4583c7e5b63c14a2802700836bb749172a7ce6307",
       "patch_overlays": [
         {
           "path": "dev/patches/frappoint-desk-include-v16.patch",
@@ -295,18 +289,8 @@
       "repository": "https://github.com/navariltd/Fleet-Management-System.git",
       "ref": "version-16",
       "commit": "7c30d4a545041d9d29615679a23766a876852e6d",
-      "patch": "dev/patches/fleet-management-apps-screen-v16.patch",
-      "patch_sha256": "6046c9717aeb90f4240f955a2f66763315cb719e895bd9c1564609725c155eef",
-      "patch_overlays": [
-        {
-          "path": "dev/patches/vsd_fleet_ms-sidebar-v16.patch",
-          "sha256": "91db66301236290d00aa3b9c80164a9af19d139614ccefe2f67337cfcdd4d7e6"
-        },
-        {
-          "path": "dev/patches/vsd_fleet_ms-dock-icons-v16.patch",
-          "sha256": "d17f486002510e3f4e52a086f35ff6e9096925a290a436720cc3c34cb164194f"
-        }
-      ]
+      "patch": "dev/patches/vsd-fleet-ms-v16.patch",
+      "patch_sha256": "726600c7b27b97513d627fd14f406c4567e5bdcf394c7a95143986e2a62b524a"
     },
     {
       "name": "cargo_management",
@@ -314,7 +298,7 @@
       "ref": "version-16",
       "commit": "6a5fa34e6de29d98741556fa77a2edd289f779de",
       "patch": "dev/patches/cargo-management-apps-screen-v16.patch",
-      "patch_sha256": "9126fa378ed82f3e11d3856d897aeee93b832ec37ccefbd997ef00a922ae8720",
+      "patch_sha256": "76bc43a65672a56de5651e9529f1da3bad3adaf4d664d1b88da10e2360f92ab4",
       "patch_overlays": [
         {
           "path": "dev/patches/cargo_management-sidebar-v16.patch",
@@ -356,7 +340,7 @@
       "ref": "main",
       "commit": "80df08a0ddb6cc8a444f44ecb615a5689272a06f",
       "patch": "dev/patches/digital-jamath-v16.patch",
-      "patch_sha256": "138b1bd49a349fcd7d47c5903d3b872a5596b365beb3fbbac65e138c00524130"
+      "patch_sha256": "0f0fe2f7fb2c68312c2e2126045e4a6912117f387d196c19c2963fd312953505"
     },
     {
       "name": "builder",

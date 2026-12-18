@@ -38,6 +38,8 @@ bench set-config -g socketio_port 9001
 # Realtime auth fetches the web server from inside the container; the public
 # hostname does not resolve there, so point it at container loopback.
 bench set-config -g webserver_host 127.0.0.1
+# Register the dedicated AI queue so `bench worker --queue ai` and enqueue(queue="ai") validate.
+bench set-config -g -p workers '{"ai": {"timeout": 1500}}'
 sed -i '/^redis_/d' Procfile
 # The Python reloader imports the whole app twice and watches the Windows bind
 # mount; both cost minutes at boot.
@@ -45,6 +47,10 @@ sed -i -E 's|^web: .*|web: bench serve --noreload --port 8000|' Procfile
 # `bench watch` rebuilds assets on every file touch and competes with the web
 # import for the same slow bind mount; assets are built once by `bench build`.
 sed -i '/^watch: /d' Procfile
+# One worker serves short, then default, then long: a backlogged default queue
+# starves long jobs (AI turns, reports). Give long its own worker.
+grep -q '^worker-long:' Procfile || echo 'worker-long: bench worker --queue long 1>> logs/worker-long.log 2>> logs/worker-long.error.log' >> Procfile
+grep -q '^worker-ai:' Procfile || echo 'worker-ai: bench worker --queue ai 1>> logs/worker-ai.log 2>> logs/worker-ai.error.log' >> Procfile
 
 python3 "$project/dev/sync_apps.py"
 
@@ -57,7 +63,7 @@ uv pip install --quiet --no-deps gTTS==2.3.2 --python env/bin/python
 uv pip install --quiet easypost==10.6.0 --python env/bin/python
 
 # erpnext -> hrms -> visitormanagement order is required by their hooks.py.
-for app in frappe erpnext hrms uganda_compliance visitormanagement ask_alyf qms nest_qms posawesome expense_claudion payments telephony pol_crm crm utility_billing kamra helpdesk webshop healthcare lending churchit poultry livestock_management agriculture forecourt education frappe_npo nl_school frappoint vsd_fleet_ms cargo_management tailoring_management ury digital_jamath builder commera raven insights auto_service_management frappe_sign; do
+for app in frappe erpnext hrms uganda_compliance visitormanagement ask_alyf qms nest_qms posawesome expense_claudion payments telephony crm utility_billing kamra helpdesk webshop healthcare lending churchit poultry livestock_management agriculture forecourt education frappe_npo nl_school frappoint vsd_fleet_ms cargo_management tailoring_management ury digital_jamath builder commera raven insights auto_service_management frappe_sign; do
 	bench setup requirements "$app"
 done
 # pdf_forms pins pymupdf<2, but ask_alyf and pymupdf4llm 2.1 need PyMuPDF 2.x here.
@@ -91,7 +97,7 @@ read_site_apps() {
 installed_apps=$(read_site_apps)
 # CRM must be installed before Utility Billing: Utility Billing declares crm as
 # a dependency and its hooks expect the CRM DocTypes to exist at install time.
-for app in erpnext hrms uganda_compliance visitormanagement ask_alyf pdf_forms qms nest_qms posawesome expense_claudion payments telephony pol_crm crm utility_billing kamra helpdesk webshop healthcare lending churchit poultry livestock_management agriculture forecourt education frappe_npo nl_school frappoint vsd_fleet_ms cargo_management tailoring_management ury digital_jamath builder commera raven insights auto_service_management frappe_sign; do
+for app in erpnext hrms uganda_compliance visitormanagement ask_alyf pdf_forms qms nest_qms posawesome expense_claudion payments telephony crm utility_billing kamra helpdesk webshop healthcare lending churchit poultry livestock_management agriculture forecourt education frappe_npo nl_school frappoint vsd_fleet_ms cargo_management tailoring_management ury digital_jamath builder commera raven insights auto_service_management frappe_sign; do
 	if ! grep -Fxq "$app" <<< "$installed_apps"; then
 		# Only missing apps reach this path; force makes a partial failed install replayable.
 		bench --site "$site" install-app --force "$app"

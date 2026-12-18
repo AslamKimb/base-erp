@@ -115,42 +115,161 @@ index 8d5ed96..6235ca7 100644
 +	return
 diff --git a/agriculture/agriculture/sidebar/agriculture/agriculture.json b/agriculture/agriculture/sidebar/agriculture/agriculture.json
 new file mode 100644
-index 0000000..536fb2a
+index 0000000..9fe0ffc
 --- /dev/null
 +++ b/agriculture/agriculture/sidebar/agriculture/agriculture.json
-@@ -0,0 +1,27 @@
+@@ -0,0 +1,125 @@
 +{
 + "app": "agriculture",
 + "doctype": "Sidebar",
 + "header_icon": "agriculture",
 + "items": [
-+  {"label": "Home", "link_to": "Agriculture", "link_type": "Workspace", "type": "Link"},
-+  {"label": "Crops & Lands", "type": "Section Break", "collapsible": 1},
-+  {"label": "Crop", "link_to": "Crop", "link_type": "DocType", "type": "Link", "child": 1},
-+  {"label": "Crop Cycle", "link_to": "Crop Cycle", "link_type": "DocType", "type": "Link", "child": 1},
-+  {"label": "Location", "link_to": "Location", "link_type": "DocType", "type": "Link", "child": 1},
-+  {"label": "Analytics", "type": "Section Break", "collapsible": 1},
-+  {"label": "Plant Analysis", "link_to": "Plant Analysis", "link_type": "DocType", "type": "Link", "child": 1},
-+  {"label": "Soil Analysis", "link_to": "Soil Analysis", "link_type": "DocType", "type": "Link", "child": 1},
-+  {"label": "Water Analysis", "link_to": "Water Analysis", "link_type": "DocType", "type": "Link", "child": 1},
-+  {"label": "Soil Texture", "link_to": "Soil Texture", "link_type": "DocType", "type": "Link", "child": 1},
-+  {"label": "Weather", "link_to": "Weather", "link_type": "DocType", "type": "Link", "child": 1},
-+  {"label": "Agriculture Analysis Criteria", "link_to": "Agriculture Analysis Criteria", "link_type": "DocType", "type": "Link", "child": 1},
-+  {"label": "Diseases & Fertilizers", "type": "Section Break", "collapsible": 1},
-+  {"label": "Disease", "link_to": "Disease", "link_type": "DocType", "type": "Link", "child": 1},
-+  {"label": "Fertilizer", "link_to": "Fertilizer", "link_type": "DocType", "type": "Link", "child": 1}
++  {
++   "label": "Home",
++   "link_to": "Agriculture",
++   "link_type": "Workspace",
++   "type": "Link",
++   "icon": "home"
++  },
++  {
++   "label": "Crops & Lands",
++   "type": "Section Break",
++   "collapsible": 1,
++   "icon": "sprout"
++  },
++  {
++   "label": "Crop",
++   "link_to": "Crop",
++   "link_type": "DocType",
++   "type": "Link",
++   "child": 1,
++   "icon": "leaf"
++  },
++  {
++   "label": "Crop Cycle",
++   "link_to": "Crop Cycle",
++   "link_type": "DocType",
++   "type": "Link",
++   "child": 1,
++   "icon": "repeat-2"
++  },
++  {
++   "label": "Location",
++   "link_to": "Location",
++   "link_type": "DocType",
++   "type": "Link",
++   "child": 1,
++   "icon": "map-pin"
++  },
++  {
++   "label": "Analytics",
++   "type": "Section Break",
++   "collapsible": 1,
++   "icon": "chart-line"
++  },
++  {
++   "label": "Plant Analysis",
++   "link_to": "Plant Analysis",
++   "link_type": "DocType",
++   "type": "Link",
++   "child": 1,
++   "icon": "flask-conical"
++  },
++  {
++   "label": "Soil Analysis",
++   "link_to": "Soil Analysis",
++   "link_type": "DocType",
++   "type": "Link",
++   "child": 1,
++   "icon": "test-tube"
++  },
++  {
++   "label": "Water Analysis",
++   "link_to": "Water Analysis",
++   "link_type": "DocType",
++   "type": "Link",
++   "child": 1,
++   "icon": "droplet"
++  },
++  {
++   "label": "Soil Texture",
++   "link_to": "Soil Texture",
++   "link_type": "DocType",
++   "type": "Link",
++   "child": 1,
++   "icon": "layers"
++  },
++  {
++   "label": "Weather",
++   "link_to": "Weather",
++   "link_type": "DocType",
++   "type": "Link",
++   "child": 1,
++   "icon": "cloud-sun"
++  },
++  {
++   "label": "Agriculture Analysis Criteria",
++   "link_to": "Agriculture Analysis Criteria",
++   "link_type": "DocType",
++   "type": "Link",
++   "child": 1,
++   "icon": "clipboard-list"
++  },
++  {
++   "label": "Diseases & Fertilizers",
++   "type": "Section Break",
++   "collapsible": 1,
++   "icon": "bug"
++  },
++  {
++   "label": "Disease",
++   "link_to": "Disease",
++   "link_type": "DocType",
++   "type": "Link",
++   "child": 1,
++   "icon": "bug"
++  },
++  {
++   "label": "Fertilizer",
++   "link_to": "Fertilizer",
++   "link_type": "DocType",
++   "type": "Link",
++   "child": 1,
++   "icon": "package"
++  }
 + ],
-+ "modified": "2026-12-11 00:00:00.000000",
++ "modified": "2026-12-18 13:38:49.000000",
 + "module": "Agriculture",
 + "name": "Agriculture",
 + "standard": 1,
 + "title": "Agriculture"
 +}
+diff --git a/agriculture/dock/agriculture/agriculture.json b/agriculture/dock/agriculture/agriculture.json
+new file mode 100644
+index 0000000..f45dfd8
+--- /dev/null
++++ b/agriculture/dock/agriculture/agriculture.json
+@@ -0,0 +1,15 @@
++{
++ "doctype": "Dock",
++ "name": "agriculture",
++ "app": "agriculture",
++ "standard": 1,
++ "user": "",
++ "modified": "2026-12-18 13:38:49.000000",
++ "items": [
++  {
++   "link_type": "Sidebar",
++   "link_to": "Agriculture",
++   "icon": "sprout"
++  }
++ ]
++}
 diff --git a/agriculture/hooks.py b/agriculture/hooks.py
-index 0393416..4db8bcd 100644
+index 0393416..b62cc1c 100644
 --- a/agriculture/hooks.py
 +++ b/agriculture/hooks.py
-@@ -12,6 +12,14 @@ app_license = "MIT"
+@@ -12,6 +12,15 @@ app_license = "MIT"
  
  required_apps = ["erpnext"]
  
@@ -159,9 +278,22 @@ index 0393416..4db8bcd 100644
 +		"name": "agriculture",
 +		"title": "Agriculture",
 +		"route": "/desk/agriculture",
++		"logo": "/assets/agriculture/images/agriculture-logo.svg",
 +	}
 +]
 +
  # Includes in <head>
  # ------------------
  
+diff --git a/agriculture/public/images/agriculture-logo.svg b/agriculture/public/images/agriculture-logo.svg
+new file mode 100644
+index 0000000..b906091
+--- /dev/null
++++ b/agriculture/public/images/agriculture-logo.svg
+@@ -0,0 +1,6 @@
++<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
++  <rect x="29" y="26" width="6" height="28" rx="3" fill="#65a30d"/>
++  <path d="M32 40C18 40 10 30 10 16c14 0 22 10 22 24Z" fill="#4ade80"/>
++  <path d="M32 32c0-14 8-24 22-24 0 14-8 24-22 24Z" fill="#22c55e"/>
++  <rect x="8" y="52" width="48" height="6" rx="3" fill="#d97706"/>
++</svg>

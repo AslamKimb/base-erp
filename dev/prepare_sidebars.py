@@ -9,7 +9,6 @@ from pathlib import Path
 # These apps already have reviewed native navigation or an existing integration
 # decision for exactly these legacy files. New files require another review.
 REVIEWED_LEGACY = {
-	"ask_alyf": {"ask_alyf"},
 	"livestock_management": {"livestock"},
 	"erpnext": {
 		"assets", "buying", "crm", "erpnext_settings", "financial_reports", "home",
@@ -33,18 +32,19 @@ REVIEWED_LEGACY = {
 
 # Apps whose workspaces intentionally use computed navigation. Every other app
 # with a public workspace must ship a native Sidebar export.
-COMPUTED_OK = {"helpdesk", "pol_crm", "uganda_compliance"}
+COMPUTED_OK = {"uganda_compliance"}
 
 # Apps that also get a generated Dock mounting their converted sidebars.
 # Poultry deliberately has seven different menus under one module: merging
 # them would lose its workspace-specific navigation.
-DOCK_APPS = {"poultry", "education", "nl_school"}
+DOCK_APPS = {"poultry", "education", "nl_school", "ask_alyf"}
 
 # Fixture stems, in dock order. Poultry deliberately has seven different menus
 # under one module: merging them would lose its workspace-specific navigation.
 CONVERT = {
+	"ask_alyf": ("ask_alyf", ("ask_alyf",)),
 	"cargo_management": ("parcel_management", ("parcels",)),
-	"education": ("education", ("education",)),
+	"education": ("education", ("education", "scholarship")),
 	"lending": ("loan_management", ("lending",)),
 	"nl_school": ("junior_school_customization", ("junior_school",)),
 	"poultry": (

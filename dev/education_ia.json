@@ -1,0 +1,193 @@
+{
+ "sidebars": [
+  {
+   "title": "Education",
+   "name": "Education",
+   "header_icon": "education",
+   "workspace": "Education",
+   "sections": [
+    {
+     "name": "Admissions & Students",
+     "icon": "users",
+     "items": [
+      { "label": "Student", "link_to": "Student", "link_type": "DocType", "icon": "user" },
+      { "label": "Student Applicant", "link_to": "Student Applicant", "link_type": "DocType", "icon": "user-plus" },
+      { "label": "Student Admission", "link_to": "Student Admission", "link_type": "DocType", "icon": "file-text" },
+      { "label": "Program Enrollment", "link_to": "Program Enrollment", "link_type": "DocType", "icon": "graduation-cap" },
+      { "label": "Course Enrollment", "link_to": "Course Enrollment", "link_type": "DocType", "icon": "book-open" },
+      { "label": "Student Attendance", "link_to": "Student Attendance", "link_type": "DocType", "icon": "square-check" },
+      { "label": "Student Leave Application", "link_to": "Student Leave Application", "link_type": "DocType", "icon": "calendar" },
+      { "label": "Student Group", "link_to": "Student Group", "link_type": "DocType", "icon": "users" },
+      { "label": "Student Log", "link_to": "Student Log", "link_type": "DocType", "icon": "clipboard" },
+      { "label": "Guardian", "link_to": "Guardian", "link_type": "DocType", "icon": "user-check" },
+      { "label": "Guardian Relationship", "link_to": "Guardian Relationship", "link_type": "DocType", "icon": "link" },
+      { "label": "Student Category", "link_to": "Student Category", "link_type": "DocType", "icon": "tag" },
+      { "label": "Student Batch Name", "link_to": "Student Batch Name", "link_type": "DocType", "icon": "layers" },
+      { "label": "Student Language", "link_to": "Student Language", "link_type": "DocType", "icon": "globe" },
+      { "label": "School House", "link_to": "School House", "link_type": "DocType", "icon": "house" }
+     ]
+    },
+    {
+     "name": "Academics",
+     "icon": "book-open",
+     "items": [
+      { "label": "Course Schedule", "link_to": "Course Schedule", "link_type": "DocType", "icon": "calendar" },
+      { "label": "Course Activity", "link_to": "Course Activity", "link_type": "DocType", "icon": "activity" },
+      { "label": "Course", "link_to": "Course", "link_type": "DocType", "icon": "book" },
+      { "label": "Topic", "link_to": "Topic", "link_type": "DocType", "icon": "list" },
+      { "label": "Program", "link_to": "Program", "link_type": "DocType", "icon": "layers" },
+      { "label": "Instructor", "link_to": "Instructor", "link_type": "DocType", "icon": "users" },
+      { "label": "Room", "link_to": "Room", "link_type": "DocType", "icon": "door-open" },
+      { "label": "Article", "link_to": "Article", "link_type": "DocType", "icon": "file-text" },
+      { "label": "Academic Term", "link_to": "Academic Term", "link_type": "DocType", "icon": "calendar-range" },
+      { "label": "Academic Year", "link_to": "Academic Year", "link_type": "DocType", "icon": "calendar-days" }
+     ]
+    },
+    {
+     "name": "Assessment & Results",
+     "icon": "graduation-cap",
+     "items": [
+      { "label": "Assessment Plan", "link_to": "Assessment Plan", "link_type": "DocType", "icon": "clipboard-list" },
+      { "label": "Assessment Result", "link_to": "Assessment Result", "link_type": "DocType", "icon": "award" },
+      { "label": "Question", "link_to": "Question", "link_type": "DocType", "icon": "circle-question-mark" },
+      { "label": "Quiz", "link_to": "Quiz", "link_type": "DocType", "icon": "list-checks" },
+      { "label": "Quiz Activity", "link_to": "Quiz Activity", "link_type": "DocType", "icon": "activity" },
+      { "label": "Assessment Group", "link_to": "Assessment Group", "link_type": "DocType", "icon": "folder-tree" },
+      { "label": "Assessment Criteria Group", "link_to": "Assessment Criteria Group", "link_type": "DocType", "icon": "folder" },
+      { "label": "Assessment Criteria", "link_to": "Assessment Criteria", "link_type": "DocType", "icon": "sliders-horizontal" },
+      { "label": "Grading Scale", "link_to": "Grading Scale", "link_type": "DocType", "icon": "chart-no-axes-column" },
+      { "label": "Grade Scale", "link_to": "Grade Scale", "link_type": "DocType", "icon": "layers" },
+      { "label": "Exam Type", "link_to": "Exam Type", "link_type": "DocType", "icon": "tags" }
+     ]
+    },
+    {
+     "name": "Fees & Payments",
+     "icon": "banknote",
+     "items": [
+      { "label": "Fees", "link_to": "Fees", "link_type": "DocType", "icon": "receipt" },
+      { "label": "Payment Record", "link_to": "Payment Record", "link_type": "DocType", "icon": "credit-card" },
+      { "label": "Fee Schedule", "link_to": "Fee Schedule", "link_type": "DocType", "icon": "calendar" },
+      { "label": "Fee Structure", "link_to": "Fee Structure", "link_type": "DocType", "icon": "layers" },
+      { "label": "Fee Category", "link_to": "Fee Category", "link_type": "DocType", "icon": "tags" }
+     ]
+    },
+    {
+     "name": "Tools",
+     "icon": "wrench",
+     "items": [
+      { "label": "Student Attendance Tool", "link_to": "Student Attendance Tool", "link_type": "DocType", "icon": "clipboard-check" },
+      { "label": "Course Scheduling Tool", "link_to": "Course Scheduling Tool", "link_type": "DocType", "icon": "calendar" },
+      { "label": "Student Group Creation Tool", "link_to": "Student Group Creation Tool", "link_type": "DocType", "icon": "users" },
+      { "label": "Program Enrollment Tool", "link_to": "Program Enrollment Tool", "link_type": "DocType", "icon": "user-plus" },
+      { "label": "Assessment Result Tool", "link_to": "Assessment Result Tool", "link_type": "DocType", "icon": "clipboard-list" },
+      { "label": "Student Report Generation Tool", "link_to": "Student Report Generation Tool", "link_type": "DocType", "icon": "file-text" }
+     ]
+    },
+    {
+     "name": "Masters",
+     "icon": "database",
+     "items": [
+      { "label": "NL Region", "link_to": "NL Region", "link_type": "DocType", "icon": "globe" },
+      { "label": "NL County", "link_to": "NL County", "link_type": "DocType", "icon": "map" },
+      { "label": "NL Sub County", "link_to": "NL Sub County", "link_type": "DocType", "icon": "map-pin" },
+      { "label": "NL Ward", "link_to": "NL Ward", "link_type": "DocType", "icon": "flag" },
+      { "label": "NL Donor Type", "link_to": "NL Donor Type", "link_type": "DocType", "icon": "tag" },
+      { "label": "NL Donor", "link_to": "NL Donor", "link_type": "DocType", "icon": "users" },
+      { "label": "NL Case Type", "link_to": "NL Case Type", "link_type": "DocType", "icon": "layers" },
+      { "label": "Circumstance of Residence", "link_to": "Circumstance of Residence", "link_type": "DocType", "icon": "house" }
+     ]
+    },
+    {
+     "name": "Settings",
+     "icon": "settings",
+     "items": [
+      { "label": "Education Settings", "link_to": "Education Settings", "link_type": "DocType", "icon": "settings" }
+     ]
+    },
+    {
+     "name": "Reports",
+     "icon": "sheet",
+     "reports": [
+      { "label": "Student Monthly Attendance Sheet", "link_to": "Student Monthly Attendance Sheet" },
+      { "label": "Absent Student Report", "link_to": "Absent Student Report" },
+      { "label": "Student Batch-Wise Attendance", "link_to": "Student Batch-Wise Attendance" },
+      { "label": "Student and Guardian Contact Details", "link_to": "Student and Guardian Contact Details" },
+      { "label": "Program wise Fee Collection", "link_to": "Program wise Fee Collection" },
+      { "label": "Student Fee Collection", "link_to": "Student Fee Collection" },
+      { "label": "Assessment Plan Status", "link_to": "Assessment Plan Status" },
+      { "label": "Course wise Assessment Report", "link_to": "Course wise Assessment Report" },
+      { "label": "Final Assessment Grades", "link_to": "Final Assessment Grades" }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Scholarship",
+   "name": "Scholarship",
+   "header_icon": "clipboard",
+   "workspace": "Scholarship",
+   "sections": [
+    {
+     "name": "Scholars",
+     "icon": "user-check",
+     "items": [
+      { "label": "Scholar", "link_to": "Scholar", "link_type": "DocType", "icon": "user" },
+      { "label": "Scholar Recruitment", "link_to": "Scholar Recruitment", "link_type": "DocType", "icon": "user-plus" },
+      { "label": "Scholar Update Request", "link_to": "Scholar Update Request", "link_type": "DocType", "icon": "pencil" },
+      { "label": "Scholar Curriculum Period", "link_to": "Scholar Curriculum Period", "link_type": "DocType", "icon": "calendar" },
+      { "label": "Scholar Progression Log", "link_to": "Scholar Progression Log", "link_type": "DocType", "icon": "trending-up" },
+      { "label": "Scholar Transfer", "link_to": "Scholar Transfer", "link_type": "DocType", "icon": "arrow-left-right" }
+     ]
+    },
+    {
+     "name": "Exams & Results",
+     "icon": "graduation-cap",
+     "items": [
+      { "label": "Scholar Result", "link_to": "Scholar Result", "link_type": "DocType", "icon": "award" }
+     ]
+    },
+    {
+     "name": "Case Management",
+     "icon": "clipboard",
+     "items": [
+      { "label": "Case Management", "link_to": "Case Management", "link_type": "DocType", "icon": "folder" }
+     ]
+    },
+    {
+     "name": "Finance",
+     "icon": "banknote",
+     "items": [
+      { "label": "Fee Request", "link_to": "Fee Request", "link_type": "DocType", "icon": "receipt" },
+      { "label": "Fee Request Payment", "link_to": "Fee Request Payment", "link_type": "DocType", "icon": "credit-card" },
+      { "label": "Fee Request Payment Import", "link_to": "Fee Request Payment Import", "link_type": "DocType", "icon": "upload" },
+      { "label": "Fee Request Export", "link_to": "Fee Request Export", "link_type": "DocType", "icon": "download" }
+     ]
+    },
+    {
+     "name": "Setup",
+     "icon": "settings",
+     "items": [
+      { "label": "Scholarship Cohort", "link_to": "Scholarship Cohort", "link_type": "DocType", "icon": "users" },
+      { "label": "Scholarship Type", "link_to": "Scholarship Type", "link_type": "DocType" },
+      { "label": "Scholarship Status", "link_to": "Scholarship Status", "link_type": "DocType" },
+      { "label": "Scholarship Promotion Rule", "link_to": "Scholarship Promotion Rule", "link_type": "DocType" },
+      { "label": "Scholar Transfer Reason", "link_to": "Scholar Transfer Reason", "link_type": "DocType" },
+      { "label": "Award Category", "link_to": "Award Category", "link_type": "DocType", "icon": "tag" },
+      { "label": "Award Package", "link_to": "Award Package", "link_type": "DocType", "icon": "gift" },
+      { "label": "Recommender Department", "link_to": "Recommender Department", "link_type": "DocType" },
+      { "label": "County Coordinator Mapping", "link_to": "County Coordinator Mapping", "link_type": "DocType" }
+     ]
+    },
+    {
+     "name": "Reports",
+     "icon": "sheet",
+     "reports": [
+      { "label": "Case Management Summary", "link_to": "Case Management Summary" },
+      { "label": "Scholar Fee Request Register", "link_to": "Scholar Fee Request Register" },
+      { "label": "Scholar Performance Trends", "link_to": "Scholar Performance Trends" }
+     ]
+    }
+   ]
+  }
+ ]
+}

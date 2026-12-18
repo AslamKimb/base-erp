@@ -220,7 +220,7 @@ Desk, not in `.env`.
    and prints the commit it found.
 2. Back up as above and copy the archive off this drive.
 3. Re-run `dev/bootstrap.sh`, then `docker compose restart frappe`.
-4. Verify: `list-apps` shows the full locked app set (41 apps, see `dev/versions.json`), the login page renders, and an existing record opens.
+4. Verify: `list-apps` shows the full locked app set (40 apps, see `dev/versions.json`), the login page renders, and an existing record opens.
 
 Framework and app commits move together. Do not move one app's `version-16` pin while leaving
 Frappe behind: the patch and the app requirements are written against the pinned set.

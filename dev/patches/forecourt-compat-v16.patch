@@ -65,6 +65,32 @@ index 370d0bf..ed8b52e 100644
  | 6 | Own Use Purpose (+ Own Use Purpose Account) | 0 | Forecourt Setup | Master | | field |
  | 7 | Payment Provider | 0 | Forecourt Integrations | Master | | field |
  | 8 | Station (+ Station Till Account, Station Payment Terminal) | 1 | Forecourt Setup | Master | | field:station_code |
+diff --git a/forecourt/dock/forecourt/forecourt.json b/forecourt/dock/forecourt/forecourt.json
+new file mode 100644
+index 0000000..de8661d
+--- /dev/null
++++ b/forecourt/dock/forecourt/forecourt.json
+@@ -0,0 +1,20 @@
++{
++ "doctype": "Dock",
++ "name": "forecourt",
++ "app": "forecourt",
++ "standard": 1,
++ "user": "",
++ "modified": "2026-12-18 14:48:35.729969",
++ "items": [
++  {
++   "link_type": "Sidebar",
++   "link_to": "Forecourt Setup",
++   "icon": "hammer"
++  },
++  {
++   "link_type": "Sidebar",
++   "link_to": "Forecourt Shift",
++   "icon": "fuel"
++  }
++ ]
++}
 diff --git a/forecourt/forecourt_finance/report/expense_trend/expense_trend.js b/forecourt/forecourt_finance/report/expense_trend/expense_trend.js
 index 56168e8..e0bea8b 100644
 --- a/forecourt/forecourt_finance/report/expense_trend/expense_trend.js

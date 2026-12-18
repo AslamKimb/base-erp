@@ -1,0 +1,78 @@
+{
+ "app": "nl_school",
+ "module": "Junior School Customization",
+ "module_dir": "junior_school_customization",
+ "sidebars": [
+  {
+   "title": "Junior School",
+   "name": "Junior School",
+   "header_icon": "book-open-text",
+   "workspace": "Junior School",
+   "sections": [
+    {
+     "name": "Students & Alumni",
+     "icon": "users",
+     "items": [
+      { "label": "Student Transfer", "link_to": "Student Transfer", "link_type": "DocType", "icon": "arrow-right-left" },
+      { "label": "Alumni", "link_to": "Alumni", "link_type": "DocType", "icon": "graduation-cap" },
+      { "label": "Onboarding Status", "link_to": "Onboarding Status", "link_type": "DocType", "icon": "list-checks" }
+     ]
+    },
+    {
+     "name": "Academics & Timetable",
+     "icon": "calendar",
+     "items": [
+      { "label": "Session", "link_to": "Session", "link_type": "DocType", "icon": "calendar" },
+      { "label": "Extra Curricular Activity", "link_to": "Extra Curricular Activity", "link_type": "DocType", "icon": "star" },
+      { "label": "Subject Scheduling Tool", "link_to": "Subject Scheduling Tool", "link_type": "DocType", "icon": "pencil" },
+      { "label": "Timetable Generator", "link_to": "Timetable Generator", "link_type": "DocType", "icon": "repeat" },
+      { "label": "Timetable Generation Result", "link_to": "Timetable Generation Result", "link_type": "DocType", "icon": "list" },
+      { "label": "Subject Group", "link_to": "Subject Group", "link_type": "DocType", "icon": "book-open" },
+      { "label": "Break", "link_to": "Break", "link_type": "DocType", "icon": "clock" }
+     ]
+    },
+    {
+     "name": "Mentorship & Wellbeing",
+     "icon": "heart-handshake",
+     "items": [
+      { "label": "Mentorship Activity", "link_to": "Mentorship Activity", "link_type": "DocType", "icon": "activity" },
+      { "label": "Parental Engagement", "link_to": "Parental Engagement", "link_type": "DocType", "icon": "users" },
+      { "label": "Satisfaction", "link_to": "Satisfaction", "link_type": "DocType", "icon": "star" },
+      { "label": "Mentor", "link_to": "Mentor", "link_type": "DocType", "icon": "user-check" },
+      { "label": "Mentorship Activity Template", "link_to": "Mentorship Activity Template", "link_type": "DocType", "icon": "layout-template" }
+     ]
+    },
+    {
+     "name": "Staff & Tools",
+     "icon": "wrench",
+     "items": [
+      { "label": "Enhanced Student Attendance Tool", "link_to": "Enhanced Student Attendance Tool", "link_type": "DocType", "icon": "calendar-check" },
+      { "label": "Teacher Transfer", "link_to": "Teacher Transfer", "link_type": "DocType", "icon": "arrow-right-left" },
+      { "label": "Automated Program Enrollment Tool", "link_to": "Automated Program Enrollment Tool", "link_type": "DocType", "icon": "workflow" },
+      { "label": "Enhanced Program Enrollment Tool", "link_to": "Enhanced Program Enrollment Tool", "link_type": "DocType", "icon": "user-plus" }
+     ]
+    },
+    {
+     "name": "Reports",
+     "icon": "sheet",
+     "reports": [
+      { "label": "Academic Performance Summary", "link_to": "Academic Performance Summary" },
+      { "label": "Annual Performance Comparison", "link_to": "Annual Performance Comparison" },
+      { "label": "Assessment Group Analysis", "link_to": "Assessment Group Analysis" },
+      { "label": "Average Performance per Stream", "link_to": "Average Performance per Stream" },
+      { "label": "Average Performance per Stream Chart", "link_to": "Average Performance per Stream Chart" },
+      { "label": "Stream Wise Performance", "link_to": "Stream Wise Performance" },
+      { "label": "Most Improved Students", "link_to": "Most Improved Students" },
+      { "label": "Enhanced Final Assessment Grades", "link_to": "Enhanced Final Assessment Grades" },
+      { "label": "Analysis Report", "link_to": "Analysis Report" },
+      { "label": "Departmental Analysis Report", "link_to": "Departmental Analysis Report" },
+      { "label": "Enhanced Absent Student", "link_to": "Enhanced Absent Student" },
+      { "label": "Mental Well-Being", "link_to": "Mental Well-Being" },
+      { "label": "Parental Engagement", "link_to": "Parental Engagement" },
+      { "label": "Satisfaction Report", "link_to": "Satisfaction Report" }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+diff --git a/frappe_npo/dock/frappe_npo/frappe_npo.json b/frappe_npo/dock/frappe_npo/frappe_npo.json
+index e68b344..3ebeec4 100644
+--- a/frappe_npo/dock/frappe_npo/frappe_npo.json
++++ b/frappe_npo/dock/frappe_npo/frappe_npo.json
+@@ -28,9 +28,21 @@
+    "parentfield": "items",
+    "parenttype": "Dock",
+    "title": "Beneficiaries"
++  },
++  {
++   "added": 0,
++   "doctype": "Dock Item",
++   "hidden": 0,
++   "icon": "folder-kanban",
++   "idx": 3,
++   "link_to": "Projects",
++   "link_type": "Workspace",
++   "parentfield": "items",
++   "parenttype": "Dock",
++   "title": "Projects"
+   }
+  ],
+- "modified": "2026-11-03 18:24:38.000000",
++ "modified": "2026-12-18 19:49:37.213516",
+  "modified_by": "Administrator",
+  "mount_on": "",
+  "name": "frappe_npo",

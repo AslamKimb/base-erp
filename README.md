@@ -20,7 +20,6 @@ Socket.IO, workers and scheduler in one container.
 | expense_claudion | ERPGulf/expense_claudion | main (commit-pinned) | expense entry and GL posting module (requires erpnext); MIT license |
 | payments | frappe/payments | version-16 (commit-pinned) | payment gateways and capture jobs (required by webshop) |
 | telephony | frappe/telephony | develop (commit-pinned) | call and OTP provider integrations (required by helpdesk) |
-| pol_crm | emgghost/frappe-pol-crm | main (commit-pinned) | loyalty, RFM segmentation and marketing automation |
 | helpdesk | frappe/helpdesk | version-16 (commit-pinned) | support tickets, customer portal and knowledge base (requires telephony) |
 | webshop | frappe/webshop | version-16 (commit-pinned) | storefront, shopping cart and checkout (requires payments + erpnext) |
 | healthcare | earthians/marley | version-16 (commit-pinned) | hospital information system (repo app name healthcare) |
@@ -30,14 +29,13 @@ Socket.IO, workers and scheduler in one container.
 | education | navariltd/education | version-16 (commit-pinned) | education management (requires erpnext) |
 | nl_school | navariltd/Junior-School | version-16 (commit-pinned) | scholarship management (requires education) |
 
-Exact commits, image digests and the seven compatibility patches are in
+Exact commits, image digests and the compatibility patches are in
 [`dev/versions.json`](dev/versions.json). Install order is fixed by each app's
-`required_apps`: frappe → erpnext → hrms → uganda_compliance → visitormanagement → ask_alyf → qms → nest_qms → posawesome → expense_claudion → payments → telephony → pol_crm → helpdesk → webshop.
+`required_apps`: frappe → erpnext → hrms → uganda_compliance → visitormanagement → ask_alyf → qms → nest_qms → posawesome → expense_claudion → payments → telephony → helpdesk → webshop.
 `pdf_forms` is installed on the site after the other apps and is deliberately absent
 from the requirements loop because its PyMuPDF pin conflicts with ask_alyf.
 `qms` publishes no `version-16` branch, so the lock pins its `main` commit instead.
 `nest_qms`, `posawesome` and `expense_claudion` ship apps-screen patches (tile, logo, workspace icon and sidebar), locked by `patch_sha256` in `dev/versions.json`;
-`pol_crm` ships its tile upstream and needs no patch.
 
 ## What runs
 
@@ -115,11 +113,6 @@ Configure the apps in Desk:
 - **Telephony** → *TP Twilio Settings* (or the matching Exotel settings) and *TP OTP
   Settings* if calls or SMS OTP are used. It has no apps-screen tile upstream; Helpdesk
   declares it as a required app.
-- **POL CRM** → the **POL CRM** tile (`/app/pol-crm`) for the RFM customer tab; *RFM
-  Settings* sets the R/F/M score thresholds and *Messaging Settings* holds quiet hours,
-  frequency caps and test mode. The Customer, Contact and CRM Deal custom fields arrive
-  as fixtures on migrate, and the nightly RFM, offer and automation jobs are scheduler
-  hooks.
 - **Helpdesk** → the **Helpdesk** tile (`/helpdesk`) for agents and `/help` for customers;
   *HD Settings* holds ticket routing, branding and auto-close rules, and *ERPNext HD
   Settings* → `Enabled` turns on the ERPNext integration. Ticket SLA and agent-availability

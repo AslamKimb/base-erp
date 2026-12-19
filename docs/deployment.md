@@ -1,9 +1,9 @@
 # Base ERP image deployment
 
 This directory owns the image-based deployment. It builds one immutable image
-containing all 41 apps (Frappe, ERPNext, HRMS, Uganda Compliance, Visitor
+containing all 39 apps (Frappe, ERPNext, HRMS, Uganda Compliance, Visitor
 Management, Ask ALYF, QMS, PDF Forms, nest_qms, posawesome, Expense Claudion,
-Payments, Telephony, POL CRM, CRM, Utility Billing, Kamra, Helpdesk, Webshop,
+Payments, Telephony, CRM, Utility Billing, Kamra, Helpdesk,
 Healthcare, Lending, Churchit, Poultry, Livestock Management, Agriculture,
 Forecourt, Education, Frappe NPO, Junior School, Frappoint, VSD Fleet MS,
 Cargo Management, Tailoring Management, URY, Digital Jamath, Builder, Commera,

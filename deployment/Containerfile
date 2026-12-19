@@ -29,7 +29,6 @@ COPY --chown=frappe:frappe .local/build-context/vendor/crm/.git /opt/vendor/crm/
 COPY --chown=frappe:frappe .local/build-context/vendor/utility_billing/.git /opt/vendor/utility_billing/.git
 COPY --chown=frappe:frappe .local/build-context/vendor/kamra/.git /opt/vendor/kamra/.git
 COPY --chown=frappe:frappe .local/build-context/vendor/helpdesk/.git /opt/vendor/helpdesk/.git
-COPY --chown=frappe:frappe .local/build-context/vendor/webshop/.git /opt/vendor/webshop/.git
 COPY --chown=frappe:frappe .local/build-context/vendor/healthcare/.git /opt/vendor/healthcare/.git
 COPY --chown=frappe:frappe .local/build-context/vendor/lending/.git /opt/vendor/lending/.git
 COPY --chown=frappe:frappe .local/build-context/vendor/churchit/.git /opt/vendor/churchit/.git
@@ -72,7 +71,6 @@ ARG CRM_COMMIT=b625726a5a02a1610c8e4d79ddc907a5a7220638
 ARG UTILITY_BILLING_COMMIT=7a03323904c8885d466f16b5da523a3d71fd3403
 ARG KAMRA_COMMIT=90cf06b34e921815deb3cb062e32d2d358d15c4f
 ARG HELPDESK_COMMIT=937f42f453c59e0ab4267360a50b687f6d5b3f45
-ARG WEBSHOP_COMMIT=5d14c61f4a771587ebdc0b6a1fec2c8921cf60bf
 ARG HEALTHCARE_COMMIT=ce70167bd1d89be22a149258729e55119a608917
 ARG LENDING_COMMIT=c3135b9d3df27dbe889e5d78c2eeabdd1ef594ab
 ARG CHURCHIT_COMMIT=a6238c37085bab2c030cb9d7e2b060e3404c0b60
@@ -97,7 +95,7 @@ ARG AUTO_SERVICE_MANAGEMENT_COMMIT=8dd6363ff4ed68acc4961d8a70cc2950f27cc48b
 ARG FRAPPE_SIGN_COMMIT=b8c5491beb8c502779235d713f3360d93d36377c
 
 RUN set -eu; \
-    for app in frappe erpnext hrms uganda_compliance visitormanagement ask_alyf qms pdf_forms nest_qms posawesome expense_claudion payments telephony crm utility_billing kamra helpdesk webshop healthcare lending churchit poultry livestock_management agriculture forecourt education frappe_npo nl_school frappoint vsd_fleet_ms cargo_management tailoring_management ury digital_jamath builder commera raven insights auto_service_management frappe_sign; do \
+    for app in frappe erpnext hrms uganda_compliance visitormanagement ask_alyf qms pdf_forms nest_qms posawesome expense_claudion payments telephony crm utility_billing kamra helpdesk healthcare lending churchit poultry livestock_management agriculture forecourt education frappe_npo nl_school frappoint vsd_fleet_ms cargo_management tailoring_management ury digital_jamath builder commera raven insights auto_service_management frappe_sign; do \
       git -C "/opt/vendor/${app}" config core.symlinks true; \
       git -C "/opt/vendor/${app}" reset --hard HEAD >/dev/null; \
     done; \
@@ -119,7 +117,6 @@ RUN set -eu; \
     git -C /opt/vendor/utility_billing remote set-url origin https://github.com/navariltd/utility-billing.git; \
     git -C /opt/vendor/kamra remote set-url origin https://github.com/Kamra-PMS/kamra-pms.git; \
     git -C /opt/vendor/helpdesk remote set-url origin https://github.com/frappe/helpdesk.git; \
-    git -C /opt/vendor/webshop remote set-url origin https://github.com/frappe/webshop.git; \
     git -C /opt/vendor/healthcare remote set-url origin https://github.com/earthians/marley.git; \
     git -C /opt/vendor/lending remote set-url origin https://github.com/frappe/lending.git; \
     git -C /opt/vendor/churchit remote set-url origin https://github.com/meichthys/churchit.git; \
@@ -161,7 +158,6 @@ RUN set -eu; \
     test "$(git -C /opt/vendor/utility_billing rev-parse HEAD)" = "${UTILITY_BILLING_COMMIT}"; \
     test "$(git -C /opt/vendor/kamra rev-parse HEAD)" = "${KAMRA_COMMIT}"; \
     test "$(git -C /opt/vendor/helpdesk rev-parse HEAD)" = "${HELPDESK_COMMIT}"; \
-    test "$(git -C /opt/vendor/webshop rev-parse HEAD)" = "${WEBSHOP_COMMIT}"; \
     test "$(git -C /opt/vendor/healthcare rev-parse HEAD)" = "${HEALTHCARE_COMMIT}"; \
     test "$(git -C /opt/vendor/lending rev-parse HEAD)" = "${LENDING_COMMIT}"; \
     test "$(git -C /opt/vendor/churchit rev-parse HEAD)" = "${CHURCHIT_COMMIT}"; \
@@ -216,7 +212,7 @@ RUN set -eu; \
     printf '%s  %s\n' 'c9c73ec586a88bfcdc87ce25c46113adc8c4167556d3f7dd7c6b07ad5fd062b2' /opt/frappe/patches/raven-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '72c99cbf88352da2b8808da1c2152402a80089a40828765f644f0192fe19ff3d' /opt/frappe/patches/commera-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' 'c15e54d696090bb875b5841df8fefefabcc152cc990ea62724f1b8f5fa24517f' /opt/frappe/patches/auto-service-management-v16.patch | sha256sum -c -; \
-    printf '%s  %s\n' '7026344803df94a2dda1d6a4583c7e5b63c14a2802700836bb749172a7ce6307' /opt/frappe/patches/frappoint-sidebar-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' '71f242432647db4df36a7501fdddabc73e8b1f6ae0fcb634d526496460d0db47' /opt/frappe/patches/frappoint-sidebar-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' 'cab9b8f200ee6d5993bdd8fc1baaff8b71eb831808d967bb3404faffcab7d9ca' /opt/frappe/patches/cargo_management-sidebar-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '4bda425372fae03d010fa66db693750cf25e74c61bfdef47172706fa8e15a7b3' /opt/frappe/patches/cargo-management-translation-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' 'c77e5acec1f6ea86c1c6eceb508717a5652d447d1a6eb39833d6e1a44a69cd49' /opt/frappe/patches/cargo-management-controls-v16.patch | sha256sum -c -; \
@@ -288,18 +284,18 @@ RUN git -C apps/frappe apply /opt/frappe/patches/frappe-workspace-sidebar-routin
 # checkout there could silently discard the v16 compatibility patches.
 RUN --mount=type=cache,target=/home/frappe/.cache,uid=1000,gid=1000 \
     set -eu; \
-    for app in erpnext hrms uganda_compliance visitormanagement ask_alyf qms pdf_forms nest_qms posawesome expense_claudion payments telephony crm utility_billing kamra helpdesk webshop healthcare lending churchit poultry livestock_management agriculture forecourt education frappe_npo nl_school frappoint vsd_fleet_ms cargo_management tailoring_management ury digital_jamath builder commera raven insights auto_service_management frappe_sign; do \
+    for app in erpnext hrms uganda_compliance visitormanagement ask_alyf qms pdf_forms nest_qms posawesome expense_claudion payments telephony crm utility_billing kamra helpdesk healthcare lending churchit poultry livestock_management agriculture forecourt education frappe_npo nl_school frappoint vsd_fleet_ms cargo_management tailoring_management ury digital_jamath builder commera raven insights auto_service_management frappe_sign; do \
       cp -a "/opt/vendor/${app}" "apps/${app}"; \
       env/bin/pip install -e "apps/${app}" --no-deps; \
     done; \
-    python3 -c "from pathlib import Path; p=Path('sites/apps.txt'); apps=[*filter(None, p.read_text().splitlines()), 'erpnext', 'hrms', 'uganda_compliance', 'visitormanagement', 'ask_alyf', 'qms', 'pdf_forms', 'nest_qms', 'posawesome', 'expense_claudion', 'payments', 'telephony', 'crm', 'utility_billing', 'kamra', 'helpdesk', 'webshop', 'healthcare', 'lending', 'churchit', 'poultry', 'livestock_management', 'agriculture', 'forecourt', 'education', 'frappe_npo', 'nl_school', 'frappoint', 'vsd_fleet_ms', 'cargo_management', 'tailoring_management', 'ury', 'digital_jamath', 'builder', 'commera', 'raven', 'insights', 'auto_service_management', 'frappe_sign']; p.write_text('\n'.join(dict.fromkeys(apps)) + '\n')"
+    python3 -c "from pathlib import Path; p=Path('sites/apps.txt'); apps=[*filter(None, p.read_text().splitlines()), 'erpnext', 'hrms', 'uganda_compliance', 'visitormanagement', 'ask_alyf', 'qms', 'pdf_forms', 'nest_qms', 'posawesome', 'expense_claudion', 'payments', 'telephony', 'crm', 'utility_billing', 'kamra', 'helpdesk', 'healthcare', 'lending', 'churchit', 'poultry', 'livestock_management', 'agriculture', 'forecourt', 'education', 'frappe_npo', 'nl_school', 'frappoint', 'vsd_fleet_ms', 'cargo_management', 'tailoring_management', 'ury', 'digital_jamath', 'builder', 'commera', 'raven', 'insights', 'auto_service_management', 'frappe_sign']; p.write_text('\n'.join(dict.fromkeys(apps)) + '\n')"
 
 # pdf_forms pins pymupdf<2 but pymupdf4llm/ask_alyf need 2.1. Like bootstrap.sh,
 # skip its requirements and install only pdf2image.
 RUN --mount=type=cache,target=/home/frappe/.cache,uid=1000,gid=1000 \
     --mount=type=cache,target=/home/frappe/.npm,uid=1000,gid=1000 \
     set -eu; \
-    for app in frappe erpnext hrms uganda_compliance visitormanagement ask_alyf qms nest_qms posawesome expense_claudion payments telephony crm utility_billing kamra helpdesk webshop healthcare lending churchit poultry livestock_management agriculture forecourt education frappe_npo nl_school frappoint vsd_fleet_ms cargo_management tailoring_management ury digital_jamath builder commera raven insights auto_service_management frappe_sign; do \
+    for app in frappe erpnext hrms uganda_compliance visitormanagement ask_alyf qms nest_qms posawesome expense_claudion payments telephony crm utility_billing kamra helpdesk healthcare lending churchit poultry livestock_management agriculture forecourt education frappe_npo nl_school frappoint vsd_fleet_ms cargo_management tailoring_management ury digital_jamath builder commera raven insights auto_service_management frappe_sign; do \
       attempt=1; \
       until bench setup requirements "$app"; do \
         attempt=$((attempt + 1)); \

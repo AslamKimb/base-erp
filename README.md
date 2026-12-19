@@ -18,10 +18,9 @@ Socket.IO, workers and scheduler in one container.
 | nest_qms | Syncflo-ErpNext/nest_qms | main (commit-pinned) | standard-agnostic compliance/QMS core (requires erpnext); proprietary license |
 | posawesome | defendicon/POS-Awesome-V15 | develop (commit-pinned) | offline-capable POS (requires erpnext) |
 | expense_claudion | ERPGulf/expense_claudion | main (commit-pinned) | expense entry and GL posting module (requires erpnext); MIT license |
-| payments | frappe/payments | version-16 (commit-pinned) | payment gateways and capture jobs (required by webshop) |
+| payments | frappe/payments | version-16 (commit-pinned) | payment gateways and capture jobs |
 | telephony | frappe/telephony | develop (commit-pinned) | call and OTP provider integrations (required by helpdesk) |
 | helpdesk | frappe/helpdesk | version-16 (commit-pinned) | support tickets, customer portal and knowledge base (requires telephony) |
-| webshop | frappe/webshop | version-16 (commit-pinned) | storefront, shopping cart and checkout (requires payments + erpnext) |
 | healthcare | earthians/marley | version-16 (commit-pinned) | hospital information system (repo app name healthcare) |
 | lending | frappe/lending | version-16 (commit-pinned) | loan management (requires erpnext) |
 | churchit | meichthys/churchit | version-16 (commit-pinned) | church management; owns the public website and shared records |
@@ -31,7 +30,7 @@ Socket.IO, workers and scheduler in one container.
 
 Exact commits, image digests and the compatibility patches are in
 [`dev/versions.json`](dev/versions.json). Install order is fixed by each app's
-`required_apps`: frappe → erpnext → hrms → uganda_compliance → visitormanagement → ask_alyf → qms → nest_qms → posawesome → expense_claudion → payments → telephony → helpdesk → webshop.
+`required_apps`: frappe → erpnext → hrms → uganda_compliance → visitormanagement → ask_alyf → qms → nest_qms → posawesome → expense_claudion → payments → telephony → helpdesk.
 `pdf_forms` is installed on the site after the other apps and is deliberately absent
 from the requirements loop because its PyMuPDF pin conflicts with ask_alyf.
 `qms` publishes no `version-16` branch, so the lock pins its `main` commit instead.
@@ -117,9 +116,6 @@ Configure the apps in Desk:
   *HD Settings* holds ticket routing, branding and auto-close rules, and *ERPNext HD
   Settings* → `Enabled` turns on the ERPNext integration. Ticket SLA and agent-availability
   jobs run on the scheduler.
-- **Webshop** → *Webshop Settings*: enable the cart and checkout, choose a *Company* and
-  *Price List*, and set a *Payment Gateway Account*. Storefront pages come from *Website
-  Item* and *Item Group* records.
 
 `ask_alyf` declares `ripgrep` as an apt dependency for its code-search tool; `dev/start.sh`
 installs it on container start when missing, so recreating the container does not lose it.

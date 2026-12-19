@@ -167,12 +167,6 @@
       "patch_sha256": "5a25521d1f6cc09737a6c45062d45953f5262b2bd462c17b825e6f8d3437835e"
     },
     {
-      "name": "webshop",
-      "repository": "https://github.com/frappe/webshop.git",
-      "ref": "version-16",
-      "commit": "5d14c61f4a771587ebdc0b6a1fec2c8921cf60bf"
-    },
-    {
       "name": "payments",
       "repository": "https://github.com/frappe/payments.git",
       "ref": "version-16",
@@ -276,7 +270,7 @@
       "ref": "version-16",
       "commit": "65a47893bc229fec869e7d1048131a6a2451e837",
       "patch": "dev/patches/frappoint-sidebar-v16.patch",
-      "patch_sha256": "7026344803df94a2dda1d6a4583c7e5b63c14a2802700836bb749172a7ce6307",
+      "patch_sha256": "71f242432647db4df36a7501fdddabc73e8b1f6ae0fcb634d526496460d0db47",
       "patch_overlays": [
         {
           "path": "dev/patches/frappoint-desk-include-v16.patch",

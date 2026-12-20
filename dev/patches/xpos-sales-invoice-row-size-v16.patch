@@ -1,0 +1,29 @@
+--- a/xpos/x_pos/custom/sales_invoice.json
++++ b/xpos/x_pos/custom/sales_invoice.json
+@@ -468,7 +468,7 @@
+    "fetch_from": null,
+    "fetch_if_empty": 0,
+    "fieldname": "fbr_invoice_number",
+-   "fieldtype": "Data",
++   "fieldtype": "Text",
+    "hidden": 0,
+    "hide_border": 0,
+    "hide_days": 0,
+@@ -596,7 +596,7 @@
+    "fetch_from": null,
+    "fetch_if_empty": 0,
+    "fieldname": "xpos_fiscal_state",
+-   "fieldtype": "Select",
++   "fieldtype": "Text",
+    "hidden": 0,
+    "hide_border": 0,
+    "hide_days": 0,
+@@ -1172,7 +1172,7 @@
+    "fetch_from": null,
+    "fetch_if_empty": 0,
+    "fieldname": "xpos_request_hash",
+-   "fieldtype": "Data",
++   "fieldtype": "Text",
+    "hidden": 1,
+    "hide_border": 0,
+    "hide_days": 0,

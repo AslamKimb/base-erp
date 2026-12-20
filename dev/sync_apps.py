@@ -17,6 +17,7 @@ LOCK = PROJECT / "dev" / "versions.json"
 GENERATED = {
 	"erpnext": {"banking/yarn.lock", "islands/yarn.lock"},
 	"posawesome": {"yarn.lock"},
+	"frappoint": {"booking_desk/yarn.lock"},
 	"helpdesk": {"yarn.lock", "desk/yarn.lock"},
 	"churchit": {"frontend/yarn.lock", "yarn.lock"},
 	"education": {
@@ -71,6 +72,9 @@ GENERATED = {
 		"auto_service_management/patches.txt",
 		"auto_service_management/__init__.py",
 		"auto_service_management/public",
+		"auto_service_management.egg-info/",
+		"auto_service_management/auto_service_management/desktop_icon/",
+		"auto_service_management/auto_service_management/public/dist/",
 	},
 	# URY ships no lockfiles; its SPA builds write these inside the checkout.
 	"ury": {
@@ -90,7 +94,13 @@ GENERATED = {
 		"ury/public/order/",
 		"ury/public/serve/",
 	},
+	# The Vite SPA build in frontend/ may write its lockfile.
+	"xpos": {"frontend/yarn.lock"},
 }
+
+# bench's root `yarn install` writes a lockfile even when upstream does not
+# track one; it is tool output, never source.
+TOOL_WRITTEN = {"yarn.lock"}
 
 
 def run(*args: str, cwd: Path | None = None, capture: bool = False) -> str:
@@ -100,7 +110,9 @@ def run(*args: str, cwd: Path | None = None, capture: bool = False) -> str:
 
 def dirty_paths(app: Path) -> set[str]:
 	result = subprocess.run(
-		["git", "-C", str(app), "status", "--porcelain", "--untracked-files=all"],
+		# Executable bits are not source: the Windows bind mount drops them, so a
+		# checkout can look dirty while its content matches the pin exactly.
+		["git", "-c", "core.fileMode=false", "-C", str(app), "status", "--porcelain", "--untracked-files=all"],
 		check=True,
 		text=True,
 		capture_output=True,
@@ -160,7 +172,7 @@ def main() -> None:
 			)
 		changed_paths = dirty_paths(app)
 		navigation_exports = generated_paths(name)
-		allowed = GENERATED.get(name, set()) | navigation_exports
+		allowed = GENERATED.get(name, set()) | navigation_exports | TOOL_WRITTEN
 		unexpected = {
 			path for path in changed_paths
 			if path not in allowed and not any(path.startswith(p) for p in allowed if p.endswith("/"))

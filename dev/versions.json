@@ -104,7 +104,21 @@
       "ref": "develop",
       "commit": "caba6f842d0fda911625bdcc04976e642212fe00",
       "patch": "dev/patches/posawesome-apps-screen-v16.patch",
-      "patch_sha256": "a82f29d5e5804ff6a17ac56d7a81d5c764a75332a0fba71d3fca9a7f50065b1c"
+      "patch_sha256": "a82f29d5e5804ff6a17ac56d7a81d5c764a75332a0fba71d3fca9a7f50065b1c",
+      "patch_overlays": [
+        {
+          "path": "dev/patches/posawesome-pos-invoice-fixture-v16.patch",
+          "sha256": "87758916f81f4a38c01742404815bffda7deaaea592bb0fe0be7f7209d6ec45d"
+        }
+      ]
+    },
+    {
+      "name": "xpos",
+      "repository": "https://github.com/kodlyft/xpos.git",
+      "ref": "version-16",
+      "commit": "f320eebacbf636c123c64b64d0b3e8c57f496a5a",
+      "patch": "dev/patches/xpos-sales-invoice-row-size-v16.patch",
+      "patch_sha256": "bed7e4ee8c5e329468769bc7facdfa33e5b163f8c679be5748661c02b787a04f"
     },
     {
       "name": "expense_claudion",
@@ -326,7 +340,13 @@
       "ref": "version-16",
       "commit": "a3467bf80a5e0c7d27477ca1de38e5ce633937a8",
       "patch": "dev/patches/ury-v16.patch",
-      "patch_sha256": "521feb435f6f059a61e8c2f9e490711a887a7993a304f5590653b5140da7f73b"
+      "patch_sha256": "521feb435f6f059a61e8c2f9e490711a887a7993a304f5590653b5140da7f73b",
+      "patch_overlays": [
+        {
+          "path": "dev/patches/ury-disposable-conflict-v16.patch",
+          "sha256": "3fa13dfe8286e2675a34e2ea7b095db65b62837b3a51d746dd261bf0cdb9385a"
+        }
+      ]
     },
     {
       "name": "digital_jamath",

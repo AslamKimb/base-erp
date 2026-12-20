@@ -63,7 +63,7 @@ uv pip install --quiet --no-deps gTTS==2.3.2 --python env/bin/python
 uv pip install --quiet easypost==10.6.0 --python env/bin/python
 
 # erpnext -> hrms -> visitormanagement order is required by their hooks.py.
-for app in frappe erpnext hrms uganda_compliance visitormanagement ask_alyf qms nest_qms posawesome expense_claudion payments telephony crm utility_billing kamra helpdesk healthcare lending churchit poultry livestock_management agriculture forecourt education frappe_npo nl_school frappoint vsd_fleet_ms cargo_management tailoring_management ury digital_jamath builder commera raven insights auto_service_management frappe_sign; do
+for app in frappe erpnext hrms uganda_compliance visitormanagement ask_alyf qms nest_qms posawesome xpos expense_claudion payments telephony crm utility_billing kamra helpdesk healthcare lending churchit poultry livestock_management agriculture forecourt education frappe_npo nl_school frappoint vsd_fleet_ms cargo_management tailoring_management ury digital_jamath builder commera raven insights auto_service_management frappe_sign; do
 	bench setup requirements "$app"
 done
 # pdf_forms pins pymupdf<2, but ask_alyf and pymupdf4llm 2.1 need PyMuPDF 2.x here.
@@ -97,7 +97,7 @@ read_site_apps() {
 installed_apps=$(read_site_apps)
 # CRM must be installed before Utility Billing: Utility Billing declares crm as
 # a dependency and its hooks expect the CRM DocTypes to exist at install time.
-for app in erpnext hrms uganda_compliance visitormanagement ask_alyf pdf_forms qms nest_qms posawesome expense_claudion payments telephony crm utility_billing kamra helpdesk healthcare lending churchit poultry livestock_management agriculture forecourt education frappe_npo nl_school frappoint vsd_fleet_ms cargo_management tailoring_management ury digital_jamath builder commera raven insights auto_service_management frappe_sign; do
+for app in erpnext hrms uganda_compliance visitormanagement ask_alyf pdf_forms qms nest_qms posawesome xpos expense_claudion payments telephony crm utility_billing kamra helpdesk healthcare lending churchit poultry livestock_management agriculture forecourt education frappe_npo nl_school frappoint vsd_fleet_ms cargo_management tailoring_management ury digital_jamath builder commera raven insights auto_service_management frappe_sign; do
 	if ! grep -Fxq "$app" <<< "$installed_apps"; then
 		# Only missing apps reach this path; force makes a partial failed install replayable.
 		bench --site "$site" install-app --force "$app"
@@ -137,8 +137,16 @@ fi
 if [ -d apps/commera/dashboard ]; then
 	(cd apps/commera && yarn install --non-interactive --ignore-scripts && yarn build)
 fi
+# XPOS's Vue SPA is not built by `bench build`; /xpos serves xpos/www/xpos.html
+# with assets under xpos/public/xpos.
+if [ -d apps/xpos/frontend ]; then
+	(cd apps/xpos/frontend && yarn install --non-interactive --ignore-scripts && yarn build)
+fi
 bench build
 bench --site "$site" migrate
+# Deployment-owned app: namespaces every app's website pages (see dev/base_routes).
+BENCH="$bench_dir" REPO="$project" SITE="$site" bash "$project/dev/install_base_routes.sh"
+env/bin/python "$project/dev/fix_portal_pages.py"
 env/bin/python "$project/dev/prepare_sidebars.py" --site "$site" --verify
 bench --site "$site" clear-cache
 touch "sites/$site/.foundation-ready"

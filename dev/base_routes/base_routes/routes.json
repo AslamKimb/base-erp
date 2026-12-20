@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "prefix": "apps",
+  "namespaces": {
+    "churchit": "church"
+  },
+  "app_order": [
+    "frappe",
+    "erpnext",
+    "hrms",
+    "uganda_compliance",
+    "visitormanagement",
+    "ask_alyf",
+    "pdf_forms",
+    "qms",
+    "nest_qms",
+    "posawesome",
+    "expense_claudion",
+    "payments",
+    "telephony",
+    "helpdesk",
+    "healthcare",
+    "lending",
+    "churchit",
+    "poultry",
+    "education",
+    "nl_school",
+    "tailoring_management",
+    "frappoint",
+    "vsd_fleet_ms",
+    "cargo_management",
+    "frappe_npo",
+    "livestock_management",
+    "agriculture",
+    "forecourt",
+    "crm",
+    "utility_billing",
+    "kamra",
+    "ury",
+    "digital_jamath",
+    "builder",
+    "raven",
+    "insights",
+    "auto_service_management",
+    "commera",
+    "frappe_sign",
+    "base_routes"
+  ],
+  "root_routes": {
+    "/": {
+      "expect": {
+        "Guest": { "kind": "redirect", "to": "/desk" },
+        "Administrator": { "kind": "redirect", "to": "/desk" }
+      },
+      "note": "base_routes redirects the site root to the Desk; /desk sends guests to /login."
+    },
+    "/home": {
+      "expect": {
+        "Guest": { "kind": "DocumentPage", "module": "frappe.website.page_renderers.document_page" },
+        "Administrator": { "kind": "DocumentPage", "module": "frappe.website.page_renderers.document_page" }
+      },
+      "note": "Website Settings home_page points at the Web Page 'home'; it renders once the root redirect is out of the way."
+    },
+    "/about": {
+      "expect": {
+        "Guest": { "kind": "template", "app": "churchit", "template": "www/about.html" },
+        "Administrator": { "kind": "template", "app": "churchit", "template": "www/about.html" }
+      },
+      "note": "churchit wins the shared route; its public website is now enabled. frappe's version is at /apps/frappe/about."
+    },
+    "/contact": {
+      "expect": {
+        "Guest": { "kind": "template", "app": "churchit", "template": "www/contact.html" },
+        "Administrator": { "kind": "template", "app": "churchit", "template": "www/contact.html" }
+      },
+      "note": "churchit wins the shared route; frappe's version is at /apps/frappe/contact."
+    },
+    "/offline": {
+      "expect": {
+        "Guest": { "kind": "template", "app": "churchit", "template": "www/offline.html" },
+        "Administrator": { "kind": "template", "app": "churchit", "template": "www/offline.html" }
+      },
+      "note": "churchit wins over posawesome by installed-app order."
+    },
+    "/portal": {
+      "expect": {
+        "Guest": { "kind": "template", "app": "churchit", "template": "www/portal.html" },
+        "Administrator": { "kind": "template", "app": "churchit", "template": "www/portal.html" }
+      },
+      "note": "Three apps claim /portal: frappe and churchit ship pages, frappoint ships a route rule."
+    },
+    "/sitemap": {
+      "expect": {
+        "Guest": { "kind": "PrivateStorefrontPage", "module": "commera.storefront_access" },
+        "Administrator": { "kind": "not-found" }
+      },
+      "note": "commera, builder and frappe all ship /sitemap; none renders as a sitemap today."
+    },
+    "/404": {
+      "expect": {
+        "Guest": { "kind": "template", "app": "commera", "template": "www/404.html" },
+        "Administrator": { "kind": "template", "app": "commera", "template": "www/404.html" }
+      },
+      "note": "Error page only; commera wins by installed-app order."
+    },
+    "/update-password": {
+      "expect": {
+        "Guest": { "kind": "redirect", "to": "/kamra/update-password" },
+        "Administrator": { "kind": "redirect", "to": "/kamra/update-password" }
+      },
+      "note": "kamra's /update-password$ redirect runs before frappe's page. Known issue."
+    },
+    "/tasks": {
+      "expect": {
+        "Guest": { "kind": "redirect", "to": "/tasks/new" },
+        "Administrator": { "kind": "redirect", "to": "/tasks/new" }
+      },
+      "note": "base_routes redirects to the Task Web Form; the bare index has no page."
+    },
+    "/admissions": {
+      "expect": {
+        "Guest": { "kind": "redirect", "to": "/student-applicant" },
+        "Administrator": { "kind": "redirect", "to": "/student-applicant" }
+      },
+      "note": "The Student Admission list raises 500; base_routes redirects to the working applicant list."
+    },
+    "/issues": {
+      "expect": {
+        "Guest": { "kind": "not-found" },
+        "Administrator": { "kind": "not-found" }
+      },
+      "note": "Script resolution cannot bind Web Form rules without a request environ; over HTTP /issues 301s to /issues/list and renders the Issue list."
+    },
+    "/jamath": {
+      "expect": {
+        "Guest": { "kind": "template", "app": "digital_jamath", "template": "www/jamath.html" },
+        "Administrator": { "kind": "template", "app": "digital_jamath", "template": "www/jamath.html" }
+      },
+      "note": "digital_jamath is the only claimant; anchor route."
+    },
+    "/jamath_setup": {
+      "expect": {
+        "Guest": { "kind": "template", "app": "digital_jamath", "template": "www/jamath_setup.html" },
+        "Administrator": { "kind": "template", "app": "digital_jamath", "template": "www/jamath_setup.html" }
+      },
+      "note": "digital_jamath only; anchor route."
+    },
+    "/desk/digital-jamath": {
+      "expect": {
+        "Guest": { "kind": "template", "app": "frappe", "template": "www/desk.html" },
+        "Administrator": { "kind": "template", "app": "frappe", "template": "www/desk.html" }
+      },
+      "note": "The Desk workspace. /app/* redirects here (frappe hooks)."
+    }
+  },
+  "shared_segments": [
+    "404",
+    "about",
+    "admissions",
+    "contact",
+    "offline",
+    "portal",
+    "sitemap",
+    "tasks",
+    "update-password"
+  ],
+  "allowed_duplicates": {
+    "/404": ["frappe", "digital_jamath", "builder", "commera"],
+    "/portal/<path:app_path>": ["churchit", "frappoint"]
+  }
+}

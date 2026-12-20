@@ -38,6 +38,35 @@ Helpdesk's agent desk and customer portal are built assets: run `bench build --a
 after changing its `desk`, `studio` or `shared` sources, then clear the cache. Telephony is
 installed because Helpdesk declares it required.
 
+## Website route namespaces
+
+Every installed app's website pages are also served under `/apps/<app>/...` by the
+deployment-owned `base_routes` app (`dev/base_routes/`), so two apps shipping the same path
+never make one page disappear. churchit uses `/apps/church/...`; `/` redirects to `/desk`.
+
+Install or refresh it (idempotent):
+
+```powershell
+docker compose exec -T frappe bash /workspace/base-erp/dev/install_base_routes.sh
+docker compose restart frappe
+```
+
+The route contract lives in `dev/base_routes/base_routes/routes.json`. After adding or
+updating an app, run the contract test and update the manifest deliberately:
+
+```powershell
+docker compose exec -T frappe bash -lc 'cd /home/frappe/benches/frappe-bench && env/bin/python /workspace/base-erp/dev/test_website_routes.py'
+```
+
+`--full` resolves every page (slow). The app is installed from this repo, so a bench rebuilt
+from scratch gets it from `dev/bootstrap.sh`; the image build still needs it vendored.
+
+`base_routes` also redirects three portal links that resolved to no working page
+(`/tasks` → `/tasks/new`, `/certification` → `/certification-application`,
+`/admissions` → `/student-applicant`). `dev/fix_portal_pages.py` hides
+`Issue.package` from list view: cargo_management adds that Parcel link, and the Issues
+Web Form asked for Parcel options it does not include, failing with a permission error.
+
 ## Document approvals
 
 `dev/patches/erpnext-approvals-v16-rebased.patch` (sha256 locked in `dev/versions.json`) adds the

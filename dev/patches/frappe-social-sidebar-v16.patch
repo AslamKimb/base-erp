@@ -199,7 +199,7 @@
 +   "type": "Link"
 +  }
 + ],
-+ "modified": "2026-12-21 01:43:17.560119",
++ "modified": "2026-12-21 13:10:00.000000",
 + "modified_by": "Administrator",
 + "module": "Frappe Social",
 + "name": "Frappe Social",
@@ -366,7 +366,7 @@
 +   "icon": "bar-chart-2"
 +  }
 + ],
-+ "modified": "2026-12-21 01:43:36.234943",
++ "modified": "2026-12-21 13:10:00.000000",
 + "modified_by": "Administrator",
 + "module": "Ads Manager",
 + "name": "Ads Manager",
@@ -407,7 +407,7 @@
 +   "type": "Link"
 +  }
 + ],
-+ "modified": "2026-12-21 01:43:53.893903",
++ "modified": "2026-12-21 13:10:00.000000",
 + "modified_by": "Administrator",
 + "module": "Workspace",
 + "name": "Workspace",
@@ -415,6 +415,86 @@
 + "owner": "Administrator",
 + "standard": 1,
 + "title": "Workspace"
++}
+--- a/frappe_social/frappe_social/workspace/post_manage/post_manage.json
++++ b/frappe_social/frappe_social/workspace/post_manage/post_manage.json
+@@ -1,6 +1,6 @@
+ {
+  "charts": [],
+- "content": "[{\"id\":\"heading\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Post Manager</span>\",\"col\":12}},{\"id\":\"eYKIaesELT\",\"type\":\"paragraph\",\"data\":{\"text\":\"<span class=\\\"h6\\\" style=\\\"font-weight: normal;\\\"><i>We implemented only 3 platforms. Next month we come up with more platform........!</i></span>\",\"col\":12}},{\"id\":\"shortcuts2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Social Integration\",\"col\":4}},{\"id\":\"Iy3AQ5zR3w\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Marketing Campaign\",\"col\":4}},{\"id\":\"shortcuts\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Social Post\",\"col\":4}},{\"id\":\"spacer\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"heading2\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Analytics</span>\",\"col\":12}},{\"id\":\"shortcuts4\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Social Analytics\",\"col\":6}},{\"id\":\"shortcuts5\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Social Post Analytics\",\"col\":6}},{\"id\":\"spacer2\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"heading3\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Reports</span>\",\"col\":12}},{\"id\":\"shortcuts6\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Post Performance\",\"col\":4}},{\"id\":\"shortcuts7\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Account Growth\",\"col\":4}},{\"id\":\"shortcuts8\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Publishing Summary\",\"col\":4}}]",
++ "content": "[{\"id\": \"heading\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Post Manager</span>\", \"col\": 12}}, {\"id\": \"eYKIaesELT\", \"type\": \"paragraph\", \"data\": {\"text\": \"<span class=\\\"h6\\\" style=\\\"font-weight: normal;\\\"><i>We implemented only 3 platforms. Next month we come up with more platform........!</i></span>\", \"col\": 12}}, {\"id\": \"shortcuts2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Social Integration\", \"col\": 4}}, {\"id\": \"shortcuts\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Social Post\", \"col\": 4}}, {\"id\": \"spacer\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"heading2\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Analytics</span>\", \"col\": 12}}, {\"id\": \"shortcuts4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Social Analytics\", \"col\": 6}}, {\"id\": \"shortcuts5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Social Post Analytics\", \"col\": 6}}, {\"id\": \"spacer2\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"heading3\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Reports</span>\", \"col\": 12}}, {\"id\": \"shortcuts6\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Post Performance\", \"col\": 4}}, {\"id\": \"shortcuts7\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Account Growth\", \"col\": 4}}, {\"id\": \"shortcuts8\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Publishing Summary\", \"col\": 4}}]",
+  "creation": "2024-12-05 10:00:00",
+  "custom_blocks": [],
+  "docstatus": 0,
+@@ -13,7 +13,7 @@
+  "is_hidden": 0,
+  "label": "Post Manage",
+  "links": [],
+- "modified": "2026-03-01 21:49:54.329955",
++ "modified": "2026-12-21 13:10:00.000000",
+  "modified_by": "Administrator",
+  "module": "Frappe Social",
+  "name": "Post Manage",
+@@ -46,14 +46,6 @@
+    "doc_view": "List",
+    "label": "Social Integration",
+    "link_to": "Social Integration",
+-   "stats_filter": "[]",
+-   "type": "DocType"
+-  },
+-  {
+-   "color": "#ffffff",
+-   "doc_view": "List",
+-   "label": "Marketing Campaign",
+-   "link_to": "Marketing Campaign",
+    "stats_filter": "[]",
+    "type": "DocType"
+   },
+@@ -94,4 +86,4 @@
+   }
+  ],
+  "title": "Post Manage"
+-}
++}
+--- a/frappe_social/ads_manager/workspace/ads_manage/ads_manage.json
++++ b/frappe_social/ads_manager/workspace/ads_manage/ads_manage.json
+@@ -1,6 +1,6 @@
+ {
+  "charts": [],
+- "content": "[{\"id\":\"fgxSDDfnX9\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Ads Manager</span>\",\"col\":12}},{\"id\":\"B3XaBsPWxP\",\"type\":\"paragraph\",\"data\":{\"text\":\"<span class=\\\"h6\\\" style=\\\"font-weight: normal;\\\"><i>We are in early stage of development. Please be patient for analytics and more features............\ud83d\ude4f!</i></span>\",\"col\":12}},{\"id\":\"tktqMK4oee\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Ads Account Integration\",\"col\":4}},{\"id\":\"zwJrF5n6jw\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Marketing Campaign\",\"col\":4}},{\"id\":\"-w3N4utCDM\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Ad Set\",\"col\":4}},{\"id\":\"OX0ToSOtZz\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Ad Creative\",\"col\":3}},{\"id\":\"tWNVWOD0Ti\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Ad Post\",\"col\":3}},{\"id\":\"DjrrPku7Eo\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"OOWTrI9hX7\",\"type\":\"paragraph\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Analytics</span>\",\"col\":12}},{\"id\":\"AAxSHBMZSG\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Ads Account Analytics\",\"col\":3}}]",
++ "content": "[{\"id\": \"fgxSDDfnX9\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Ads Manager</span>\", \"col\": 12}}, {\"id\": \"B3XaBsPWxP\", \"type\": \"paragraph\", \"data\": {\"text\": \"<span class=\\\"h6\\\" style=\\\"font-weight: normal;\\\"><i>We are in early stage of development. Please be patient for analytics and more features............\\ud83d\\ude4f!</i></span>\", \"col\": 12}}, {\"id\": \"tktqMK4oee\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Ads Account Integration\", \"col\": 4}}, {\"id\": \"-w3N4utCDM\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Ad Set\", \"col\": 4}}, {\"id\": \"OX0ToSOtZz\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Ad Creative\", \"col\": 3}}, {\"id\": \"tWNVWOD0Ti\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Ad Post\", \"col\": 3}}, {\"id\": \"DjrrPku7Eo\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"OOWTrI9hX7\", \"type\": \"paragraph\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Analytics</span>\", \"col\": 12}}, {\"id\": \"AAxSHBMZSG\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Ads Account Analytics\", \"col\": 3}}]",
+  "creation": "2026-02-04 22:23:57.759929",
+  "custom_blocks": [],
+  "docstatus": 0,
+@@ -13,7 +13,7 @@
+  "is_hidden": 0,
+  "label": "Ads Manage",
+  "links": [],
+- "modified": "2026-03-01 21:49:22.783539",
++ "modified": "2026-12-21 13:10:00.000000",
+  "modified_by": "Administrator",
+  "module": "Ads Manager",
+  "name": "Ads Manage",
+@@ -70,14 +70,6 @@
+   {
+    "color": "Grey",
+    "doc_view": "List",
+-   "label": "Marketing Campaign",
+-   "link_to": "Marketing Campaign",
+-   "stats_filter": "[]",
+-   "type": "DocType"
+-  },
+-  {
+-   "color": "Grey",
+-   "doc_view": "List",
+    "label": "Ad Set",
+    "link_to": "Ad Set",
+    "stats_filter": "[]",
+@@ -85,4 +77,4 @@
+   }
+  ],
+  "title": "Ads Manage"
+-}
 +}
 --- /dev/null
 +++ b/frappe_social/dock/frappe_social/frappe_social.json
@@ -461,11 +541,11 @@
 +}
 --- /dev/null
 +++ b/frappe_social/desktop_icon/frappe_social.json
-@@ -0,0 +1,22 @@
+@@ -0,0 +1,21 @@
 +{
 + "app": "frappe_social",
 + "bg_color": "gray",
-+ "creation": "2026-12-21 12:00:00.000000",
++ "creation": "2026-12-21 15:29:37.523879",
 + "docstatus": 0,
 + "doctype": "Desktop Icon",
 + "hidden": 0,
@@ -475,11 +555,10 @@
 + "link": "/desk/social-and-ads",
 + "link_type": "Workspace Sidebar",
 + "logo_url": "/assets/frappe_social/images/frappe-social-logo.svg",
-+ "modified": "2026-12-21 12:00:00.000000",
++ "modified": "2026-12-21 15:29:37.523879",
 + "modified_by": "Administrator",
 + "name": "Frappe Social",
 + "owner": "Administrator",
-+ "parent_icon": null,
 + "restrict_removal": 0,
 + "roles": [],
 + "standard": 1

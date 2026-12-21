@@ -1,172 +1,35 @@
-diff --git a/frappe_social/ads_manager/sidebar/ads_manager/ads_manager.json b/frappe_social/ads_manager/sidebar/ads_manager/ads_manager.json
-new file mode 100644
-index 0000000..94eddb8
+--- a/frappe_social/hooks.py
++++ b/frappe_social/hooks.py
+@@ -5,6 +5,15 @@
+ app_email = "abhishek.dev.4949@gmail.com"
+ app_license = "MIT"
+ app_version = "1.0.0"
++app_logo_url = "/assets/frappe_social/images/frappe-social-logo.svg"
++add_to_apps_screen = [
++	{
++		"name": app_name,
++		"logo": app_logo_url,
++		"title": app_title,
++		"route": "/desk/social-and-ads",
++	}
++]
+ 
+ required_apps = ["frappe"]
+ 
 --- /dev/null
-+++ b/frappe_social/ads_manager/sidebar/ads_manager/ads_manager.json
-@@ -0,0 +1,157 @@
-+{
-+ "allowed_item_types": [],
-+ "app": "frappe_social",
-+ "creation": "2026-12-21 01:43:36.234943",
-+ "docstatus": 0,
-+ "doctype": "Sidebar",
-+ "editor_roles": [],
-+ "header_icon": "hammer",
-+ "idx": 0,
-+ "items": [
-+  {
-+   "added": 0,
-+   "child": 0,
-+   "collapsible": 1,
-+   "hidden": 0,
-+   "icon": "wallpaper",
-+   "indent": 0,
-+   "is_default_module": 0,
-+   "item_type": "Workspace",
-+   "keep_closed": 0,
-+   "label": "Ads Manage",
-+   "link_doctype": "Workspace",
-+   "link_to": "Ads Manage",
-+   "link_type": "Workspace",
-+   "open_in_new_tab": 1,
-+   "show_arrow": 0,
-+   "type": "Link"
-+  },
-+  {
-+   "added": 0,
-+   "child": 0,
-+   "collapsible": 1,
-+   "hidden": 0,
-+   "indent": 0,
-+   "is_default_module": 0,
-+   "item_type": "DocType",
-+   "keep_closed": 0,
-+   "label": "Ads Account Integration",
-+   "link_doctype": "DocType",
-+   "link_to": "Ads Account Integration",
-+   "link_type": "DocType",
-+   "open_in_new_tab": 1,
-+   "show_arrow": 0,
-+   "type": "Link"
-+  },
-+  {
-+   "added": 0,
-+   "child": 0,
-+   "collapsible": 1,
-+   "hidden": 0,
-+   "indent": 0,
-+   "is_default_module": 0,
-+   "item_type": "DocType",
-+   "keep_closed": 0,
-+   "label": "Ad Set",
-+   "link_doctype": "DocType",
-+   "link_to": "Ad Set",
-+   "link_type": "DocType",
-+   "open_in_new_tab": 1,
-+   "show_arrow": 0,
-+   "type": "Link"
-+  },
-+  {
-+   "added": 0,
-+   "child": 0,
-+   "collapsible": 1,
-+   "hidden": 0,
-+   "indent": 0,
-+   "is_default_module": 0,
-+   "item_type": "DocType",
-+   "keep_closed": 0,
-+   "label": "Ad Creative",
-+   "link_doctype": "DocType",
-+   "link_to": "Ad Creative",
-+   "link_type": "DocType",
-+   "open_in_new_tab": 1,
-+   "show_arrow": 0,
-+   "type": "Link"
-+  },
-+  {
-+   "added": 0,
-+   "child": 0,
-+   "collapsible": 1,
-+   "hidden": 0,
-+   "indent": 0,
-+   "is_default_module": 0,
-+   "item_type": "DocType",
-+   "keep_closed": 0,
-+   "label": "Post Ads",
-+   "link_doctype": "DocType",
-+   "link_to": "Post Ads",
-+   "link_type": "DocType",
-+   "open_in_new_tab": 1,
-+   "show_arrow": 0,
-+   "type": "Link"
-+  },
-+  {
-+   "added": 0,
-+   "child": 0,
-+   "collapsible": 1,
-+   "hidden": 0,
-+   "indent": 0,
-+   "is_default_module": 0,
-+   "item_type": "DocType",
-+   "keep_closed": 0,
-+   "label": "Audience",
-+   "link_doctype": "DocType",
-+   "link_to": "Audience",
-+   "link_type": "DocType",
-+   "open_in_new_tab": 1,
-+   "show_arrow": 0,
-+   "type": "Link"
-+  },
-+  {
-+   "added": 0,
-+   "child": 0,
-+   "collapsible": 1,
-+   "hidden": 0,
-+   "indent": 0,
-+   "is_default_module": 0,
-+   "item_type": "DocType",
-+   "keep_closed": 0,
-+   "label": "Form",
-+   "link_doctype": "DocType",
-+   "link_to": "Form",
-+   "link_type": "DocType",
-+   "open_in_new_tab": 1,
-+   "show_arrow": 0,
-+   "type": "Link"
-+  },
-+  {
-+   "added": 0,
-+   "child": 0,
-+   "collapsible": 1,
-+   "hidden": 0,
-+   "indent": 0,
-+   "is_default_module": 0,
-+   "item_type": "DocType",
-+   "keep_closed": 0,
-+   "label": "Ads Analytics",
-+   "link_doctype": "DocType",
-+   "link_to": "Ads Analytics",
-+   "link_type": "DocType",
-+   "open_in_new_tab": 1,
-+   "show_arrow": 0,
-+   "type": "Link"
-+  }
-+ ],
-+ "modified": "2026-12-21 01:43:36.234943",
-+ "modified_by": "Administrator",
-+ "module": "Ads Manager",
-+ "name": "Ads Manager",
-+ "not_a_desk_shell": 0,
-+ "owner": "Administrator",
-+ "standard": 1,
-+ "title": "Ads Manager"
-+}
-diff --git a/frappe_social/frappe_social/sidebar/frappe_social/frappe_social.json b/frappe_social/frappe_social/sidebar/frappe_social/frappe_social.json
-new file mode 100644
-index 0000000..a8b7dcd
++++ b/frappe_social/public/images/frappe-social-logo.svg
+@@ -0,0 +1,8 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Frappe Social">
++  <rect width="128" height="128" rx="28" fill="#5B5BD6"/>
++  <path d="M42 52 L87 41 M42 52 L83 84" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity="0.9"/>
++  <circle cx="42" cy="52" r="13" fill="#ffffff"/>
++  <circle cx="88" cy="40" r="10" fill="#FFD166"/>
++  <circle cx="84" cy="85" r="10" fill="#FFD166"/>
++  <path d="M30 96c0-6 5-11 11-11h46c6 0 11 5 11 11v6H30v-6z" fill="#ffffff" opacity="0.16"/>
++</svg>
 --- /dev/null
 +++ b/frappe_social/frappe_social/sidebar/frappe_social/frappe_social.json
-@@ -0,0 +1,174 @@
+@@ -0,0 +1,178 @@
 +{
 + "allowed_item_types": [],
 + "app": "frappe_social",
@@ -210,7 +73,8 @@ index 0000000..a8b7dcd
 +   "link_type": "DocType",
 +   "open_in_new_tab": 1,
 +   "show_arrow": 0,
-+   "type": "Link"
++   "type": "Link",
++   "icon": "message-square"
 +  },
 +  {
 +   "added": 0,
@@ -227,7 +91,8 @@ index 0000000..a8b7dcd
 +   "link_type": "DocType",
 +   "open_in_new_tab": 1,
 +   "show_arrow": 0,
-+   "type": "Link"
++   "type": "Link",
++   "icon": "bar-chart-2"
 +  },
 +  {
 +   "added": 0,
@@ -244,7 +109,8 @@ index 0000000..a8b7dcd
 +   "link_type": "DocType",
 +   "open_in_new_tab": 1,
 +   "show_arrow": 0,
-+   "type": "Link"
++   "type": "Link",
++   "icon": "plug"
 +  },
 +  {
 +   "added": 0,
@@ -261,7 +127,8 @@ index 0000000..a8b7dcd
 +   "link_type": "DocType",
 +   "open_in_new_tab": 1,
 +   "show_arrow": 0,
-+   "type": "Link"
++   "type": "Link",
++   "icon": "line-chart"
 +  },
 +  {
 +   "added": 0,
@@ -341,9 +208,173 @@ index 0000000..a8b7dcd
 + "standard": 1,
 + "title": "Frappe Social"
 +}
-diff --git a/frappe_social/workspace/sidebar/workspace/workspace.json b/frappe_social/workspace/sidebar/workspace/workspace.json
-new file mode 100644
-index 0000000..05e153e
+--- /dev/null
++++ b/frappe_social/ads_manager/sidebar/ads_manager/ads_manager.json
+@@ -0,0 +1,164 @@
++{
++ "allowed_item_types": [],
++ "app": "frappe_social",
++ "creation": "2026-12-21 01:43:36.234943",
++ "docstatus": 0,
++ "doctype": "Sidebar",
++ "editor_roles": [],
++ "header_icon": "hammer",
++ "idx": 0,
++ "items": [
++  {
++   "added": 0,
++   "child": 0,
++   "collapsible": 1,
++   "hidden": 0,
++   "icon": "wallpaper",
++   "indent": 0,
++   "is_default_module": 0,
++   "item_type": "Workspace",
++   "keep_closed": 0,
++   "label": "Ads Manage",
++   "link_doctype": "Workspace",
++   "link_to": "Ads Manage",
++   "link_type": "Workspace",
++   "open_in_new_tab": 1,
++   "show_arrow": 0,
++   "type": "Link"
++  },
++  {
++   "added": 0,
++   "child": 0,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "item_type": "DocType",
++   "keep_closed": 0,
++   "label": "Ads Account Integration",
++   "link_doctype": "DocType",
++   "link_to": "Ads Account Integration",
++   "link_type": "DocType",
++   "open_in_new_tab": 1,
++   "show_arrow": 0,
++   "type": "Link",
++   "icon": "link"
++  },
++  {
++   "added": 0,
++   "child": 0,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "item_type": "DocType",
++   "keep_closed": 0,
++   "label": "Ad Set",
++   "link_doctype": "DocType",
++   "link_to": "Ad Set",
++   "link_type": "DocType",
++   "open_in_new_tab": 1,
++   "show_arrow": 0,
++   "type": "Link",
++   "icon": "layers"
++  },
++  {
++   "added": 0,
++   "child": 0,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "item_type": "DocType",
++   "keep_closed": 0,
++   "label": "Ad Creative",
++   "link_doctype": "DocType",
++   "link_to": "Ad Creative",
++   "link_type": "DocType",
++   "open_in_new_tab": 1,
++   "show_arrow": 0,
++   "type": "Link",
++   "icon": "image"
++  },
++  {
++   "added": 0,
++   "child": 0,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "item_type": "DocType",
++   "keep_closed": 0,
++   "label": "Post Ads",
++   "link_doctype": "DocType",
++   "link_to": "Post Ads",
++   "link_type": "DocType",
++   "open_in_new_tab": 1,
++   "show_arrow": 0,
++   "type": "Link",
++   "icon": "megaphone"
++  },
++  {
++   "added": 0,
++   "child": 0,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "item_type": "DocType",
++   "keep_closed": 0,
++   "label": "Audience",
++   "link_doctype": "DocType",
++   "link_to": "Audience",
++   "link_type": "DocType",
++   "open_in_new_tab": 1,
++   "show_arrow": 0,
++   "type": "Link",
++   "icon": "users"
++  },
++  {
++   "added": 0,
++   "child": 0,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "item_type": "DocType",
++   "keep_closed": 0,
++   "label": "Form",
++   "link_doctype": "DocType",
++   "link_to": "Form",
++   "link_type": "DocType",
++   "open_in_new_tab": 1,
++   "show_arrow": 0,
++   "type": "Link",
++   "icon": "file-text"
++  },
++  {
++   "added": 0,
++   "child": 0,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "item_type": "DocType",
++   "keep_closed": 0,
++   "label": "Ads Analytics",
++   "link_doctype": "DocType",
++   "link_to": "Ads Analytics",
++   "link_type": "DocType",
++   "open_in_new_tab": 1,
++   "show_arrow": 0,
++   "type": "Link",
++   "icon": "bar-chart-2"
++  }
++ ],
++ "modified": "2026-12-21 01:43:36.234943",
++ "modified_by": "Administrator",
++ "module": "Ads Manager",
++ "name": "Ads Manager",
++ "not_a_desk_shell": 0,
++ "owner": "Administrator",
++ "standard": 1,
++ "title": "Ads Manager"
++}
 --- /dev/null
 +++ b/frappe_social/workspace/sidebar/workspace/workspace.json
 @@ -0,0 +1,38 @@
@@ -384,4 +415,72 @@ index 0000000..05e153e
 + "owner": "Administrator",
 + "standard": 1,
 + "title": "Workspace"
++}
+--- /dev/null
++++ b/frappe_social/dock/frappe_social/frappe_social.json
+@@ -0,0 +1,40 @@
++{
++ "app": "frappe_social",
++ "creation": "2026-12-21 12:00:00.000000",
++ "docstatus": 0,
++ "doctype": "Dock",
++ "idx": 0,
++ "items": [
++  {
++   "added": 0,
++   "hidden": 0,
++   "icon": "message-square",
++   "link_to": "Frappe Social",
++   "link_type": "Sidebar",
++   "title": "Frappe Social"
++  },
++  {
++   "added": 0,
++   "hidden": 0,
++   "icon": "megaphone",
++   "link_to": "Ads Manager",
++   "link_type": "Sidebar",
++   "title": "Ads Manager"
++  },
++  {
++   "added": 0,
++   "hidden": 0,
++   "icon": "layout",
++   "link_to": "Workspace",
++   "link_type": "Sidebar",
++   "title": "Workspace"
++  }
++ ],
++ "modified": "2026-12-21 12:00:00.000000",
++ "modified_by": "Administrator",
++ "mount_on": "frappe_social",
++ "name": "frappe_social",
++ "owner": "Administrator",
++ "standard": 1,
++ "user": ""
++}
+--- /dev/null
++++ b/frappe_social/desktop_icon/frappe_social.json
+@@ -0,0 +1,22 @@
++{
++ "app": "frappe_social",
++ "bg_color": "gray",
++ "creation": "2026-12-21 12:00:00.000000",
++ "docstatus": 0,
++ "doctype": "Desktop Icon",
++ "hidden": 0,
++ "icon_type": "App",
++ "idx": 0,
++ "label": "Frappe Social",
++ "link": "/desk/social-and-ads",
++ "link_type": "Workspace Sidebar",
++ "logo_url": "/assets/frappe_social/images/frappe-social-logo.svg",
++ "modified": "2026-12-21 12:00:00.000000",
++ "modified_by": "Administrator",
++ "name": "Frappe Social",
++ "owner": "Administrator",
++ "parent_icon": null,
++ "restrict_removal": 0,
++ "roles": [],
++ "standard": 1
 +}

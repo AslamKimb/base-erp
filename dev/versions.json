@@ -414,13 +414,15 @@
       "ref": "main",
       "commit": "4cb04b2d2f21908a1de790100e8149336b02be4b",
       "patch": "dev/patches/frappe-social-sidebar-v16.patch",
-      "patch_sha256": "8857c814f1f9cda6de8218374528b35ed976e3da2a7d8a62275e08c22d8ca561"
+      "patch_sha256": "102a28415249905d353e4a9968be0508c096da2bd96fc28a49e4075d744a0b65"
     },
     {
       "name": "library_management",
       "repository": "https://github.com/UnityAppSuite/unity_library.git",
       "ref": "library-revamp",
-      "commit": "8ffe3a86e0b1f21ab7307857214a4cbd970dde07"
+      "commit": "8ffe3a86e0b1f21ab7307857214a4cbd970dde07",
+      "patch": "dev/patches/library-management-desk-v16.patch",
+      "patch_sha256": "f9fff59943bf183626b0dcac7989860b3ac20c21e19a2874d425319a080bead0"
     }
   ]
 }

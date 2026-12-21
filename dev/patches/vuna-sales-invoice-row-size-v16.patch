@@ -1,0 +1,35 @@
+--- a/vuna_transport/install.py
++++ b/vuna_transport/install.py
+@@ -174,11 +174,13 @@
+ 	from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
+ 
+ 	fields = {}
++	# Base ERP: Text keeps these hidden bookkeeping fields under MariaDB's
++	# row-size limit on the already-full tabSales Invoice.
+ 	for kind in ("Sales Invoice", "Sales Order", "Payment Entry", "Stock Entry"):
+ 		fields[kind] = [
+ 			{
+ 				"fieldname": "vuna_return_source_type",
+-				"fieldtype": "Select",
++				"fieldtype": "Text",
+ 				"label": "Return Source Type",
+ 				"options": "\nDelivery Note\nSales Invoice\nStock Entry",
+ 				"read_only": 1,
+@@ -188,7 +190,7 @@
+ 			},
+ 			{
+ 				"fieldname": "vuna_return_source",
+-				"fieldtype": "Dynamic Link",
++				"fieldtype": "Text",
+ 				"label": "Original Return Source",
+ 				"options": "vuna_return_source_type",
+ 				"read_only": 1,
+@@ -212,7 +214,7 @@
+ 	fields["Sales Invoice"].append(
+ 		{
+ 			"fieldname": "vuna_return_purpose",
+-			"fieldtype": "Select",
++			"fieldtype": "Text",
+ 			"label": "Return Purpose",
+ 			"options": "\nPhysical Return\nCredit",
+ 			"read_only": 1,

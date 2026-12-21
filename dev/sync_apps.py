@@ -124,9 +124,22 @@ def dirty_paths(app: Path) -> set[str]:
 
 
 def patch_applied(app: Path, patch: Path) -> bool:
+	# --ignore-whitespace: bind-mounted checkouts may hold CRLF while the
+	# pinned patch is LF; content is still the patch's.
+	if not any(
+		line.startswith("+") and not line.startswith("+++")
+		for line in patch.read_text(encoding="utf-8", errors="replace").splitlines()
+	):
+		# A deletion-only patch always "reverses": re-inserting its lines parses
+		# even while they are still present. Only the forward check(the lines
+		# exist) tells the two states apart.
+		forward = subprocess.run(
+			["git", "-C", str(app), "apply", "--check", "--ignore-whitespace", str(patch)],
+			text=True,
+			capture_output=True,
+		)
+		return forward.returncode != 0
 	reverse = subprocess.run(
-		# --ignore-whitespace: bind-mounted checkouts may hold CRLF while the
-		# pinned patch is LF; content is still the patch's.
 		["git", "-C", str(app), "apply", "--reverse", "--check", "--ignore-whitespace", str(patch)],
 		text=True,
 		capture_output=True,

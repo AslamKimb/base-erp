@@ -13,6 +13,10 @@ if [ "$(id -u)" = 0 ]; then
 		# pdf_forms uses pdf2image for page previews; it needs Poppler at runtime.
 		apt-get update -qq && apt-get install -y -qq --no-install-recommends poppler-utils
 	fi
+	if ! dpkg -s libmagic1 >/dev/null 2>&1; then
+		# frappe_social uses python-magic for MIME detection; it needs libmagic at runtime.
+		apt-get update -qq && apt-get install -y -qq --no-install-recommends libmagic1
+	fi
 	# A host reboot can start this container before the database and Redis are
 	# listening; Compose health conditions only apply to `compose up`, not restarts.
 	# Wait, and fail the container (so it is retried) instead of serving a broken site.

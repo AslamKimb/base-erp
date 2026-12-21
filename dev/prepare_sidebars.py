@@ -23,6 +23,9 @@ REVIEWED_LEGACY = {
 	# Ships curated native Sidebars (x_pos, promotions_&_offers); its v15
 	# workspace_sidebar fixture is intentionally not converted or used on v16.
 	"xpos": {"x_pos"},
+	# Ships native Sidebars for both menus; its v15 legacy fixtures are
+	# intentionally not converted or used on v16.
+	"vuna_transport": {"dispatch_operations", "fleet_management"},
 	"healthcare": {"diagnostics", "healthcare", "inpatient", "insurance", "outpatient", "rehabilitation", "setup"},
 	"hrms": {
 		"expenses", "hr_setup", "leaves", "payroll", "performance", "recruitment",

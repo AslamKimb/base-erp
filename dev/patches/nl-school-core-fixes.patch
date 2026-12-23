@@ -1,0 +1,275 @@
+diff --git a/nl_school/hooks.py b/nl_school/hooks.py
+index 0eecc93..028fe55 100644
+--- a/nl_school/hooks.py
++++ b/nl_school/hooks.py
+@@ -197,7 +197,7 @@ scheduler_events = {
+             "nl_school.junior_school_customization.utils.update_enrollment_tool"
+         ],
+     },
+-    "Weekly": [
++    "weekly": [
+         "nl_school.junior_school_customization.utils.update_academic_term",
+         "nl_school.junior_school_customization.utils.close_assessment_plan",
+     ],
+diff --git a/nl_school/junior_school_customization/number_card/closed_assessment_plans/closed_assessment_plans.json b/nl_school/junior_school_customization/number_card/closed_assessment_plans/closed_assessment_plans.json
+index 6b52154..a90437b 100644
+--- a/nl_school/junior_school_customization/number_card/closed_assessment_plans/closed_assessment_plans.json
++++ b/nl_school/junior_school_customization/number_card/closed_assessment_plans/closed_assessment_plans.json
+@@ -6,7 +6,7 @@
+  "doctype": "Number Card",
+  "document_type": "Assessment Plan",
+  "dynamic_filters_json": "[]",
+- "filters_json": "[[\"Assessment Plan\",\"status\",\"=\",\"closed\",false]]",
++ "filters_json": "[[\"Assessment Plan\",\"status\",\"=\",\"Closed\",false]]",
+  "function": "Count",
+  "idx": 0,
+  "is_public": 0,
+diff --git a/nl_school/junior_school_customization/number_card/open_assessment_plans/open_assessment_plans.json b/nl_school/junior_school_customization/number_card/open_assessment_plans/open_assessment_plans.json
+index 6dfa9a1..c5f8aa1 100644
+--- a/nl_school/junior_school_customization/number_card/open_assessment_plans/open_assessment_plans.json
++++ b/nl_school/junior_school_customization/number_card/open_assessment_plans/open_assessment_plans.json
+@@ -6,7 +6,7 @@
+  "doctype": "Number Card",
+  "document_type": "Assessment Plan",
+  "dynamic_filters_json": "[]",
+- "filters_json": "[[\"Assessment Plan\",\"status\",\"=\",\"open\",false]]",
++ "filters_json": "[[\"Assessment Plan\",\"status\",\"=\",\"Open\",false]]",
+  "function": "Count",
+  "idx": 0,
+  "is_public": 0,
+diff --git a/nl_school/junior_school_customization/overrides/payment_entry.py b/nl_school/junior_school_customization/overrides/payment_entry.py
+index 203e888..894f985 100644
+--- a/nl_school/junior_school_customization/overrides/payment_entry.py
++++ b/nl_school/junior_school_customization/overrides/payment_entry.py
+@@ -3,10 +3,15 @@ from frappe.utils import flt
+ 
+ 
+ def before_submit(payment_entry, method=None):
+-    if not payment_entry.payment_type == "Pay" or not payment_entry.scholarship_payment:
++    if payment_entry.payment_type != "Pay":
+         return
+ 
+-    if not payment_entry.beneficiary:
++    # Scholarship fields are not defined on Payment Entry at this pin; skip
++    # instead of raising AttributeError on every Pay entry submit.
++    if not getattr(payment_entry, "scholarship_payment", False):
++        return
++
++    if not getattr(payment_entry, "beneficiary", None):
+         return
+ 
+     if len(payment_entry.references) > 0:
+@@ -24,13 +29,21 @@ def before_submit(payment_entry, method=None):
+ def get_purchase_invoice(payment_entry):
+     PI = frappe.qb.DocType("Purchase Invoice")
+ 
++    required = {"beneficiary", "academic_year", "academic_term", "credit_to"}
++    meta = frappe.get_meta("Purchase Invoice")
++    if not all(meta.has_field(fieldname) for fieldname in required):
++        return None
++
++    academic_year = getattr(payment_entry, "academic_year", None)
++    academic_term = getattr(payment_entry, "academic_term", None)
++
+     query = (
+         frappe.qb.from_(PI)
+         .select(PI.name, PI.outstanding_amount, PI.grand_total, PI.credit_to)
+         .where(
+             (PI.beneficiary == payment_entry.beneficiary)
+-            & (PI.academic_year == payment_entry.academic_year)
+-            & (PI.academic_term == payment_entry.academic_term)
++            & (PI.academic_year == academic_year)
++            & (PI.academic_term == academic_term)
+             & (PI.company == payment_entry.company)
+             & (PI.outstanding_amount > 0)
+             & (PI.docstatus == 1)
+diff --git a/nl_school/junior_school_customization/patches/add_assessment_plan_status.py b/nl_school/junior_school_customization/patches/add_assessment_plan_status.py
+new file mode 100644
+index 0000000..3356d4d
+--- /dev/null
++++ b/nl_school/junior_school_customization/patches/add_assessment_plan_status.py
+@@ -0,0 +1,27 @@
++import frappe
++from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
++
++CUSTOM_FIELD_NAME = "Assessment Plan-status"
++
++
++def execute():
++    if not frappe.db.exists("Custom Field", CUSTOM_FIELD_NAME):
++        create_custom_fields(
++            {
++                "Assessment Plan": [
++                    {
++                        "fieldname": "status",
++                        "label": "Status",
++                        "fieldtype": "Select",
++                        "options": "Open\nClosed",
++                        "default": "Open",
++                        "reqd": 0,
++                    }
++                ]
++            }
++        )
++
++    # Defaults only apply on insert: backfill plans created before the field.
++    frappe.db.sql(
++        "update `tabAssessment Plan` set status='Open' where ifnull(status, '') = ''"
++    )
+diff --git a/nl_school/junior_school_customization/patches/add_company_field.py b/nl_school/junior_school_customization/patches/add_company_field.py
+index 751f16b..5cd2943 100644
+--- a/nl_school/junior_school_customization/patches/add_company_field.py
++++ b/nl_school/junior_school_customization/patches/add_company_field.py
+@@ -36,7 +36,9 @@ def execute():
+             "label": "School",
+             "fieldtype": "Link",
+             "options": "Company",
+-            "reqd": 1,
++            # shortcut: optional until School is backfilled on existing rows;
++            # upgrade to reqd 1 once every record has a company.
++            "reqd": 0,
+         }
+         field_def.update(options)
+         fields.setdefault(doctype, []).append(field_def)
+diff --git a/nl_school/junior_school_customization/patches/relax_company_field.py b/nl_school/junior_school_customization/patches/relax_company_field.py
+new file mode 100644
+index 0000000..57352da
+--- /dev/null
++++ b/nl_school/junior_school_customization/patches/relax_company_field.py
+@@ -0,0 +1,42 @@
++import frappe
++
++# Same list as add_company_field.py. The field stays, only the mandatory flag
++# is relaxed: a required School broke Education's own record creation.
++DOCTYPE_NAMES = [
++    "Student",
++    "Instructor",
++    "Room",
++    "Assessment Plan",
++    "Assessment Result",
++    "Student Log",
++    "Course Schedule",
++    "Student Group",
++    "Program Enrollment",
++    "Student Attendance",
++    "Student Report Generation Tool",
++    "Program",
++    "Course",
++]
++
++
++def execute():
++    for doctype in DOCTYPE_NAMES:
++        for fieldname in ("company", "school"):
++            custom_field = frappe.db.get_value(
++                "Custom Field", {"dt": doctype, "fieldname": fieldname}, "name"
++            )
++            if custom_field:
++                frappe.db.set_value("Custom Field", custom_field, "reqd", 0)
++                frappe.clear_cache(doctype=doctype)
++        # Some doctypes (e.g. Student Report Generation Tool) have no table yet.
++        if not frappe.db.table_exists(doctype):
++            continue
++        # Older deployments stored the school in a `school` column: copy it
++        # before nl_school link searches filter on `company`.
++        if frappe.db.has_column(doctype, "school") and frappe.db.has_column(
++            doctype, "company"
++        ):
++            frappe.db.sql(
++                f"update `tab{doctype}` set company = school "
++                "where ifnull(company, '') = '' and ifnull(school, '') <> ''"
++            )
+diff --git a/nl_school/junior_school_customization/utils.py b/nl_school/junior_school_customization/utils.py
+index ad60162..8ffe9ce 100644
+--- a/nl_school/junior_school_customization/utils.py
++++ b/nl_school/junior_school_customization/utils.py
+@@ -171,7 +171,7 @@ def enroll_students_based_on_promotion(
+ 
+ def create_academic_year():
+     settings = get_education_settings()
+-    if not settings.custom_autocreate_academic_year:
++    if not getattr(settings, "custom_autocreate_academic_year", 0):
+         return
+     """Automatically creates an academic year at the start of each new year."""
+     current_year = getdate().year
+@@ -231,7 +231,7 @@ def create_academic_year():
+ 
+ def update_enrollment_tool():
+     settings = get_education_settings()
+-    if not settings.custom_auto_enroll_students_yearly:
++    if not getattr(settings, "custom_auto_enroll_students_yearly", 0):
+         return
+ 
+     year_start = get_year_start(getdate())
+@@ -300,26 +300,33 @@ def before_save(doc, method=None):
+ 
+ 
+ def remove_student_stream(student):
+-    student_stream = frappe.get_doc("Student Group Student", {"student": student.name})
+-    student_stream.delete()
++    student_stream = frappe.db.get_value(
++        "Student Group Student", {"student": student.name}, "name"
++    )
++    if student_stream:
++        frappe.delete_doc("Student Group Student", student_stream, ignore_permissions=True)
+ 
+ 
+ def cancel_class_enrollment(student):
+     latest_student_enrollment = frappe.get_all(
+         "Program Enrollment",
+         filters={"student": student.name},
+-        fields=["name"],
++        fields=["name", "docstatus"],
+         order_by="creation desc",
+         limit=1,
+     )
+-    if latest_student_enrollment:
+-        student_enrollment = frappe.get_doc(
+-            "Program Enrollment", latest_student_enrollment[0].name
+-        )
+-        student_enrollment.cancel()
+-        frappe.msgprint(_("Cancelled Student Enrollment for {0}").format(student.name))
+-    else:
++    if not latest_student_enrollment:
+         frappe.msgprint(_("No Student Enrollment found for {0}").format(student.name))
++        return
++    # Only cancel once: a submitted enrollment is cancelled on the first save,
++    # later saves must be no-ops instead of raising on the cancelled document.
++    if latest_student_enrollment[0].docstatus != 1:
++        return
++    student_enrollment = frappe.get_doc(
++        "Program Enrollment", latest_student_enrollment[0].name
++    )
++    student_enrollment.cancel()
++    frappe.msgprint(_("Cancelled Student Enrollment for {0}").format(student.name))
+ 
+ 
+ @frappe.whitelist()
+@@ -420,10 +427,15 @@ def update_academic_term():
+ 
+ 
+ def close_assessment_plan():
++    # Education's Assessment Plan has no status field at this pin.
++    if not frappe.get_meta("Assessment Plan").has_field("status"):
++        return
+     all_assessment_plans = frappe.get_all(
+         "Assessment Plan", filters={"status": "Open"}, fields=["name", "academic_term"]
+     )
+     for assessment in all_assessment_plans:
++        if not assessment.academic_term:
++            continue
+         academic_term = frappe.get_doc("Academic Term", assessment.academic_term)
+         if getdate(academic_term.term_end_date) < getdate():
+             frappe.db.set_value("Assessment Plan", assessment.name, "status", "Closed")
+diff --git a/nl_school/patches.txt b/nl_school/patches.txt
+index 0b52458..4f303b7 100644
+--- a/nl_school/patches.txt
++++ b/nl_school/patches.txt
+@@ -4,4 +4,6 @@
+ 
+ [post_model_sync]
+ nl_school.junior_school_customization.patches.add_company_field
++nl_school.junior_school_customization.patches.relax_company_field
++nl_school.junior_school_customization.patches.add_assessment_plan_status
+ # Patches added in this section will be executed after doctypes are migrated
+\ No newline at end of file

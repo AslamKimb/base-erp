@@ -1,0 +1,120 @@
+diff --git a/nl_school/junior_school_customization/patches/add_school_fields.py b/nl_school/junior_school_customization/patches/add_school_fields.py
+new file mode 100644
+index 0000000..67e1e0f
+--- /dev/null
++++ b/nl_school/junior_school_customization/patches/add_school_fields.py
+@@ -0,0 +1,103 @@
++import frappe
++from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
++
++# Custom Fields consumed by nl_school code. Fieldtypes follow how each field is
++# read/written; Education Settings is a Single and has no table of its own.
++FIELDS = {
++    "Student Attendance": [
++        # Shift Type names come from Enhanced Student Attendance Tool.shift.
++        {
++            "fieldname": "custom_shift",
++            "label": "Shift",
++            "fieldtype": "Link",
++            "options": "Shift Type",
++            "reqd": 0,
++        },
++        {
++            "fieldname": "custom_start_time",
++            "label": "Start Time",
++            "fieldtype": "Time",
++            "reqd": 0,
++        },
++        {
++            "fieldname": "custom_end_time",
++            "label": "End Time",
++            "fieldtype": "Time",
++            "reqd": 0,
++        },
++    ],
++    "Student": [
++        {
++            "fieldname": "custom_stream",
++            "label": "Stream",
++            "fieldtype": "Link",
++            "options": "Student Group",
++            "reqd": 0,
++        },
++    ],
++    "Program Enrollment": [
++        {
++            "fieldname": "custom_stream",
++            "label": "Stream",
++            "fieldtype": "Link",
++            "options": "Student Group",
++            "reqd": 0,
++        },
++    ],
++    "Education Settings": [
++        {
++            "fieldname": "custom_autocreate_academic_year",
++            "label": "Autocreate Academic Year",
++            "fieldtype": "Check",
++            "reqd": 0,
++        },
++        {
++            "fieldname": "custom_auto_enroll_students_yearly",
++            "label": "Auto Enroll Students Yearly",
++            "fieldtype": "Check",
++            "reqd": 0,
++        },
++    ],
++    "Company": [
++        {
++            "fieldname": "custom_rubber_stamp",
++            "label": "Rubber Stamp",
++            "fieldtype": "Attach Image",
++            "reqd": 0,
++        },
++    ],
++    "Student Group": [
++        {
++            "fieldname": "custom_class_teacher",
++            "label": "Class Teacher",
++            "fieldtype": "Link",
++            "options": "Instructor",
++            "reqd": 0,
++        },
++    ],
++    "Grading Scale Interval": [
++        {
++            "fieldname": "custom_levels",
++            "label": "Levels",
++            "fieldtype": "Data",
++            "reqd": 0,
++        },
++    ],
++}
++
++
++def execute():
++    missing = {}
++    for doctype, fields in FIELDS.items():
++        # Single doctypes are stored in tabSingles, so table_exists is False.
++        if doctype != "Education Settings" and not frappe.db.table_exists(doctype):
++            continue
++        for field in fields:
++            if frappe.db.exists(
++                "Custom Field", {"dt": doctype, "fieldname": field["fieldname"]}
++            ):
++                continue
++            missing.setdefault(doctype, []).append(field)
++
++    if missing:
++        create_custom_fields(missing)
+diff --git a/nl_school/patches.txt b/nl_school/patches.txt
+index 4f303b7..32fc642 100644
+--- a/nl_school/patches.txt
++++ b/nl_school/patches.txt
+@@ -6,4 +6,5 @@
+ nl_school.junior_school_customization.patches.add_company_field
+ nl_school.junior_school_customization.patches.relax_company_field
+ nl_school.junior_school_customization.patches.add_assessment_plan_status
++nl_school.junior_school_customization.patches.add_school_fields
+ # Patches added in this section will be executed after doctypes are migrated
+\ No newline at end of file

@@ -1,0 +1,178 @@
+diff --git a/nl_school/junior_school_customization/controllers/student_report_generation_tool.py b/nl_school/junior_school_customization/controllers/student_report_generation_tool.py
+index 50cdae1..0cbef3d 100644
+--- a/nl_school/junior_school_customization/controllers/student_report_generation_tool.py
++++ b/nl_school/junior_school_customization/controllers/student_report_generation_tool.py
+@@ -57,7 +57,6 @@ def prepare_report_card_data(doc):
+     averages = calculate_averages(values.get("assessment_result", []))
+     exam_types_present = detect_exam_types(values.get("assessment_result", []))
+ 
+-    print(str(get_rubber_stamp(doc.student)))
+     return {
+         "doc": doc,
+         "values": values,
+@@ -82,7 +81,7 @@ def prepare_report_card_data(doc):
+ def get_rubber_stamp(student):
+     school = frappe.get_value("Student", student, "company")
+     company = frappe.get_doc("Company", school)
+-    rubber_stamp = company.custom_rubber_stamp
++    rubber_stamp = getattr(company, "custom_rubber_stamp", None)
+     return rubber_stamp if rubber_stamp else None
+ 
+ 
+@@ -196,7 +195,7 @@ def get_grade(score, grading_scale):
+ 
+     for interval in sorted(grading_intervals, key=lambda x: x.threshold, reverse=True):
+         if score >= interval.threshold:
+-            return {"grade": interval.grade_code, "levels": interval.custom_levels}
++            return {"grade": interval.grade_code, "levels": getattr(interval, "custom_levels", None)}
+ 
+     return results
+ 
+@@ -422,10 +421,11 @@ def get_class_teacher(student_name):
+     if parent_list:
+         first_parent = parent_list[0][0]
+ 
+-        class_teacher = frappe.db.get_value(
+-            "Student Group", first_parent, "custom_class_teacher"
+-        )
+-        return class_teacher
++        if frappe.get_meta("Student Group").has_field("custom_class_teacher"):
++            class_teacher = frappe.db.get_value(
++                "Student Group", first_parent, "custom_class_teacher"
++            )
++            return class_teacher
+ 
+ 
+ # TODO: Add the function to create charts and convert them to images
+diff --git a/nl_school/junior_school_customization/doctype/student_transfer/student_transfer.json b/nl_school/junior_school_customization/doctype/student_transfer/student_transfer.json
+index 8f10544..d8ecc60 100644
+--- a/nl_school/junior_school_customization/doctype/student_transfer/student_transfer.json
++++ b/nl_school/junior_school_customization/doctype/student_transfer/student_transfer.json
+@@ -104,7 +104,7 @@
+    "fieldname": "new_student_id",
+    "fieldtype": "Link",
+    "label": "New Student ID",
+-   "options": "Instructor",
++   "options": "Student",
+    "read_only": 1
+   },
+   {
+diff --git a/nl_school/junior_school_customization/doctype/student_transfer/student_transfer.py b/nl_school/junior_school_customization/doctype/student_transfer/student_transfer.py
+index fe786a7..3662137 100644
+--- a/nl_school/junior_school_customization/doctype/student_transfer/student_transfer.py
++++ b/nl_school/junior_school_customization/doctype/student_transfer/student_transfer.py
+@@ -50,18 +50,18 @@ class StudentTransfer(Document):
+ 
+     def create_course_enrollment(self, student):
+         if not frappe.db.exists(
+-            "Course Enrollment",
++            "Program Enrollment",
+             {
+                 "student": student,
+-                "custom_stream": self.new_student_group,
++                "program": self.new_program,
+                 "academic_year": self.new_academic_year,
+                 "academic_term": self.new_academic_term,
+-                "company": self.new_company,
+             },
+         ):
+             enrollment = frappe.new_doc("Program Enrollment")
+             enrollment.student = student
+-            enrollment.custom_stream = self.new_student_group
++            if hasattr(enrollment, "custom_stream"):
++                enrollment.custom_stream = self.new_student_group
+             enrollment.academic_year = self.new_academic_year
+             enrollment.academic_term = self.new_academic_term
+             enrollment.company = self.new_company
+@@ -93,7 +93,6 @@ class StudentTransfer(Document):
+     def create_new_student(self):
+         student = frappe.get_doc("Student", self.student)
+ 
+-        student.custom_status = "Left"
+         student.enabled = 0
+         student.save()
+ 
+@@ -108,10 +107,9 @@ class StudentTransfer(Document):
+         new_student.last_name = student.last_name
+         new_student.gender = student.gender
+         new_student.date_of_birth = student.date_of_birth
+-        new_student.custom_stream = self.new_student_group
+-        new_student.custom_status = "Active"
++        if hasattr(new_student, "custom_stream"):
++            new_student.custom_stream = self.new_student_group
+         new_student.custom_student_id = new_student_id
+-        new_student.custom_student_id_name = new_student_id
+         new_student.student_name = student.student_name
+         new_student.student_email_id = new_email
+         new_student.company = self.new_company
+diff --git a/nl_school/public/js/student_group.js b/nl_school/public/js/student_group.js
+index d67206a..e1ef8e2 100644
+--- a/nl_school/public/js/student_group.js
++++ b/nl_school/public/js/student_group.js
+@@ -1,64 +1,2 @@
+-frappe.ui.form.on("Student Group", {
+-  refresh: function (frm) {
+-    frm.set_df_property("get_students", "hidden", 1);
+-
+-    if (!frm.doc.__islocal) {
+-      frm.add_custom_button(__("Get Students"), function () {
+-        if (
+-          frm.doc.group_based_on == "Batch" ||
+-          frm.doc.group_based_on == "Course"
+-        ) {
+-          var student_list = [];
+-          var max_roll_no = 0;
+-          $.each(frm.doc.students, function (_i, d) {
+-            student_list.push(d.student);
+-            if (d.group_roll_number > max_roll_no) {
+-              max_roll_no = d.group_roll_number;
+-            }
+-          });
+-
+-          if (frm.doc.academic_year) {
+-            frappe.call({
+-              method:
+-                "nl_school.junior_school_customization.utils.get_students",
+-              args: {
+-                academic_year: frm.doc.academic_year,
+-                academic_term: frm.doc.academic_term,
+-                group_based_on: frm.doc.group_based_on,
+-                student_group: frm.doc.name,
+-                company: frm.doc.company,
+-                program: frm.doc.program,
+-                batch: frm.doc.batch,
+-                student_category: frm.doc.student_category,
+-                course: frm.doc.course,
+-              },
+-              callback: function (r) {
+-                if (r.message) {
+-                  $.each(r.message, function (i, d) {
+-                    if (!in_list(student_list, d.student)) {
+-                      var s = frm.add_child("students");
+-                      s.student = d.student;
+-                      s.student_name = d.student_name;
+-                      if (d.active === 0) {
+-                        s.active = 0;
+-                      }
+-                      s.group_roll_number = ++max_roll_no;
+-                    }
+-                  });
+-                  refresh_field("students");
+-                  frm.save();
+-                } else {
+-                  frappe.msgprint(__("Student Group is already updated."));
+-                }
+-              },
+-            });
+-          }
+-        } else {
+-          frappe.msgprint(
+-            __("Select students manually for the Activity based Group"),
+-          );
+-        }
+-      });
+-    }
+-  },
+-});
++// Student Group uses the native get_students button from the education app.
++// No nl_school override is needed.

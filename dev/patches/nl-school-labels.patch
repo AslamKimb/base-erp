@@ -1,0 +1,234 @@
+diff --git a/nl_school/hooks.py b/nl_school/hooks.py
+index 028fe55..795bae9 100644
+--- a/nl_school/hooks.py
++++ b/nl_school/hooks.py
+@@ -59,7 +59,6 @@ doctype_js = {
+     "Program Enrollment": "public/js/program_enrollment.js",
+     "Student Attendance": "public/js/student_attendance.js",
+     "Assessment Result Tool": "public/js/assessment_result_tool.js",
+-    "Beneficiary": "public/js/beneficiary.js",
+     "Item": "public/js/item.js",
+     "Student Group": "public/js/student_group.js",
+ }
+diff --git a/nl_school/junior_school_customization/doctype/automated_program_enrollment_tool/automated_program_enrollment_tool.json b/nl_school/junior_school_customization/doctype/automated_program_enrollment_tool/automated_program_enrollment_tool.json
+index 8265190..4fd3b15 100644
+--- a/nl_school/junior_school_customization/doctype/automated_program_enrollment_tool/automated_program_enrollment_tool.json
++++ b/nl_school/junior_school_customization/doctype/automated_program_enrollment_tool/automated_program_enrollment_tool.json
+@@ -53,7 +53,7 @@
+    "fieldname": "program",
+    "fieldtype": "Link",
+    "in_list_view": 1,
+-   "label": "Program",
++   "label": "Class",
+    "mandatory_depends_on": "eval: doc.get_students_from==\"Student Applicant\"",
+    "options": "Program"
+   },
+diff --git a/nl_school/junior_school_customization/doctype/enhanced_program_enrollment_tool/enhanced_program_enrollment_tool.json b/nl_school/junior_school_customization/doctype/enhanced_program_enrollment_tool/enhanced_program_enrollment_tool.json
+index b6b98af..01c8537 100644
+--- a/nl_school/junior_school_customization/doctype/enhanced_program_enrollment_tool/enhanced_program_enrollment_tool.json
++++ b/nl_school/junior_school_customization/doctype/enhanced_program_enrollment_tool/enhanced_program_enrollment_tool.json
+@@ -44,7 +44,7 @@
+    "fieldname": "program",
+    "fieldtype": "Link",
+    "in_list_view": 1,
+-   "label": "Program",
++   "label": "Class",
+    "mandatory_depends_on": "eval: doc.get_students_from==\"Student Applicant\"",
+    "options": "Program"
+   },
+diff --git a/nl_school/junior_school_customization/doctype/satisfaction/satisfaction.json b/nl_school/junior_school_customization/doctype/satisfaction/satisfaction.json
+index 65ac0fb..9ba0180 100644
+--- a/nl_school/junior_school_customization/doctype/satisfaction/satisfaction.json
++++ b/nl_school/junior_school_customization/doctype/satisfaction/satisfaction.json
+@@ -66,7 +66,7 @@
+    "depends_on": "eval:doc.party_type===\"Student\";",
+    "fieldname": "grade",
+    "fieldtype": "Link",
+-   "label": "Grade",
++   "label": "Class",
+    "mandatory_depends_on": "eval:doc.party_type===\"Student\";",
+    "options": "Program"
+   },
+diff --git a/nl_school/junior_school_customization/doctype/session/session.json b/nl_school/junior_school_customization/doctype/session/session.json
+index a76716f..e43bc2f 100644
+--- a/nl_school/junior_school_customization/doctype/session/session.json
++++ b/nl_school/junior_school_customization/doctype/session/session.json
+@@ -95,7 +95,7 @@
+    "in_filter": 1,
+    "in_list_view": 1,
+    "in_standard_filter": 1,
+-   "label": "Grade",
++   "label": "Class",
+    "options": "Program",
+    "reqd": 1
+   },
+diff --git a/nl_school/junior_school_customization/doctype/subject_scheduling_tool/subject_scheduling_tool.js b/nl_school/junior_school_customization/doctype/subject_scheduling_tool/subject_scheduling_tool.js
+index 0d75a72..560e446 100644
+--- a/nl_school/junior_school_customization/doctype/subject_scheduling_tool/subject_scheduling_tool.js
++++ b/nl_school/junior_school_customization/doctype/subject_scheduling_tool/subject_scheduling_tool.js
+@@ -11,7 +11,7 @@ frappe.ui.form.on("Subject Scheduling Tool", {
+   refresh(frm) {
+     frm.disable_save();
+     frm.trigger("render_days");
+-    frm.page.set_primary_action(__("Schedule Course"), () => {
++    frm.page.set_primary_action(__("Schedule Subject"), () => {
+       frappe.dom.freeze(__("Scheduling..."));
+       frm
+         .call("create_course_schedule", {
+@@ -19,12 +19,12 @@ frappe.ui.form.on("Subject Scheduling Tool", {
+         })
+         .fail(() => {
+           frappe.dom.unfreeze();
+-          frappe.msgprint(__("Course Scheduling Failed"));
++          frappe.msgprint(__("Subject Scheduling Failed"));
+         })
+         .then((r) => {
+           frappe.dom.unfreeze();
+           if (!r.message) {
+-            frappe.throw(__("There were errors creating Course Schedule"));
++            frappe.throw(__("There were errors creating Subject Schedule"));
+           }
+           const { course_schedules } = r.message;
+           if (course_schedules) {
+@@ -41,8 +41,8 @@ frappe.ui.form.on("Subject Scheduling Tool", {
+ 
+             const html = `
+                                 <table class="table table-bordered">
+-                                    <caption>${__("Following course schedules were created")}</caption>
+-                                    <thead><tr><th>${__("Course")}</th><th>${__("Date")}</th></tr></thead>
++                                    <caption>${__("Following subject schedules were created")}</caption>
++                                    <thead><tr><th>${__("Subject")}</th><th>${__("Date")}</th></tr></thead>
+                                     <tbody>
+                                         ${course_schedules_html}
+                                     </tbody>
+diff --git a/nl_school/junior_school_customization/doctype/subject_scheduling_tool/subject_scheduling_tool.json b/nl_school/junior_school_customization/doctype/subject_scheduling_tool/subject_scheduling_tool.json
+index af2c8e4..7eee81d 100644
+--- a/nl_school/junior_school_customization/doctype/subject_scheduling_tool/subject_scheduling_tool.json
++++ b/nl_school/junior_school_customization/doctype/subject_scheduling_tool/subject_scheduling_tool.json
+@@ -31,7 +31,7 @@
+    "fieldname": "student_group",
+    "fieldtype": "Link",
+    "in_list_view": 1,
+-   "label": "Student Group",
++   "label": "Stream",
+    "options": "Student Group",
+    "reqd": 1
+   },
+@@ -39,14 +39,14 @@
+    "fieldname": "course",
+    "fieldtype": "Link",
+    "in_list_view": 1,
+-   "label": "Course",
++   "label": "Subject",
+    "options": "Course",
+    "reqd": 1
+   },
+   {
+    "fieldname": "program",
+    "fieldtype": "Link",
+-   "label": "Program",
++   "label": "Class",
+    "options": "Program",
+    "read_only": 1
+   },
+@@ -112,7 +112,7 @@
+   {
+    "fieldname": "course_start_date",
+    "fieldtype": "Date",
+-   "label": "Course Start Date",
++   "label": "Subject Start Date",
+    "reqd": 1
+   },
+   {
+@@ -122,7 +122,7 @@
+   {
+    "fieldname": "course_end_date",
+    "fieldtype": "Date",
+-   "label": "Course End Date",
++   "label": "Subject End Date",
+    "reqd": 1
+   },
+   {
+@@ -138,7 +138,7 @@
+   {
+    "fieldname": "course_schedule",
+    "fieldtype": "Table",
+-   "label": "Course Schedule",
++   "label": "Subject Schedule",
+    "options": "Subject Time"
+   }
+  ],
+diff --git a/nl_school/junior_school_customization/page/school_timetable/school_timetable.js b/nl_school/junior_school_customization/page/school_timetable/school_timetable.js
+index 2344111..31f694f 100644
+--- a/nl_school/junior_school_customization/page/school_timetable/school_timetable.js
++++ b/nl_school/junior_school_customization/page/school_timetable/school_timetable.js
+@@ -57,7 +57,7 @@ frappe.pages["school-timetable"].on_page_load = function (wrapper) {
+ 
+                         <div class="form-row">
+                             <div class="form-group col-md-6">
+-                                <label for="edit-course">Course</label>
++                                <label for="edit-course">Subject</label>
+                                 <select class="form-control" id="edit-course"></select>
+                             </div>
+                             <div class="form-group col-md-6">
+@@ -68,7 +68,7 @@ frappe.pages["school-timetable"].on_page_load = function (wrapper) {
+ 
+                         <div class="form-row">
+                             <div class="form-group col-md-6">
+-                                <label for="edit-student-group">Student Group</label>
++                                <label for="edit-student-group">Stream</label>
+                                 <select class="form-control" id="edit-student-group"></select>
+                             </div>
+                             <div class="form-group col-md-6">
+diff --git a/nl_school/junior_school_customization/report/analysis_report/analysis_report.js b/nl_school/junior_school_customization/report/analysis_report/analysis_report.js
+index bcd0c12..0eba39e 100644
+--- a/nl_school/junior_school_customization/report/analysis_report/analysis_report.js
++++ b/nl_school/junior_school_customization/report/analysis_report/analysis_report.js
+@@ -26,7 +26,7 @@ frappe.query_reports["Analysis Report"] = {
+     },
+     {
+       fieldname: "student_group",
+-      label: __("Student Group"),
++      label: __("Stream"),
+       fieldtype: "Link",
+       options: "Student Group",
+       reqd: 0,
+diff --git a/nl_school/junior_school_customization/report/enhanced_final_assessment_grades/enhanced_final_assessment_grades.js b/nl_school/junior_school_customization/report/enhanced_final_assessment_grades/enhanced_final_assessment_grades.js
+index 1ba9ae4..c06fb9d 100644
+--- a/nl_school/junior_school_customization/report/enhanced_final_assessment_grades/enhanced_final_assessment_grades.js
++++ b/nl_school/junior_school_customization/report/enhanced_final_assessment_grades/enhanced_final_assessment_grades.js
+@@ -36,7 +36,7 @@ frappe.query_reports["Enhanced Final Assessment Grades"] = {
+ 
+     {
+       fieldname: "student_group",
+-      label: __("Student Group"),
++      label: __("Stream"),
+       fieldtype: "Link",
+       options: "Student Group",
+       // reqd: 1,
+diff --git a/nl_school/junior_school_customization/report/mental_well_being/mental_well_being.js b/nl_school/junior_school_customization/report/mental_well_being/mental_well_being.js
+index 1a3c2e4..305702b 100644
+--- a/nl_school/junior_school_customization/report/mental_well_being/mental_well_being.js
++++ b/nl_school/junior_school_customization/report/mental_well_being/mental_well_being.js
+@@ -26,7 +26,7 @@ frappe.query_reports["Mental Well-Being"] = {
+     },
+     {
+       fieldname: "program",
+-      label: __("Grade"),
++      label: __("Class"),
+       fieldtype: "Link",
+       options: "Program",
+       reqd: 0,
+diff --git a/nl_school/junior_school_customization/report/satisfaction_report/satisfaction_report.js b/nl_school/junior_school_customization/report/satisfaction_report/satisfaction_report.js
+index 5843c6e..e06aa41 100644
+--- a/nl_school/junior_school_customization/report/satisfaction_report/satisfaction_report.js
++++ b/nl_school/junior_school_customization/report/satisfaction_report/satisfaction_report.js
+@@ -33,7 +33,7 @@ frappe.query_reports["Satisfaction Report"] = {
+     },
+     {
+       fieldname: "program",
+-      label: __("Grade"),
++      label: __("Class"),
+       fieldtype: "Link",
+       options: "Program",
+       reqd: 0,

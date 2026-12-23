@@ -1,0 +1,63 @@
+diff --git a/nl_school/hooks.py b/nl_school/hooks.py
+index 795bae9..050c372 100644
+--- a/nl_school/hooks.py
++++ b/nl_school/hooks.py
+@@ -173,7 +173,7 @@ override_doctype_class = {
+ 
+ doc_events = {
+     "Assessment Result": {
+-        "on_submit": "nl_school.junior_school_customization.controllers.assessment_result.before_submit"
++        "before_submit": "nl_school.junior_school_customization.controllers.assessment_result.before_submit"
+     },
+     "Student": {
+         "before_save": "nl_school.junior_school_customization.utils.before_save",
+diff --git a/nl_school/junior_school_customization/junior_school_customization_dashboard/junior_school/junior_school.json b/nl_school/junior_school_customization/junior_school_customization_dashboard/junior_school/junior_school.json
+index e13c5d6..43f9165 100644
+--- a/nl_school/junior_school_customization/junior_school_customization_dashboard/junior_school/junior_school.json
++++ b/nl_school/junior_school_customization/junior_school_customization_dashboard/junior_school/junior_school.json
+@@ -8,9 +8,6 @@
+   }
+  ],
+  "charts": [
+-  {
+-   "width": "Half"
+-  },
+   {
+    "chart": "Average Performance per Stream-1",
+    "width": "Full"
+diff --git a/nl_school/junior_school_customization/junior_school_customization_dashboard/student_overview/student_overview.json b/nl_school/junior_school_customization/junior_school_customization_dashboard/student_overview/student_overview.json
+index e17243e..f15a59e 100644
+--- a/nl_school/junior_school_customization/junior_school_customization_dashboard/student_overview/student_overview.json
++++ b/nl_school/junior_school_customization/junior_school_customization_dashboard/student_overview/student_overview.json
+@@ -8,9 +8,6 @@
+     }
+   ],
+   "charts": [
+-    {
+-      "width": "Half"
+-    },
+     {
+       "chart": "Class Enrollment Trend",
+       "width": "Half"
+diff --git a/nl_school/junior_school_customization/report/mental_well_being/mental_well_being.py b/nl_school/junior_school_customization/report/mental_well_being/mental_well_being.py
+index 3cb4d29..b252f4e 100644
+--- a/nl_school/junior_school_customization/report/mental_well_being/mental_well_being.py
++++ b/nl_school/junior_school_customization/report/mental_well_being/mental_well_being.py
+@@ -56,7 +56,7 @@ def get_columns(filters):
+             },
+             {
+                 "fieldname": "grade",
+-                "label": "Grade",
++                "label": "Class",
+                 "fieldtype": "Link",
+                 "options": "Program",
+                 "width": 120,
+@@ -100,7 +100,7 @@ def get_columns(filters):
+             },
+             {
+                 "fieldname": "grade",
+-                "label": "Grade",
++                "label": "Class",
+                 "fieldtype": "Link",
+                 "options": "Program",
+                 "width": 120,

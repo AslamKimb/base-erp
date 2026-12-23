@@ -1,0 +1,116 @@
+diff --git a/nl_school/junior_school_customization/doctype/subject_scheduling_tool/subject_scheduling_tool.json b/nl_school/junior_school_customization/doctype/subject_scheduling_tool/subject_scheduling_tool.json
+index 7eee81d..1b5c0ce 100644
+--- a/nl_school/junior_school_customization/doctype/subject_scheduling_tool/subject_scheduling_tool.json
++++ b/nl_school/junior_school_customization/doctype/subject_scheduling_tool/subject_scheduling_tool.json
+@@ -24,6 +24,7 @@
+   "course_end_date",
+   "reschedule",
+   "section_break_meer",
++  "days_html",
+   "course_schedule"
+  ],
+  "fields": [
+@@ -135,6 +136,11 @@
+    "fieldname": "section_break_meer",
+    "fieldtype": "Section Break"
+   },
++  {
++   "fieldname": "days_html",
++   "fieldtype": "HTML",
++   "label": "Days"
++  },
+   {
+    "fieldname": "course_schedule",
+    "fieldtype": "Table",
+diff --git a/nl_school/junior_school_customization/report/average_performance_per_stream_chart/average_performance_per_stream_chart.py b/nl_school/junior_school_customization/report/average_performance_per_stream_chart/average_performance_per_stream_chart.py
+index 437d34e..e30d958 100644
+--- a/nl_school/junior_school_customization/report/average_performance_per_stream_chart/average_performance_per_stream_chart.py
++++ b/nl_school/junior_school_customization/report/average_performance_per_stream_chart/average_performance_per_stream_chart.py
+@@ -39,12 +39,16 @@ def get_columns() -> list[dict]:
+ 
+ 
+ def get_data(filters) -> list[list]:
+-    conditions = get_conditions(filters)
++    has_company = frappe.db.has_column("Assessment Result", "company")
++    conditions = get_conditions(filters, has_company)
++
++    school_column = "ar.company AS school," if has_company else ""
++    grouping = "ar.company, ap.student_group" if has_company else "ap.student_group"
+ 
+     data = frappe.db.sql(
+         """
+         SELECT
+-            ar.company AS school,
++            {school_column}
+             ap.student_group AS stream,
+             ROUND(AVG(ar.total_score / ar.maximum_score * 100), 1) AS average_percentage
+         FROM
+@@ -56,11 +60,13 @@ def get_data(filters) -> list[list]:
+             AND ar.maximum_score IS NOT NULL
+             {conditions}
+         GROUP BY
+-            ar.company, ap.student_group
++            {grouping}
+         ORDER BY
+-            ar.company, ap.student_group
++            {grouping}
+     """.format(
+-            conditions=conditions
++            school_column=school_column,
++            grouping=grouping,
++            conditions=conditions,
+         ),
+         filters,
+         as_dict=True,
+@@ -69,21 +75,31 @@ def get_data(filters) -> list[list]:
+     return data
+ 
+ 
++def _row_value(row, key):
++    if isinstance(row, dict):
++        return row.get(key)
++    return getattr(row, key, None)
++
++
+ def get_chart(data):
+     if not data:
+         return None
+ 
+-    schools = list(set(d.school for d in data))
++    schools = list(set(_row_value(d, "school") for d in data))
+     datasets = []
+ 
+     for school in schools:
+-        school_data = [d.average_percentage for d in data if d.school == school]
++        school_data = [
++            _row_value(d, "average_percentage")
++            for d in data
++            if _row_value(d, "school") == school
++        ]
+         if school_data:
+-            datasets.append({"name": school, "values": school_data})
++            datasets.append({"name": school or "All Schools", "values": school_data})
+ 
+     chart = {
+         "data": {
+-            "labels": [d.stream for d in data],
++            "labels": [_row_value(d, "stream") for d in data],
+             "datasets": datasets,
+         },
+         "type": "bar",
+@@ -93,13 +109,13 @@ def get_chart(data):
+     return chart
+ 
+ 
+-def get_conditions(filters):
++def get_conditions(filters, has_company):
+     conditions = ""
+     if filters.get("academic_year"):
+         conditions += " AND ar.academic_year = %(academic_year)s"
+     if filters.get("academic_term"):
+         conditions += " AND ar.academic_term = %(academic_term)s"
+-    if filters.get("company"):
++    if filters.get("company") and has_company:
+         conditions += " AND ar.company = %(company)s"
+ 
+     return conditions

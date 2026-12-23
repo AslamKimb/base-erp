@@ -200,6 +200,7 @@ RUN set -eu; \
 
 RUN set -eu; \
     printf '%s  %s\n' '9ded7097b78762d19bba5fee5d4eeeff92d999956e6b499a65947b79cf6cd4af' /opt/frappe/patches/frappe-workspace-sidebar-routing.patch | sha256sum -c -; \
+    printf '%s  %s\n' 'ab4286b3b531ce659019f2b910abb29a05bafd9d564aad5a3218d0660d9903bd' /opt/frappe/patches/frappe-onboarding-null-route.patch | sha256sum -c -; \
     printf '%s  %s\n' '57f12761bd73709e3812ccfc39a2f6080dc5056c5564c959656150d074130c00' /opt/frappe/patches/erpnext-approvals-v16-rebased.patch | sha256sum -c -; \
     printf '%s  %s\n' '4b820a72f5f599f61a32053213c5e651c6754a1cf512c9ce6baf22518f062882' /opt/frappe/patches/erpnext-approvals-extensions-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '8a39cfb7c460fb07c4f56900013a37fd1479eae7002717e0959e23a35ef7f5b8' /opt/frappe/patches/vuna-sales-invoice-row-size-v16.patch | sha256sum -c -; \
@@ -231,6 +232,13 @@ RUN set -eu; \
     printf '%s  %s\n' 'd8298827cbe1257972063cdad841cb5bb4cb00803bb6fbed6039cb9ccfd0062f' /opt/frappe/patches/frappe-npo-project-location-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '0abaed6934cdf98ded3d0cc856a147f56ec17907accf9da0c4aa8ca0fe36977d' /opt/frappe/patches/frappe-npo-dock-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '649ce095486419a2c00e59dd5f3707431d70f305b66f5e0184190a0eb00e2404' /opt/frappe/patches/nl-school-navigation.patch | sha256sum -c -; \
+    printf '%s  %s\n' '33bd57dd28b2b9a33cea9efd10ebe06e4acf305648fd769901f1c7ba7671279f' /opt/frappe/patches/nl-school-core-fixes.patch | sha256sum -c -; \
+    printf '%s  %s\n' '3505c598e64f661b7fd01d568faf05fbbb5403c8057c2555f1dab7b39f02c067' /opt/frappe/patches/nl-school-student-guards.patch | sha256sum -c -; \
+    printf '%s  %s\n' '44e696e01917b84a5b63691ec32f4e996c2b5b91404a5a61099c7baf174635bc' /opt/frappe/patches/nl-school-group-transfer-guards.patch | sha256sum -c -; \
+    printf '%s  %s\n' '5276f936ac87625c5c3a34be3884371e165db8037f342ea4702402084bbc34e0' /opt/frappe/patches/nl-school-labels.patch | sha256sum -c -; \
+    printf '%s  %s\n' '8f179f3e04cc82b307f4b6a0e0384f2b6fb3dd8b6c3c001a40620078c417a02e' /opt/frappe/patches/nl-school-runtime-fixes.patch | sha256sum -c -; \
+    printf '%s  %s\n' 'caa8dac8ed244cc806f5ab79bbf5027fd26c5d4a698069504ffa177ccf597085' /opt/frappe/patches/nl-school-schema-fields.patch | sha256sum -c -; \
+    printf '%s  %s\n' 'c293c60dc97323b0682f0bf8fbaf902e99d2b4b49b300a7a0e2cbf47a9e3f9d7' /opt/frappe/patches/nl-school-code-nits.patch | sha256sum -c -; \
     printf '%s  %s\n' '71f242432647db4df36a7501fdddabc73e8b1f6ae0fcb634d526496460d0db47' /opt/frappe/patches/frappoint-sidebar-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '6ac3c92f7d620793040591425e7589ad16f4b1fe549cb89bdd2433983194838b' /opt/frappe/patches/frappoint-desk-include-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '726600c7b27b97513d627fd14f406c4567e5bdcf394c7a95143986e2a62b524a' /opt/frappe/patches/vsd-fleet-ms-v16.patch | sha256sum -c -; \
@@ -281,6 +289,13 @@ RUN set -eu; \
     git -C /opt/vendor/frappe_npo apply /opt/frappe/patches/frappe-npo-project-location-v16.patch; \
     git -C /opt/vendor/frappe_npo apply /opt/frappe/patches/frappe-npo-dock-v16.patch; \
     git -C /opt/vendor/nl_school apply /opt/frappe/patches/nl-school-navigation.patch; \
+    git -C /opt/vendor/nl_school apply /opt/frappe/patches/nl-school-core-fixes.patch; \
+    git -C /opt/vendor/nl_school apply /opt/frappe/patches/nl-school-student-guards.patch; \
+    git -C /opt/vendor/nl_school apply /opt/frappe/patches/nl-school-group-transfer-guards.patch; \
+    git -C /opt/vendor/nl_school apply /opt/frappe/patches/nl-school-labels.patch; \
+    git -C /opt/vendor/nl_school apply /opt/frappe/patches/nl-school-runtime-fixes.patch; \
+    git -C /opt/vendor/nl_school apply /opt/frappe/patches/nl-school-schema-fields.patch; \
+    git -C /opt/vendor/nl_school apply /opt/frappe/patches/nl-school-code-nits.patch; \
     git -C /opt/vendor/frappoint apply /opt/frappe/patches/frappoint-sidebar-v16.patch; \
     git -C /opt/vendor/frappoint apply /opt/frappe/patches/frappoint-desk-include-v16.patch; \
     git -C /opt/vendor/vsd_fleet_ms apply /opt/frappe/patches/vsd-fleet-ms-v16.patch; \
@@ -312,6 +327,7 @@ RUN --mount=type=cache,target=/home/frappe/.cache,uid=1000,gid=1000 \
 WORKDIR /home/frappe/frappe-bench
 
 RUN git -C apps/frappe apply /opt/frappe/patches/frappe-workspace-sidebar-routing.patch
+RUN git -C apps/frappe apply /opt/frappe/patches/frappe-onboarding-null-route.patch
 
 # Copy patched working trees instead of `bench init --apps_path`: a branch
 # checkout there could silently discard the v16 compatibility patches.

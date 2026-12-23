@@ -30,7 +30,13 @@
       "ref": "version-16",
       "commit": "ecba56a120e6b251d74146d4f7727887222973db",
       "patch": "dev/patches/frappe-workspace-sidebar-routing.patch",
-      "patch_sha256": "9ded7097b78762d19bba5fee5d4eeeff92d999956e6b499a65947b79cf6cd4af"
+      "patch_sha256": "9ded7097b78762d19bba5fee5d4eeeff92d999956e6b499a65947b79cf6cd4af",
+      "patch_overlays": [
+        {
+          "path": "dev/patches/frappe-onboarding-null-route.patch",
+          "sha256": "ab4286b3b531ce659019f2b910abb29a05bafd9d564aad5a3218d0660d9903bd"
+        }
+      ]
     },
     {
       "name": "erpnext",
@@ -270,7 +276,37 @@
       "ref": "version-16",
       "commit": "df14ec40a8fe89d1bc82e556797f106458c6a498",
       "patch": "dev/patches/nl-school-navigation.patch",
-      "patch_sha256": "649ce095486419a2c00e59dd5f3707431d70f305b66f5e0184190a0eb00e2404"
+      "patch_sha256": "649ce095486419a2c00e59dd5f3707431d70f305b66f5e0184190a0eb00e2404",
+      "patch_overlays": [
+        {
+          "path": "dev/patches/nl-school-core-fixes.patch",
+          "sha256": "33bd57dd28b2b9a33cea9efd10ebe06e4acf305648fd769901f1c7ba7671279f"
+        },
+        {
+          "path": "dev/patches/nl-school-student-guards.patch",
+          "sha256": "3505c598e64f661b7fd01d568faf05fbbb5403c8057c2555f1dab7b39f02c067"
+        },
+        {
+          "path": "dev/patches/nl-school-group-transfer-guards.patch",
+          "sha256": "44e696e01917b84a5b63691ec32f4e996c2b5b91404a5a61099c7baf174635bc"
+        },
+        {
+          "path": "dev/patches/nl-school-labels.patch",
+          "sha256": "5276f936ac87625c5c3a34be3884371e165db8037f342ea4702402084bbc34e0"
+        },
+        {
+          "path": "dev/patches/nl-school-runtime-fixes.patch",
+          "sha256": "8f179f3e04cc82b307f4b6a0e0384f2b6fb3dd8b6c3c001a40620078c417a02e"
+        },
+        {
+          "path": "dev/patches/nl-school-schema-fields.patch",
+          "sha256": "caa8dac8ed244cc806f5ab79bbf5027fd26c5d4a698069504ffa177ccf597085"
+        },
+        {
+          "path": "dev/patches/nl-school-code-nits.patch",
+          "sha256": "c293c60dc97323b0682f0bf8fbaf902e99d2b4b49b300a7a0e2cbf47a9e3f9d7"
+        }
+      ]
     },
     {
       "name": "frappoint",

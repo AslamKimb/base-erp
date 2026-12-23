@@ -15,17 +15,20 @@ ENV PIP_DEFAULT_TIMEOUT=300 \
 COPY --chown=frappe:frappe .local/build-context/vendor/frappe/.git /opt/vendor/frappe/.git
 COPY --chown=frappe:frappe .local/build-context/vendor/erpnext/.git /opt/vendor/erpnext/.git
 COPY --chown=frappe:frappe .local/build-context/vendor/hrms/.git /opt/vendor/hrms/.git
+COPY --chown=frappe:frappe .local/build-context/vendor/vuna_transport/.git /opt/vendor/vuna_transport/.git
 COPY --chown=frappe:frappe .local/build-context/vendor/uganda_compliance/.git /opt/vendor/uganda_compliance/.git
 COPY --chown=frappe:frappe .local/build-context/vendor/visitormanagement/.git /opt/vendor/visitormanagement/.git
 COPY --chown=frappe:frappe .local/build-context/vendor/ask_alyf/.git /opt/vendor/ask_alyf/.git
-COPY --chown=frappe:frappe .local/build-context/vendor/qms/.git /opt/vendor/qms/.git
 COPY --chown=frappe:frappe .local/build-context/vendor/pdf_forms/.git /opt/vendor/pdf_forms/.git
+COPY --chown=frappe:frappe .local/build-context/vendor/qms/.git /opt/vendor/qms/.git
 COPY --chown=frappe:frappe .local/build-context/vendor/nest_qms/.git /opt/vendor/nest_qms/.git
 COPY --chown=frappe:frappe .local/build-context/vendor/posawesome/.git /opt/vendor/posawesome/.git
+COPY --chown=frappe:frappe .local/build-context/vendor/xpos/.git /opt/vendor/xpos/.git
 COPY --chown=frappe:frappe .local/build-context/vendor/expense_claudion/.git /opt/vendor/expense_claudion/.git
 COPY --chown=frappe:frappe .local/build-context/vendor/payments/.git /opt/vendor/payments/.git
 COPY --chown=frappe:frappe .local/build-context/vendor/telephony/.git /opt/vendor/telephony/.git
 COPY --chown=frappe:frappe .local/build-context/vendor/crm/.git /opt/vendor/crm/.git
+COPY --chown=frappe:frappe .local/build-context/vendor/frappe_social/.git /opt/vendor/frappe_social/.git
 COPY --chown=frappe:frappe .local/build-context/vendor/utility_billing/.git /opt/vendor/utility_billing/.git
 COPY --chown=frappe:frappe .local/build-context/vendor/kamra/.git /opt/vendor/kamra/.git
 COPY --chown=frappe:frappe .local/build-context/vendor/helpdesk/.git /opt/vendor/helpdesk/.git
@@ -37,6 +40,7 @@ COPY --chown=frappe:frappe .local/build-context/vendor/livestock_management/.git
 COPY --chown=frappe:frappe .local/build-context/vendor/agriculture/.git /opt/vendor/agriculture/.git
 COPY --chown=frappe:frappe .local/build-context/vendor/forecourt/.git /opt/vendor/forecourt/.git
 COPY --chown=frappe:frappe .local/build-context/vendor/education/.git /opt/vendor/education/.git
+COPY --chown=frappe:frappe .local/build-context/vendor/library_management/.git /opt/vendor/library_management/.git
 COPY --chown=frappe:frappe .local/build-context/vendor/frappe_npo/.git /opt/vendor/frappe_npo/.git
 COPY --chown=frappe:frappe .local/build-context/vendor/nl_school/.git /opt/vendor/nl_school/.git
 COPY --chown=frappe:frappe .local/build-context/vendor/frappoint/.git /opt/vendor/frappoint/.git
@@ -54,48 +58,52 @@ COPY --chown=frappe:frappe .local/build-context/vendor/frappe_sign/.git /opt/ven
 COPY --chown=frappe:frappe dev/patches /opt/frappe/patches
 COPY --chown=frappe:frappe dev/constraints.txt /opt/frappe/constraints.txt
 
-ARG FRAPPE_COMMIT=314dec450f578db4f4cd1987b152563648b32010
-ARG ERPNEXT_COMMIT=316a03a7b660b672b40f23c75c920128a924669e
-ARG HRMS_COMMIT=5853ecbd9564134305cd8ea47323f2c273f4840a
+ARG FRAPPE_COMMIT=ecba56a120e6b251d74146d4f7727887222973db
+ARG ERPNEXT_COMMIT=d22758970c61af330a666f1e2720eb8ed78750c4
+ARG HRMS_COMMIT=89e50d1d9ab6c6e9cc843f38d47b910baf6e88ba
+ARG VUNA_TRANSPORT_COMMIT=a7af6c44408e3ff71a25e44424759e96b3d3d1ce
 ARG UGANDA_COMPLIANCE_COMMIT=97f4bf0f09a178d959bba66357a08637ea1e7a70
 ARG VISITORMANAGEMENT_COMMIT=ce8f7479789c97609f819b9b502bc8eb117bb46d
 ARG ASK_ALYF_COMMIT=8cc9db0d53a0fa4975af250c2310b93846798e9f
+ARG PDF_FORMS_COMMIT=e2ba24a30e57c2a9d8fcb84563e2a96dc2c4962a
 ARG QMS_COMMIT=353b7f363095c1f96247c953151507c2a0d3bf38
-ARG PDF_FORMS_COMMIT=81c584ed74f7006f5e3f97828089b987ed3cf915
 ARG NEST_QMS_COMMIT=60475bd43f7b493459ca2633855cdba0610c1a23
-ARG POSAWESOME_COMMIT=caba6f842d0fda911625bdcc04976e642212fe00
+ARG POSAWESOME_COMMIT=9706795c124170db3ff2b80e496b965439c161a0
+ARG XPOS_COMMIT=98bfbee250075fa1b91ef317321a3997b7b4ca9c
 ARG EXPENSE_CLAUDION_COMMIT=512179585ca8e4baa54ed0d272b2f00d63c5973d
 ARG PAYMENTS_COMMIT=b51f7a9887e1182d114598f0b8ab3ff06150ca0e
-ARG TELEPHONY_COMMIT=99c0c3b2cbd70246ed33295ebe8548e2ddded17d
-ARG CRM_COMMIT=b625726a5a02a1610c8e4d79ddc907a5a7220638
-ARG UTILITY_BILLING_COMMIT=7a03323904c8885d466f16b5da523a3d71fd3403
-ARG KAMRA_COMMIT=90cf06b34e921815deb3cb062e32d2d358d15c4f
+ARG TELEPHONY_COMMIT=ce3eed5283b4145c4d9fd9e79f3fc24aff0a5896
+ARG CRM_COMMIT=3f710ff8f656032a52e9ba7a582d760d78df0d2a
+ARG FRAPPE_SOCIAL_COMMIT=4cb04b2d2f21908a1de790100e8149336b02be4b
+ARG UTILITY_BILLING_COMMIT=84fbcb7ef70d1cd3849628b4c74b3ac104c95586
+ARG KAMRA_COMMIT=482fb657329901a05163f574c4a993ddf366a70e
 ARG HELPDESK_COMMIT=937f42f453c59e0ab4267360a50b687f6d5b3f45
-ARG HEALTHCARE_COMMIT=ce70167bd1d89be22a149258729e55119a608917
-ARG LENDING_COMMIT=c3135b9d3df27dbe889e5d78c2eeabdd1ef594ab
-ARG CHURCHIT_COMMIT=a6238c37085bab2c030cb9d7e2b060e3404c0b60
+ARG HEALTHCARE_COMMIT=e7444a056676b337b3bea294dedae5529c11b030
+ARG LENDING_COMMIT=0112b9075dd42a473926c8ebeb57b5634f3944dd
+ARG CHURCHIT_COMMIT=0e643bf73218eba0ee2855e61c688dbfdefe7f91
 ARG POULTRY_COMMIT=8054aaffe1cf0f5543f67f6adb97b9a77cb9578b
 ARG LIVESTOCK_MANAGEMENT_COMMIT=d00ab3af4bd8e80cf8024d596d88e2e56adad37a
 ARG AGRICULTURE_COMMIT=109c8815ff1cec73340b39cc66a946896f055804
 ARG FORECOURT_COMMIT=7377531869db0dab56dab400dddd892cc121b68f
-ARG EDUCATION_COMMIT=3fa7911aa6d02e92a5de68fd39b02f49f7f61c11
+ARG EDUCATION_COMMIT=f2531b4a17256633a48c43c103042dd4d771a787
+ARG LIBRARY_MANAGEMENT_COMMIT=8ffe3a86e0b1f21ab7307857214a4cbd970dde07
 ARG FRAPPE_NPO_COMMIT=00d251709b34f99ece9b87548522b9f41eb2caa7
 ARG NL_SCHOOL_COMMIT=df14ec40a8fe89d1bc82e556797f106458c6a498
-ARG FRAPPOINT_COMMIT=65a47893bc229fec869e7d1048131a6a2451e837
+ARG FRAPPOINT_COMMIT=13fb43ad7e4d0fe7de6f40ab7ab8f686f2d513b2
 ARG VSD_FLEET_MS_COMMIT=7c30d4a545041d9d29615679a23766a876852e6d
 ARG CARGO_MANAGEMENT_COMMIT=6a5fa34e6de29d98741556fa77a2edd289f779de
 ARG TAILORING_MANAGEMENT_COMMIT=d9c2a9d644da4a760c72b62ed48689289dc82785
-ARG URY_COMMIT=a3467bf80a5e0c7d27477ca1de38e5ce633937a8
+ARG URY_COMMIT=09ebc2284044ad395dd297982d33e83ab98baa05
 ARG DIGITAL_JAMATH_COMMIT=80df08a0ddb6cc8a444f44ecb615a5689272a06f
-ARG BUILDER_COMMIT=5deec024bf65ab38a24aaaddcc6fcd077d4c58bd
+ARG BUILDER_COMMIT=49ed850bff23cb50f634369afa701a8e2b138f95
 ARG COMMERA_COMMIT=e001a988aba655c6fb1bb9f7897ab5a149b5d9dc
-ARG RAVEN_COMMIT=7a727dd5644e66305d84d080017710f3b24d30b8
-ARG INSIGHTS_COMMIT=0e9cf3a9a791091377aa38532600d185d874c807
+ARG RAVEN_COMMIT=169ea2223c3cf595b5c4a2663121af996a6b1fdf
+ARG INSIGHTS_COMMIT=3b13606467cd8bdefac56fd66be07f3b40983de4
 ARG AUTO_SERVICE_MANAGEMENT_COMMIT=8dd6363ff4ed68acc4961d8a70cc2950f27cc48b
 ARG FRAPPE_SIGN_COMMIT=b8c5491beb8c502779235d713f3360d93d36377c
 
 RUN set -eu; \
-    for app in frappe erpnext hrms uganda_compliance visitormanagement ask_alyf qms pdf_forms nest_qms posawesome expense_claudion payments telephony crm utility_billing kamra helpdesk healthcare lending churchit poultry livestock_management agriculture forecourt education frappe_npo nl_school frappoint vsd_fleet_ms cargo_management tailoring_management ury digital_jamath builder commera raven insights auto_service_management frappe_sign; do \
+    for app in frappe erpnext hrms vuna_transport uganda_compliance visitormanagement ask_alyf pdf_forms qms nest_qms posawesome xpos expense_claudion payments telephony crm frappe_social utility_billing kamra helpdesk healthcare lending churchit poultry livestock_management agriculture forecourt education library_management frappe_npo nl_school frappoint vsd_fleet_ms cargo_management tailoring_management ury digital_jamath builder commera raven insights auto_service_management frappe_sign; do \
       git -C "/opt/vendor/${app}" config core.symlinks true; \
       git -C "/opt/vendor/${app}" reset --hard HEAD >/dev/null; \
     done; \
@@ -103,17 +111,20 @@ RUN set -eu; \
     git -C /opt/vendor/frappe remote set-url origin https://github.com/frappe/frappe.git; \
     git -C /opt/vendor/erpnext remote set-url origin https://github.com/frappe/erpnext.git; \
     git -C /opt/vendor/hrms remote set-url origin https://github.com/frappe/hrms.git; \
+    git -C /opt/vendor/vuna_transport remote set-url origin https://github.com/navariltd/vuna_transport.git; \
     git -C /opt/vendor/uganda_compliance remote set-url origin https://github.com/erpchampions/uganda_compliance.git; \
     git -C /opt/vendor/visitormanagement remote set-url origin https://github.com/Yuvaraj4-S/Visitor_Management_System.git; \
     git -C /opt/vendor/ask_alyf remote set-url origin https://github.com/alyf-de/ask_alyf.git; \
-    git -C /opt/vendor/qms remote set-url origin https://github.com/lijsamuael/qms.git; \
     git -C /opt/vendor/pdf_forms remote set-url origin https://github.com/frappe/pdf_forms.git; \
+    git -C /opt/vendor/qms remote set-url origin https://github.com/lijsamuael/qms.git; \
     git -C /opt/vendor/nest_qms remote set-url origin https://github.com/Syncflo-ErpNext/nest_qms.git; \
     git -C /opt/vendor/posawesome remote set-url origin https://github.com/defendicon/POS-Awesome-V15.git; \
+    git -C /opt/vendor/xpos remote set-url origin https://github.com/kodlyft/xpos.git; \
     git -C /opt/vendor/expense_claudion remote set-url origin https://github.com/ERPGulf/expense_claudion.git; \
     git -C /opt/vendor/payments remote set-url origin https://github.com/frappe/payments.git; \
     git -C /opt/vendor/telephony remote set-url origin https://github.com/frappe/telephony.git; \
-        git -C /opt/vendor/crm remote set-url origin https://github.com/frappe/crm.git; \
+    git -C /opt/vendor/crm remote set-url origin https://github.com/frappe/crm.git; \
+    git -C /opt/vendor/frappe_social remote set-url origin https://github.com/akai-49/frappe_social_scheduler.git; \
     git -C /opt/vendor/utility_billing remote set-url origin https://github.com/navariltd/utility-billing.git; \
     git -C /opt/vendor/kamra remote set-url origin https://github.com/Kamra-PMS/kamra-pms.git; \
     git -C /opt/vendor/helpdesk remote set-url origin https://github.com/frappe/helpdesk.git; \
@@ -125,6 +136,7 @@ RUN set -eu; \
     git -C /opt/vendor/agriculture remote set-url origin https://github.com/frappe/agriculture.git; \
     git -C /opt/vendor/forecourt remote set-url origin https://github.com/niiniyare/Afms.git; \
     git -C /opt/vendor/education remote set-url origin https://github.com/navariltd/education.git; \
+    git -C /opt/vendor/library_management remote set-url origin https://github.com/UnityAppSuite/unity_library.git; \
     git -C /opt/vendor/frappe_npo remote set-url origin https://github.com/navariltd/Frappe-NPO.git; \
     git -C /opt/vendor/nl_school remote set-url origin https://github.com/navariltd/Junior-School.git; \
     git -C /opt/vendor/frappoint remote set-url origin https://github.com/navariltd/frappoint.git; \
@@ -144,17 +156,20 @@ RUN set -eu; \
     test "$(git -C /opt/vendor/frappe rev-parse HEAD)" = "${FRAPPE_COMMIT}"; \
     test "$(git -C /opt/vendor/erpnext rev-parse HEAD)" = "${ERPNEXT_COMMIT}"; \
     test "$(git -C /opt/vendor/hrms rev-parse HEAD)" = "${HRMS_COMMIT}"; \
+    test "$(git -C /opt/vendor/vuna_transport rev-parse HEAD)" = "${VUNA_TRANSPORT_COMMIT}"; \
     test "$(git -C /opt/vendor/uganda_compliance rev-parse HEAD)" = "${UGANDA_COMPLIANCE_COMMIT}"; \
     test "$(git -C /opt/vendor/visitormanagement rev-parse HEAD)" = "${VISITORMANAGEMENT_COMMIT}"; \
     test "$(git -C /opt/vendor/ask_alyf rev-parse HEAD)" = "${ASK_ALYF_COMMIT}"; \
-    test "$(git -C /opt/vendor/qms rev-parse HEAD)" = "${QMS_COMMIT}"; \
     test "$(git -C /opt/vendor/pdf_forms rev-parse HEAD)" = "${PDF_FORMS_COMMIT}"; \
+    test "$(git -C /opt/vendor/qms rev-parse HEAD)" = "${QMS_COMMIT}"; \
     test "$(git -C /opt/vendor/nest_qms rev-parse HEAD)" = "${NEST_QMS_COMMIT}"; \
     test "$(git -C /opt/vendor/posawesome rev-parse HEAD)" = "${POSAWESOME_COMMIT}"; \
+    test "$(git -C /opt/vendor/xpos rev-parse HEAD)" = "${XPOS_COMMIT}"; \
     test "$(git -C /opt/vendor/expense_claudion rev-parse HEAD)" = "${EXPENSE_CLAUDION_COMMIT}"; \
     test "$(git -C /opt/vendor/payments rev-parse HEAD)" = "${PAYMENTS_COMMIT}"; \
     test "$(git -C /opt/vendor/telephony rev-parse HEAD)" = "${TELEPHONY_COMMIT}"; \
-        test "$(git -C /opt/vendor/crm rev-parse HEAD)" = "${CRM_COMMIT}"; \
+    test "$(git -C /opt/vendor/crm rev-parse HEAD)" = "${CRM_COMMIT}"; \
+    test "$(git -C /opt/vendor/frappe_social rev-parse HEAD)" = "${FRAPPE_SOCIAL_COMMIT}"; \
     test "$(git -C /opt/vendor/utility_billing rev-parse HEAD)" = "${UTILITY_BILLING_COMMIT}"; \
     test "$(git -C /opt/vendor/kamra rev-parse HEAD)" = "${KAMRA_COMMIT}"; \
     test "$(git -C /opt/vendor/helpdesk rev-parse HEAD)" = "${HELPDESK_COMMIT}"; \
@@ -166,6 +181,7 @@ RUN set -eu; \
     test "$(git -C /opt/vendor/agriculture rev-parse HEAD)" = "${AGRICULTURE_COMMIT}"; \
     test "$(git -C /opt/vendor/forecourt rev-parse HEAD)" = "${FORECOURT_COMMIT}"; \
     test "$(git -C /opt/vendor/education rev-parse HEAD)" = "${EDUCATION_COMMIT}"; \
+    test "$(git -C /opt/vendor/library_management rev-parse HEAD)" = "${LIBRARY_MANAGEMENT_COMMIT}"; \
     test "$(git -C /opt/vendor/frappe_npo rev-parse HEAD)" = "${FRAPPE_NPO_COMMIT}"; \
     test "$(git -C /opt/vendor/nl_school rev-parse HEAD)" = "${NL_SCHOOL_COMMIT}"; \
     test "$(git -C /opt/vendor/frappoint rev-parse HEAD)" = "${FRAPPOINT_COMMIT}"; \
@@ -179,92 +195,109 @@ RUN set -eu; \
     test "$(git -C /opt/vendor/raven rev-parse HEAD)" = "${RAVEN_COMMIT}"; \
     test "$(git -C /opt/vendor/insights rev-parse HEAD)" = "${INSIGHTS_COMMIT}"; \
     test "$(git -C /opt/vendor/auto_service_management rev-parse HEAD)" = "${AUTO_SERVICE_MANAGEMENT_COMMIT}"; \
-    test "$(git -C /opt/vendor/frappe_sign rev-parse HEAD)" = "${FRAPPE_SIGN_COMMIT}"
+    test "$(git -C /opt/vendor/frappe_sign rev-parse HEAD)" = "${FRAPPE_SIGN_COMMIT}"; \
+    git -C /opt/vendor/kamra checkout -B develop "${KAMRA_COMMIT}"
 
 RUN set -eu; \
+    printf '%s  %s\n' '9ded7097b78762d19bba5fee5d4eeeff92d999956e6b499a65947b79cf6cd4af' /opt/frappe/patches/frappe-workspace-sidebar-routing.patch | sha256sum -c -; \
     printf '%s  %s\n' '57f12761bd73709e3812ccfc39a2f6080dc5056c5564c959656150d074130c00' /opt/frappe/patches/erpnext-approvals-v16-rebased.patch | sha256sum -c -; \
     printf '%s  %s\n' '4b820a72f5f599f61a32053213c5e651c6754a1cf512c9ce6baf22518f062882' /opt/frappe/patches/erpnext-approvals-extensions-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' '8a39cfb7c460fb07c4f56900013a37fd1479eae7002717e0959e23a35ef7f5b8' /opt/frappe/patches/vuna-sales-invoice-row-size-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '2aaaac6df265d2102f3024bf9e9272d0ee98bb84332b029cf0168c81371849bf' /opt/frappe/patches/uganda-compliance-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '37e173b732d674151d2a7d7dc8582af0fa46676240df0b15b5a88afcdb9b368a' /opt/frappe/patches/visitor-management-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' 'd36f456dd02a6e1e46078cf7fb78ece271228e0b4e098fa8c35384a5a2ecfa90' /opt/frappe/patches/ask-alyf-ai-queue-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' 'beb0238d6a04cf4d566500c32dd2a2e54a65efaaacff0d1456821b150ebcfbd6' /opt/frappe/patches/qms-v16.patch | sha256sum -c -; \
-    printf '0cd06ac05cb420f3deed22e863059a99dc7ac911d4dc50f33d14357d03b6c64e  /opt/frappe/patches/nest-qms-apps-screen-v16.patch\n' /opt/frappe/patches/nest-qms-apps-screen-v16.patch | sha256sum -c -; \
-    printf 'a82f29d5e5804ff6a17ac56d7a81d5c764a75332a0fba71d3fca9a7f50065b1c  /opt/frappe/patches/posawesome-apps-screen-v16.patch\n' /opt/frappe/patches/posawesome-apps-screen-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' '0cd06ac05cb420f3deed22e863059a99dc7ac911d4dc50f33d14357d03b6c64e' /opt/frappe/patches/nest-qms-apps-screen-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' 'a82f29d5e5804ff6a17ac56d7a81d5c764a75332a0fba71d3fca9a7f50065b1c' /opt/frappe/patches/posawesome-apps-screen-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' '66ec95eacc8d3247e15defdc7d4fda12775ce5e5338c6b15c9c05aad9f9922fa' /opt/frappe/patches/posawesome-pos-invoice-fixture-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' 'bed7e4ee8c5e329468769bc7facdfa33e5b163f8c679be5748661c02b787a04f' /opt/frappe/patches/xpos-sales-invoice-row-size-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '00e4a1fd04f679e364914f1860b4922e9205674c50ace586e4a729a614190c65' /opt/frappe/patches/expense-claudion-apps-screen-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '477935cf3a53ca8c7f858bd6103e7012668eb2180b2961e94a6e4f5c39181dda' /opt/frappe/patches/expense-claudion-workspace-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' 'dde3b5ad0024f89aacf78a9aeb13f9af1fd61224b0de06e90873cc3fe145aab3' /opt/frappe/patches/expense-claudion-dimensions-v16.patch | sha256sum -c -; \
-    printf '%s  %s\n' '9ded7097b78762d19bba5fee5d4eeeff92d999956e6b499a65947b79cf6cd4af' /opt/frappe/patches/frappe-workspace-sidebar-routing.patch | sha256sum -c -; \
-    printf '%s  %s\n' '649ce095486419a2c00e59dd5f3707431d70f305b66f5e0184190a0eb00e2404' /opt/frappe/patches/nl-school-navigation.patch | sha256sum -c -; \
-    printf '%s  %s\n' '726600c7b27b97513d627fd14f406c4567e5bdcf394c7a95143986e2a62b524a' /opt/frappe/patches/vsd-fleet-ms-v16.patch | sha256sum -c -; \
-    printf '%s  %s\n' '4a6261ddaf4482e3a395a91c611e8873a7d8ed23468c99350737d48aacc569e2' /opt/frappe/patches/frappe_npo-designation-v16.patch | sha256sum -c -; \
-    printf '%s  %s\n' 'd8298827cbe1257972063cdad841cb5bb4cb00803bb6fbed6039cb9ccfd0062f' /opt/frappe/patches/frappe-npo-project-location-v16.patch | sha256sum -c -; \
-    printf '%s  %s\n' 'c918121c4f13026f23b827eec570985c77be708183d90336651c95986d3270b3' /opt/frappe/patches/frappe-npo-dimension-targets-v16.patch | sha256sum -c -; \
-        printf '%s  %s\n' 'bc5abaa95d7cae83005068f4165fb9cc3cb3900101036d46d72de7d83c9306ea' /opt/frappe/patches/crm-shared-permission-preservation-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' 'bc5abaa95d7cae83005068f4165fb9cc3cb3900101036d46d72de7d83c9306ea' /opt/frappe/patches/crm-shared-permission-preservation-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '94e729ff95a9bdaa5df16e07dc0152345d07b486703b320665984b688dc66b14' /opt/frappe/patches/crm-native-sidebar-v16.patch | sha256sum -c -; \
-    printf '%s  %s\n' 'ec2b48a74bdc73047d0e93d5c77872cd48a0e80cd387fc8a15bad5f0a92e6063' /opt/frappe/patches/kamra-compat-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' '53b40a27edaa4acb4e7ef4ed3c8a2725462fb2b138b927c9938fd71dd7dd0dd9' /opt/frappe/patches/frappe-social-sidebar-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' 'bfda63e0b01e0aee24f32c5656b03760538f36c059e74fbc13dc2f185abc5fb7' /opt/frappe/patches/utility-billing-sales-invoice-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' 'b980ce14f20172e4ddb01199996b81c345a650f58fe73f9c07f6bf73b3173dfb' /opt/frappe/patches/kamra-compat-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' '5a25521d1f6cc09737a6c45062d45953f5262b2bd462c17b825e6f8d3437835e' /opt/frappe/patches/helpdesk-navigation-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '4a74f469cacca9c42935ab3b11057e3a488531883e6e00deb246e57b62f07d04' /opt/frappe/patches/livestock-management-compat-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' '05da65c9a9e681ff3eeab659b7f8291ad0e012f421fc16d29ac504d77218f756' /opt/frappe/patches/livestock-management-dock-icons-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '5eef41cbff5e1a03e178fcbd21272a16de45e8d739c518a0bdd095cfd6755f5f' /opt/frappe/patches/agriculture-compat-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' 'a09746e37bb63d32703c42d8bad90c23e57c7af061d22e7bdfe0df67ff6f2044' /opt/frappe/patches/forecourt-compat-v16.patch | sha256sum -c -; \
-    printf '%s  %s\n' '76bc43a65672a56de5651e9529f1da3bad3adaf4d664d1b88da10e2360f92ab4' /opt/frappe/patches/cargo-management-apps-screen-v16.patch | sha256sum -c -; \
-    printf '%s  %s\n' '123daf92ef66a428eceb774b3fdd55f5d2987ee1ed8106e3094aab90611bcd76' /opt/frappe/patches/tailoring_management-sidebar-v16.patch | sha256sum -c -; \
-    printf '%s  %s\n' '521feb435f6f059a61e8c2f9e490711a887a7993a304f5590653b5140da7f73b' /opt/frappe/patches/ury-v16.patch | sha256sum -c -; \
-    printf '%s  %s\n' '0f0fe2f7fb2c68312c2e2126045e4a6912117f387d196c19c2963fd312953505' /opt/frappe/patches/digital-jamath-v16.patch | sha256sum -c -; \
-    printf '%s  %s\n' '158fb511a32aac5007c797d4badc4ff2aa7864789b8401ecb1d65f9ecc904ab6' /opt/frappe/patches/builder-v16.patch | sha256sum -c -; \
-    printf '%s  %s\n' 'c9c73ec586a88bfcdc87ce25c46113adc8c4167556d3f7dd7c6b07ad5fd062b2' /opt/frappe/patches/raven-v16.patch | sha256sum -c -; \
-    printf '%s  %s\n' '72c99cbf88352da2b8808da1c2152402a80089a40828765f644f0192fe19ff3d' /opt/frappe/patches/commera-v16.patch | sha256sum -c -; \
-    printf '%s  %s\n' 'c15e54d696090bb875b5841df8fefefabcc152cc990ea62724f1b8f5fa24517f' /opt/frappe/patches/auto-service-management-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' 'd8247f6e22028bd71f32fbfaa534ef02db727fcb2c4a7769a96637e4cf4fc59e' /opt/frappe/patches/education-navigation.patch | sha256sum -c -; \
+    printf '%s  %s\n' '8501ba3f8b0412ed36ff6a4dae2f696b4fa2aa5a5da9e489276cf0129cc484c3' /opt/frappe/patches/library-management-desk-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' '4a6261ddaf4482e3a395a91c611e8873a7d8ed23468c99350737d48aacc569e2' /opt/frappe/patches/frappe_npo-designation-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' 'c918121c4f13026f23b827eec570985c77be708183d90336651c95986d3270b3' /opt/frappe/patches/frappe-npo-dimension-targets-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' 'd8298827cbe1257972063cdad841cb5bb4cb00803bb6fbed6039cb9ccfd0062f' /opt/frappe/patches/frappe-npo-project-location-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' '0abaed6934cdf98ded3d0cc856a147f56ec17907accf9da0c4aa8ca0fe36977d' /opt/frappe/patches/frappe-npo-dock-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' '649ce095486419a2c00e59dd5f3707431d70f305b66f5e0184190a0eb00e2404' /opt/frappe/patches/nl-school-navigation.patch | sha256sum -c -; \
     printf '%s  %s\n' '71f242432647db4df36a7501fdddabc73e8b1f6ae0fcb634d526496460d0db47' /opt/frappe/patches/frappoint-sidebar-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' '6ac3c92f7d620793040591425e7589ad16f4b1fe549cb89bdd2433983194838b' /opt/frappe/patches/frappoint-desk-include-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' '726600c7b27b97513d627fd14f406c4567e5bdcf394c7a95143986e2a62b524a' /opt/frappe/patches/vsd-fleet-ms-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' '76bc43a65672a56de5651e9529f1da3bad3adaf4d664d1b88da10e2360f92ab4' /opt/frappe/patches/cargo-management-apps-screen-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' 'cab9b8f200ee6d5993bdd8fc1baaff8b71eb831808d967bb3404faffcab7d9ca' /opt/frappe/patches/cargo_management-sidebar-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' '4bda425372fae03d010fa66db693750cf25e74c61bfdef47172706fa8e15a7b3' /opt/frappe/patches/cargo-management-translation-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' 'c77e5acec1f6ea86c1c6eceb508717a5652d447d1a6eb39833d6e1a44a69cd49' /opt/frappe/patches/cargo-management-controls-v16.patch | sha256sum -c -; \
     printf '%s  %s\n' 'd44b585341668718f52dc77b2c013ad4719d258b86a98229e956f6913cb45cf2' /opt/frappe/patches/cargo-management-dock-icons-v16.patch | sha256sum -c -; \
-    printf '%s  %s\n' '05da65c9a9e681ff3eeab659b7f8291ad0e012f421fc16d29ac504d77218f756' /opt/frappe/patches/livestock-management-dock-icons-v16.patch | sha256sum -c -; \
-    printf '%s  %s\n' '6ac3c92f7d620793040591425e7589ad16f4b1fe549cb89bdd2433983194838b' /opt/frappe/patches/frappoint-desk-include-v16.patch | sha256sum -c -; \
-    printf '%s  %s\n' 'd8247f6e22028bd71f32fbfaa534ef02db727fcb2c4a7769a96637e4cf4fc59e' /opt/frappe/patches/education-navigation.patch | sha256sum -c -; \
-    printf '%s  %s\n' '5a25521d1f6cc09737a6c45062d45953f5262b2bd462c17b825e6f8d3437835e' /opt/frappe/patches/helpdesk-navigation-v16.patch | sha256sum -c -; \
-    printf '%s  %s\n' '0abaed6934cdf98ded3d0cc856a147f56ec17907accf9da0c4aa8ca0fe36977d' /opt/frappe/patches/frappe-npo-dock-v16.patch | sha256sum -c -; \
-    printf '%s  %s\n' 'd36f456dd02a6e1e46078cf7fb78ece271228e0b4e098fa8c35384a5a2ecfa90' /opt/frappe/patches/ask-alyf-ai-queue-v16.patch | sha256sum -c -
+    printf '%s  %s\n' '123daf92ef66a428eceb774b3fdd55f5d2987ee1ed8106e3094aab90611bcd76' /opt/frappe/patches/tailoring_management-sidebar-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' '6b51286ff6e6c949b4be53f3df84e289bbcce4cc6405e653003c8fddaae7e13f' /opt/frappe/patches/ury-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' '8c354f7251c238b816c69c406dee917a8c853364a9a28e44454b174dd3fd9ccd' /opt/frappe/patches/ury-disposable-conflict-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' '927b48b97c012a73de9c2d6f1baef393d51869228cbe5ad6dd83e1260d7431da' /opt/frappe/patches/ury-pos-discount-width-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' '0f0fe2f7fb2c68312c2e2126045e4a6912117f387d196c19c2963fd312953505' /opt/frappe/patches/digital-jamath-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' '158fb511a32aac5007c797d4badc4ff2aa7864789b8401ecb1d65f9ecc904ab6' /opt/frappe/patches/builder-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' '72c99cbf88352da2b8808da1c2152402a80089a40828765f644f0192fe19ff3d' /opt/frappe/patches/commera-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' 'c9c73ec586a88bfcdc87ce25c46113adc8c4167556d3f7dd7c6b07ad5fd062b2' /opt/frappe/patches/raven-v16.patch | sha256sum -c -; \
+    printf '%s  %s\n' 'c15e54d696090bb875b5841df8fefefabcc152cc990ea62724f1b8f5fa24517f' /opt/frappe/patches/auto-service-management-v16.patch | sha256sum -c -
 
 RUN set -eu; \
     git -C /opt/vendor/erpnext apply /opt/frappe/patches/erpnext-approvals-v16-rebased.patch; \
     git -C /opt/vendor/erpnext apply /opt/frappe/patches/erpnext-approvals-extensions-v16.patch; \
+    git -C /opt/vendor/vuna_transport apply /opt/frappe/patches/vuna-sales-invoice-row-size-v16.patch; \
     git -C /opt/vendor/uganda_compliance apply /opt/frappe/patches/uganda-compliance-v16.patch; \
     git -C /opt/vendor/visitormanagement apply /opt/frappe/patches/visitor-management-v16.patch; \
+    git -C /opt/vendor/ask_alyf apply /opt/frappe/patches/ask-alyf-ai-queue-v16.patch; \
     git -C /opt/vendor/qms apply /opt/frappe/patches/qms-v16.patch; \
     git -C /opt/vendor/nest_qms apply /opt/frappe/patches/nest-qms-apps-screen-v16.patch; \
     git -C /opt/vendor/posawesome apply /opt/frappe/patches/posawesome-apps-screen-v16.patch; \
+    git -C /opt/vendor/posawesome apply /opt/frappe/patches/posawesome-pos-invoice-fixture-v16.patch; \
+    git -C /opt/vendor/xpos apply /opt/frappe/patches/xpos-sales-invoice-row-size-v16.patch; \
     git -C /opt/vendor/expense_claudion apply /opt/frappe/patches/expense-claudion-apps-screen-v16.patch; \
     git -C /opt/vendor/expense_claudion apply /opt/frappe/patches/expense-claudion-workspace-v16.patch; \
     git -C /opt/vendor/expense_claudion apply /opt/frappe/patches/expense-claudion-dimensions-v16.patch; \
-    git -C /opt/vendor/nl_school apply /opt/frappe/patches/nl-school-navigation.patch; \
-    git -C /opt/vendor/vsd_fleet_ms apply /opt/frappe/patches/vsd-fleet-ms-v16.patch; \
-    git -C /opt/vendor/cargo_management apply /opt/frappe/patches/cargo-management-apps-screen-v16.patch; \
-    git -C /opt/vendor/tailoring_management apply /opt/frappe/patches/tailoring_management-sidebar-v16.patch; \
-    git -C /opt/vendor/ury apply /opt/frappe/patches/ury-v16.patch; \
-    git -C /opt/vendor/digital_jamath apply /opt/frappe/patches/digital-jamath-v16.patch; \
-    git -C /opt/vendor/builder apply /opt/frappe/patches/builder-v16.patch; \
-    git -C /opt/vendor/raven apply /opt/frappe/patches/raven-v16.patch; \
-    git -C /opt/vendor/commera apply /opt/frappe/patches/commera-v16.patch; \
-    git -C /opt/vendor/auto_service_management apply /opt/frappe/patches/auto-service-management-v16.patch; \
-    git -C /opt/vendor/frappoint apply /opt/frappe/patches/frappoint-sidebar-v16.patch; \
+    git -C /opt/vendor/crm apply /opt/frappe/patches/crm-shared-permission-preservation-v16.patch; \
+    git -C /opt/vendor/crm apply /opt/frappe/patches/crm-native-sidebar-v16.patch; \
+    git -C /opt/vendor/frappe_social apply /opt/frappe/patches/frappe-social-sidebar-v16.patch; \
+    git -C /opt/vendor/utility_billing apply /opt/frappe/patches/utility-billing-sales-invoice-v16.patch; \
+    git -C /opt/vendor/kamra apply /opt/frappe/patches/kamra-compat-v16.patch; \
+    git -C /opt/vendor/helpdesk apply /opt/frappe/patches/helpdesk-navigation-v16.patch; \
+    git -C /opt/vendor/livestock_management apply /opt/frappe/patches/livestock-management-compat-v16.patch; \
+    git -C /opt/vendor/livestock_management apply /opt/frappe/patches/livestock-management-dock-icons-v16.patch; \
+    git -C /opt/vendor/agriculture apply /opt/frappe/patches/agriculture-compat-v16.patch; \
+    git -C /opt/vendor/forecourt apply /opt/frappe/patches/forecourt-compat-v16.patch; \
+    git -C /opt/vendor/education apply /opt/frappe/patches/education-navigation.patch; \
+    git -C /opt/vendor/library_management apply /opt/frappe/patches/library-management-desk-v16.patch; \
     git -C /opt/vendor/frappe_npo apply /opt/frappe/patches/frappe_npo-designation-v16.patch; \
     git -C /opt/vendor/frappe_npo apply /opt/frappe/patches/frappe-npo-dimension-targets-v16.patch; \
     git -C /opt/vendor/frappe_npo apply /opt/frappe/patches/frappe-npo-project-location-v16.patch; \
     git -C /opt/vendor/frappe_npo apply /opt/frappe/patches/frappe-npo-dock-v16.patch; \
-        git -C /opt/vendor/crm apply /opt/frappe/patches/crm-shared-permission-preservation-v16.patch; \
-    git -C /opt/vendor/crm apply /opt/frappe/patches/crm-native-sidebar-v16.patch; \
-    git -C /opt/vendor/kamra apply /opt/frappe/patches/kamra-compat-v16.patch; \
-    git -C /opt/vendor/livestock_management apply /opt/frappe/patches/livestock-management-compat-v16.patch; \
-    git -C /opt/vendor/agriculture apply /opt/frappe/patches/agriculture-compat-v16.patch; \
-    git -C /opt/vendor/forecourt apply /opt/frappe/patches/forecourt-compat-v16.patch; \
+    git -C /opt/vendor/nl_school apply /opt/frappe/patches/nl-school-navigation.patch; \
+    git -C /opt/vendor/frappoint apply /opt/frappe/patches/frappoint-sidebar-v16.patch; \
+    git -C /opt/vendor/frappoint apply /opt/frappe/patches/frappoint-desk-include-v16.patch; \
+    git -C /opt/vendor/vsd_fleet_ms apply /opt/frappe/patches/vsd-fleet-ms-v16.patch; \
+    git -C /opt/vendor/cargo_management apply /opt/frappe/patches/cargo-management-apps-screen-v16.patch; \
     git -C /opt/vendor/cargo_management apply /opt/frappe/patches/cargo_management-sidebar-v16.patch; \
     git -C /opt/vendor/cargo_management apply /opt/frappe/patches/cargo-management-translation-v16.patch; \
     git -C /opt/vendor/cargo_management apply /opt/frappe/patches/cargo-management-controls-v16.patch; \
     git -C /opt/vendor/cargo_management apply /opt/frappe/patches/cargo-management-dock-icons-v16.patch; \
-    git -C /opt/vendor/livestock_management apply /opt/frappe/patches/livestock-management-dock-icons-v16.patch; \
-    git -C /opt/vendor/frappoint apply /opt/frappe/patches/frappoint-desk-include-v16.patch; \
-    git -C /opt/vendor/education apply /opt/frappe/patches/education-navigation.patch; \
-    git -C /opt/vendor/helpdesk apply /opt/frappe/patches/helpdesk-navigation-v16.patch; \
-    git -C /opt/vendor/ask_alyf apply /opt/frappe/patches/ask-alyf-ai-queue-v16.patch
+    git -C /opt/vendor/tailoring_management apply /opt/frappe/patches/tailoring_management-sidebar-v16.patch; \
+    git -C /opt/vendor/ury apply /opt/frappe/patches/ury-v16.patch; \
+    git -C /opt/vendor/ury apply /opt/frappe/patches/ury-disposable-conflict-v16.patch; \
+    git -C /opt/vendor/ury apply /opt/frappe/patches/ury-pos-discount-width-v16.patch; \
+    git -C /opt/vendor/digital_jamath apply /opt/frappe/patches/digital-jamath-v16.patch; \
+    git -C /opt/vendor/builder apply /opt/frappe/patches/builder-v16.patch; \
+    git -C /opt/vendor/commera apply /opt/frappe/patches/commera-v16.patch; \
+    git -C /opt/vendor/raven apply /opt/frappe/patches/raven-v16.patch; \
+    git -C /opt/vendor/auto_service_management apply /opt/frappe/patches/auto-service-management-v16.patch
 
 RUN --mount=type=cache,target=/home/frappe/.cache,uid=1000,gid=1000 \
     uv cache clean
@@ -284,18 +317,18 @@ RUN git -C apps/frappe apply /opt/frappe/patches/frappe-workspace-sidebar-routin
 # checkout there could silently discard the v16 compatibility patches.
 RUN --mount=type=cache,target=/home/frappe/.cache,uid=1000,gid=1000 \
     set -eu; \
-    for app in erpnext hrms uganda_compliance visitormanagement ask_alyf qms pdf_forms nest_qms posawesome expense_claudion payments telephony crm utility_billing kamra helpdesk healthcare lending churchit poultry livestock_management agriculture forecourt education frappe_npo nl_school frappoint vsd_fleet_ms cargo_management tailoring_management ury digital_jamath builder commera raven insights auto_service_management frappe_sign; do \
+    for app in erpnext hrms vuna_transport uganda_compliance visitormanagement ask_alyf pdf_forms qms nest_qms posawesome xpos expense_claudion payments telephony crm frappe_social utility_billing kamra helpdesk healthcare lending churchit poultry livestock_management agriculture forecourt education library_management frappe_npo nl_school frappoint vsd_fleet_ms cargo_management tailoring_management ury digital_jamath builder commera raven insights auto_service_management frappe_sign; do \
       cp -a "/opt/vendor/${app}" "apps/${app}"; \
       env/bin/pip install -e "apps/${app}" --no-deps; \
     done; \
-    python3 -c "from pathlib import Path; p=Path('sites/apps.txt'); apps=[*filter(None, p.read_text().splitlines()), 'erpnext', 'hrms', 'uganda_compliance', 'visitormanagement', 'ask_alyf', 'qms', 'pdf_forms', 'nest_qms', 'posawesome', 'expense_claudion', 'payments', 'telephony', 'crm', 'utility_billing', 'kamra', 'helpdesk', 'healthcare', 'lending', 'churchit', 'poultry', 'livestock_management', 'agriculture', 'forecourt', 'education', 'frappe_npo', 'nl_school', 'frappoint', 'vsd_fleet_ms', 'cargo_management', 'tailoring_management', 'ury', 'digital_jamath', 'builder', 'commera', 'raven', 'insights', 'auto_service_management', 'frappe_sign']; p.write_text('\n'.join(dict.fromkeys(apps)) + '\n')"
+    python3 -c "from pathlib import Path; p=Path('sites/apps.txt'); apps=[*filter(None, p.read_text().splitlines()), 'erpnext', 'hrms', 'vuna_transport', 'uganda_compliance', 'visitormanagement', 'ask_alyf', 'pdf_forms', 'qms', 'nest_qms', 'posawesome', 'xpos', 'expense_claudion', 'payments', 'telephony', 'crm', 'frappe_social', 'utility_billing', 'kamra', 'helpdesk', 'healthcare', 'lending', 'churchit', 'poultry', 'livestock_management', 'agriculture', 'forecourt', 'education', 'library_management', 'frappe_npo', 'nl_school', 'frappoint', 'vsd_fleet_ms', 'cargo_management', 'tailoring_management', 'ury', 'digital_jamath', 'builder', 'commera', 'raven', 'insights', 'auto_service_management', 'frappe_sign']; p.write_text('\n'.join(dict.fromkeys(apps)) + '\n')"
 
 # pdf_forms pins pymupdf<2 but pymupdf4llm/ask_alyf need 2.1. Like bootstrap.sh,
 # skip its requirements and install only pdf2image.
 RUN --mount=type=cache,target=/home/frappe/.cache,uid=1000,gid=1000 \
     --mount=type=cache,target=/home/frappe/.npm,uid=1000,gid=1000 \
     set -eu; \
-    for app in frappe erpnext hrms uganda_compliance visitormanagement ask_alyf qms nest_qms posawesome expense_claudion payments telephony crm utility_billing kamra helpdesk healthcare lending churchit poultry livestock_management agriculture forecourt education frappe_npo nl_school frappoint vsd_fleet_ms cargo_management tailoring_management ury digital_jamath builder commera raven insights auto_service_management frappe_sign; do \
+    for app in frappe erpnext hrms vuna_transport uganda_compliance visitormanagement ask_alyf qms nest_qms posawesome xpos expense_claudion payments telephony crm frappe_social utility_billing kamra helpdesk healthcare lending churchit poultry livestock_management agriculture forecourt education library_management frappe_npo nl_school frappoint vsd_fleet_ms cargo_management tailoring_management ury digital_jamath builder commera raven insights auto_service_management frappe_sign; do \
       attempt=1; \
       until bench setup requirements "$app"; do \
         attempt=$((attempt + 1)); \
@@ -320,6 +353,7 @@ RUN --mount=type=cache,target=/home/frappe/.cache,uid=1000,gid=1000 \
     set -eu; \
     env/bin/python /opt/frappe/prepare_sidebars.py; \
     cd apps/kamra/frontend && npm ci --ignore-scripts --no-audit --no-fund && npm run build && cd ../../..; \
+    cd apps/xpos/frontend && yarn install --non-interactive --ignore-scripts && yarn build && cd ../../..; \
     cd apps/crm/frontend && yarn install --frozen-lockfile --ignore-scripts --non-interactive && yarn build && cd ../../..; \
     cd apps/ury && yarn install --non-interactive --ignore-scripts && for d in frontend pos self-order serve; do (cd "$d" && yarn build); done && (cd urypos && yarn install --non-interactive --ignore-scripts && yarn build) && (cd mosaic && yarn install --non-interactive --ignore-scripts && yarn build) && cd ../..; \
     git -C apps/builder submodule update --init --recursive; \

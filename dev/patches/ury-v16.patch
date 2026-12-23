@@ -1,8 +1,75 @@
-diff --git a/ury/fixtures/custom_field.json b/ury/fixtures/custom_field.json
-index 3bbf226..9672f4a 100644
 --- a/ury/fixtures/custom_field.json
 +++ b/ury/fixtures/custom_field.json
-@@ -2312,7 +2312,7 @@
+@@ -167,68 +167,6 @@
+   "no_copy": 0,
+   "non_negative": 0,
+   "options": null,
+-  "permlevel": 0,
+-  "placeholder": null,
+-  "precision": "",
+-  "print_hide": 0,
+-  "print_hide_if_no_value": 0,
+-  "print_width": null,
+-  "read_only": 0,
+-  "read_only_depends_on": null,
+-  "report_hide": 0,
+-  "reqd": 0,
+-  "search_index": 0,
+-  "set_only_once": 0,
+-  "show_dashboard": 0,
+-  "sort_options": 0,
+-  "translatable": 0,
+-  "unique": 0,
+-  "width": null
+- },
+- {
+-  "alignment": null,
+-  "allow_bulk_edit": 0,
+-  "allow_in_quick_entry": 0,
+-  "allow_on_submit": 0,
+-  "bold": 0,
+-  "button_color": null,
+-  "collapsible": 0,
+-  "collapsible_depends_on": null,
+-  "columns": 0,
+-  "default": null,
+-  "depends_on": null,
+-  "description": null,
+-  "docstatus": 0,
+-  "doctype": "Custom Field",
+-  "dt": "POS Invoice Item",
+-  "fetch_from": null,
+-  "fetch_if_empty": 0,
+-  "fieldname": "disposable_items",
+-  "fieldtype": "Table",
+-  "hidden": 0,
+-  "hide_border": 0,
+-  "hide_days": 0,
+-  "hide_seconds": 0,
+-  "ignore_user_permissions": 0,
+-  "ignore_xss_filter": 0,
+-  "in_global_search": 0,
+-  "in_list_view": 0,
+-  "in_preview": 0,
+-  "in_standard_filter": 0,
+-  "insert_after": null,
+-  "is_system_generated": 0,
+-  "is_virtual": 0,
+-  "label": "Disposable Items",
+-  "length": 0,
+-  "link_filters": null,
+-  "mandatory_depends_on": null,
+-  "mask": 0,
+-  "modified": "2026-09-08 00:00:00",
+-  "module": "URY",
+-  "name": "POS Invoice Item-disposable_items",
+-  "no_copy": 0,
+-  "non_negative": 0,
+-  "options": "POS Disposable Item",
+   "permlevel": 0,
+   "placeholder": null,
+   "precision": "",
+@@ -2312,7 +2250,7 @@
    "fetch_from": "customer.mobile_number",
    "fetch_if_empty": 0,
    "fieldname": "mobile_number",
@@ -11,7 +78,7 @@ index 3bbf226..9672f4a 100644
    "hidden": 0,
    "hide_border": 0,
    "hide_days": 0,
-@@ -2336,7 +2336,6 @@
+@@ -2336,7 +2274,6 @@
    "name": "Sales Invoice-mobile_number",
    "no_copy": 0,
    "non_negative": 0,
@@ -19,7 +86,7 @@ index 3bbf226..9672f4a 100644
    "permlevel": 0,
    "placeholder": null,
    "precision": "",
-@@ -6775,7 +6774,7 @@
+@@ -6775,7 +6712,7 @@
    "fetch_from": null,
    "fetch_if_empty": 0,
    "fieldname": "order_type",
@@ -28,7 +95,7 @@ index 3bbf226..9672f4a 100644
    "hidden": 0,
    "hide_border": 0,
    "hide_days": 0,
-@@ -6799,7 +6798,6 @@
+@@ -6799,7 +6736,6 @@
    "name": "Sales Invoice-order_type",
    "no_copy": 0,
    "non_negative": 0,
@@ -36,7 +103,7 @@ index 3bbf226..9672f4a 100644
    "permlevel": 0,
    "placeholder": null,
    "precision": "",
-@@ -6899,7 +6897,7 @@
+@@ -6899,7 +6835,7 @@
    "fetch_from": null,
    "fetch_if_empty": 0,
    "fieldname": "waiter",
@@ -45,7 +112,7 @@ index 3bbf226..9672f4a 100644
    "hidden": 0,
    "hide_border": 0,
    "hide_days": 0,
-@@ -6923,7 +6921,6 @@
+@@ -6923,7 +6859,6 @@
    "name": "Sales Invoice-waiter",
    "no_copy": 0,
    "non_negative": 0,
@@ -53,7 +120,7 @@ index 3bbf226..9672f4a 100644
    "permlevel": 0,
    "placeholder": null,
    "precision": "",
-@@ -7023,7 +7020,7 @@
+@@ -7023,7 +6958,7 @@
    "fetch_from": null,
    "fetch_if_empty": 0,
    "fieldname": "custom_aggregator_id",
@@ -62,7 +129,7 @@ index 3bbf226..9672f4a 100644
    "hidden": 0,
    "hide_border": 0,
    "hide_days": 0,
-@@ -7047,7 +7044,6 @@
+@@ -7047,7 +6982,6 @@
    "name": "Sales Invoice-custom_aggregator_id",
    "no_copy": 0,
    "non_negative": 0,
@@ -70,7 +137,7 @@ index 3bbf226..9672f4a 100644
    "permlevel": 0,
    "placeholder": null,
    "precision": "",
-@@ -7271,7 +7267,7 @@
+@@ -7271,7 +7205,7 @@
    "fetch_from": null,
    "fetch_if_empty": 0,
    "fieldname": "custom_waiter_employee",
@@ -79,7 +146,7 @@ index 3bbf226..9672f4a 100644
    "hidden": 0,
    "hide_border": 0,
    "hide_days": 0,
-@@ -7295,7 +7291,6 @@
+@@ -7295,7 +7229,6 @@
    "name": "Sales Invoice-custom_waiter_employee",
    "no_copy": 0,
    "non_negative": 0,
@@ -87,7 +154,7 @@ index 3bbf226..9672f4a 100644
    "permlevel": 0,
    "placeholder": null,
    "precision": "",
-@@ -7333,7 +7328,7 @@
+@@ -7333,7 +7266,7 @@
    "fetch_from": null,
    "fetch_if_empty": 0,
    "fieldname": "cash_discount_journal_entry",
@@ -96,7 +163,7 @@ index 3bbf226..9672f4a 100644
    "hidden": 0,
    "hide_border": 0,
    "hide_days": 0,
-@@ -7357,7 +7352,6 @@
+@@ -7357,7 +7290,6 @@
    "name": "Sales Invoice-cash_discount_journal_entry",
    "no_copy": 1,
    "non_negative": 0,
@@ -104,7 +171,7 @@ index 3bbf226..9672f4a 100644
    "permlevel": 0,
    "placeholder": null,
    "precision": "",
-@@ -7519,7 +7513,7 @@
+@@ -7581,7 +7513,7 @@
    "fetch_from": null,
    "fetch_if_empty": 0,
    "fieldname": "custom_closing_employee",
@@ -113,7 +180,7 @@ index 3bbf226..9672f4a 100644
    "hidden": 0,
    "hide_border": 0,
    "hide_days": 0,
-@@ -7543,7 +7537,6 @@
+@@ -7605,7 +7537,6 @@
    "name": "Sales Invoice-custom_closing_employee",
    "no_copy": 0,
    "non_negative": 0,
@@ -121,7 +188,7 @@ index 3bbf226..9672f4a 100644
    "permlevel": 0,
    "placeholder": null,
    "precision": "",
-@@ -7767,7 +7760,7 @@
+@@ -7829,7 +7760,7 @@
    "fetch_from": null,
    "fetch_if_empty": 0,
    "fieldname": "cashier",
@@ -130,7 +197,7 @@ index 3bbf226..9672f4a 100644
    "hidden": 0,
    "hide_border": 0,
    "hide_days": 0,
-@@ -7791,7 +7784,6 @@
+@@ -7853,7 +7784,6 @@
    "name": "Sales Invoice-cashier",
    "no_copy": 0,
    "non_negative": 0,
@@ -138,7 +205,7 @@ index 3bbf226..9672f4a 100644
    "permlevel": 0,
    "placeholder": null,
    "precision": "",
-@@ -8077,7 +8069,7 @@
+@@ -8139,7 +8069,7 @@
    "fetch_from": null,
    "fetch_if_empty": 0,
    "fieldname": "restaurant",
@@ -147,7 +214,7 @@ index 3bbf226..9672f4a 100644
    "hidden": 1,
    "hide_border": 0,
    "hide_days": 0,
-@@ -8101,7 +8093,6 @@
+@@ -8163,7 +8093,6 @@
    "name": "Sales Invoice-restaurant",
    "no_copy": 0,
    "non_negative": 0,
@@ -155,7 +222,7 @@ index 3bbf226..9672f4a 100644
    "permlevel": 0,
    "placeholder": null,
    "precision": "",
-@@ -8139,7 +8130,7 @@
+@@ -8201,7 +8130,7 @@
    "fetch_from": null,
    "fetch_if_empty": 0,
    "fieldname": "cancel_reason",
@@ -164,7 +231,7 @@ index 3bbf226..9672f4a 100644
    "hidden": 0,
    "hide_border": 0,
    "hide_days": 0,
-@@ -8163,7 +8154,6 @@
+@@ -8225,7 +8154,6 @@
    "name": "POS Invoice-cancel_reason",
    "no_copy": 0,
    "non_negative": 0,
@@ -172,7 +239,7 @@ index 3bbf226..9672f4a 100644
    "permlevel": 0,
    "placeholder": null,
    "precision": "",
-@@ -8201,7 +8191,7 @@
+@@ -8263,7 +8191,7 @@
    "fetch_from": null,
    "fetch_if_empty": 0,
    "fieldname": "branch",
@@ -181,7 +248,7 @@ index 3bbf226..9672f4a 100644
    "hidden": 0,
    "hide_border": 0,
    "hide_days": 0,
-@@ -8225,7 +8215,6 @@
+@@ -8287,7 +8215,6 @@
    "name": "Sales Invoice-branch",
    "no_copy": 0,
    "non_negative": 0,
@@ -189,7 +256,7 @@ index 3bbf226..9672f4a 100644
    "permlevel": 0,
    "placeholder": null,
    "precision": "",
-@@ -8263,7 +8252,7 @@
+@@ -8325,7 +8252,7 @@
    "fetch_from": null,
    "fetch_if_empty": 0,
    "fieldname": "restaurant_table",
@@ -198,7 +265,7 @@ index 3bbf226..9672f4a 100644
    "hidden": 0,
    "hide_border": 0,
    "hide_days": 0,
-@@ -8287,7 +8276,6 @@
+@@ -8349,7 +8276,6 @@
    "name": "Sales Invoice-restaurant_table",
    "no_copy": 0,
    "non_negative": 0,
@@ -206,7 +273,7 @@ index 3bbf226..9672f4a 100644
    "permlevel": 0,
    "placeholder": null,
    "precision": "",
-@@ -8325,7 +8313,7 @@
+@@ -8387,7 +8313,7 @@
    "fetch_from": null,
    "fetch_if_empty": 0,
    "fieldname": "custom_merged_pos_invoice",
@@ -215,7 +282,7 @@ index 3bbf226..9672f4a 100644
    "hidden": 0,
    "hide_border": 0,
    "hide_days": 0,
-@@ -8349,7 +8337,6 @@
+@@ -8411,7 +8337,6 @@
    "name": "POS Invoice-custom_merged_pos_invoice",
    "no_copy": 0,
    "non_negative": 0,
@@ -223,7 +290,7 @@ index 3bbf226..9672f4a 100644
    "permlevel": 0,
    "placeholder": null,
    "precision": "",
-@@ -8387,7 +8374,7 @@
+@@ -8449,7 +8374,7 @@
    "fetch_from": null,
    "fetch_if_empty": 0,
    "fieldname": "custom_restaurant_room",
@@ -232,7 +299,7 @@ index 3bbf226..9672f4a 100644
    "hidden": 0,
    "hide_border": 0,
    "hide_days": 0,
-@@ -8411,7 +8398,6 @@
+@@ -8473,7 +8398,6 @@
    "name": "Sales Invoice-custom_restaurant_room",
    "no_copy": 0,
    "non_negative": 0,
@@ -240,7 +307,7 @@ index 3bbf226..9672f4a 100644
    "permlevel": 0,
    "placeholder": null,
    "precision": "",
-@@ -8635,7 +8621,7 @@
+@@ -8697,7 +8621,7 @@
    "fetch_from": null,
    "fetch_if_empty": 0,
    "fieldname": "arrived_time",
@@ -249,7 +316,7 @@ index 3bbf226..9672f4a 100644
    "hidden": 0,
    "hide_border": 0,
    "hide_days": 0,
-@@ -8659,7 +8645,6 @@
+@@ -8721,7 +8645,6 @@
    "name": "Sales Invoice-arrived_time",
    "no_copy": 0,
    "non_negative": 0,
@@ -257,7 +324,7 @@ index 3bbf226..9672f4a 100644
    "permlevel": 0,
    "placeholder": null,
    "precision": "",
-@@ -8821,7 +8806,7 @@
+@@ -8883,7 +8806,7 @@
    "fetch_from": null,
    "fetch_if_empty": 0,
    "fieldname": "total_spend_time",
@@ -266,7 +333,7 @@ index 3bbf226..9672f4a 100644
    "hidden": 0,
    "hide_border": 0,
    "hide_days": 0,
-@@ -8845,7 +8830,6 @@
+@@ -8907,7 +8830,6 @@
    "name": "Sales Invoice-total_spend_time",
    "no_copy": 0,
    "non_negative": 0,
@@ -274,7 +341,7 @@ index 3bbf226..9672f4a 100644
    "permlevel": 0,
    "placeholder": null,
    "precision": "",
-@@ -8883,7 +8867,7 @@
+@@ -8945,7 +8867,7 @@
    "fetch_from": null,
    "fetch_if_empty": 0,
    "fieldname": "custom_closing_employee",
@@ -283,7 +350,7 @@ index 3bbf226..9672f4a 100644
    "hidden": 0,
    "hide_border": 0,
    "hide_days": 0,
-@@ -8907,7 +8891,6 @@
+@@ -8969,7 +8891,6 @@
    "name": "POS Invoice-custom_closing_employee",
    "no_copy": 0,
    "non_negative": 0,
@@ -291,7 +358,7 @@ index 3bbf226..9672f4a 100644
    "permlevel": 0,
    "placeholder": null,
    "precision": "",
-@@ -8918,7 +8901,7 @@
+@@ -8980,7 +8901,7 @@
    "read_only_depends_on": null,
    "report_hide": 0,
    "reqd": 0,
@@ -300,7 +367,7 @@ index 3bbf226..9672f4a 100644
    "set_only_once": 0,
    "show_dashboard": 0,
    "sort_options": 0,
-@@ -9007,7 +8990,7 @@
+@@ -9131,7 +9052,7 @@
    "fetch_from": null,
    "fetch_if_empty": 0,
    "fieldname": "staff_discount_policy",
@@ -309,7 +376,7 @@ index 3bbf226..9672f4a 100644
    "hidden": 0,
    "hide_border": 0,
    "hide_days": 0,
-@@ -9031,7 +9014,6 @@
+@@ -9155,7 +9076,6 @@
    "name": "POS Invoice-staff_discount_policy",
    "no_copy": 1,
    "non_negative": 0,
@@ -317,7 +384,7 @@ index 3bbf226..9672f4a 100644
    "permlevel": 0,
    "placeholder": null,
    "precision": "",
-@@ -12850,7 +12832,7 @@
+@@ -12974,7 +12894,7 @@
    "fetch_from": null,
    "fetch_if_empty": 0,
    "fieldname": "custom_ury_order_number",
@@ -326,7 +393,7 @@ index 3bbf226..9672f4a 100644
    "hidden": 0,
    "hide_border": 0,
    "hide_days": 0,
-@@ -12874,7 +12856,6 @@
+@@ -12998,7 +12918,6 @@
    "name": "POS Invoice-custom_ury_order_number",
    "no_copy": 0,
    "non_negative": 0,
@@ -334,7 +401,7 @@ index 3bbf226..9672f4a 100644
    "permlevel": 0,
    "placeholder": null,
    "precision": "",
-@@ -12974,7 +12955,7 @@
+@@ -13098,7 +13017,7 @@
    "fetch_from": null,
    "fetch_if_empty": 0,
    "fieldname": "custom_comments",
@@ -343,7 +410,7 @@ index 3bbf226..9672f4a 100644
    "hidden": 0,
    "hide_border": 0,
    "hide_days": 0,
-@@ -12998,7 +12979,6 @@
+@@ -13122,7 +13041,6 @@
    "name": "POS Invoice-custom_comments",
    "no_copy": 0,
    "non_negative": 0,
@@ -351,11 +418,9 @@ index 3bbf226..9672f4a 100644
    "permlevel": 0,
    "placeholder": null,
    "precision": "",
-diff --git a/ury/hooks.py b/ury/hooks.py
-index ba89878..0c7064d 100644
 --- a/ury/hooks.py
 +++ b/ury/hooks.py
-@@ -23,7 +23,6 @@ add_to_apps_screen = [
+@@ -23,7 +23,6 @@
  # include js, css files in header of desk.html
  # app_include_css = "/assets/ury/css/ury.css"
  app_include_js = [
@@ -363,7 +428,7 @@ index ba89878..0c7064d 100644
      "/assets/ury/js/quick_entry.js",
      "/assets/ury/js/pos_print.js",
      "/assets/ury/js/restrict_qty_edit_pos.js",
-@@ -69,7 +68,6 @@ doctype_js = {
+@@ -69,7 +68,6 @@
  # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
  
  # Splash Image in Website Settings
@@ -371,7 +436,7 @@ index ba89878..0c7064d 100644
  
  website_route_rules = [
      {"from_route": "/urypos/<path:app_path>", "to_route": "urypos"},
-@@ -98,21 +96,13 @@ website_route_rules = [
+@@ -98,21 +96,13 @@
      {"from_route": "/ury/brief/", "to_route": "ury/brief"},
      {"from_route": "/ury/brief", "to_route": "ury/brief"},
      {"from_route": "/ury/<path:app_path>", "to_route": "ury"},
@@ -393,27 +458,30 @@ index ba89878..0c7064d 100644
  
  ury_demo_master_doctypes = [
      "Gender",
-@@ -219,18 +209,24 @@ permission_query_conditions = {
+@@ -219,11 +209,19 @@
  # Override standard doctype classes
  
  override_doctype_class = {
 -	"POS Invoice Merge Log": "ury.ury.class_overrides.pos_invoice_merge_log.CustomPOSInvoiceMergeLog",
  	"Network Printer Settings": "ury.ury.printing.custom_network_printer_settings.CustomNetworkPrinterSettings",
 -	"POS Invoice": "ury.ury.class_overrides.pos_invoice.CustomPOSInvoice",
+-	"Sales Invoice": "ury.ury.class_overrides.sales_invoice.CustomSalesInvoice",
  	"Report": "ury.ury.class_overrides.report.CustomReport",
- }
- 
++}
++
 +# Base ERP compat patch: POSAwesome already overrides POS Invoice and
-+# POS Invoice Merge Log on this site. Register URY classes as extend
-+# mixins instead (URY methods first, delegating via super()) so both
-+# behaviours compose; a second override would shadow POSAwesome.
++# POS Invoice Merge Log on this site, and utility_billing overrides Sales
++# Invoice. Register URY classes as extend mixins instead (URY methods first,
++# delegating via super()) so both behaviours compose; a second override would
++# shadow the other app.
 +extend_doctype_class = {
 +	"POS Invoice": ["ury.ury.class_overrides.pos_invoice.CustomPOSInvoice"],
 +	"POS Invoice Merge Log": ["ury.ury.class_overrides.pos_invoice_merge_log.CustomPOSInvoiceMergeLog"],
-+}
-+
++	"Sales Invoice": ["ury.ury.class_overrides.sales_invoice.CustomSalesInvoice"],
+ }
+ 
  # HUF-optional: seeds/self-heals the "URY Dashboard Assistant" Agent record
- # on every migrate. Safe to define even when huf is not installed — the
+@@ -231,7 +229,6 @@
  # function itself no-ops when "huf" isn't in the installed apps list.
  after_migrate = [
      "ury.ury.ai_tools.agent_seeding.after_migrate",
@@ -421,7 +489,7 @@ index ba89878..0c7064d 100644
      "ury.ury.desk_islands.after_migrate",
      "ury.ury.brief_admin.ensure_default",
  ]
-@@ -445,17 +441,13 @@ override_whitelisted_methods = {
+@@ -446,17 +443,13 @@
  
  # ignore_links_on_delete = ["Communication", "ToDo"]
  
@@ -443,7 +511,7 @@ index ba89878..0c7064d 100644
  # Sets Service-Worker-Allowed + JS content-type for the Serve PWA worker.
  before_request = [
      "ury.ury.api.wa_signature.guard_whatsapp_webhook",
-@@ -464,20 +456,11 @@ before_request = [
+@@ -465,18 +458,9 @@
  after_request = ["ury.ury.controllers.serve_pwa.after_request"]
  
  website_redirects = [
@@ -455,20 +523,24 @@ index ba89878..0c7064d 100644
      # /brief is the short link to URY Brief.
      {"source": "/brief", "target": "/ury/brief/", "redirect_http_status": 302},
      {"source": "/brief/", "target": "/ury/brief/", "redirect_http_status": 302},
- ]
- 
--extend_bootinfo = [
--    "ury.ury.controllers.setup_redirect.extend_bootinfo"
 -]
 -
+-extend_bootinfo = [
+-    "ury.ury.controllers.setup_redirect.extend_bootinfo"
+ ]
+ 
  # Job Events
- # ----------
- # before_job = ["ury.utils.before_job"]
-diff --git a/ury/install.py b/ury/install.py
-index cb33742..f4e8ba1 100644
+@@ -752,7 +736,6 @@
+                     "Item-disposable_items",
+                     "Item-is_disposable",
+                     "POS Invoice Item-is_disposable",
+-                    "POS Invoice Item-disposable_items",
+                     "POS Profile-parcel_disposables",
+                     "POS Profile-table_disposables",
+                     "Stock Reconciliation-branch",
 --- a/ury/install.py
 +++ b/ury/install.py
-@@ -52,7 +52,9 @@ def set_pos_invoice_type():
+@@ -52,7 +52,9 @@
  def after_install():
      try:
          print("Setting up URY...")
@@ -479,11 +551,9 @@ index cb33742..f4e8ba1 100644
          setup()
          from ury.ury.brief_admin import ensure_default
  
-diff --git a/ury/setup_customizations.py b/ury/setup_customizations.py
-index 8b89713..ce6a4e0 100644
 --- a/ury/setup_customizations.py
 +++ b/ury/setup_customizations.py
-@@ -8,7 +8,8 @@ from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
+@@ -8,7 +8,8 @@
  def after_install():
      create_custom_fields(get_custom_fields())
      add_roles_to_administrator()
@@ -493,11 +563,9 @@ index 8b89713..ce6a4e0 100644
      setup_pos_invoice_print_fields()
  
  def setup_pos_invoice_print_fields():
-diff --git a/ury/ury/class_overrides/pos_invoice.py b/ury/ury/class_overrides/pos_invoice.py
-index 7978dde..19c088c 100644
 --- a/ury/ury/class_overrides/pos_invoice.py
 +++ b/ury/ury/class_overrides/pos_invoice.py
-@@ -116,6 +116,10 @@ def set_packed_item_warehouses(doc):
+@@ -116,6 +116,10 @@
  
  class CustomPOSInvoice(POSInvoice):
  	def validate_pos_opening_entry(self):
@@ -508,48 +576,6 @@ index 7978dde..19c088c 100644
  		# POS Profile "Validate Outdated POS Opening Entry" off: allow orders on an
  		# opening entry started on an earlier date (e.g. sessions running past midnight).
  		if outdated_opening_check_enabled(self.pos_profile):
-diff --git a/ury/ury/sidebar/pos_operations/pos_operations.json b/ury/ury/sidebar/pos_operations/pos_operations.json
-deleted file mode 100644
-index 0868541..0000000
---- a/ury/ury/sidebar/pos_operations/pos_operations.json
-+++ /dev/null
-@@ -1,33 +0,0 @@
--{
-- "app": "ury",
-- "creation": "2026-11-11 15:00:00.000000",
-- "docstatus": 0,
-- "doctype": "Sidebar",
-- "header_icon": "monitor",
-- "idx": 0,
-- "items": [
--  {
--   "added": 0,
--   "child": 0,
--   "collapsible": 1,
--   "hidden": 0,
--   "icon": "monitor",
--   "indent": 0,
--   "is_default_module": 0,
--   "keep_closed": 0,
--   "label": "POS Operations",
--   "link_to": "POS Operations",
--   "link_type": "Workspace",
--   "open_in_new_tab": 0,
--   "show_arrow": 0,
--   "type": "Link"
--  }
-- ],
-- "modified": "2026-11-11 15:00:00.000000",
-- "modified_by": "Administrator",
-- "module": "URY",
-- "name": "POS Operations",
-- "owner": "Administrator",
-- "standard": 1,
-- "title": "POS Operations"
--}
-diff --git a/ury/ury/sidebar/ury_analytics_branch_manager/ury_analytics_branch_manager.json b/ury/ury/sidebar/ury_analytics_branch_manager/ury_analytics_branch_manager.json
-new file mode 100644
-index 0000000..cd73e4f
 --- /dev/null
 +++ b/ury/ury/sidebar/ury_analytics_branch_manager/ury_analytics_branch_manager.json
 @@ -0,0 +1,138 @@
@@ -691,9 +717,6 @@ index 0000000..cd73e4f
 + "standard": 1,
 + "title": "URY Analytics Branch Manager"
 +}
-diff --git a/ury/ury/sidebar/ury_analytics_finance/ury_analytics_finance.json b/ury/ury/sidebar/ury_analytics_finance/ury_analytics_finance.json
-new file mode 100644
-index 0000000..9cfdebf
 --- /dev/null
 +++ b/ury/ury/sidebar/ury_analytics_finance/ury_analytics_finance.json
 @@ -0,0 +1,183 @@
@@ -880,9 +903,6 @@ index 0000000..9cfdebf
 + "standard": 1,
 + "title": "URY Analytics Finance"
 +}
-diff --git a/ury/ury/sidebar/ury_analytics_kitchen/ury_analytics_kitchen.json b/ury/ury/sidebar/ury_analytics_kitchen/ury_analytics_kitchen.json
-new file mode 100644
-index 0000000..3fa286c
 --- /dev/null
 +++ b/ury/ury/sidebar/ury_analytics_kitchen/ury_analytics_kitchen.json
 @@ -0,0 +1,93 @@
@@ -979,9 +999,6 @@ index 0000000..3fa286c
 + "standard": 1,
 + "title": "URY Analytics Kitchen"
 +}
-diff --git a/ury/ury/sidebar/ury_analytics_menu/ury_analytics_menu.json b/ury/ury/sidebar/ury_analytics_menu/ury_analytics_menu.json
-new file mode 100644
-index 0000000..48c94c3
 --- /dev/null
 +++ b/ury/ury/sidebar/ury_analytics_menu/ury_analytics_menu.json
 @@ -0,0 +1,162 @@
@@ -1147,9 +1164,6 @@ index 0000000..48c94c3
 + "standard": 1,
 + "title": "URY Analytics Menu"
 +}
-diff --git a/ury/ury/sidebar/ury_analytics_owner/ury_analytics_owner.json b/ury/ury/sidebar/ury_analytics_owner/ury_analytics_owner.json
-new file mode 100644
-index 0000000..40306d9
 --- /dev/null
 +++ b/ury/ury/sidebar/ury_analytics_owner/ury_analytics_owner.json
 @@ -0,0 +1,114 @@
@@ -1267,9 +1281,6 @@ index 0000000..40306d9
 + "standard": 1,
 + "title": "URY Analytics Owner"
 +}
-diff --git a/ury/ury/sidebar/ury_analytics_quality/ury_analytics_quality.json b/ury/ury/sidebar/ury_analytics_quality/ury_analytics_quality.json
-new file mode 100644
-index 0000000..4c94abc
 --- /dev/null
 +++ b/ury/ury/sidebar/ury_analytics_quality/ury_analytics_quality.json
 @@ -0,0 +1,45 @@
@@ -1318,9 +1329,6 @@ index 0000000..4c94abc
 + "standard": 1,
 + "title": "URY Analytics Quality"
 +}
-diff --git a/ury/ury/sidebar/ury_control/ury_control.json b/ury/ury/sidebar/ury_control/ury_control.json
-new file mode 100644
-index 0000000..fa83ef0
 --- /dev/null
 +++ b/ury/ury/sidebar/ury_control/ury_control.json
 @@ -0,0 +1,183 @@
@@ -1507,9 +1515,6 @@ index 0000000..fa83ef0
 + "standard": 1,
 + "title": "URY Control"
 +}
-diff --git a/ury/ury/sidebar/ury_finance/ury_finance.json b/ury/ury/sidebar/ury_finance/ury_finance.json
-new file mode 100644
-index 0000000..922d538
 --- /dev/null
 +++ b/ury/ury/sidebar/ury_finance/ury_finance.json
 @@ -0,0 +1,180 @@
@@ -1693,9 +1698,6 @@ index 0000000..922d538
 + "standard": 1,
 + "title": "URY Finance"
 +}
-diff --git a/ury/ury/sidebar/ury_hr/ury_hr.json b/ury/ury/sidebar/ury_hr/ury_hr.json
-new file mode 100644
-index 0000000..327aa9e
 --- /dev/null
 +++ b/ury/ury/sidebar/ury_hr/ury_hr.json
 @@ -0,0 +1,213 @@
@@ -1912,9 +1914,6 @@ index 0000000..327aa9e
 + "standard": 1,
 + "title": "URY Staff and Shifts"
 +}
-diff --git a/ury/ury/sidebar/ury_insights/ury_insights.json b/ury/ury/sidebar/ury_insights/ury_insights.json
-new file mode 100644
-index 0000000..451a60f
 --- /dev/null
 +++ b/ury/ury/sidebar/ury_insights/ury_insights.json
 @@ -0,0 +1,144 @@
@@ -2062,9 +2061,6 @@ index 0000000..451a60f
 + "standard": 1,
 + "title": "URY AI Insights"
 +}
-diff --git a/ury/ury/sidebar/ury_observe/ury_observe.json b/ury/ury/sidebar/ury_observe/ury_observe.json
-new file mode 100644
-index 0000000..185d086
 --- /dev/null
 +++ b/ury/ury/sidebar/ury_observe/ury_observe.json
 @@ -0,0 +1,135 @@
@@ -2203,9 +2199,6 @@ index 0000000..185d086
 + "standard": 1,
 + "title": "URY Observe"
 +}
-diff --git a/ury/ury/sidebar/ury_operate/ury_operate.json b/ury/ury/sidebar/ury_operate/ury_operate.json
-new file mode 100644
-index 0000000..4bb2ddc
 --- /dev/null
 +++ b/ury/ury/sidebar/ury_operate/ury_operate.json
 @@ -0,0 +1,159 @@
@@ -2368,9 +2361,6 @@ index 0000000..4bb2ddc
 + "standard": 1,
 + "title": "URY Operate"
 +}
-diff --git a/ury/ury/sidebar/ury_plan/ury_plan.json b/ury/ury/sidebar/ury_plan/ury_plan.json
-new file mode 100644
-index 0000000..a56f382
 --- /dev/null
 +++ b/ury/ury/sidebar/ury_plan/ury_plan.json
 @@ -0,0 +1,99 @@
@@ -2473,9 +2463,6 @@ index 0000000..a56f382
 + "standard": 1,
 + "title": "URY Plan"
 +}
-diff --git a/ury/ury/sidebar/ury_purchasing/ury_purchasing.json b/ury/ury/sidebar/ury_purchasing/ury_purchasing.json
-new file mode 100644
-index 0000000..798abf3
 --- /dev/null
 +++ b/ury/ury/sidebar/ury_purchasing/ury_purchasing.json
 @@ -0,0 +1,213 @@
@@ -2692,9 +2679,6 @@ index 0000000..798abf3
 + "standard": 1,
 + "title": "URY Purchasing"
 +}
-diff --git a/ury/ury/sidebar/ury_reports/ury_reports.json b/ury/ury/sidebar/ury_reports/ury_reports.json
-new file mode 100644
-index 0000000..6226285
 --- /dev/null
 +++ b/ury/ury/sidebar/ury_reports/ury_reports.json
 @@ -0,0 +1,366 @@
@@ -3064,9 +3048,6 @@ index 0000000..6226285
 + "standard": 1,
 + "title": "URY Reports"
 +}
-diff --git a/ury/ury/sidebar/ury_setup/ury_setup.json b/ury/ury/sidebar/ury_setup/ury_setup.json
-new file mode 100644
-index 0000000..e9bf4d8
 --- /dev/null
 +++ b/ury/ury/sidebar/ury_setup/ury_setup.json
 @@ -0,0 +1,267 @@
@@ -3337,6 +3318,82 @@ index 0000000..e9bf4d8
 + "standard": 1,
 + "title": "URY Setup"
 +}
+--- a/ury/ury_pos/workspace/pos_operations/pos_operations.json
++++ b/ury/ury_pos/workspace/pos_operations/pos_operations.json
+@@ -1,6 +1,6 @@
+ {
+  "charts": [],
+- "content": "[{\"id\": \"JrEmKR5Zd8\", \"type\": \"header\", \"data\": {\"text\": \"\\u003cspan class=\\\"h4\\\"\\u003e\\u003cb\\u003eYesterday\\u003c/b\\u003e\\u003c/span\\u003e\", \"col\": 12}}, {\"id\": \"cashierCard0\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Bills Yesterday\", \"col\": 4}}, {\"id\": \"tPSv_AtwmY\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Average Bill Yesterday\", \"col\": 4}}, {\"id\": \"78kWkVnjkm\", \"type\": \"header\", \"data\": {\"text\": \"\\u003cspan class=\\\"h4\\\"\\u003e\\u003cb\\u003eToday\\u003c/b\\u003e\\u003c/span\\u003e\", \"col\": 12}}, {\"id\": \"cashierCard1\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Today's Bills\", \"col\": 4}}, {\"id\": \"cashierCard2\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Average Bill Value\", \"col\": 4}}, {\"id\": \"cashierCard3\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Open KOTs\", \"col\": 4}}, {\"id\": \"cashierCard4\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Unsettled Bills\", \"col\": 4}}, {\"id\": \"dBZMirld7g\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"ECL_G1DXLM\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"POS Opening Entry\", \"col\": 4}}, {\"id\": \"pc41OnGE1t\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"POS Closing Entry\", \"col\": 4}}]",
++ "content": "[{\"id\": \"JrEmKR5Zd8\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Yesterday</b></span>\", \"col\": 12}}, {\"id\": \"cashierCard0\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Bills Yesterday\", \"col\": 4}}, {\"id\": \"tPSv_AtwmY\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Average Bill Yesterday\", \"col\": 4}}, {\"id\": \"78kWkVnjkm\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Today</b></span>\", \"col\": 12}}, {\"id\": \"cashierCard1\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Today's Bills\", \"col\": 4}}, {\"id\": \"cashierCard2\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Average Bill Value\", \"col\": 4}}, {\"id\": \"cashierCard3\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Open KOTs\", \"col\": 4}}, {\"id\": \"cashierCard4\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Unsettled Bills\", \"col\": 4}}, {\"id\": \"dBZMirld7g\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"ECL_G1DXLM\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"POS Opening Entry\", \"col\": 4}}, {\"id\": \"pc41OnGE1t\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"POS Closing Entry\", \"col\": 4}}, {\"id\": \"cashier_header\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Cashier</b></span>\", \"col\": 12}}, {\"id\": \"cashier_ury_cashier_sales_today\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"URY Cashier Sales Today\", \"col\": 4}}, {\"id\": \"cashier_ury_cashier_bills_today\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"URY Cashier Bills Today\", \"col\": 4}}, {\"id\": \"cashier_ury_cashier_average_bill\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"URY Cashier Average Bill\", \"col\": 4}}, {\"id\": \"cashier_ury_cashier_open_kots\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"URY Cashier Open Kots\", \"col\": 4}}, {\"id\": \"cashier_ury_cashier_unsettled_bills\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"URY Cashier Unsettled Bills\", \"col\": 4}}]",
+  "creation": "2026-11-10 12:00:00",
+  "custom_blocks": [],
+  "docstatus": 0,
+@@ -41,6 +41,26 @@
+   {
+    "label": "Unsettled Bills",
+    "number_card_name": "URY Unsettled Bills"
++  },
++  {
++   "label": "Today's Sales",
++   "number_card_name": "URY Cashier Sales Today"
++  },
++  {
++   "label": "Today's Bills",
++   "number_card_name": "URY Cashier Bills Today"
++  },
++  {
++   "label": "Average Bill Value",
++   "number_card_name": "URY Cashier Average Bill"
++  },
++  {
++   "label": "Open KOTs",
++   "number_card_name": "URY Cashier Open Kots"
++  },
++  {
++   "label": "Unsettled Bills",
++   "number_card_name": "URY Cashier Unsettled Bills"
+   }
+  ],
+  "owner": "Administrator",
+diff --git a/ury/ury/sidebar/pos_operations/pos_operations.json b/ury/ury/sidebar/pos_operations/pos_operations.json
+deleted file mode 100644
+index 0868541..0000000
+--- a/ury/ury/sidebar/pos_operations/pos_operations.json
++++ /dev/null
+@@ -1,33 +0,0 @@
+-{
+- "app": "ury",
+- "creation": "2026-11-11 15:00:00.000000",
+- "docstatus": 0,
+- "doctype": "Sidebar",
+- "header_icon": "monitor",
+- "idx": 0,
+- "items": [
+-  {
+-   "added": 0,
+-   "child": 0,
+-   "collapsible": 1,
+-   "hidden": 0,
+-   "icon": "monitor",
+-   "indent": 0,
+-   "is_default_module": 0,
+-   "keep_closed": 0,
+-   "label": "POS Operations",
+-   "link_to": "POS Operations",
+-   "link_type": "Workspace",
+-   "open_in_new_tab": 0,
+-   "show_arrow": 0,
+-   "type": "Link"
+-  }
+- ],
+- "modified": "2026-11-11 15:00:00.000000",
+- "modified_by": "Administrator",
+- "module": "URY",
+- "name": "POS Operations",
+- "owner": "Administrator",
+- "standard": 1,
+- "title": "POS Operations"
+-}
 diff --git a/ury/ury/workspace/pos_operations/pos_operations.json b/ury/ury/workspace/pos_operations/pos_operations.json
 deleted file mode 100644
 index eafd4ed..0000000
@@ -3400,42 +3457,3 @@ index eafd4ed..0000000
 - "title": "POS Operations",
 - "type": "Workspace"
 -}
-diff --git a/ury/ury_pos/workspace/pos_operations/pos_operations.json b/ury/ury_pos/workspace/pos_operations/pos_operations.json
-index 6861e9d..c1083f4 100644
---- a/ury/ury_pos/workspace/pos_operations/pos_operations.json
-+++ b/ury/ury_pos/workspace/pos_operations/pos_operations.json
-@@ -1,6 +1,6 @@
- {
-  "charts": [],
-- "content": "[{\"id\": \"JrEmKR5Zd8\", \"type\": \"header\", \"data\": {\"text\": \"\\u003cspan class=\\\"h4\\\"\\u003e\\u003cb\\u003eYesterday\\u003c/b\\u003e\\u003c/span\\u003e\", \"col\": 12}}, {\"id\": \"cashierCard0\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Bills Yesterday\", \"col\": 4}}, {\"id\": \"tPSv_AtwmY\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Average Bill Yesterday\", \"col\": 4}}, {\"id\": \"78kWkVnjkm\", \"type\": \"header\", \"data\": {\"text\": \"\\u003cspan class=\\\"h4\\\"\\u003e\\u003cb\\u003eToday\\u003c/b\\u003e\\u003c/span\\u003e\", \"col\": 12}}, {\"id\": \"cashierCard1\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Today's Bills\", \"col\": 4}}, {\"id\": \"cashierCard2\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Average Bill Value\", \"col\": 4}}, {\"id\": \"cashierCard3\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Open KOTs\", \"col\": 4}}, {\"id\": \"cashierCard4\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Unsettled Bills\", \"col\": 4}}, {\"id\": \"dBZMirld7g\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"ECL_G1DXLM\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"POS Opening Entry\", \"col\": 4}}, {\"id\": \"pc41OnGE1t\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"POS Closing Entry\", \"col\": 4}}]",
-+ "content": "[{\"id\": \"JrEmKR5Zd8\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Yesterday</b></span>\", \"col\": 12}}, {\"id\": \"cashierCard0\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Bills Yesterday\", \"col\": 4}}, {\"id\": \"tPSv_AtwmY\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Average Bill Yesterday\", \"col\": 4}}, {\"id\": \"78kWkVnjkm\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Today</b></span>\", \"col\": 12}}, {\"id\": \"cashierCard1\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Today's Bills\", \"col\": 4}}, {\"id\": \"cashierCard2\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Average Bill Value\", \"col\": 4}}, {\"id\": \"cashierCard3\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Open KOTs\", \"col\": 4}}, {\"id\": \"cashierCard4\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Unsettled Bills\", \"col\": 4}}, {\"id\": \"dBZMirld7g\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"ECL_G1DXLM\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"POS Opening Entry\", \"col\": 4}}, {\"id\": \"pc41OnGE1t\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"POS Closing Entry\", \"col\": 4}}, {\"id\": \"cashier_header\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Cashier</b></span>\", \"col\": 12}}, {\"id\": \"cashier_ury_cashier_sales_today\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"URY Cashier Sales Today\", \"col\": 4}}, {\"id\": \"cashier_ury_cashier_bills_today\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"URY Cashier Bills Today\", \"col\": 4}}, {\"id\": \"cashier_ury_cashier_average_bill\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"URY Cashier Average Bill\", \"col\": 4}}, {\"id\": \"cashier_ury_cashier_open_kots\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"URY Cashier Open Kots\", \"col\": 4}}, {\"id\": \"cashier_ury_cashier_unsettled_bills\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"URY Cashier Unsettled Bills\", \"col\": 4}}]",
-  "creation": "2026-11-10 12:00:00",
-  "custom_blocks": [],
-  "docstatus": 0,
-@@ -41,6 +41,26 @@
-   {
-    "label": "Unsettled Bills",
-    "number_card_name": "URY Unsettled Bills"
-+  },
-+  {
-+   "label": "Today's Sales",
-+   "number_card_name": "URY Cashier Sales Today"
-+  },
-+  {
-+   "label": "Today's Bills",
-+   "number_card_name": "URY Cashier Bills Today"
-+  },
-+  {
-+   "label": "Average Bill Value",
-+   "number_card_name": "URY Cashier Average Bill"
-+  },
-+  {
-+   "label": "Open KOTs",
-+   "number_card_name": "URY Cashier Open Kots"
-+  },
-+  {
-+   "label": "Unsettled Bills",
-+   "number_card_name": "URY Cashier Unsettled Bills"
-   }
-  ],
-  "owner": "Administrator",

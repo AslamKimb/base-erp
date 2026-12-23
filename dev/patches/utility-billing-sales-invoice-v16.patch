@@ -1,0 +1,58 @@
+--- a/utility_billing/patches.txt
++++ b/utility_billing/patches.txt
+@@ -4,2 +4,3 @@
+ 
++utility_billing.utility_billing.patches.prepare_invoice_widths
+ [post_model_sync]
+@@ -20,2 +21,2 @@
+-utility_billing.utility_billing.patches.set_fixed_billing_source
+-utility_billing.utility_billing.patches.set_invoice_billing_source
++utility_billing.utility_billing.patches.set_fixed_billing_source #2
++utility_billing.utility_billing.patches.set_invoice_billing_source #2
+--- a/utility_billing/utility_billing/custom/sales_invoice.json
++++ b/utility_billing/utility_billing/custom/sales_invoice.json
+@@ -268,3 +268,4 @@
+       "fieldtype": "Link",
++      "length": 64,
+       "options": "Utility Bill Structure Assignment",
+       "insert_after": "customer",
+@@ -337,3 +338,3 @@
+       "label": "Billing Source",
+-      "length": 0,
++      "length": 64,
+       "link_filters": null,
+--- a/utility_billing/utility_billing/patches/set_fixed_billing_source.py
++++ b/utility_billing/utility_billing/patches/set_fixed_billing_source.py
+@@ -10,3 +10,3 @@
+ 
+-CUSTOMIZATIONS = ("sales_order.json", "sales_order_item.json", "sales_invoice_item.json")
++CUSTOMIZATIONS = ("sales_order.json", "sales_order_item.json", "sales_invoice.json", "sales_invoice_item.json")
+ FIXED_SOURCE = "Fixed Billing"
+--- /dev/null
++++ b/utility_billing/utility_billing/patches/prepare_invoice_widths.py
+@@ -0,0 +1,25 @@
++"""Repair partially synced metadata before Sales Invoice schema sync."""
++
++import frappe
++
++
++def execute():
++	if frappe.db.table_exists("Utility Bill Structure Assignment") and frappe.db.sql(
++		"SELECT 1 FROM `tabUtility Bill Structure Assignment` WHERE CHAR_LENGTH(name) > 64 LIMIT 1"
++	):
++		frappe.throw("Utility Bill Structure Assignment names exceed 64 characters")
++
++	fields = {"bill_structure_assignment": "Link", "billing_source": "Select"}
++	for field in fields:
++		if frappe.db.has_column("Sales Invoice", field) and frappe.db.sql(
++			f"SELECT 1 FROM `tabSales Invoice` WHERE CHAR_LENGTH(`{field}`) > 64 LIMIT 1"
++		):
++			frappe.throw(f"Sales Invoice.{field} contains values exceeding 64 characters")
++	# Customization sync skips existing system-generated fields.
++	for field, kind in fields.items():
++		frappe.db.set_value(
++			"Custom Field",
++			{"dt": "Sales Invoice", "module": "Utility Billing", "fieldname": field, "fieldtype": kind},
++			"length", 64, update_modified=False,
++		)
++	frappe.clear_cache(doctype="Sales Invoice")

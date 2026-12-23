@@ -28,7 +28,7 @@
       "name": "frappe",
       "repository": "https://github.com/frappe/frappe.git",
       "ref": "version-16",
-      "commit": "314dec450f578db4f4cd1987b152563648b32010",
+      "commit": "ecba56a120e6b251d74146d4f7727887222973db",
       "patch": "dev/patches/frappe-workspace-sidebar-routing.patch",
       "patch_sha256": "9ded7097b78762d19bba5fee5d4eeeff92d999956e6b499a65947b79cf6cd4af"
     },
@@ -36,7 +36,7 @@
       "name": "erpnext",
       "repository": "https://github.com/frappe/erpnext.git",
       "ref": "version-16",
-      "commit": "316a03a7b660b672b40f23c75c920128a924669e",
+      "commit": "d22758970c61af330a666f1e2720eb8ed78750c4",
       "patch": "dev/patches/erpnext-approvals-v16-rebased.patch",
       "patch_sha256": "57f12761bd73709e3812ccfc39a2f6080dc5056c5564c959656150d074130c00",
       "patch_overlays": [
@@ -50,7 +50,7 @@
       "name": "hrms",
       "repository": "https://github.com/frappe/hrms.git",
       "ref": "version-16",
-      "commit": "5853ecbd9564134305cd8ea47323f2c273f4840a"
+      "commit": "89e50d1d9ab6c6e9cc843f38d47b910baf6e88ba"
     },
     {
       "name": "uganda_compliance",
@@ -88,7 +88,7 @@
       "name": "pdf_forms",
       "repository": "https://github.com/frappe/pdf_forms.git",
       "ref": "develop",
-      "commit": "81c584ed74f7006f5e3f97828089b987ed3cf915"
+      "commit": "e2ba24a30e57c2a9d8fcb84563e2a96dc2c4962a"
     },
     {
       "name": "nest_qms",
@@ -102,13 +102,13 @@
       "name": "posawesome",
       "repository": "https://github.com/defendicon/POS-Awesome-V15.git",
       "ref": "develop",
-      "commit": "caba6f842d0fda911625bdcc04976e642212fe00",
+      "commit": "9706795c124170db3ff2b80e496b965439c161a0",
       "patch": "dev/patches/posawesome-apps-screen-v16.patch",
       "patch_sha256": "a82f29d5e5804ff6a17ac56d7a81d5c764a75332a0fba71d3fca9a7f50065b1c",
       "patch_overlays": [
         {
           "path": "dev/patches/posawesome-pos-invoice-fixture-v16.patch",
-          "sha256": "87758916f81f4a38c01742404815bffda7deaaea592bb0fe0be7f7209d6ec45d"
+          "sha256": "66ec95eacc8d3247e15defdc7d4fda12775ce5e5338c6b15c9c05aad9f9922fa"
         }
       ]
     },
@@ -116,7 +116,7 @@
       "name": "xpos",
       "repository": "https://github.com/kodlyft/xpos.git",
       "ref": "version-16",
-      "commit": "f320eebacbf636c123c64b64d0b3e8c57f496a5a",
+      "commit": "98bfbee250075fa1b91ef317321a3997b7b4ca9c",
       "patch": "dev/patches/xpos-sales-invoice-row-size-v16.patch",
       "patch_sha256": "bed7e4ee8c5e329468769bc7facdfa33e5b163f8c679be5748661c02b787a04f"
     },
@@ -142,7 +142,7 @@
       "name": "crm",
       "repository": "https://github.com/frappe/crm.git",
       "ref": "version-16",
-      "commit": "b625726a5a02a1610c8e4d79ddc907a5a7220638",
+      "commit": "3f710ff8f656032a52e9ba7a582d760d78df0d2a",
       "patch": "dev/patches/crm-shared-permission-preservation-v16.patch",
       "patch_sha256": "bc5abaa95d7cae83005068f4165fb9cc3cb3900101036d46d72de7d83c9306ea",
       "patch_overlays": [
@@ -156,21 +156,15 @@
       "name": "utility_billing",
       "repository": "https://github.com/navariltd/utility-billing.git",
       "ref": "version-16",
-      "commit": "7a03323904c8885d466f16b5da523a3d71fd3403"
-    },
-    {
-      "name": "kamra",
-      "repository": "https://github.com/Kamra-PMS/kamra-pms.git",
-      "ref": "version-16",
-      "commit": "90cf06b34e921815deb3cb062e32d2d358d15c4f",
-      "patch": "dev/patches/kamra-compat-v16.patch",
-      "patch_sha256": "ec2b48a74bdc73047d0e93d5c77872cd48a0e80cd387fc8a15bad5f0a92e6063"
+      "commit": "84fbcb7ef70d1cd3849628b4c74b3ac104c95586",
+      "patch": "dev/patches/utility-billing-sales-invoice-v16.patch",
+      "patch_sha256": "bfda63e0b01e0aee24f32c5656b03760538f36c059e74fbc13dc2f185abc5fb7"
     },
     {
       "name": "telephony",
       "repository": "https://github.com/frappe/telephony.git",
       "ref": "develop",
-      "commit": "99c0c3b2cbd70246ed33295ebe8548e2ddded17d"
+      "commit": "ce3eed5283b4145c4d9fd9e79f3fc24aff0a5896"
     },
     {
       "name": "helpdesk",
@@ -190,19 +184,19 @@
       "name": "healthcare",
       "repository": "https://github.com/earthians/marley.git",
       "ref": "version-16",
-      "commit": "ce70167bd1d89be22a149258729e55119a608917"
+      "commit": "e7444a056676b337b3bea294dedae5529c11b030"
     },
     {
       "name": "lending",
       "repository": "https://github.com/frappe/lending.git",
       "ref": "version-16",
-      "commit": "c3135b9d3df27dbe889e5d78c2eeabdd1ef594ab"
+      "commit": "0112b9075dd42a473926c8ebeb57b5634f3944dd"
     },
     {
       "name": "churchit",
       "repository": "https://github.com/meichthys/churchit.git",
       "ref": "version-16",
-      "commit": "a6238c37085bab2c030cb9d7e2b060e3404c0b60"
+      "commit": "0e643bf73218eba0ee2855e61c688dbfdefe7f91"
     },
     {
       "name": "poultry",
@@ -282,7 +276,7 @@
       "name": "frappoint",
       "repository": "https://github.com/navariltd/frappoint.git",
       "ref": "version-16",
-      "commit": "65a47893bc229fec869e7d1048131a6a2451e837",
+      "commit": "13fb43ad7e4d0fe7de6f40ab7ab8f686f2d513b2",
       "patch": "dev/patches/frappoint-sidebar-v16.patch",
       "patch_sha256": "71f242432647db4df36a7501fdddabc73e8b1f6ae0fcb634d526496460d0db47",
       "patch_overlays": [
@@ -338,13 +332,17 @@
       "name": "ury",
       "repository": "https://github.com/ury-erp/ury.git",
       "ref": "version-16",
-      "commit": "a3467bf80a5e0c7d27477ca1de38e5ce633937a8",
+      "commit": "09ebc2284044ad395dd297982d33e83ab98baa05",
       "patch": "dev/patches/ury-v16.patch",
-      "patch_sha256": "521feb435f6f059a61e8c2f9e490711a887a7993a304f5590653b5140da7f73b",
+      "patch_sha256": "6b51286ff6e6c949b4be53f3df84e289bbcce4cc6405e653003c8fddaae7e13f",
       "patch_overlays": [
         {
           "path": "dev/patches/ury-disposable-conflict-v16.patch",
-          "sha256": "3fa13dfe8286e2675a34e2ea7b095db65b62837b3a51d746dd261bf0cdb9385a"
+          "sha256": "8c354f7251c238b816c69c406dee917a8c853364a9a28e44454b174dd3fd9ccd"
+        },
+        {
+          "path": "dev/patches/ury-pos-discount-width-v16.patch",
+          "sha256": "927b48b97c012a73de9c2d6f1baef393d51869228cbe5ad6dd83e1260d7431da"
         }
       ]
     },
@@ -360,7 +358,7 @@
       "name": "builder",
       "repository": "https://github.com/frappe/builder.git",
       "ref": "develop",
-      "commit": "5deec024bf65ab38a24aaaddcc6fcd077d4c58bd",
+      "commit": "49ed850bff23cb50f634369afa701a8e2b138f95",
       "patch": "dev/patches/builder-v16.patch",
       "patch_sha256": "158fb511a32aac5007c797d4badc4ff2aa7864789b8401ecb1d65f9ecc904ab6"
     },
@@ -376,7 +374,7 @@
       "name": "raven",
       "repository": "https://github.com/frappe/raven.git",
       "ref": "develop",
-      "commit": "7a727dd5644e66305d84d080017710f3b24d30b8",
+      "commit": "169ea2223c3cf595b5c4a2663121af996a6b1fdf",
       "patch": "dev/patches/raven-v16.patch",
       "patch_sha256": "c9c73ec586a88bfcdc87ce25c46113adc8c4167556d3f7dd7c6b07ad5fd062b2"
     },
@@ -384,7 +382,7 @@
       "name": "insights",
       "repository": "https://github.com/frappe/insights.git",
       "ref": "develop",
-      "commit": "0e9cf3a9a791091377aa38532600d185d874c807"
+      "commit": "3b13606467cd8bdefac56fd66be07f3b40983de4"
     },
     {
       "name": "auto_service_management",
@@ -422,7 +420,15 @@
       "ref": "library-revamp",
       "commit": "8ffe3a86e0b1f21ab7307857214a4cbd970dde07",
       "patch": "dev/patches/library-management-desk-v16.patch",
-      "patch_sha256": "f9fff59943bf183626b0dcac7989860b3ac20c21e19a2874d425319a080bead0"
+      "patch_sha256": "8501ba3f8b0412ed36ff6a4dae2f696b4fa2aa5a5da9e489276cf0129cc484c3"
+    },
+    {
+      "name": "kamra",
+      "repository": "https://github.com/Kamra-PMS/kamra-pms.git",
+      "ref": "develop",
+      "commit": "482fb657329901a05163f574c4a993ddf366a70e",
+      "patch": "dev/patches/kamra-compat-v16.patch",
+      "patch_sha256": "b980ce14f20172e4ddb01199996b81c345a650f58fe73f9c07f6bf73b3173dfb"
     }
   ]
 }

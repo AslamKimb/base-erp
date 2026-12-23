@@ -240,15 +240,51 @@ Desk, not in `.env`.
 
 ## Upgrading the app set
 
-1. Edit `dev/versions.json`: the `commit` of every app you move, `patch_sha256` if the patch
-   changed. The lock fails closed — `sync_apps.py` refuses when an upstream branch tip moved
-   and prints the commit it found.
+1. Edit `dev/versions.json`: update each affected `commit`, `patch_sha256` and overlay
+   `sha256`. `sync_apps.py` fetches the exact commit and checks patch hashes. Replay
+   the base patch first, then overlays in listed order. Keep image pins and checksums
+   in `deployment/Containerfile` aligned before building an image.
 2. Back up as above and copy the archive off this drive.
 3. Re-run `dev/bootstrap.sh`, then `docker compose restart frappe`.
 4. Verify: `list-apps` shows the full locked app set (43 apps, see `dev/versions.json`), the login page renders, and an existing record opens.
 
 Framework and app commits move together. Do not move one app's `version-16` pin while leaving
 Frappe behind: the patch and the app requirements are written against the pinned set.
+
+### December 2026 source lock
+
+The 18 revised pins cover Frappe 16.67.1, ERPNext 16.64.0, HRMS 16.61.0,
+Kamra 2.8.11 (`develop`, `482fb657`), `pdf_forms`, `posawesome`, `xpos`, `crm`,
+`utility_billing`, `telephony`, `healthcare`, `lending`, `churchit`, `frappoint`,
+`ury`, `builder`, `raven` and `insights`. Library Management keeps its commit
+with a revised Desk patch.
+
+Keep Commera at `e001a988` until its payments refactor port is tested
+against `f3b24f2a`. For URY, confirm that only `ury/ury_pos` exports the
+**POS Operations** Workspace and Sidebar. The compatibility patch merges the
+cashier cards there and removes both duplicate exports from `ury/ury`.
+
+Any in-app Kamra "2.8.12 available" banner is upstream's latest-version
+notice only; the pinned Kamra source above stays 2.8.11 from `develop`.
+URY's `ury_pos_discount_account` stays a Text custom field
+(`dev/patches/ury-pos-discount-width-v16.patch`, sha256 `927b48b9…`, plus its
+pre-model-sync prepare patch): adding it as varchar(140) — or varchar(64) —
+to `tabSales Invoice` fails MySQL 1118 row-size-too-large, while Text is
+excluded from the row size (live-verified: `column_type=text`, 264 columns).
+
+Before the next image build, refresh the ignored
+`.local/build-context/vendor` clones to the pins in `dev/versions.json` (see
+"Prepare build sources" in `docs/deployment.md`): 17 vendor HEADs are stale
+and 4 app directories are missing (`xpos`, `vuna_transport`, `frappe_social`,
+`library_management`) — 21 of 43 pins are not build-ready, including all 18
+revised pins (17 stale + `xpos` missing). Do not build until every vendor
+HEAD matches its pin; the Containerfile HEAD tests fail otherwise.
+
+Sidebar guard (already run by `dev/bootstrap.sh`; run manually around a
+manual migrate): before migrate,
+`env/bin/python /workspace/base-erp/dev/prepare_sidebars.py --site base-erp.localhost`;
+after migrate, the same command with `--verify`, then
+`bench --site base-erp.localhost clear-cache`.
 
 ## Database isolation
 

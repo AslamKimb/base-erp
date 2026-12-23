@@ -1,0 +1,59 @@
+diff --git a/ury/fixtures/custom_field.json b/ury/fixtures/custom_field.json
+index dc20099..9a8006e 100644
+--- a/ury/fixtures/custom_field.json
++++ b/ury/fixtures/custom_field.json
+@@ -7327,7 +7327,7 @@
+   "fetch_from": null,
+   "fetch_if_empty": 0,
+   "fieldname": "ury_pos_discount_account",
+-  "fieldtype": "Link",
++  "fieldtype": "Text",
+   "hidden": 0,
+   "hide_border": 0,
+   "hide_days": 0,
+@@ -7351,7 +7351,6 @@
+   "name": "Sales Invoice-ury_pos_discount_account",
+   "no_copy": 1,
+   "non_negative": 0,
+-  "options": "Account",
+   "permlevel": 0,
+   "placeholder": null,
+   "precision": "",
+diff --git a/ury/patches.txt b/ury/patches.txt
+index 5eb3cdf..b3a4bd4 100644
+--- a/ury/patches.txt
++++ b/ury/patches.txt
+@@ -3,6 +3,7 @@
+ ury.patches.v3_33.normalize_kot_start_time_serv
+ ury.patches.v3_39.sanitize_no_of_pax_default
+ ury.patches.v3_44.validate_kot_item_quantity_before_float
++ury.patches.v3_44.prepare_ury_pos_discount_account_text
+ 
+ [post_model_sync]
+ # Patches added in this section will be executed after doctypes are migrated
+diff --git a/ury/patches/v3_44/prepare_ury_pos_discount_account_text.py b/ury/patches/v3_44/prepare_ury_pos_discount_account_text.py
+new file mode 100644
+index 0000000..3734cec
+--- /dev/null
++++ b/ury/patches/v3_44/prepare_ury_pos_discount_account_text.py
+@@ -0,0 +1,20 @@
++"""Align the DB Custom Field row to Text before fixture sync.
++
++sync_fixtures inserts other apps' Sales Invoice Custom Fields first; each
++insert runs CustomField.on_update -> updatedb, which rebuilds tabSales Invoice
++from current DB rows. With this row still Link, that emits varchar(140) -> 1118.
++Setting the row to Text here (pre_model_sync) makes that rebuild use TEXT.
++Fresh installs have no row yet and are unaffected: the fixture creates Text.
++"""
++
++import frappe
++
++
++def execute():
++	name = "Sales Invoice-ury_pos_discount_account"
++	if not frappe.db.exists("Custom Field", name):
++		return
++	frappe.db.set_value(
++		"Custom Field", name, {"fieldtype": "Text", "options": None}, update_modified=False
++	)
++	frappe.clear_cache(doctype="Sales Invoice")

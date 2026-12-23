@@ -1,17 +1,15 @@
-diff --git a/frontend/src/lib/apps.ts b/frontend/src/lib/apps.ts
-index 88928b68..ef14f3b8 100644
 --- a/frontend/src/lib/apps.ts
 +++ b/frontend/src/lib/apps.ts
-@@ -139,7 +139,7 @@ export const APPS: AppDef[] = [
-       { to: "/in-house", label: "In House", icon: BedDouble,
-         keywords: ["Arrivals", "Departures", "In-house guests", "Who is in", "Due out"] },
+@@ -144,7 +144,7 @@
        { to: "/reservations", label: "Reservations", icon: ClipboardList },
+       { to: "/enquiries", label: "Enquiries", icon: PhoneIncoming, perm: ["Room Enquiry", "read"],
+         keywords: ["Enquiry", "Inquiry", "Leads", "Call back", "Not booked yet"] },
 -      { to: "/tape", label: "Tape Chart", icon: LayoutGrid, perm: ["Room", "view_tape"] },
 +      { to: "/tape", label: "Tape Chart", icon: LayoutGrid, perm: ["Kamra Room", "view_tape"] },
        { to: "/room-board", label: "Room Board", icon: DoorOpen,
          keywords: ["Rooms", "Room status", "Out of order", "Room history"] },
-       { to: "/guests", label: "Guest History", icon: Users, perm: ["Guest", "handle_guests"],
-@@ -148,7 +148,7 @@ export const APPS: AppDef[] = [
+       // the hotel at a glance on the desk's screen or a TV; opens full screen
+@@ -157,7 +157,7 @@
          keywords: ["Folios", "Bills", "Invoices"] },
        { to: "/end-of-day", label: "Night Audit", icon: MoonStar,
          keywords: EOD_KEYWORDS },
@@ -20,7 +18,7 @@ index 88928b68..ef14f3b8 100644
        { to: "/crs", label: "Central Reservations", icon: Search , perm: ["Itinerary", "view_trips"] },
        { to: "/all-properties", label: "All properties", icon: Building2, perm: ["Unit Owner", "read"],
          roles: ["Hotel Admin", "System Manager", "Administrator"],
-@@ -178,12 +178,12 @@ export const APPS: AppDef[] = [
+@@ -187,12 +187,12 @@
        // the board is oversight - supervisors and the desk; attendants work
        // from their task list and the phone app
        { to: "/housekeeping-board", label: "Housekeeping Board", icon: LayoutGrid,
@@ -35,11 +33,9 @@ index 88928b68..ef14f3b8 100644
          roles: ["Housekeeping Supervisor", "Front Desk", "Hotel Admin",
                  "System Manager", "Administrator"],
          keywords: ["Rooms", "Room history", "Who cleaned", "Room insights"] },
-diff --git a/frontend/src/screens/BanquetFunction.tsx b/frontend/src/screens/BanquetFunction.tsx
-index b73c6b46..8bb29365 100644
 --- a/frontend/src/screens/BanquetFunction.tsx
 +++ b/frontend/src/screens/BanquetFunction.tsx
-@@ -605,7 +605,7 @@ function DetailTab({
+@@ -613,7 +613,7 @@
    }, [fn])
  
    useEffect(() => {
@@ -48,11 +44,9 @@ index b73c6b46..8bb29365 100644
        fields: ["name", "room_number", "room_type"],
        // only the rooms of the hotel the function is in
        filters: [["property", "=", fn.property]],
-diff --git a/frontend/src/screens/Laundry.tsx b/frontend/src/screens/Laundry.tsx
-index deafd4de..da6f557b 100644
 --- a/frontend/src/screens/Laundry.tsx
 +++ b/frontend/src/screens/Laundry.tsx
-@@ -64,7 +64,7 @@ export default function Laundry() {
+@@ -64,7 +64,7 @@
    const [tab, setTab] = useState<Tab>("board")
  
    useEffect(() => {
@@ -61,11 +55,9 @@ index deafd4de..da6f557b 100644
        fields: ["name", "room_number", "occupancy_status"],
        filters: [["property", "=", property]],
        orderBy: "room_number asc",
-diff --git a/frontend/src/screens/Tickets.tsx b/frontend/src/screens/Tickets.tsx
-index c984760e..a46d296f 100644
 --- a/frontend/src/screens/Tickets.tsx
 +++ b/frontend/src/screens/Tickets.tsx
-@@ -390,7 +390,7 @@ export default function Tickets() {
+@@ -390,7 +390,7 @@
    }, [load, q])
    useRealtime(load)
    useEffect(() => {
@@ -74,11 +66,9 @@ index c984760e..a46d296f 100644
        fields: ["name"],
        filters: [["property", "=", getCurrentProperty()]],
        orderBy: "room_number asc",
-diff --git a/frontend/src/screens/configs.ts b/frontend/src/screens/configs.ts
-index 6e16bb92..f577b9ed 100644
 --- a/frontend/src/screens/configs.ts
 +++ b/frontend/src/screens/configs.ts
-@@ -35,7 +35,7 @@ export const floorsConfig: ScreenConfig = {
+@@ -35,7 +35,7 @@
  }
  
  export const roomsConfig: ScreenConfig = {
@@ -87,7 +77,7 @@ index 6e16bb92..f577b9ed 100644
    title: "Rooms",
    description: "Physical rooms - number, type, floor and live status.",
    searchFields: ["room_number", "name"],
-@@ -63,7 +63,7 @@ export const roomsConfig: ScreenConfig = {
+@@ -63,7 +63,7 @@
      { field: "notes", label: "Notes", type: "data" },
      { field: "accessible", label: "Accessible room", type: "check", hint: "Allocation gives it to guests who need an accessible room." },
      { field: "accessibility_features", label: "Accessibility features", type: "data", hint: "For example: roll-in shower, grab bars, wide door.", dependsOn: (d) => !!Number(d.accessible) },
@@ -96,7 +86,7 @@ index 6e16bb92..f577b9ed 100644
    ],
  }
  
-@@ -482,7 +482,7 @@ export const roomBlocksConfig: ScreenConfig = {
+@@ -515,7 +515,7 @@
      { field: "note", label: "Note" },
    ],
    form: [
@@ -105,7 +95,7 @@ index 6e16bb92..f577b9ed 100644
      { field: "reason", label: "Reason", type: "select", options: ["House Use", "VIP Hold", "Owner", "Maintenance", "Other"], required: true },
      { field: "from_date", label: "From date", type: "date", required: true },
      { field: "to_date", label: "To date (exclusive)", type: "date", required: true },
-@@ -585,7 +585,7 @@ export const lostFoundConfig: ScreenConfig = {
+@@ -618,7 +618,7 @@
    form: [
      { field: "condition", label: "Kind", type: "select", options: ["Found", "Missing", "Damaged"], required: true },
      { field: "item_description", label: "Item", type: "data", required: true },
@@ -114,7 +104,7 @@ index 6e16bb92..f577b9ed 100644
      { field: "found_on", label: "Logged on", type: "date", required: true },
      { field: "found_by", label: "Logged by", type: "data" },
      { field: "status", label: "Status", type: "select", options: ["In Storage", "Returned", "Disposed"] },
-@@ -596,7 +596,7 @@ export const lostFoundConfig: ScreenConfig = {
+@@ -629,7 +629,7 @@
  }
  
  export const shiftsConfig: ScreenConfig = {
@@ -123,7 +113,7 @@ index 6e16bb92..f577b9ed 100644
    title: "Shift Handover",
    description: "Cash count and follow-ups passed between shifts.",
    propertyScoped: true,
-@@ -687,7 +687,7 @@ export const housekeepingConfig: ScreenConfig = {
+@@ -720,7 +720,7 @@
      { field: "status", label: "Status", badge: true },
    ],
    form: [
@@ -132,11 +122,9 @@ index 6e16bb92..f577b9ed 100644
      { field: "task_type", label: "Type", type: "select", options: ["Checkout Clean", "Stayover Clean", "Deep Clean", "Inspection", "Maintenance"] },
      { field: "priority", label: "Priority", type: "select", options: ["Low", "Medium", "High", "Urgent"] },
      { field: "status", label: "Status", type: "select", options: ["Pending", "In Progress", "Done", "Verified"] },
-diff --git a/kamra/allocation.py b/kamra/allocation.py
-index 425cb1cd..d8ff16eb 100644
 --- a/kamra/allocation.py
 +++ b/kamra/allocation.py
-@@ -33,7 +33,7 @@ def _room_pool(property: str):
+@@ -33,7 +33,7 @@
  		"""
  		SELECT r.name, r.room_number, r.floor, r.room_type, r.accessible,
  		       r.connects_to, rt.room_type_name, rt.room_view, rt.bed_type
@@ -145,7 +133,7 @@ index 425cb1cd..d8ff16eb 100644
  		LEFT JOIN `tabRoom Type` rt ON rt.name = r.room_type
  		WHERE r.property = %(p)s
  		""", {"p": property}, as_dict=True)
-@@ -253,7 +253,7 @@ def apply_allocation(property: str, assignments):
+@@ -253,7 +253,7 @@
  		elif room in taken:
  			why = "That room was just given to another arrival"
  		else:
@@ -154,11 +142,9 @@ index 425cb1cd..d8ff16eb 100644
  			if not r or r.property != property:
  				why = "Not a room at this property"
  			elif r.room_type != doc.room_type:
-diff --git a/kamra/api.py b/kamra/api.py
-index 7378911a..52ddad27 100644
 --- a/kamra/api.py
 +++ b/kamra/api.py
-@@ -492,7 +492,7 @@ def owner_briefing(property: str, date: str | None = None):
+@@ -909,7 +909,7 @@
  	date = date or nowdate()
  	yesterday = add_days(date, -1)
  
@@ -167,7 +153,7 @@ index 7378911a..52ddad27 100644
  	occupied = frappe.db.count(
  		"Reservation", {"property": property, "status": "Checked In"}
  	)
-@@ -728,7 +728,7 @@ def setup_property(payload):
+@@ -1148,7 +1148,7 @@
  		for num in spec["numbers"]:
  			num = str(num).strip()
  			frappe.get_doc({
@@ -176,7 +162,7 @@ index 7378911a..52ddad27 100644
  				"room_number": num, "room_type": rt_name,
  				# the Today room board groups by floor - never leave it blank
  				"floor": str(spec.get("floor") or "").strip() or default_floor(num),
-@@ -900,7 +900,7 @@ def registration_card(reservation: str):
+@@ -1322,7 +1322,7 @@
  		"tax_label": _pack_tax_label(res.property),
  		"reservation": {
  			"room_id": res.room,
@@ -185,7 +171,7 @@ index 7378911a..52ddad27 100644
  			               if res.room else None,
  			"room_type_name": frappe.db.get_value(
  				"Room Type", res.room_type, "room_type_name")
-@@ -1316,7 +1316,7 @@ def hk_queue(property: str):
+@@ -1757,7 +1757,7 @@
  	))
  
  	rooms = frappe.get_all(
@@ -194,7 +180,7 @@ index 7378911a..52ddad27 100644
  		filters={"property": property},
  		fields=["name", "room_number", "floor", "housekeeping_status",
  		        "occupancy_status"],
-@@ -1481,7 +1481,7 @@ def hk_task_media(task: str):
+@@ -1925,7 +1925,7 @@
  
  
  @frappe.whitelist()
@@ -203,7 +189,7 @@ index 7378911a..52ddad27 100644
  def hk_room_media(room: str):
  	"""Photos/videos from the room's LATEST cleaning only - so the front desk
  	sees just the most recent clean, not older cycles. Lets reception confirm a
-@@ -1605,7 +1605,7 @@ def hk_reject_task(task: str, reason: str = ""):
+@@ -2054,7 +2054,7 @@
  
  
  @frappe.whitelist(methods=["POST"])
@@ -212,7 +198,7 @@ index 7378911a..52ddad27 100644
  def hk_log_item(property: str, item_description: str, condition: str = "Found",
                  room: str | None = None):
  	"""A floor housekeeper logs a lost/found/missing/damaged item from the
-@@ -1628,7 +1628,7 @@ def hk_log_item(property: str, item_description: str, condition: str = "Found",
+@@ -2077,7 +2077,7 @@
  
  
  @frappe.whitelist(methods=["POST"])
@@ -221,7 +207,7 @@ index 7378911a..52ddad27 100644
  def hk_post_consumable(room: str, charge_type: str, description: str,
                         amount: float):
  	"""Housekeeping posts what they find in the room - minibar consumption or
-@@ -3732,7 +3732,7 @@ def allowance_voucher(allowance_request: str):
+@@ -4548,7 +4548,7 @@
  		"bill_to_name": frappe.db.get_value("Folio", req.folio, "bill_to_name"),
  		"reservation": req.reservation,
  		"guest_name": stay.get("guest_name"),
@@ -230,7 +216,7 @@ index 7378911a..52ddad27 100644
  		if stay.get("room") else None,
  		"amount": flt(req.amount), "gst_rate": flt(req.gst_rate),
  		"tax": abs(flt(line.get("gst_amount"))),
-@@ -4738,7 +4738,7 @@ def front_desk_snapshot(property: str | None = None, date: str | None = None):
+@@ -5732,7 +5732,7 @@
  		r["paid_total"] = m.get("paid", 0.0)
  		r["balance_due"] = m.get("due", 0.0)
  	rooms = frappe.get_all(
@@ -239,7 +225,7 @@ index 7378911a..52ddad27 100644
  		filters=room_filters,
  		fields=[
  			"name", "room_number", "room_type", "floor",
-@@ -5007,7 +5007,7 @@ def reservation_detail(reservation: str):
+@@ -6004,7 +6004,7 @@
  		"adults": res.adults,
  		"children": res.children,
  		"room": res.room,
@@ -248,7 +234,7 @@ index 7378911a..52ddad27 100644
  		"room_type": res.room_type,
  		"room_type_name": frappe.db.get_value(
  			"Room Type", res.room_type, "room_type_name") if res.room_type else None,
-@@ -5174,7 +5174,7 @@ def checkin_context(reservation: str):
+@@ -6171,7 +6171,7 @@
  	room_assigned = None
  	if res.room:
  		room_assigned = frappe.db.get_value(
@@ -257,7 +243,7 @@ index 7378911a..52ddad27 100644
  			["name", "room_number", "housekeeping_status"], as_dict=True)
  
  	# a whole villa with no Room of its own takes the property's member
-@@ -5289,7 +5289,7 @@ def check_in(reservation: str, room: str | None = None,
+@@ -6301,7 +6301,7 @@
  	doc.save(ignore_permissions=True)
  	from kamra.savings import log_action
  	if doc.room:
@@ -266,7 +252,7 @@ index 7378911a..52ddad27 100644
  	else:
  		where = "the whole villa"
  	log_action("check_in", "Reservation", doc.name, doc.property,
-@@ -5379,7 +5379,7 @@ def walk_in(property: str, room_type: str, room: str, check_out_date: str,
+@@ -6397,7 +6397,7 @@
  		frappe.throw(_("Check-out must be today (day use) or later ({0}).")
  		             .format(check_in_date))
  
@@ -275,7 +261,7 @@ index 7378911a..52ddad27 100644
  	                        as_dict=True)
  	if not r or r.property != property or r.room_type != room_type:
  		frappe.throw(_("Room {0} is not a {1} room here.").format(
-@@ -5420,7 +5420,7 @@ def walk_in(property: str, room_type: str, room: str, check_out_date: str,
+@@ -6438,7 +6438,7 @@
  		return {
  			"reservation": reservation, "room": booked["room"],
  			"room_number": frappe.db.get_value(
@@ -284,7 +270,7 @@ index 7378911a..52ddad27 100644
  			"folio": frappe.db.get_value("Folio", folio_filter),
  			"idempotent_replay": 1,
  		}
-@@ -5446,7 +5446,7 @@ def walk_in(property: str, room_type: str, room: str, check_out_date: str,
+@@ -6464,7 +6464,7 @@
  			                       reference=payment_reference, pin=pin)["folio"]
  		return {
  			"reservation": reservation, "room": room,
@@ -293,7 +279,7 @@ index 7378911a..52ddad27 100644
  			"folio": folio or frappe.db.get_value("Folio", folio_filter),
  			"checked_in": 0,
  			"amount_after_tax": booked.get("amount_after_tax"),
-@@ -5467,7 +5467,7 @@ def walk_in(property: str, room_type: str, room: str, check_out_date: str,
+@@ -6485,7 +6485,7 @@
  	return {
  		"reservation": reservation,
  		"room": room,
@@ -302,7 +288,7 @@ index 7378911a..52ddad27 100644
  		"folio": folio,
  		"amount_after_tax": booked.get("amount_after_tax"),
  		"paid": amount,
-@@ -6036,10 +6036,10 @@ def reverse_check_in(reservation: str, reason: str, pin: str | None = None):
+@@ -7093,10 +7093,10 @@
  		if occ.get("arrived_at"):
  			occ.db_set("arrived_at", None, update_modified=False)
  	for room in rooms:
@@ -316,7 +302,7 @@ index 7378911a..52ddad27 100644
  			                                   "housekeeping_status": "Dirty"})
  	key_result = _revoke_stay_keys(doc, rooms)
  	from kamra.savings import log_action
-@@ -6276,7 +6276,7 @@ def _is_room_supervisor() -> bool:
+@@ -7340,7 +7340,7 @@
  
  
  @frappe.whitelist(methods=["POST"])
@@ -325,7 +311,7 @@ index 7378911a..52ddad27 100644
  def set_housekeeping_status(room: str, status: str, expected: str | None = None):
  	"""Change a room's housekeeping status - role, property and DocPerm
  	checked (#99): an attendant can mark Clean / Dirty, only a supervisor
-@@ -6287,13 +6287,13 @@ def set_housekeeping_status(room: str, status: str, expected: str | None = None)
+@@ -7351,13 +7351,13 @@
  	allowed = {"Clean", "Dirty", "Inspected", "Ready", "Out of Order"}
  	if status not in allowed:
  		frappe.throw(f"Invalid status. Use one of {sorted(allowed)}")
@@ -341,7 +327,7 @@ index 7378911a..52ddad27 100644
  	if status not in _ATTENDANT_STATUSES and not _is_room_supervisor():
  		frappe.throw(
  			_("Only a housekeeping supervisor can set a room to {0}.").format(status),
-@@ -6301,9 +6301,9 @@ def set_housekeeping_status(room: str, status: str, expected: str | None = None)
+@@ -7365,9 +7365,9 @@
  	_offline_conflict(_("Room {0}").format(room), expected, r.housekeeping_status, status)
  	if status == r.housekeeping_status:
  		return {"ok": True, "room": room, "status": status}
@@ -353,7 +339,7 @@ index 7378911a..52ddad27 100644
  	           rationale=f"{r.housekeeping_status or '-'} → {status}")
  	if status == "Out of Order":
  		# set_value skips the Room hooks, so the bell is told here
-@@ -6313,7 +6313,7 @@ def set_housekeeping_status(room: str, status: str, expected: str | None = None)
+@@ -7453,7 +7453,7 @@
  
  
  @frappe.whitelist()
@@ -362,7 +348,7 @@ index 7378911a..52ddad27 100644
  def room_board(property: str):
  	"""Every room at a glance for the housekeeping supervisor: status,
  	occupancy, who is in it, and its open task - the board the desk has,
-@@ -6321,7 +6321,7 @@ def room_board(property: str):
+@@ -7461,7 +7461,7 @@
  	from kamra.crs import assert_property_access
  	assert_property_access(property)
  	rooms = frappe.get_all(
@@ -371,16 +357,16 @@ index 7378911a..52ddad27 100644
  		fields=["name", "room_number", "room_type", "floor",
  		        "housekeeping_status", "occupancy_status"],
  		order_by="room_number asc",
-@@ -6383,7 +6383,7 @@ def room_board(property: str):
+@@ -7526,7 +7526,7 @@
  
  
  @frappe.whitelist()
 -@require_perm("Room", "view_tape")
 +@require_perm("Kamra Room", "view_tape")
+ @price_cache
  def availability_calendar(property: str, start_date: str | None = None, days: int = 14):
  	"""Per room-type, per date: rooms available and the 2-adult rate.
- 	Powers the calendar view and, later, the agent's availability tool."""
-@@ -6434,7 +6434,7 @@ def availability_calendar(property: str, start_date: str | None = None, days: in
+@@ -7578,7 +7578,7 @@
  				})
  		else:
  			total = frappe.db.count(
@@ -389,7 +375,7 @@ index 7378911a..52ddad27 100644
  				{"property": property, "room_type": rt.name},
  			)
  			bookings = frappe.get_all(
-@@ -6476,7 +6476,7 @@ def availability_calendar(property: str, start_date: str | None = None, days: in
+@@ -7628,7 +7628,7 @@
  
  
  @frappe.whitelist()
@@ -398,7 +384,7 @@ index 7378911a..52ddad27 100644
  def tape_chart(property: str, start_date: str | None = None, days: int = 14):
  	"""Rooms × dates grid with reservation bars - the front desk's home."""
  	from frappe.utils import getdate
-@@ -6486,7 +6486,7 @@ def tape_chart(property: str, start_date: str | None = None, days: int = 14):
+@@ -7638,7 +7638,7 @@
  	end = add_days(start, days)
  
  	rooms = frappe.get_all(
@@ -407,7 +393,7 @@ index 7378911a..52ddad27 100644
  		fields=["name", "room_number", "room_type", "housekeeping_status",
  		        "occupancy_status", "floor"],
  		order_by="room_type asc, room_number asc",
-@@ -6708,7 +6708,7 @@ def occupancy_on_books(property: str, start_date: str, end_date: str | None = No
+@@ -7862,7 +7862,7 @@
  	# query if the cap ever goes up
  	return {
  		"property": property,
@@ -416,7 +402,7 @@ index 7378911a..52ddad27 100644
  		"nights": [{"date": str(d), "occupancy_pct": forecast_occupancy(property, d)}
  		           for d in (add_days(start, i) for i in range(nights))],
  	}
-@@ -6728,7 +6728,7 @@ def position_briefing(property: str, date: str | None = None):
+@@ -7882,7 +7882,7 @@
  
  	d = str(getdate(date or nowdate()))
  	prop = frappe.get_cached_doc("Property", property)
@@ -425,7 +411,7 @@ index 7378911a..52ddad27 100644
  	ob_pct = float(prop.get("overbooking_pct") or 0)
  
  	arrivals = frappe.get_all(
-@@ -6963,7 +6963,7 @@ def _add_tape_balances(bookings: list) -> None:
+@@ -8117,7 +8117,7 @@
  
  
  @frappe.whitelist()
@@ -434,7 +420,7 @@ index 7378911a..52ddad27 100644
  def tape_chart_hourly(property: str, date: str | None = None):
  	"""Single-day, rooms x hours. Day-use bookings sit at their planned times;
  	an overnight stay covering this day shows as a full-width occupied band."""
-@@ -6984,7 +6984,7 @@ def tape_chart_hourly(property: str, date: str | None = None):
+@@ -8138,7 +8138,7 @@
  		start_h, end_h = 6, 23
  
  	rooms = frappe.get_all(
@@ -443,9 +429,9 @@ index 7378911a..52ddad27 100644
  		fields=["name", "room_number", "room_type", "housekeeping_status",
  		        "occupancy_status"],
  		order_by="room_type asc, room_number asc")
-@@ -7090,12 +7090,12 @@ def move_reservation(reservation: str, new_room: str,
- 	assert_property_access(doc.property)
- 	if doc.status not in ("Confirmed", "Checked In"):
+@@ -8251,12 +8251,12 @@
+ 	# an enquiry or payment hold keeps its room too, so it can be given one
+ 	if doc.status not in ("Confirmed", "Checked In", "Held", "Pending Payment"):
  		frappe.throw("Only active reservations can be moved.")
 -	if frappe.db.get_value("Room", new_room, "property") != doc.property:
 +	if frappe.db.get_value("Kamra Room", new_room, "property") != doc.property:
@@ -456,11 +442,11 @@ index 7378911a..52ddad27 100644
 -	new_type = frappe.db.get_value("Room", new_room, "room_type")
 +	new_type = frappe.db.get_value("Kamra Room", new_room, "room_type")
  	_require_price_confirmation(
- 		_move_price(doc, new_type, rate_mode, agreed_rate), confirm_price)
+ 		_move_price(doc, new_type, rate_mode, agreed_rate), confirm_price, doc.property)
  	doc.room = new_room
-@@ -7106,10 +7106,10 @@ def move_reservation(reservation: str, new_room: str,
- 			doc.price_kept_for = doc.sold_as_key()  # later changes keep them
- 	doc.save()
+@@ -8273,10 +8273,10 @@
+ 		frappe.response["free_rooms"] = free_rooms_instead(doc.name)
+ 		raise
  	if doc.status == "Checked In" and old_room and old_room != new_room:
 -		frappe.db.set_value("Room", old_room,
 +		frappe.db.set_value("Kamra Room", old_room,
@@ -471,7 +457,7 @@ index 7378911a..52ddad27 100644
  	if old_room and old_room != new_room:
  		# an open restaurant bill already belongs to this stay (it posts to
  		# the stay's folio); its room follows so the outlet shows the new one
-@@ -7611,7 +7611,7 @@ def room_move_preview(reservation: str, new_room: str,
+@@ -8864,7 +8864,7 @@
  	res = frappe.get_doc("Reservation", reservation)
  	from kamra.crs import assert_property_access
  	assert_property_access(res.property)
@@ -480,7 +466,7 @@ index 7378911a..52ddad27 100644
  	same_type = new_type == res.room_type
  	pv = _move_price(res, new_type, rate_mode, agreed_rate)
  	return {
-@@ -7644,7 +7644,7 @@ def movable_rooms(reservation: str, check_in_date: str | None = None,
+@@ -8897,7 +8897,7 @@
  	from kamra.crs import assert_property_access
  	assert_property_access(res.property)
  	rooms = frappe.get_all(
@@ -489,7 +475,7 @@ index 7378911a..52ddad27 100644
  		fields=["name", "room_number", "room_type", "floor",
  		        "housekeeping_status"], order_by="room_number")
  	# availability is computed per type; union the free rooms across every type
-@@ -9303,7 +9303,7 @@ def _block_hold(property: str, room_type: str, check_in_date: str,
+@@ -10692,7 +10692,7 @@
  
  
  @frappe.whitelist()
@@ -498,7 +484,7 @@ index 7378911a..52ddad27 100644
  def inventory_availability(property: str, check_in_date: str, check_out_date: str,
                             room_type: str | None = None, siu: str | None = None,
                             include_reasons: int = 0):
-@@ -9356,7 +9356,7 @@ def available_rooms(property: str, room_type: str, check_in_date: str,
+@@ -10745,7 +10745,7 @@
  	if hold:
  		rooms = rooms[:max(0, len(rooms) - hold)]
  	if int(accessible or 0):
@@ -507,7 +493,7 @@ index 7378911a..52ddad27 100644
  		                        filters={"property": property, "accessible": 1}))
  		rooms = [r for r in rooms or [] if r["name"] in ok]
  	# Always frappe._dict so callers can use row["name"] or row.name.
-@@ -9418,7 +9418,7 @@ def _available_rooms_raw(property: str, room_type: str, check_in_date: str,
+@@ -10807,7 +10807,7 @@
  	return frappe.db.sql(
  		"""
  		SELECT r.name, r.room_number, r.housekeeping_status
@@ -516,7 +502,7 @@ index 7378911a..52ddad27 100644
  		WHERE r.property = %(property)s
  		  AND r.room_type = %(room_type)s
  		  AND r.housekeeping_status != 'Out of Order'
-@@ -9464,7 +9464,7 @@ def room_blocks(property: str, active_only: int = 1):
+@@ -10853,7 +10853,7 @@
  		order_by="from_date asc",
  	)
  	nums = {r.name: r.room_number for r in frappe.get_all(
@@ -525,7 +511,7 @@ index 7378911a..52ddad27 100644
  		fields=["name", "room_number"])}
  	for r in rows:
  		r["room_number"] = nums.get(r.room, r.room)
-@@ -9808,7 +9808,7 @@ def group_detail(group_booking: str):
+@@ -11198,7 +11198,7 @@
  		        "check_in_date", "check_out_date", "pays_own_charges", "amount_after_tax"],
  		order_by="creation asc")
  	numbers = dict(frappe.get_all(
@@ -534,7 +520,7 @@ index 7378911a..52ddad27 100644
  		fields=["name", "room_number"], as_list=True)) if rooming else {}
  	phones = dict(frappe.get_all(
  		"Guest", filters={"name": ("in", [r.guest for r in rooming] or [""])},
-@@ -10018,7 +10018,7 @@ def group_assign_rooms(group_booking: str, reservations=None):
+@@ -11410,7 +11410,7 @@
  		if not room:
  			return {"skipped": "No free room of this type"}
  		return {"assigned": 1,
@@ -543,11 +529,9 @@ index 7378911a..52ddad27 100644
  
  	return _each_room(
  		_group_rooms(group_booking, reservations, ("Confirmed",)), one)
-diff --git a/kamra/audit_report.py b/kamra/audit_report.py
-index 8f8cc6eb..a3791eed 100644
 --- a/kamra/audit_report.py
 +++ b/kamra/audit_report.py
-@@ -248,7 +248,7 @@ def _city_ledger(property: str, d) -> dict:
+@@ -248,7 +248,7 @@
  def build(property: str, d) -> dict:
  	from kamra.localization import financial_year_start, pack_for
  	d = getdate(d)
@@ -556,11 +540,9 @@ index 8f8cc6eb..a3791eed 100644
  	return {
  		"business_date": str(d),
  		"total_rooms": total_rooms,
-diff --git a/kamra/authz.py b/kamra/authz.py
-index e1f06deb..84ae714d 100644
 --- a/kamra/authz.py
 +++ b/kamra/authz.py
-@@ -99,7 +99,7 @@ SCOPED_ARGS = {
+@@ -128,7 +128,7 @@
  	"group_booking": ("Group Booking",), "group": ("Group Booking",),
  	"order": ("POS Order", "Laundry Order"),
  	"outlet": ("POS Outlet",),
@@ -569,11 +551,9 @@ index e1f06deb..84ae714d 100644
  	"task": ("Housekeeping Task", "Banquet Function Task"),
  	"function": ("Venue Booking",),
  	"venue": ("Venue",),
-diff --git a/kamra/banquet.py b/kamra/banquet.py
-index 640cfd42..45d456ce 100644
 --- a/kamra/banquet.py
 +++ b/kamra/banquet.py
-@@ -860,7 +860,7 @@ def assign_green_room(function: str, room: str | None = None,
+@@ -1131,7 +1131,7 @@
  	                  if not (r.item_type == "Accommodation"
  	                          and r.notes == "green-room")])
  	if room:
@@ -582,11 +562,9 @@ index 640cfd42..45d456ce 100644
  		doc.append("items", {
  			"item_type": "Accommodation",
  			"item_name": _("Green room ({0})").format(room_no),
-diff --git a/kamra/cashier.py b/kamra/cashier.py
-index e6a9fb5c..677e85d6 100644
 --- a/kamra/cashier.py
 +++ b/kamra/cashier.py
-@@ -504,7 +504,7 @@ def _sync_shift_handover(sess) -> None:
+@@ -503,7 +503,7 @@
  	slot = "Morning" if hour < 14 else ("Evening" if hour < 22 else "Night")
  	# Prefer property-scoped uniqueness via filters if autoname collides
  	existing = frappe.db.get_value(
@@ -595,7 +573,7 @@ index e6a9fb5c..677e85d6 100644
  		{"property": sess.property, "shift_date": shift_date, "shift": slot},
  		"name",
  	)
-@@ -522,12 +522,12 @@ def _sync_shift_handover(sess) -> None:
+@@ -522,12 +522,12 @@
  		)[:500],
  	}
  	if existing:
@@ -610,11 +588,9 @@ index e6a9fb5c..677e85d6 100644
  			"property": sess.property,
  			"shift": slot,
  			"shift_date": shift_date,
-diff --git a/kamra/channel_manager.py b/kamra/channel_manager.py
-index f7a3710c..4be39c34 100644
 --- a/kamra/channel_manager.py
 +++ b/kamra/channel_manager.py
-@@ -133,7 +133,7 @@ def ari_snapshot(property: str, connection: str | None, days: int = 90, start=No
+@@ -135,7 +135,7 @@
  	meta = {m.room_type: {
  		"category": frappe.db.get_value("Room Type", m.room_type,
  		                                "room_category"),
@@ -623,7 +599,7 @@ index f7a3710c..4be39c34 100644
  	} for m in mappings}
  
  	out = []
-@@ -946,7 +946,7 @@ def _import_rate_plan_mappings(conn, details: dict, index: dict, dry_run: int) -
+@@ -1061,7 +1061,7 @@
  			                  "rateplans": [rp.get("rateplan_id") for rp in rateplans],
  			                  "reason": _("No room type matches it.")})
  			continue
@@ -632,11 +608,9 @@ index f7a3710c..4be39c34 100644
  		if r.get("count_of_rooms") is not None and int(r["count_of_rooms"]) != rooms:
  			warn("count_of_rooms", room_id, _("The channel manager has {0} rooms of {1}; Kamra has {2}.").format(
  				r["count_of_rooms"], r.get("room_name") or room_id, rooms))
-diff --git a/kamra/checkin.py b/kamra/checkin.py
-index 9fa4fac2..12b46206 100644
 --- a/kamra/checkin.py
 +++ b/kamra/checkin.py
-@@ -350,7 +350,7 @@ def _room(res) -> dict:
+@@ -350,7 +350,7 @@
  	       "assigned_by": res.get("room_assigned_by"),
  	       "assigned_at": str(res.room_assigned_at) if res.get("room_assigned_at") else None}
  	if res.room:
@@ -645,7 +619,7 @@ index 9fa4fac2..12b46206 100644
  		                        ["room_number", "housekeeping_status"], as_dict=True) or {}
  		out["room_number"] = r.get("room_number") or res.room
  		out["housekeeping_status"] = r.get("housekeeping_status")
-@@ -421,7 +421,7 @@ def build_context(res, room_override: str | None = None) -> dict:
+@@ -421,7 +421,7 @@
  	room = _room(res)
  	if room_override and not room["room_number"]:
  		room["room_number"] = frappe.db.get_value(
@@ -654,7 +628,7 @@ index 9fa4fac2..12b46206 100644
  	deposit = _deposit(res)
  	records = _records(res)
  	payer = (records.get("billing_check") or {}).get("payer") or billing["payer"]
-@@ -527,7 +527,7 @@ def _call_adapter(adapter, res, count: int) -> dict:
+@@ -589,7 +589,7 @@
  	out_time = str(get_setting(res.property, "checkout_time") or "11:00")[:5]
  	req = KeyRequest(
  		property=res.property, reservation=res.name, room=res.room,
@@ -663,7 +637,7 @@ index 9fa4fac2..12b46206 100644
  		valid_from=str(now_datetime().replace(microsecond=0)),
  		valid_to=f"{res.check_out_date} {out_time}:00",
  		key_count=count, guest_name=res.guest_name)
-@@ -912,7 +912,7 @@ def assign_checkin_room(reservation: str, room: str | None = None):
+@@ -978,7 +978,7 @@
  	if res.status != "Confirmed":
  		frappe.throw(_("The guest is already in house. Use Room move to change rooms."))
  	if room and room != res.room:
@@ -672,7 +646,7 @@ index 9fa4fac2..12b46206 100644
  		if new_type != res.room_type:
  			frappe.throw(_("That room is another type. Use Upgrade or change type, so the price is shown first."))
  		from kamra.api import move_reservation
-@@ -922,7 +922,7 @@ def assign_checkin_room(reservation: str, room: str | None = None):
+@@ -988,7 +988,7 @@
  		ctx_room = _room(res)
  		if not ctx_room.get("entire_place"):
  			frappe.throw(_("Pick a room first."))
@@ -681,7 +655,7 @@ index 9fa4fac2..12b46206 100644
  	record_step(res, "assign_room", "done",
  	            note=_("Room {0}").format(number) if number else _("Whole place"),
  	            room=res.room)
-@@ -977,7 +977,7 @@ def issue_keys(reservation: str, key_count: int = 1,
+@@ -1043,7 +1043,7 @@
  	adapter = get_adapter(res.property)
  	result = None
  	if adapter.key == "manual":
@@ -690,11 +664,9 @@ index 9fa4fac2..12b46206 100644
  		result = {"ok": True, "adapter": "manual", "manual": True,
  		          "message": _("Encode {0} key card(s) for room {1} at the encoder.")
  		          .format(count, number or "")}
-diff --git a/kamra/checkout.py b/kamra/checkout.py
-index 70c3ad70..009db659 100644
 --- a/kamra/checkout.py
 +++ b/kamra/checkout.py
-@@ -298,7 +298,7 @@ def _companions(res) -> list[dict]:
+@@ -303,7 +303,7 @@
  			order_by="room asc"):
  		out.append({
  			"name": m.name, "guest_name": m.guest_name,
@@ -703,7 +675,7 @@ index 70c3ad70..009db659 100644
  			if m.room else None,
  			"check_out_date": str(m.check_out_date)})
  	return out
-@@ -742,7 +742,7 @@ def _checkout_context(reservation: str) -> dict:
+@@ -770,7 +770,7 @@
  		                        fields=["charge_type", "pay_by"])
  	] if res.get("company") else []
  	room = frappe.db.get_value(
@@ -712,11 +684,9 @@ index 70c3ad70..009db659 100644
  		as_dict=True) if res.room else None
  	for b in blockers:
  		b.setdefault("amount", 0)
-diff --git a/kamra/custom_reports.py b/kamra/custom_reports.py
-index 5bb144f2..3450a535 100644
 --- a/kamra/custom_reports.py
 +++ b/kamra/custom_reports.py
-@@ -793,7 +793,7 @@ def _fetch_occupancy_by_day(property: str, from_date: str, to_date: str,
+@@ -827,7 +827,7 @@
                              **_) -> list[dict]:
  	from kamra.reports import _day_stats
  
@@ -725,7 +695,7 @@ index 5bb144f2..3450a535 100644
  	rows = []
  	d = getdate(from_date)
  	end = getdate(to_date)
-@@ -892,7 +892,7 @@ def _fetch_hk_tasks(property: str, from_date: str, to_date: str,
+@@ -926,7 +926,7 @@
  
  def _fetch_room_status(property: str, **_) -> list[dict]:
  	rows = frappe.get_all(
@@ -734,7 +704,7 @@ index 5bb144f2..3450a535 100644
  		fields=["room_number", "room_type", "floor", "housekeeping_status",
  		        "occupancy_status"],
  		order_by="room_number asc", limit_page_length=MAX_ROWS)
-@@ -1131,7 +1131,7 @@ def _fetch_laundry_orders(property: str, from_date: str, to_date: str,
+@@ -1165,7 +1165,7 @@
  def _fetch_shift_handover(property: str, from_date: str, to_date: str,
                            **_) -> list[dict]:
  	rows = frappe.get_all(
@@ -743,11 +713,9 @@ index 5bb144f2..3450a535 100644
  		filters={
  			"property": property,
  			"shift_date": ["between", [from_date, to_date]],
-diff --git a/kamra/dashboards.py b/kamra/dashboards.py
-index 6365828d..a3b52552 100644
 --- a/kamra/dashboards.py
 +++ b/kamra/dashboards.py
-@@ -18,7 +18,7 @@ from kamra.authz import ADMIN, require_perm
+@@ -18,7 +18,7 @@
  def _housekeeping_slice(property: str):
  	"""Room-status breakdown + task load for the housekeeping department."""
  	rooms = frappe.get_all(
@@ -756,7 +724,7 @@ index 6365828d..a3b52552 100644
  		fields=["housekeeping_status", "occupancy_status"])
  	status = {"Clean": 0, "Dirty": 0, "Inspected": 0, "Out of Order": 0}
  	occupied = 0
-@@ -68,7 +68,7 @@ FORECAST_DAYS = 90
+@@ -68,7 +68,7 @@
  
  def _sellable(property: str) -> int:
  	# out of order rooms are not for sale, as channel_manager._sellable_by_night does
@@ -765,7 +733,7 @@ index 6365828d..a3b52552 100644
  		"property": property, "housekeeping_status": ("!=", "Out of Order")})
  
  
-@@ -273,7 +273,7 @@ def _whole(amount) -> float:
+@@ -275,7 +275,7 @@
  
  def _property_summary(property: str, date: str):
  	"""Compact headline numbers for one property in the portfolio table."""
@@ -774,11 +742,9 @@ index 6365828d..a3b52552 100644
  	from kamra.reports import _day_stats
  	s = _day_stats(property, date, total_rooms)
  	finance = _finance_slice(property, date)
-diff --git a/kamra/floors.py b/kamra/floors.py
-index b979cacf..8ab4ae67 100644
 --- a/kamra/floors.py
 +++ b/kamra/floors.py
-@@ -95,13 +95,13 @@ def add_rooms(property: str, floor: str, room_type: str, start, end,
+@@ -95,13 +95,13 @@
  	if frappe.db.get_value("Room Type", room_type, "property") != property:
  		frappe.throw(_("Room type {0} does not belong to this property.").format(room_type))
  	have = set(frappe.get_all(
@@ -794,11 +760,9 @@ index b979cacf..8ab4ae67 100644
 +				"doctype": "Kamra Room", "property": property, "room_number": n,
  				"room_type": room_type, "floor": (floor or "").strip()}).insert()
  	return {"create": new, "skipped": skipped, "created": 0 if int(preview) else len(new)}
-diff --git a/kamra/golive.py b/kamra/golive.py
-index db32abf2..0e9eb319 100644
 --- a/kamra/golive.py
 +++ b/kamra/golive.py
-@@ -389,7 +389,7 @@ def _normalize_opening(property: str, csv_text: str):
+@@ -398,7 +398,7 @@
  	from kamra.localization import pack_for, payment_modes
  	modes = payment_modes(pack_for(property))
  	rooms = {_norm(r.room_number): r.name for r in frappe.get_all(
@@ -807,7 +771,7 @@ index db32abf2..0e9eb319 100644
  		fields=["name", "room_number"])}
  
  	stays: dict = {}  # (category, reservation) -> item
-@@ -994,7 +994,7 @@ def _normalize_rooms(property: str, csv_text: str):
+@@ -1009,7 +1009,7 @@
  		rows.append({"room_number": number, "room_type": rt,
  		             "floor": get("floor"), "notes": get("notes"),
  		             "existing": frappe.db.get_value(
@@ -816,7 +780,7 @@ index db32abf2..0e9eb319 100644
  	return headers, mapping, rows, issues
  
  
-@@ -1021,14 +1021,14 @@ def run_rooms(property: str, csv_text: str):
+@@ -1036,14 +1036,14 @@
  	created = updated = 0
  	for r in rows:
  		if r["existing"]:
@@ -833,31 +797,29 @@ index db32abf2..0e9eb319 100644
  			                "room_number": r["room_number"],
  			                "room_type": r["room_type"], "floor": r["floor"],
  			                "notes": r["notes"],
-diff --git a/kamra/hooks.py b/kamra/hooks.py
-index d249cb66..648b4711 100644
 --- a/kamra/hooks.py
 +++ b/kamra/hooks.py
-@@ -302,8 +302,8 @@ _PROPERTY_SCOPED = (
+@@ -330,8 +330,8 @@
  	"Recreation Membership", "Recreation Plan", "Recreation Therapist",
  	"Recreation Treatment", "Recreation Visit",
  	"Reservation",
--	"Long Stay Discount", "Revenue Budget", "Room", "Room Block", "Room Discrepancy", "Room Type", "Season",
+-	"Booking Window Discount", "Long Stay Discount", "Night Occupancy Price", "Revenue Budget", "Room", "Room Block", "Room Discrepancy", "Room Type", "Season", "Stay Message",
 -	"Security Deposit", "Sellable Unit", "Service Ticket", "Shift Handover", "SOP Template", "Ticket Event",
-+	"Long Stay Discount", "Revenue Budget", "Kamra Room", "Room Block", "Room Discrepancy", "Room Type", "Season",
++	"Booking Window Discount", "Long Stay Discount", "Night Occupancy Price", "Revenue Budget", "Kamra Room", "Room Block", "Room Discrepancy", "Room Type", "Season", "Stay Message",
 +	"Security Deposit", "Sellable Unit", "Service Ticket", "Kamra Shift Handover", "SOP Template", "Ticket Event",
- 	"Tax Withheld", "Transaction Code", "Turnover Profile", "Vendor", "Vendor Bill", "Venue", "Venue Booking",
+ 	"Tax Withheld", "Transaction Code", "Turnaway", "Turnover Profile", "Vendor", "Vendor Bill", "Venue", "Venue Booking",
  	"WhatsApp Message", "ZATCA Invoice", "ZATCA Settings",
  )
-@@ -391,7 +391,7 @@ doc_events["Reservation"] = {
+@@ -436,7 +436,7 @@
  # with an outbox (kamra.channel_ari: only changes, in ranges, under the
  # provider's rate limit). Reservations go through on_reservation_change.
- for _doctype in ("Season", "Rate Restriction", "Rate Plan", "Room Type", "Hurdle Rate", "Rate Guardrail",
+ for _doctype in ("Season", "Rate Restriction", "Night Occupancy Price", "Rate Plan", "Room Type", "Hurdle Rate", "Rate Guardrail",
 -                 "Room", "Room Block", "Channel Room Mapping"):
 +                 "Kamra Room", "Room Block", "Channel Room Mapping"):
  	_events = doc_events.setdefault(_doctype, {})
  	for _event in ("on_update", "after_insert", "on_trash"):
  		_current = _events.get(_event) or []
-@@ -401,7 +401,7 @@ del _doctype, _events, _event, _current
+@@ -456,7 +456,7 @@
  
  # a unit added to (or moved between) unit types an owner holds joins
  # that owner's scope at once (#639)
@@ -866,11 +828,9 @@ index d249cb66..648b4711 100644
  for _event in ("after_insert", "on_update"):
  	_current = _room.get(_event) or []
  	_room[_event] = ([_current] if isinstance(_current, str) else list(_current)) + [
-diff --git a/kamra/housekeeping.py b/kamra/housekeeping.py
-index 51257ee0..6d7aebb9 100644
 --- a/kamra/housekeeping.py
 +++ b/kamra/housekeeping.py
-@@ -134,7 +134,7 @@ def room_discrepancies(property: str):
+@@ -134,7 +134,7 @@
  		fields=["name", "room", "issue", "front_office", "housekeeping", "reservation",
  		        "case_owner", "opened_by", "opened_on", "note"],
  		order_by="opened_on asc")
@@ -879,7 +839,7 @@ index 51257ee0..6d7aebb9 100644
  	                              fields=["name", "room_number"], as_list=True))
  	for c in cases:
  		c["room_number"] = numbers.get(c.room, c.room)
-@@ -153,7 +153,7 @@ def open_room_discrepancy(property: str, room: str, owner: str | None = None,
+@@ -153,7 +153,7 @@
  	from frappe.utils import now_datetime
  	assert_property_access(property)
  	_require(property, "hk_discrepancy_cases")
@@ -888,7 +848,7 @@ index 51257ee0..6d7aebb9 100644
  		frappe.throw(_("That room is not at this property."))
  	if frappe.db.exists("Room Discrepancy", {"room": room, "status": "Open"}):
  		frappe.throw(_("This room already has an open case."))
-@@ -218,7 +218,7 @@ def hk_fail_inspection(task: str, reason: str):
+@@ -218,7 +218,7 @@
  	doc.fail_reason = reason[:500]
  	doc.status = "Done"  # closes the inspection; the room stays out of Ready
  	doc.save(ignore_permissions=True)
@@ -897,7 +857,7 @@ index 51257ee0..6d7aebb9 100644
  	attendant = (frappe.db.get_value("Housekeeping Task", doc.clean_task, "assigned_to_user")
  	             if doc.clean_task else None)
  	reclean = frappe.get_doc({
-@@ -253,7 +253,7 @@ def hk_quality(property: str, from_date: str | None = None, to_date: str | None
+@@ -253,7 +253,7 @@
  	if (getdate(to_date) - getdate(from_date)).days > 366:
  		frappe.throw("Pick at most a year.")
  	window = ("between", (f"{from_date} 00:00:00", f"{to_date} 23:59:59"))
@@ -906,11 +866,9 @@ index 51257ee0..6d7aebb9 100644
  	                                 fields=["name", "room_type"], as_list=True))
  	cleans = {t.name: t for t in frappe.get_all(
  		"Housekeeping Task",
-diff --git a/kamra/install.py b/kamra/install.py
-index 10df1492..89d0d261 100644
 --- a/kamra/install.py
 +++ b/kamra/install.py
-@@ -13,9 +13,7 @@ STAFF_ROLES = ("Housekeeping Supervisor", "Night Auditor", "F&B Manager",
+@@ -13,9 +13,7 @@
  
  
  def after_install():
@@ -921,7 +879,7 @@ index 10df1492..89d0d261 100644
  	ensure_agent_identity()
  	ensure_staff_roles()
  	ensure_mcp_roles()
-@@ -23,10 +21,19 @@ def after_install():
+@@ -23,10 +21,19 @@
  	ensure_role_profiles()
  
  
@@ -944,8 +902,6 @@ index 10df1492..89d0d261 100644
  	# heals sites that were installed before the agent identity existed here
  	ensure_agent_identity()
  	ensure_staff_roles()
-diff --git a/kamra/kamra/doctype/external_pos_charge/external_pos_charge.json b/kamra/kamra/doctype/external_pos_charge/external_pos_charge.json
-index bfee63e0..c3d9ec49 100644
 --- a/kamra/kamra/doctype/external_pos_charge/external_pos_charge.json
 +++ b/kamra/kamra/doctype/external_pos_charge/external_pos_charge.json
 @@ -73,7 +73,7 @@
@@ -957,11 +913,9 @@ index bfee63e0..c3d9ec49 100644
     "read_only": 1
    },
    {
-diff --git a/kamra/kamra/doctype/floor/floor.py b/kamra/kamra/doctype/floor/floor.py
-index 8b6990ed..3c3d7958 100644
 --- a/kamra/kamra/doctype/floor/floor.py
 +++ b/kamra/kamra/doctype/floor/floor.py
-@@ -24,13 +24,13 @@ class Floor(Document):
+@@ -24,13 +24,13 @@
  	def _room_count(self, before=None) -> int:
  		# rooms are keyed on the name as it was saved
  		name = before.floor_name if before else self.floor_name
@@ -977,11 +931,9 @@ index 8b6990ed..3c3d7958 100644
  				(self.floor_name, self.property, before.floor_name))
  
  	def on_trash(self):
-diff --git a/kamra/kamra/doctype/housekeeping_task/housekeeping_task.json b/kamra/kamra/doctype/housekeeping_task/housekeeping_task.json
-index 54671018..c952efc4 100644
 --- a/kamra/kamra/doctype/housekeeping_task/housekeeping_task.json
 +++ b/kamra/kamra/doctype/housekeeping_task/housekeeping_task.json
-@@ -40,7 +40,7 @@
+@@ -44,7 +44,7 @@
     "fieldtype": "Link",
     "in_list_view": 1,
     "label": "Room",
@@ -990,11 +942,9 @@ index 54671018..c952efc4 100644
     "reqd": 1
    },
    {
-diff --git a/kamra/kamra/doctype/housekeeping_task/housekeeping_task.py b/kamra/kamra/doctype/housekeeping_task/housekeeping_task.py
-index 044fb863..784fb7b4 100644
 --- a/kamra/kamra/doctype/housekeeping_task/housekeeping_task.py
 +++ b/kamra/kamra/doctype/housekeeping_task/housekeeping_task.py
-@@ -50,7 +50,7 @@ class HousekeepingTask(Document):
+@@ -67,7 +67,7 @@
  			if self.due_by and now_datetime() > get_datetime(self.due_by):
  				self.db_set("breached", 1, update_modified=False)
  		elif self.status == "Done":
@@ -1003,200 +953,587 @@ index 044fb863..784fb7b4 100644
  			if self.due_by and now_datetime() > get_datetime(self.due_by):
  				self.db_set("breached", 1, update_modified=False)
  			from kamra.housekeeping import notify_room_ready
-@@ -72,5 +72,5 @@ class HousekeepingTask(Document):
+@@ -89,5 +89,5 @@
  				mark_room_ready(self.room)
  			else:
  				frappe.db.set_value(
 -					"Room", self.room, "housekeeping_status", "Inspected"
 +					"Kamra Room", self.room, "housekeeping_status", "Inspected"
  				)
-diff --git a/kamra/kamra/doctype/kamra_room/__init__.py b/kamra/kamra/doctype/kamra_room/__init__.py
-new file mode 100644
-index 00000000..8b137891
 --- /dev/null
-+++ b/kamra/kamra/doctype/kamra_room/__init__.py
-@@ -0,0 +1 @@
-+
-diff --git a/kamra/kamra/doctype/room/room.js b/kamra/kamra/doctype/kamra_room/kamra_room.js
-similarity index 78%
-rename from kamra/kamra/doctype/room/room.js
-rename to kamra/kamra/doctype/kamra_room/kamra_room.js
-index 28c85dfc..e02d1230 100644
---- a/kamra/kamra/doctype/room/room.js
 +++ b/kamra/kamra/doctype/kamra_room/kamra_room.js
-@@ -1,7 +1,7 @@
- // Copyright (c) 2026, HeyKoala and contributors
- // For license information, please see license.txt
- 
--// frappe.ui.form.on("Room", {
+@@ -0,0 +1,8 @@
++// Copyright (c) 2026, HeyKoala and contributors
++// For license information, please see license.txt
++
 +// frappe.ui.form.on("Kamra Room", {
- // 	refresh(frm) {
- 
- // 	},
-diff --git a/kamra/kamra/doctype/room/room.json b/kamra/kamra/doctype/kamra_room/kamra_room.json
-similarity index 98%
-rename from kamra/kamra/doctype/room/room.json
-rename to kamra/kamra/doctype/kamra_room/kamra_room.json
-index bfea0a53..02015219 100644
---- a/kamra/kamra/doctype/room/room.json
++// 	refresh(frm) {
++
++// 	},
++// });
+--- /dev/null
 +++ b/kamra/kamra/doctype/kamra_room/kamra_room.json
-@@ -100,7 +100,7 @@
-    "fieldname": "connects_to",
-    "fieldtype": "Link",
-    "label": "Connecting Room",
--   "options": "Room",
+@@ -0,0 +1,233 @@
++{
++ "actions": [],
++ "allow_bulk_edit": 1,
++ "allow_rename": 1,
++ "autoname": "format:{property}-{room_number}",
++ "creation": "2026-07-04 13:57:41.911719",
++ "doctype": "DocType",
++ "editable_grid": 1,
++ "engine": "InnoDB",
++ "field_order": [
++  "property",
++  "room_number",
++  "room_type",
++  "column_break_a",
++  "floor",
++  "housekeeping_status",
++  "occupancy_status",
++  "notes",
++  "sb_features",
++  "accessible",
++  "accessibility_features",
++  "connects_to"
++ ],
++ "fields": [
++  {
++   "fieldname": "property",
++   "fieldtype": "Link",
++   "label": "Property",
++   "options": "Property",
++   "reqd": 1
++  },
++  {
++   "fieldname": "room_number",
++   "fieldtype": "Data",
++   "in_list_view": 1,
++   "label": "Room Number",
++   "reqd": 1
++  },
++  {
++   "fieldname": "room_type",
++   "fieldtype": "Link",
++   "in_list_view": 1,
++   "label": "Room Type",
++   "options": "Room Type",
++   "reqd": 1
++  },
++  {
++   "fieldname": "column_break_a",
++   "fieldtype": "Column Break",
++   "label": "Column Break A"
++  },
++  {
++   "fieldname": "floor",
++   "fieldtype": "Data",
++   "label": "Floor"
++  },
++  {
++   "default": "Clean",
++   "fieldname": "housekeeping_status",
++   "fieldtype": "Select",
++   "in_list_view": 1,
++   "in_standard_filter": 1,
++   "label": "Housekeeping Status",
++   "options": "Clean\nDirty\nInspected\nReady\nOut of Order"
++  },
++  {
++   "default": "Vacant",
++   "fieldname": "occupancy_status",
++   "fieldtype": "Select",
++   "in_list_view": 1,
++   "label": "Occupancy Status",
++   "options": "Vacant\nOccupied",
++   "read_only": 1
++  },
++  {
++   "fieldname": "notes",
++   "fieldtype": "Small Text",
++   "label": "Notes"
++  },
++  {
++   "fieldname": "sb_features",
++   "fieldtype": "Section Break",
++   "label": "Accessibility and connecting"
++  },
++  {
++   "fieldname": "accessible",
++   "fieldtype": "Check",
++   "label": "Accessible Room",
++   "in_standard_filter": 1,
++   "description": "Allocation gives this room to a guest who needs an accessible room."
++  },
++  {
++   "fieldname": "accessibility_features",
++   "fieldtype": "Small Text",
++   "label": "Accessibility Features",
++   "depends_on": "accessible",
++   "description": "For example: roll-in shower, grab bars, wide door, visual alarm."
++  },
++  {
++   "fieldname": "connects_to",
++   "fieldtype": "Link",
++   "label": "Connecting Room",
 +   "options": "Kamra Room",
-    "description": "The room behind the connecting door. Set on one room, it is kept on both."
-   }
-  ],
-@@ -110,7 +110,7 @@
-  "modified": "2026-11-23 12:00:00.000000",
-  "modified_by": "Administrator",
-  "module": "Kamra",
-- "name": "Room",
++   "description": "The room behind the connecting door. Set on one room, it is kept on both."
++  }
++ ],
++ "grid_page_length": 50,
++ "index_web_pages_for_search": 1,
++ "links": [],
++ "modified": "2026-12-21 13:30:00.000000",
++ "modified_by": "Administrator",
++ "module": "Kamra",
 + "name": "Kamra Room",
-  "naming_rule": "Expression (old style)",
-  "owner": "Administrator",
-  "permissions": [
-diff --git a/kamra/kamra/doctype/room/room.py b/kamra/kamra/doctype/kamra_room/kamra_room.py
-similarity index 76%
-rename from kamra/kamra/doctype/room/room.py
-rename to kamra/kamra/doctype/kamra_room/kamra_room.py
-index 3e635204..cf564bd1 100644
---- a/kamra/kamra/doctype/room/room.py
++ "naming_rule": "Expression (old style)",
++ "owner": "Administrator",
++ "permissions": [
++  {
++   "create": 1,
++   "delete": 1,
++   "email": 1,
++   "export": 1,
++   "print": 1,
++   "read": 1,
++   "report": 1,
++   "role": "System Manager",
++   "share": 1,
++   "write": 1,
++   "update_rooms": 1,
++   "view_availability": 1,
++   "view_board": 1,
++   "view_rooms": 1,
++   "view_tape": 1
++  },
++  {
++   "create": 1,
++   "delete": 1,
++   "email": 1,
++   "print": 1,
++   "read": 1,
++   "report": 1,
++   "role": "Hotel Admin",
++   "share": 1,
++   "write": 1,
++   "update_rooms": 1,
++   "view_availability": 1,
++   "view_board": 1,
++   "view_rooms": 1,
++   "view_tape": 1
++  },
++  {
++   "create": 1,
++   "email": 1,
++   "print": 1,
++   "read": 1,
++   "report": 1,
++   "role": "Front Desk",
++   "write": 1,
++   "update_rooms": 1,
++   "view_availability": 1,
++   "view_board": 1,
++   "view_rooms": 1,
++   "view_tape": 1
++  },
++  {
++   "email": 1,
++   "print": 1,
++   "read": 1,
++   "report": 1,
++   "role": "Housekeeping",
++   "write": 1,
++   "update_rooms": 1
++  },
++  {
++   "email": 1,
++   "print": 1,
++   "read": 1,
++   "report": 1,
++   "role": "Revenue Manager",
++   "view_availability": 1,
++   "view_rooms": 1
++  },
++  {
++   "email": 1,
++   "print": 1,
++   "read": 1,
++   "report": 1,
++   "role": "Finance",
++   "view_rooms": 1
++  },
++  {
++   "email": 1,
++   "print": 1,
++   "read": 1,
++   "report": 1,
++   "role": "Kamra Agent",
++   "write": 1,
++   "update_rooms": 1,
++   "view_availability": 1,
++   "view_board": 1,
++   "view_rooms": 1,
++   "view_tape": 1
++  },
++  {
++   "email": 1,
++   "print": 1,
++   "read": 1,
++   "report": 1,
++   "role": "Housekeeping Supervisor",
++   "write": 1,
++   "update_rooms": 1,
++   "view_board": 1,
++   "view_rooms": 1
++  },
++  {
++   "read": 1,
++   "report": 1,
++   "print": 1,
++   "role": "Night Auditor",
++   "view_rooms": 1
++  },
++  {
++   "read": 1,
++   "role": "Owner"
++  }
++ ],
++ "row_format": "Dynamic",
++ "rows_threshold_for_grid_search": 20,
++ "sort_field": "creation",
++ "sort_order": "DESC",
++ "states": [],
++ "title_field": "room_number",
++ "track_changes": 1
++}
+--- /dev/null
 +++ b/kamra/kamra/doctype/kamra_room/kamra_room.py
-@@ -6,7 +6,7 @@ from frappe import _
- from frappe.model.document import Document
- 
- 
--class Room(Document):
+@@ -0,0 +1,59 @@
++# Copyright (c) 2026, HeyKoala and contributors
++# For license information, please see license.txt
++
++import frappe
++from frappe import _
++from frappe.model.document import Document
++
++
 +class KamraRoom(Document):
- 	def validate(self):
- 		# Room.floor stays the floor's name; make sure the Floor master has it
- 		from kamra.floors import ensure_floor
-@@ -21,7 +21,7 @@ class Room(Document):
- 			return
- 		if self.connects_to == self.name:
- 			frappe.throw(_("A room can't connect to itself."))
--		if frappe.db.get_value("Room", self.connects_to, "property") != self.property:
++	def validate(self):
++		# Room.floor stays the floor's name; make sure the Floor master has it
++		from kamra.floors import ensure_floor
++		self.floor = (self.floor or "").strip() or None
++		if self.floor and (self.is_new() or self.has_value_changed("floor")):
++			ensure_floor(self.property, self.floor)
++		self.validate_connecting_room()
++
++	def validate_connecting_room(self):
++		"""A connecting room is another room at the same property (#536)."""
++		if not self.connects_to:
++			return
++		if self.connects_to == self.name:
++			frappe.throw(_("A room can't connect to itself."))
 +		if frappe.db.get_value("Kamra Room", self.connects_to, "property") != self.property:
- 			frappe.throw(_("The connecting room must be at the same property."))
- 
- 	def after_insert(self):
-@@ -48,12 +48,12 @@ class Room(Document):
- 		old = self.get_doc_before_save()
- 		before = old.connects_to if old else None
- 		if before and before != self.connects_to and \
--				frappe.db.get_value("Room", before, "connects_to") == self.name:
--			frappe.db.set_value("Room", before, "connects_to", None)
++			frappe.throw(_("The connecting room must be at the same property."))
++
++	def after_insert(self):
++		# Keep Sellable Units in sync with physical inventory (ADR-001).
++		try:
++			from kamra.siu.units import ensure_individual_siu
++			ensure_individual_siu(self.name)
++		except Exception:
++			frappe.log_error(title="Sellable Unit sync on Room insert")
++
++	def on_update(self):
++		self.sync_connecting_room()
++		# Room.room_type drives the individual Sellable Unit's type (#548).
++		if not self.has_value_changed("room_type"):
++			return
++		from kamra.siu.units import sync_individual_siu_room_type
++		sync_individual_siu_room_type(self.name)
++
++	def sync_connecting_room(self):
++		"""The connecting door goes both ways: link the partner back, and
++		unlink the old partner when the link changes."""
++		if not self.has_value_changed("connects_to"):
++			return
++		old = self.get_doc_before_save()
++		before = old.connects_to if old else None
++		if before and before != self.connects_to and \
 +				frappe.db.get_value("Kamra Room", before, "connects_to") == self.name:
 +			frappe.db.set_value("Kamra Room", before, "connects_to", None)
- 		if self.connects_to:
--			partner_was = frappe.db.get_value("Room", self.connects_to, "connects_to")
++		if self.connects_to:
 +			partner_was = frappe.db.get_value("Kamra Room", self.connects_to, "connects_to")
- 			if partner_was and partner_was != self.name and \
--					frappe.db.get_value("Room", partner_was, "connects_to") == self.connects_to:
++			if partner_was and partner_was != self.name and \
 +					frappe.db.get_value("Kamra Room", partner_was, "connects_to") == self.connects_to:
- 				# the partner's own old partner loses its link to it
--				frappe.db.set_value("Room", partner_was, "connects_to", None)
--			frappe.db.set_value("Room", self.connects_to, "connects_to", self.name)
++				# the partner's own old partner loses its link to it
 +				frappe.db.set_value("Kamra Room", partner_was, "connects_to", None)
 +			frappe.db.set_value("Kamra Room", self.connects_to, "connects_to", self.name)
-diff --git a/kamra/kamra/doctype/room/test_room.py b/kamra/kamra/doctype/kamra_room/test_kamra_room.py
-similarity index 85%
-rename from kamra/kamra/doctype/room/test_room.py
-rename to kamra/kamra/doctype/kamra_room/test_kamra_room.py
-index 50f6141c..1267e24b 100644
---- a/kamra/kamra/doctype/room/test_room.py
-+++ b/kamra/kamra/doctype/kamra_room/test_kamra_room.py
-@@ -12,9 +12,9 @@ IGNORE_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
- 
- 
- 
--class IntegrationTestRoom(IntegrationTestCase):
-+class IntegrationTestKamraRoom(IntegrationTestCase):
- 	"""
--	Integration tests for Room.
-+	Integration tests for Kamra Room.
- 	Use this class for testing interactions between multiple components.
- 	"""
- 
-diff --git a/kamra/kamra/doctype/kamra_shift_handover/__init__.py b/kamra/kamra/doctype/kamra_shift_handover/__init__.py
-new file mode 100644
-index 00000000..8b137891
 --- /dev/null
-+++ b/kamra/kamra/doctype/kamra_shift_handover/__init__.py
-@@ -0,0 +1 @@
++++ b/kamra/kamra/doctype/kamra_room/test_kamra_room.py
+@@ -0,0 +1,21 @@
++# Copyright (c) 2026, HeyKoala and Contributors
++# See license.txt
 +
-diff --git a/kamra/kamra/doctype/shift_handover/shift_handover.js b/kamra/kamra/doctype/kamra_shift_handover/kamra_shift_handover.js
-similarity index 74%
-rename from kamra/kamra/doctype/shift_handover/shift_handover.js
-rename to kamra/kamra/doctype/kamra_shift_handover/kamra_shift_handover.js
-index e4fc4632..0a030c62 100644
---- a/kamra/kamra/doctype/shift_handover/shift_handover.js
++# import frappe
++from frappe.tests import IntegrationTestCase
++
++# On IntegrationTestCase, the doctype test records and all
++# link-field test record dependencies are recursively loaded
++# Use these module variables to add/remove to/from that list
++EXTRA_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
++IGNORE_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
++
++
++
++class IntegrationTestRoom(IntegrationTestCase):
++	"""
++	Integration tests for Room.
++	Use this class for testing interactions between multiple components.
++	"""
++
++	pass
+--- /dev/null
 +++ b/kamra/kamra/doctype/kamra_shift_handover/kamra_shift_handover.js
-@@ -1,7 +1,7 @@
- // Copyright (c) 2026, HeyKoala and contributors
- // For license information, please see license.txt
- 
--// frappe.ui.form.on("Shift Handover", {
+@@ -0,0 +1,8 @@
++// Copyright (c) 2026, HeyKoala and contributors
++// For license information, please see license.txt
++
 +// frappe.ui.form.on("Kamra Shift Handover", {
- // 	refresh(frm) {
- 
- // 	},
-diff --git a/kamra/kamra/doctype/shift_handover/shift_handover.json b/kamra/kamra/doctype/kamra_shift_handover/kamra_shift_handover.json
-similarity index 99%
-rename from kamra/kamra/doctype/shift_handover/shift_handover.json
-rename to kamra/kamra/doctype/kamra_shift_handover/kamra_shift_handover.json
-index 8d5e0f11..d64e61f9 100644
---- a/kamra/kamra/doctype/shift_handover/shift_handover.json
++// 	refresh(frm) {
++
++// 	},
++// });
+--- /dev/null
 +++ b/kamra/kamra/doctype/kamra_shift_handover/kamra_shift_handover.json
-@@ -116,7 +116,7 @@
-  "modified": "2026-07-04 20:27:10.956788",
-  "modified_by": "Administrator",
-  "module": "Kamra",
-- "name": "Shift Handover",
+@@ -0,0 +1,186 @@
++{
++ "actions": [],
++ "allow_bulk_edit": 1,
++ "allow_rename": 1,
++ "autoname": "format:SHIFT-{shift_date}-{shift}",
++ "creation": "2026-07-04 20:27:10.956788",
++ "doctype": "DocType",
++ "editable_grid": 1,
++ "engine": "InnoDB",
++ "field_order": [
++  "property",
++  "shift",
++  "shift_date",
++  "column_break_a",
++  "status",
++  "handed_over_to",
++  "sb_cash",
++  "opening_cash",
++  "cash_collected",
++  "column_break_b",
++  "payouts",
++  "closing_cash",
++  "sb_notes",
++  "handover_notes"
++ ],
++ "fields": [
++  {
++   "fieldname": "property",
++   "fieldtype": "Link",
++   "label": "Property",
++   "options": "Property",
++   "reqd": 1
++  },
++  {
++   "fieldname": "shift",
++   "fieldtype": "Select",
++   "in_list_view": 1,
++   "label": "Shift",
++   "options": "Morning\nEvening\nNight",
++   "reqd": 1
++  },
++  {
++   "fieldname": "shift_date",
++   "fieldtype": "Date",
++   "in_list_view": 1,
++   "label": "Shift Date",
++   "reqd": 1
++  },
++  {
++   "fieldname": "column_break_a",
++   "fieldtype": "Column Break",
++   "label": "Column Break A"
++  },
++  {
++   "default": "Open",
++   "fieldname": "status",
++   "fieldtype": "Select",
++   "in_list_view": 1,
++   "label": "Status",
++   "options": "Open\nClosed"
++  },
++  {
++   "fieldname": "handed_over_to",
++   "fieldtype": "Link",
++   "label": "Handed Over To",
++   "options": "User"
++  },
++  {
++   "fieldname": "sb_cash",
++   "fieldtype": "Section Break",
++   "label": "Cash Count"
++  },
++  {
++   "fieldname": "opening_cash",
++   "fieldtype": "Currency",
++   "label": "Opening Cash"
++  },
++  {
++   "description": "Cash payments taken this shift (see folio payments)",
++   "fieldname": "cash_collected",
++   "fieldtype": "Currency",
++   "label": "Cash Collected"
++  },
++  {
++   "fieldname": "column_break_b",
++   "fieldtype": "Column Break",
++   "label": "Column Break B"
++  },
++  {
++   "description": "Cash paid out (vendors, refunds)",
++   "fieldname": "payouts",
++   "fieldtype": "Currency",
++   "label": "Payouts"
++  },
++  {
++   "fieldname": "closing_cash",
++   "fieldtype": "Currency",
++   "in_list_view": 1,
++   "label": "Closing Cash"
++  },
++  {
++   "fieldname": "sb_notes",
++   "fieldtype": "Section Break",
++   "label": "Notes"
++  },
++  {
++   "description": "Pending follow-ups for the next shift",
++   "fieldname": "handover_notes",
++   "fieldtype": "Small Text",
++   "label": "Handover Notes"
++  }
++ ],
++ "grid_page_length": 50,
++ "index_web_pages_for_search": 1,
++ "links": [],
++ "modified": "2026-12-21 13:30:00.000000",
++ "modified_by": "Administrator",
++ "module": "Kamra",
 + "name": "Kamra Shift Handover",
-  "naming_rule": "Expression (old style)",
-  "owner": "Administrator",
-  "permissions": [
-diff --git a/kamra/kamra/doctype/shift_handover/shift_handover.py b/kamra/kamra/doctype/kamra_shift_handover/kamra_shift_handover.py
-similarity index 90%
-rename from kamra/kamra/doctype/shift_handover/shift_handover.py
-rename to kamra/kamra/doctype/kamra_shift_handover/kamra_shift_handover.py
-index 8d13d418..cb193ec3 100644
---- a/kamra/kamra/doctype/shift_handover/shift_handover.py
++ "naming_rule": "Expression (old style)",
++ "owner": "Administrator",
++ "permissions": [
++  {
++   "create": 1,
++   "delete": 1,
++   "email": 1,
++   "export": 1,
++   "print": 1,
++   "read": 1,
++   "report": 1,
++   "role": "System Manager",
++   "share": 1,
++   "write": 1
++  },
++  {
++   "create": 1,
++   "delete": 1,
++   "email": 1,
++   "print": 1,
++   "read": 1,
++   "report": 1,
++   "role": "Hotel Admin",
++   "share": 1,
++   "write": 1
++  },
++  {
++   "create": 1,
++   "email": 1,
++   "print": 1,
++   "read": 1,
++   "report": 1,
++   "role": "Front Desk",
++   "write": 1
++  },
++  {
++   "email": 1,
++   "print": 1,
++   "read": 1,
++   "report": 1,
++   "role": "Finance"
++  },
++  {
++   "email": 1,
++   "print": 1,
++   "read": 1,
++   "report": 1,
++   "role": "Kamra Agent"
++  },
++  {
++   "create": 1,
++   "email": 1,
++   "print": 1,
++   "read": 1,
++   "report": 1,
++   "role": "Night Auditor",
++   "write": 1
++  }
++ ],
++ "row_format": "Dynamic",
++ "rows_threshold_for_grid_search": 20,
++ "sort_field": "creation",
++ "sort_order": "DESC",
++ "states": [],
++ "title_field": "shift",
++ "track_changes": 1
++}
+--- /dev/null
 +++ b/kamra/kamra/doctype/kamra_shift_handover/kamra_shift_handover.py
-@@ -6,7 +6,7 @@ from frappe.model.document import Document
- from kamra.business_date import assert_transaction_date
- 
- 
--class ShiftHandover(Document):
+@@ -0,0 +1,14 @@
++# Copyright (c) 2026, HeyKoala and contributors
++# For license information, please see license.txt
++
++from frappe.model.document import Document
++
++from kamra.business_date import assert_transaction_date
++
++
 +class KamraShiftHandover(Document):
- 	def validate(self):
- 		if self.shift_date and self.property:
- 			self.shift_date = assert_transaction_date(
-diff --git a/kamra/kamra/doctype/shift_handover/test_shift_handover.py b/kamra/kamra/doctype/kamra_shift_handover/test_kamra_shift_handover.py
-similarity index 82%
-rename from kamra/kamra/doctype/shift_handover/test_shift_handover.py
-rename to kamra/kamra/doctype/kamra_shift_handover/test_kamra_shift_handover.py
-index 10e539da..3b57e658 100644
---- a/kamra/kamra/doctype/shift_handover/test_shift_handover.py
++	def validate(self):
++		if self.shift_date and self.property:
++			self.shift_date = assert_transaction_date(
++				self.property, self.shift_date, label="Date",
++			)
+--- /dev/null
 +++ b/kamra/kamra/doctype/kamra_shift_handover/test_kamra_shift_handover.py
-@@ -12,9 +12,9 @@ IGNORE_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
- 
- 
- 
--class IntegrationTestShiftHandover(IntegrationTestCase):
-+class IntegrationTestKamraShiftHandover(IntegrationTestCase):
- 	"""
--	Integration tests for ShiftHandover.
-+	Integration tests for Kamra Shift Handover.
- 	Use this class for testing interactions between multiple components.
- 	"""
- 
-diff --git a/kamra/kamra/doctype/laundry_order/laundry_order.json b/kamra/kamra/doctype/laundry_order/laundry_order.json
-index dbccfcab..c5c6a2f6 100644
+@@ -0,0 +1,21 @@
++# Copyright (c) 2026, HeyKoala and Contributors
++# See license.txt
++
++# import frappe
++from frappe.tests import IntegrationTestCase
++
++# On IntegrationTestCase, the doctype test records and all
++# link-field test record dependencies are recursively loaded
++# Use these module variables to add/remove to/from that list
++EXTRA_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
++IGNORE_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
++
++
++
++class IntegrationTestShiftHandover(IntegrationTestCase):
++	"""
++	Integration tests for ShiftHandover.
++	Use this class for testing interactions between multiple components.
++	"""
++
++	pass
 --- a/kamra/kamra/doctype/laundry_order/laundry_order.json
 +++ b/kamra/kamra/doctype/laundry_order/laundry_order.json
 @@ -50,7 +50,7 @@
@@ -1208,8 +1545,6 @@ index dbccfcab..c5c6a2f6 100644
     "in_list_view": 1
    },
    {
-diff --git a/kamra/kamra/doctype/lost_and_found_item/lost_and_found_item.json b/kamra/kamra/doctype/lost_and_found_item/lost_and_found_item.json
-index f40db16d..787240c9 100644
 --- a/kamra/kamra/doctype/lost_and_found_item/lost_and_found_item.json
 +++ b/kamra/kamra/doctype/lost_and_found_item/lost_and_found_item.json
 @@ -51,7 +51,7 @@
@@ -1221,11 +1556,9 @@ index f40db16d..787240c9 100644
    },
    {
     "fieldname": "column_break_a",
-diff --git a/kamra/kamra/doctype/pos_order/pos_order.json b/kamra/kamra/doctype/pos_order/pos_order.json
-index 312f2ab3..3d1cfb49 100644
 --- a/kamra/kamra/doctype/pos_order/pos_order.json
 +++ b/kamra/kamra/doctype/pos_order/pos_order.json
-@@ -115,7 +115,7 @@
+@@ -116,7 +116,7 @@
     "fieldtype": "Link",
     "in_list_view": 1,
     "label": "Room",
@@ -1234,11 +1567,9 @@ index 312f2ab3..3d1cfb49 100644
    },
    {
     "description": "Set to post the order to the guest folio on delivery",
-diff --git a/kamra/kamra/doctype/pos_order/pos_order.py b/kamra/kamra/doctype/pos_order/pos_order.py
-index 6c8bcd64..fd905aa6 100644
 --- a/kamra/kamra/doctype/pos_order/pos_order.py
 +++ b/kamra/kamra/doctype/pos_order/pos_order.py
-@@ -194,7 +194,7 @@ class POSOrder(Document):
+@@ -194,7 +194,7 @@
  			"Reservation", self.reservation, "status")
  		if status != "Checked In":
  			where = (_("Room {0}").format(frappe.db.get_value(
@@ -1247,11 +1578,9 @@ index 6c8bcd64..fd905aa6 100644
  				if self.room else _("this bill"))
  			frappe.throw(_(
  				"{0} has no checked-in guest to post to. Take payment at the "
-diff --git a/kamra/kamra/doctype/reservation/reservation.json b/kamra/kamra/doctype/reservation/reservation.json
-index c2878ba9..41a477f2 100644
 --- a/kamra/kamra/doctype/reservation/reservation.json
 +++ b/kamra/kamra/doctype/reservation/reservation.json
-@@ -247,7 +247,7 @@
+@@ -250,7 +250,7 @@
     "fieldname": "room",
     "fieldtype": "Link",
     "label": "Room",
@@ -1260,11 +1589,9 @@ index c2878ba9..41a477f2 100644
    },
    {
     "description": "Atomic sellable inventory unit (ADR-001). Optional during migration; availability prefers this when set.",
-diff --git a/kamra/kamra/doctype/reservation/reservation.py b/kamra/kamra/doctype/reservation/reservation.py
-index cc0b681f..233693bd 100644
 --- a/kamra/kamra/doctype/reservation/reservation.py
 +++ b/kamra/kamra/doctype/reservation/reservation.py
-@@ -67,7 +67,7 @@ def uses_member_rooms(property: str, room_type: str | None) -> bool:
+@@ -86,7 +86,7 @@
  	instead takes the property's member rooms (the hybrid estate). A villa
  	type with its own Room records checks in to one of them like any room."""
  	return is_entire_place(room_type) and not frappe.db.exists(
@@ -1273,7 +1600,7 @@ index cc0b681f..233693bd 100644
  
  
  def entire_place_rooms(property: str, room_type: str,
-@@ -95,7 +95,7 @@ def entire_place_rooms(property: str, room_type: str,
+@@ -114,7 +114,7 @@
  		"AND COALESCE(r.housekeeping_status, '') != 'Out of Order'"
  	return frappe.db.sql(  # nosemgrep: frappe-sql-format-injection -- interpolated text is the module constant NON_VILLA_SQL and a fixed clause; the property is bound
  		f"""
@@ -1282,7 +1609,7 @@ index cc0b681f..233693bd 100644
  		LEFT JOIN `tabRoom Type` rt ON rt.name = r.room_type
  		WHERE r.property = %s
  		  AND {NON_VILLA_SQL}
-@@ -179,7 +179,7 @@ def countable_rooms(property: str, room_type: str) -> int:
+@@ -207,7 +207,7 @@
  	"""The rooms of a type there are to sell, as the capacity guard counts
  	them. A whole-villa type with no rooms of its own is one thing to sell:
  	the property. Any other type with no rooms is not set up yet (0)."""
@@ -1291,7 +1618,7 @@ index cc0b681f..233693bd 100644
  		or int(uses_member_rooms(property, room_type))
  
  
-@@ -197,7 +197,7 @@ def rooms_out_of_sale(room_type: str, dates: list[str]) -> dict[str, int]:
+@@ -225,7 +225,7 @@
  	those rooms is still counted as sold, so this can over-count by one
  	for a guest in house in a room marked Out of Order mid-stay; that
  	errs on refusing a booking, never on overbooking."""
@@ -1300,7 +1627,7 @@ index cc0b681f..233693bd 100644
  	                       fields=["name", "housekeeping_status"])
  	if not rooms:
  		return {d: 0 for d in dates}
-@@ -1390,7 +1390,7 @@ class Reservation(Document):
+@@ -1449,7 +1449,7 @@
  	def validate_room_belongs_to_type(self):
  		if not self.room:
  			return
@@ -1309,7 +1636,7 @@ index cc0b681f..233693bd 100644
  		if room_type != self.room_type:
  			# help the user by naming the rooms they CAN move to: rooms of the
  			# reservation's own type that are free for these dates
-@@ -1429,7 +1429,7 @@ class Reservation(Document):
+@@ -1488,7 +1488,7 @@
  		# makes the second transaction wait, and the locking read below
  		# then sees the first one's committed reservation — check-then-
  		# insert alone would let two simultaneous requests both pass
@@ -1318,7 +1645,7 @@ index cc0b681f..233693bd 100644
  		# a day-use stay occupies [check_in, check_in + 1 day) — GREATEST
  		# normalises both sides of the comparison
  		conflict = frappe.db.sql(
-@@ -1511,7 +1511,7 @@ class Reservation(Document):
+@@ -1570,7 +1570,7 @@
  			as_dict=True,
  		)
  		if occupant:
@@ -1327,7 +1654,7 @@ index cc0b681f..233693bd 100644
  				or self.room
  			frappe.throw(
  				_("Room {0} is still occupied by {1} ({2}). Check them out "
-@@ -1622,7 +1622,7 @@ class Reservation(Document):
+@@ -1677,7 +1677,7 @@
  			if not occ.get("arrived_at"):
  				occ.db_set("arrived_at", at, update_modified=False)
  		for room in rooms:
@@ -1336,8 +1663,8 @@ index cc0b681f..233693bd 100644
  		from kamra.folio import open_folio
  
  		open_folio(self)
-@@ -1640,7 +1640,7 @@ class Reservation(Document):
- 		            update_modified=False)
+@@ -1697,7 +1697,7 @@
+ 		reverse_stay_points(self)
  		# occupied again; it stays Dirty (the guest used it) for the next service
  		for room in self._occupied_rooms(checking_in=False):
 -			frappe.db.set_value("Room", room, "occupancy_status", "Occupied")
@@ -1345,7 +1672,7 @@ index cc0b681f..233693bd 100644
  		for task in frappe.get_all("Housekeeping Task", pluck="name", filters={
  				"reservation": self.name, "task_type": "Checkout Clean",
  				"status": ("in", ["Pending", "In Progress"])}):
-@@ -1659,15 +1659,15 @@ class Reservation(Document):
+@@ -1716,15 +1716,15 @@
  		transfer_advances_to_guest(self.name)
  		for room in self._occupied_rooms(checking_in=False):
  			hk, occ = frappe.db.get_value(
@@ -1364,8 +1691,6 @@ index cc0b681f..233693bd 100644
  				room,
  				{"occupancy_status": "Vacant", "housekeeping_status": "Dirty"},
  			)
-diff --git a/kamra/kamra/doctype/room_asset/room_asset.json b/kamra/kamra/doctype/room_asset/room_asset.json
-index 185e7704..d21f7344 100644
 --- a/kamra/kamra/doctype/room_asset/room_asset.json
 +++ b/kamra/kamra/doctype/room_asset/room_asset.json
 @@ -23,7 +23,7 @@
@@ -1377,8 +1702,6 @@ index 185e7704..d21f7344 100644
     "reqd": 1,
     "in_list_view": 1,
     "in_standard_filter": 1
-diff --git a/kamra/kamra/doctype/room_asset_count/room_asset_count.json b/kamra/kamra/doctype/room_asset_count/room_asset_count.json
-index 90edc054..3d7ebba4 100644
 --- a/kamra/kamra/doctype/room_asset_count/room_asset_count.json
 +++ b/kamra/kamra/doctype/room_asset_count/room_asset_count.json
 @@ -27,7 +27,7 @@
@@ -1390,8 +1713,6 @@ index 90edc054..3d7ebba4 100644
     "reqd": 1,
     "in_list_view": 1,
     "in_standard_filter": 1
-diff --git a/kamra/kamra/doctype/room_asset_room/room_asset_room.json b/kamra/kamra/doctype/room_asset_room/room_asset_room.json
-index 9a93d646..099b5395 100644
 --- a/kamra/kamra/doctype/room_asset_room/room_asset_room.json
 +++ b/kamra/kamra/doctype/room_asset_room/room_asset_room.json
 @@ -21,7 +21,7 @@
@@ -1403,8 +1724,6 @@ index 9a93d646..099b5395 100644
     "reqd": 1,
     "in_list_view": 1,
     "in_standard_filter": 1
-diff --git a/kamra/kamra/doctype/room_block/room_block.json b/kamra/kamra/doctype/room_block/room_block.json
-index c354a346..a81f30bd 100644
 --- a/kamra/kamra/doctype/room_block/room_block.json
 +++ b/kamra/kamra/doctype/room_block/room_block.json
 @@ -34,7 +34,7 @@
@@ -1416,11 +1735,9 @@ index c354a346..a81f30bd 100644
     "reqd": 1
    },
    {
-diff --git a/kamra/kamra/doctype/room_block/room_block.py b/kamra/kamra/doctype/room_block/room_block.py
-index 477279ad..a99160e4 100644
 --- a/kamra/kamra/doctype/room_block/room_block.py
 +++ b/kamra/kamra/doctype/room_block/room_block.py
-@@ -16,7 +16,7 @@ class RoomBlock(Document):
+@@ -16,7 +16,7 @@
  			self.validate_no_reservation_clash()
  
  	def validate_room_property(self):
@@ -1429,8 +1746,6 @@ index 477279ad..a99160e4 100644
  		if room_prop and room_prop != self.property:
  			frappe.throw(_("Room {0} is not in {1}.").format(
  				self.room, self.property))
-diff --git a/kamra/kamra/doctype/room_discrepancy/room_discrepancy.json b/kamra/kamra/doctype/room_discrepancy/room_discrepancy.json
-index 49eefd94..f42f47ef 100644
 --- a/kamra/kamra/doctype/room_discrepancy/room_discrepancy.json
 +++ b/kamra/kamra/doctype/room_discrepancy/room_discrepancy.json
 @@ -35,7 +35,7 @@
@@ -1442,8 +1757,6 @@ index 49eefd94..f42f47ef 100644
     "reqd": 1,
     "read_only": 1,
     "in_list_view": 1
-diff --git a/kamra/kamra/doctype/sellable_unit_room/sellable_unit_room.json b/kamra/kamra/doctype/sellable_unit_room/sellable_unit_room.json
-index 333fa03e..55037f75 100644
 --- a/kamra/kamra/doctype/sellable_unit_room/sellable_unit_room.json
 +++ b/kamra/kamra/doctype/sellable_unit_room/sellable_unit_room.json
 @@ -14,7 +14,7 @@
@@ -1455,8 +1768,6 @@ index 333fa03e..55037f75 100644
     "reqd": 1
    }
   ],
-diff --git a/kamra/kamra/doctype/service_ticket/service_ticket.json b/kamra/kamra/doctype/service_ticket/service_ticket.json
-index 232a8010..6ec15ad6 100644
 --- a/kamra/kamra/doctype/service_ticket/service_ticket.json
 +++ b/kamra/kamra/doctype/service_ticket/service_ticket.json
 @@ -99,7 +99,7 @@
@@ -1468,11 +1779,9 @@ index 232a8010..6ec15ad6 100644
    },
    {
     "description": "The first ticket of a problem shared by several rooms (for example the Wi-Fi on a whole floor). Each room keeps its own ticket; they are linked through this one.",
-diff --git a/kamra/kamra/doctype/service_ticket/service_ticket.py b/kamra/kamra/doctype/service_ticket/service_ticket.py
-index f541e362..05eef3e7 100644
 --- a/kamra/kamra/doctype/service_ticket/service_ticket.py
 +++ b/kamra/kamra/doctype/service_ticket/service_ticket.py
-@@ -42,7 +42,7 @@ def linked_counts(tickets: list[dict]) -> dict[str, int]:
+@@ -42,7 +42,7 @@
  
  class ServiceTicket(Document):
  	def validate(self):
@@ -1481,11 +1790,9 @@ index f541e362..05eef3e7 100644
  			frappe.throw(_("Room {0} is not in this hotel.").format(self.room))
  		if self.linked_to:
  			if self.linked_to == self.name:
-diff --git a/kamra/kamra/doctype/unit_owner/unit_owner.py b/kamra/kamra/doctype/unit_owner/unit_owner.py
-index b14fc9e5..fe336292 100644
 --- a/kamra/kamra/doctype/unit_owner/unit_owner.py
 +++ b/kamra/kamra/doctype/unit_owner/unit_owner.py
-@@ -11,7 +11,7 @@ class UnitOwner(Document):
+@@ -11,7 +11,7 @@
  			frappe.throw(_("Add at least one login."))
  		seen_rooms = []
  		for row in self.units:
@@ -1494,7 +1801,7 @@ index b14fc9e5..fe336292 100644
  			if not room or room.property != self.property:
  				frappe.throw(_("{0} is not a unit of this property.").format(row.room))
  			if row.room in seen_rooms:
-@@ -28,7 +28,7 @@ class UnitOwner(Document):
+@@ -28,7 +28,7 @@
  			if row.commission_percent and not 0 <= row.commission_percent <= 100:
  				frappe.throw(_("Commission must be between 0 and 100."))
  		for row in self.get("costs") or []:
@@ -1503,8 +1810,6 @@ index b14fc9e5..fe336292 100644
  				frappe.throw(_("{0} is not a unit of this property.").format(row.room))
  		seen_users = []
  		for row in self.users:
-diff --git a/kamra/kamra/doctype/unit_owner_cost/unit_owner_cost.json b/kamra/kamra/doctype/unit_owner_cost/unit_owner_cost.json
-index b3e936aa..66304ffa 100644
 --- a/kamra/kamra/doctype/unit_owner_cost/unit_owner_cost.json
 +++ b/kamra/kamra/doctype/unit_owner_cost/unit_owner_cost.json
 @@ -23,7 +23,7 @@
@@ -1516,8 +1821,6 @@ index b3e936aa..66304ffa 100644
     "description": "Leave blank for a cost of the owner as a whole."
    },
    {
-diff --git a/kamra/kamra/doctype/unit_owner_unit/unit_owner_unit.json b/kamra/kamra/doctype/unit_owner_unit/unit_owner_unit.json
-index e885af28..b05bec2c 100644
 --- a/kamra/kamra/doctype/unit_owner_unit/unit_owner_unit.json
 +++ b/kamra/kamra/doctype/unit_owner_unit/unit_owner_unit.json
 @@ -14,7 +14,7 @@
@@ -1529,11 +1832,9 @@ index e885af28..b05bec2c 100644
     "reqd": 1
    },
    {
-diff --git a/kamra/kamra/doctype/venue_booking/venue_booking.json b/kamra/kamra/doctype/venue_booking/venue_booking.json
-index 3a034fa2..a02fb0cc 100644
 --- a/kamra/kamra/doctype/venue_booking/venue_booking.json
 +++ b/kamra/kamra/doctype/venue_booking/venue_booking.json
-@@ -478,7 +478,7 @@
+@@ -481,7 +481,7 @@
     "fieldname": "green_room",
     "fieldtype": "Link",
     "label": "Green Room",
@@ -1542,11 +1843,9 @@ index 3a034fa2..a02fb0cc 100644
     "description": "The changing room held for the wedding party. Assigning one puts a Room Block on it so it cannot sell."
    },
    {
-diff --git a/kamra/kamra/permission_type/room_update_rooms/room_update_rooms.json b/kamra/kamra/permission_type/room_update_rooms/room_update_rooms.json
-index 455294d4..6b985946 100644
 --- a/kamra/kamra/permission_type/room_update_rooms/room_update_rooms.json
 +++ b/kamra/kamra/permission_type/room_update_rooms/room_update_rooms.json
-@@ -1,10 +1,10 @@
+@@ -1,6 +1,6 @@
  {
   "creation": "2026-10-30 12:32:21.000000",
 - "doc_type": "Room",
@@ -1554,17 +1853,9 @@ index 455294d4..6b985946 100644
   "doctype": "Permission Type",
   "modified": "2026-10-30 12:32:21.000000",
   "modified_by": "Administrator",
-  "name": "room_update_rooms",
-  "owner": "Administrator",
-  "perm_type": "update_rooms"
--}
-\ No newline at end of file
-+}
-diff --git a/kamra/kamra/permission_type/room_view_availability/room_view_availability.json b/kamra/kamra/permission_type/room_view_availability/room_view_availability.json
-index a3f76906..2572423d 100644
 --- a/kamra/kamra/permission_type/room_view_availability/room_view_availability.json
 +++ b/kamra/kamra/permission_type/room_view_availability/room_view_availability.json
-@@ -1,10 +1,10 @@
+@@ -1,6 +1,6 @@
  {
   "creation": "2026-10-30 12:32:21.000000",
 - "doc_type": "Room",
@@ -1572,17 +1863,9 @@ index a3f76906..2572423d 100644
   "doctype": "Permission Type",
   "modified": "2026-10-30 12:32:21.000000",
   "modified_by": "Administrator",
-  "name": "room_view_availability",
-  "owner": "Administrator",
-  "perm_type": "view_availability"
--}
-\ No newline at end of file
-+}
-diff --git a/kamra/kamra/permission_type/room_view_board/room_view_board.json b/kamra/kamra/permission_type/room_view_board/room_view_board.json
-index 838cf88d..f4b643be 100644
 --- a/kamra/kamra/permission_type/room_view_board/room_view_board.json
 +++ b/kamra/kamra/permission_type/room_view_board/room_view_board.json
-@@ -1,10 +1,10 @@
+@@ -1,6 +1,6 @@
  {
   "creation": "2026-10-30 12:32:21.000000",
 - "doc_type": "Room",
@@ -1590,17 +1873,9 @@ index 838cf88d..f4b643be 100644
   "doctype": "Permission Type",
   "modified": "2026-10-30 12:32:21.000000",
   "modified_by": "Administrator",
-  "name": "room_view_board",
-  "owner": "Administrator",
-  "perm_type": "view_board"
--}
-\ No newline at end of file
-+}
-diff --git a/kamra/kamra/permission_type/room_view_rooms/room_view_rooms.json b/kamra/kamra/permission_type/room_view_rooms/room_view_rooms.json
-index c1b7c96c..38de5a51 100644
 --- a/kamra/kamra/permission_type/room_view_rooms/room_view_rooms.json
 +++ b/kamra/kamra/permission_type/room_view_rooms/room_view_rooms.json
-@@ -1,10 +1,10 @@
+@@ -1,6 +1,6 @@
  {
   "creation": "2026-10-30 12:32:21.000000",
 - "doc_type": "Room",
@@ -1608,17 +1883,9 @@ index c1b7c96c..38de5a51 100644
   "doctype": "Permission Type",
   "modified": "2026-10-30 12:32:21.000000",
   "modified_by": "Administrator",
-  "name": "room_view_rooms",
-  "owner": "Administrator",
-  "perm_type": "view_rooms"
--}
-\ No newline at end of file
-+}
-diff --git a/kamra/kamra/permission_type/room_view_tape/room_view_tape.json b/kamra/kamra/permission_type/room_view_tape/room_view_tape.json
-index d92ec6b2..08b091b4 100644
 --- a/kamra/kamra/permission_type/room_view_tape/room_view_tape.json
 +++ b/kamra/kamra/permission_type/room_view_tape/room_view_tape.json
-@@ -1,10 +1,10 @@
+@@ -1,6 +1,6 @@
  {
   "creation": "2026-10-30 12:32:21.000000",
 - "doc_type": "Room",
@@ -1626,17 +1893,9 @@ index d92ec6b2..08b091b4 100644
   "doctype": "Permission Type",
   "modified": "2026-10-30 12:32:21.000000",
   "modified_by": "Administrator",
-  "name": "room_view_tape",
-  "owner": "Administrator",
-  "perm_type": "view_tape"
--}
-\ No newline at end of file
-+}
-diff --git a/kamra/migrate.py b/kamra/migrate.py
-index 359702d3..dfe5f64b 100644
 --- a/kamra/migrate.py
 +++ b/kamra/migrate.py
-@@ -184,7 +184,7 @@ def _room_type_resolver(property: str):
+@@ -184,7 +184,7 @@
  
  def _room_resolver(property: str):
  	rooms = {_norm(r.room_number): r for r in frappe.get_all(
@@ -1645,11 +1904,9 @@ index 359702d3..dfe5f64b 100644
  		fields=["name", "room_number", "room_type"])}
  	return lambda val: rooms.get(_norm(val))
  
-diff --git a/kamra/night_audit.py b/kamra/night_audit.py
-index fb6dc296..b59ce2dc 100644
 --- a/kamra/night_audit.py
 +++ b/kamra/night_audit.py
-@@ -106,7 +106,7 @@ def _setting(property: str, key: str):
+@@ -106,7 +106,7 @@
  def _room_no(room: str | None) -> str | None:
  	if not room:
  		return None
@@ -1658,7 +1915,7 @@ index fb6dc296..b59ce2dc 100644
  
  
  def _guest_folio(reservation: str) -> dict:
-@@ -559,7 +559,7 @@ def check_overdue_ar(property: str) -> dict:
+@@ -559,7 +559,7 @@
  
  def check_room_status(property: str) -> dict:
  	rooms = frappe.get_all(
@@ -1667,7 +1924,7 @@ index fb6dc296..b59ce2dc 100644
  		fields=["name", "room_number", "housekeeping_status", "occupancy_status"],
  		limit_page_length=0)
  	in_house: dict[str, dict] = {}
-@@ -648,7 +648,7 @@ def check_vacant_rooms(property: str) -> dict:
+@@ -648,7 +648,7 @@
  		                        "room": ("is", "set")}, pluck="room",
  		limit_page_length=0))
  	rooms = frappe.get_all(
@@ -1676,7 +1933,7 @@ index fb6dc296..b59ce2dc 100644
  		fields=["name", "room_number", "room_type", "housekeeping_status",
  		        "occupancy_status"], limit_page_length=0)
  	items = [{
-@@ -1525,7 +1525,7 @@ def build_pack(property: str, bd: str, *, checks: list[dict],
+@@ -1528,7 +1528,7 @@
  		"no_shows": no_shows,
  		"held_late_arrivals": held_late,
  	}
@@ -1685,11 +1942,9 @@ index fb6dc296..b59ce2dc 100644
  	_section(pack, "statistics",
  	         lambda: {**reports._day_stats(property, bd, total_rooms),
  	                  "total_rooms": total_rooms})
-diff --git a/kamra/notifications.py b/kamra/notifications.py
-index 13a5f81b..1b64fce6 100644
 --- a/kamra/notifications.py
 +++ b/kamra/notifications.py
-@@ -57,7 +57,7 @@ def room_no(room: str | None) -> str:
+@@ -57,7 +57,7 @@
  	"""The number staff know (204), not the record id (Naadi Stays-204)."""
  	if not room:
  		return ""
@@ -1698,11 +1953,9 @@ index 13a5f81b..1b64fce6 100644
  
  
  def _room(doc) -> str:
-diff --git a/kamra/onboarding.py b/kamra/onboarding.py
-index 11fa494a..b9daa27d 100644
 --- a/kamra/onboarding.py
 +++ b/kamra/onboarding.py
-@@ -101,7 +101,7 @@ def setup_checklist(property: str) -> dict:
+@@ -101,7 +101,7 @@
  	add("room_types", _("Room types and rates"), n("Room Type") > 0,
  	    _("What you sell and the base rate (BAR) for each."), "/room-types", "revenue")
  	if not is_str:
@@ -1711,11 +1964,9 @@ index 11fa494a..b9daa27d 100644
  		    "/rooms", "front-desk")
  	if "booking-engine" in mods:
  		add("booking_engine", _("Online booking page"), bool(prop.booking_engine_enabled),
-diff --git a/kamra/owners.py b/kamra/owners.py
-index 76b37d68..70d1579f 100644
 --- a/kamra/owners.py
 +++ b/kamra/owners.py
-@@ -82,21 +82,26 @@ def sync_user_access(user: str) -> None:
+@@ -82,21 +82,26 @@
  	# an admin set in Staff & Access: an owner record never rescopes it, or
  	# a property admin could narrow an IT admin or widen another property's staff
  	if held - {OWNER_ROLE} - set(AUTOMATIC_ROLES):
@@ -1750,7 +2001,7 @@ index 76b37d68..70d1579f 100644
  	for allow, value in want:
  		if (allow, value) not in have:
  			frappe.get_doc({
-@@ -104,6 +109,8 @@ def sync_user_access(user: str) -> None:
+@@ -104,6 +109,8 @@
  				"user": user,
  				"allow": allow,
  				"for_value": value,
@@ -1759,7 +2010,7 @@ index 76b37d68..70d1579f 100644
  			}).insert(ignore_permissions=True)
  	frappe.clear_cache(user=user)
  
-@@ -137,7 +144,7 @@ def owned_rooms(doc) -> list[str]:
+@@ -137,7 +144,7 @@
  	rooms = [r.room for r in doc.units if r.room]
  	types = [r.room_type for r in doc.get("room_types") or [] if r.room_type]
  	if types:
@@ -1768,7 +2019,7 @@ index 76b37d68..70d1579f 100644
  		                                            "room_type": ["in", types]},
  		                           pluck="name", order_by="room_number asc"):
  			if room not in rooms:
-@@ -180,7 +187,7 @@ def _portal(docs: list, property: str, from_date: str, to_date: str) -> dict:
+@@ -180,7 +187,7 @@
  				rooms.append(room)
  	meta = {
  		r.name: r for r in frappe.get_all(
@@ -1777,7 +2028,7 @@ index 76b37d68..70d1579f 100644
  			fields=["name", "room_number", "occupancy_status"])
  	}
  	start, end = getdate(from_date), getdate(to_date)
-@@ -316,7 +323,7 @@ def desk(property: str) -> dict:
+@@ -316,7 +323,7 @@
  			fields=["posting_date", "room", "description", "amount"],
  			order_by="posting_date desc", limit=50)
  	rooms = frappe.get_all(
@@ -1786,7 +2037,7 @@ index 76b37d68..70d1579f 100644
  		fields=["name", "room_number"], order_by="room_number asc")
  	room_types = frappe.get_all(
  		"Room Type", filters={"property": property},
-@@ -476,7 +483,7 @@ def _priceable_types(docs: list, property: str) -> list[dict]:
+@@ -476,7 +483,7 @@
  	out = []
  	for rt in frappe.get_all("Room Type", filters={"property": property},
  	                         fields=["name", "room_type_name"]):
@@ -1795,7 +2046,7 @@ index 76b37d68..70d1579f 100644
  		                           filters={"property": property, "room_type": rt.name}))
  		if units and units <= mine:
  			out.append({"room_type": rt.name, "name": rt.room_type_name or rt.name})
-@@ -653,7 +660,7 @@ def release_block(name: str) -> dict:
+@@ -653,7 +660,7 @@
  
  
  def _room_type_of(room: str) -> str:
@@ -1804,7 +2055,7 @@ index 76b37d68..70d1579f 100644
  
  
  @frappe.whitelist(methods=["POST"])
-@@ -703,7 +710,7 @@ def set_unit_rate(property: str, room_type: str, start_date: str, end_date: str,
+@@ -703,7 +710,7 @@
  	unit. The desk's set_room_rate does it, so the property's guardrails
  	and hurdle rates still bound it."""
  	rooms = set(_managed_rooms(frappe.session.user, property))
@@ -1813,11 +2064,9 @@ index 76b37d68..70d1579f 100644
  	                             filters={"property": property, "room_type": room_type}))
  	if not of_type or not of_type <= rooms:
  		frappe.throw(_("You can set the rate only of a unit type whose units are all yours."),
-diff --git a/kamra/patches/v47/create_floors_from_rooms.py b/kamra/patches/v47/create_floors_from_rooms.py
-index 9b315b43..5b18c2ee 100644
 --- a/kamra/patches/v47/create_floors_from_rooms.py
 +++ b/kamra/patches/v47/create_floors_from_rooms.py
-@@ -10,7 +10,7 @@ def execute():
+@@ -10,7 +10,7 @@
  	from kamra.floors import floor_number, natural_key
  
  	seen = frappe.db.sql(
@@ -1826,11 +2075,9 @@ index 9b315b43..5b18c2ee 100644
  		"where ifnull(floor, '') != '' and ifnull(property, '') != ''")
  	by_prop = {}
  	for prop, floor in seen:
-diff --git a/kamra/portfolio.py b/kamra/portfolio.py
-index cbf2d8f5..7dc8ce28 100644
 --- a/kamra/portfolio.py
 +++ b/kamra/portfolio.py
-@@ -55,7 +55,7 @@ def _scope(owner: str | None) -> tuple[dict, dict]:
+@@ -55,7 +55,7 @@
  def _rows(names: dict, filters: dict, **kwargs) -> list:
  	rows = frappe.get_all("Reservation", filters=filters, fields=FIELDS, **kwargs)
  	numbers = dict(frappe.get_all(
@@ -1839,7 +2086,7 @@ index cbf2d8f5..7dc8ce28 100644
  		fields=["name", "room_number"], as_list=True))
  	for r in rows:
  		r["property_name"] = names[r.property]
-@@ -137,7 +137,7 @@ def rooms(owner: str | None = None, status: str | None = None) -> list:
+@@ -137,7 +137,7 @@
  	if status:
  		filters["occupancy_status"] = status
  	rows = frappe.get_all(
@@ -1848,7 +2095,7 @@ index cbf2d8f5..7dc8ce28 100644
  		fields=["name", "property", "room_number", "room_type",
  		        "occupancy_status", "floor"],
  		order_by="room_number asc")
-@@ -159,7 +159,7 @@ def calendar(from_date: str | None = None, days: int = 14,
+@@ -159,7 +159,7 @@
  	dates = [str(add_days(start, i)) for i in range(span)]
  
  	all_rooms = frappe.get_all(
@@ -1857,7 +2104,7 @@ index cbf2d8f5..7dc8ce28 100644
  		fields=["name", "property", "room_number", "room_type", "occupancy_status"],
  		order_by="room_number asc")
  	room_ids = [r.name for r in all_rooms] or ["-1"]
-@@ -238,7 +238,7 @@ def reports(from_date: str | None = None, to_date: str | None = None,
+@@ -238,7 +238,7 @@
  	span = date_diff(end, start) + 1
  
  	all_rooms = frappe.get_all(
@@ -1866,11 +2113,9 @@ index cbf2d8f5..7dc8ce28 100644
  	rooms_by_prop: dict[str, list[str]] = {}
  	for r in all_rooms:
  		rooms_by_prop.setdefault(r.property, []).append(r.name)
-diff --git a/kamra/pos.py b/kamra/pos.py
-index 4c4171d1..eaaa637a 100644
 --- a/kamra/pos.py
 +++ b/kamra/pos.py
-@@ -201,7 +201,7 @@ def _in_house_stay(property: str, room: str | None,
+@@ -206,7 +206,7 @@
  		"Reservation", {"room": room, "status": "Checked In",
  		                "property": property}, "name")
  	if not reservation:
@@ -1879,7 +2124,7 @@ index 4c4171d1..eaaa637a 100644
  		frappe.throw(_("Room {0} has no checked-in guest. Room charges need "
  		              "an in-house stay - take this as a walk-in bill "
  		              "instead.").format(number))
-@@ -221,7 +221,7 @@ def assert_room_charges_allowed(reservation: str) -> None:
+@@ -226,7 +226,7 @@
  		"Reservation", reservation, ["room_charges_allowed", "room"]) or (1, None)
  	if allowed is None or cint(allowed):
  		return
@@ -1888,7 +2133,7 @@ index 4c4171d1..eaaa637a 100644
  	frappe.throw(
  		_("Room {0} cannot take charges to the room (set at check-in). "
  		  "Take payment at the outlet, or ask the front desk.").format(number),
-@@ -247,7 +247,7 @@ def in_house_rooms(property: str):
+@@ -252,7 +252,7 @@
  			and not cint(r.room_charges_allowed) else 1
  		r["check_out_date"] = str(r.check_out_date or "")
  	numbers = dict(frappe.get_all(
@@ -1897,7 +2142,7 @@ index 4c4171d1..eaaa637a 100644
  		fields=["name", "room_number"], as_list=True))
  	for r in rows:
  		r["room_number"] = numbers.get(r.room) or r.room.split("-")[-1]
-@@ -337,7 +337,7 @@ def move_room_bill(order: str, room: str, reason: str, pin: str | None = None):
+@@ -342,7 +342,7 @@
  		emit_folio_posted(dst, line)
  	doc.db_set({"room": new_room, "reservation": new_res,
  	            "guest": _bill_guest(new_res, None)}, update_modified=False)
@@ -1906,7 +2151,7 @@ index 4c4171d1..eaaa637a 100644
  	from kamra.savings import log_action
  	log_action("pos_move_room_bill", "POS Order", doc.name, doc.property,
  	           rationale=f"Room {number(old_room)} to {number(new_room)}: {reason}")
-@@ -2246,7 +2246,7 @@ def guest_panel(outlet: str, order: str | None = None, guest: str | None = None,
+@@ -2539,7 +2539,7 @@
  		"allergy_note": allergy,
  		"stay": {
  			"reservation": stay.name, "guest_name": stay.guest_name,
@@ -1915,11 +2160,9 @@ index 4c4171d1..eaaa637a 100644
  			               or (stay.room or "").split("-")[-1] if stay.room else None,
  			"status": stay.status,
  			"check_in_date": str(stay.check_in_date or ""),
-diff --git a/kamra/pos_interface.py b/kamra/pos_interface.py
-index ac6e5f55..6c07ad1a 100644
 --- a/kamra/pos_interface.py
 +++ b/kamra/pos_interface.py
-@@ -38,15 +38,15 @@ CHARGE_TYPES = ("Food & Beverage", "Minibar", "Laundry", "Spa", "Misc")
+@@ -38,15 +38,15 @@
  def _room_number(room: str | None) -> str | None:
  	if not room:
  		return None
@@ -1939,11 +2182,9 @@ index ac6e5f55..6c07ad1a 100644
  	                                    "room_number": str(room).strip()}, "name")
  
  
-diff --git a/kamra/pricing.py b/kamra/pricing.py
-index a682f62e..e69f6a8d 100644
 --- a/kamra/pricing.py
 +++ b/kamra/pricing.py
-@@ -206,7 +206,7 @@ def forecast_occupancy(property: str, date,
+@@ -210,7 +210,7 @@
  	`exclude` leaves one reservation out - re-quoting a saved booking must
  	not count the booking itself, or an amendment would price against a
  	house the original booking never saw."""
@@ -1952,11 +2193,9 @@ index a682f62e..e69f6a8d 100644
  	if not total:
  		return 0.0
  	sold = frappe.db.sql(
-diff --git a/kamra/reports.py b/kamra/reports.py
-index 3ee4f0c4..f80798e6 100644
 --- a/kamra/reports.py
 +++ b/kamra/reports.py
-@@ -18,7 +18,7 @@ def _out_of_order(property: str, date: str, open_date: bool) -> int:
+@@ -18,7 +18,7 @@
  	"""Rooms not for sale on date: Out of Order now for the open business
  	date (as dashboards._sellable), else under an Active Maintenance block."""
  	if open_date:
@@ -1965,7 +2204,7 @@ index 3ee4f0c4..f80798e6 100644
  			"property": property, "housekeeping_status": "Out of Order"})
  	return int(frappe.db.sql(
  		"""
-@@ -205,7 +205,7 @@ def manager_flash(property: str, date: str | None = None,
+@@ -212,7 +212,7 @@
  	date = date or nowdate()
  	start = from_date or date
  	report_range_end(start, date)
@@ -1974,7 +2213,7 @@ index 3ee4f0c4..f80798e6 100644
  	sellable = max(total_rooms - _out_of_order(property, date, True), 0)
  
  	month = _days(property, getdate(date).replace(day=1), getdate(date), total_rooms)
-@@ -263,7 +263,7 @@ def kpi_figures(property: str, date: str) -> dict:
+@@ -270,7 +270,7 @@
  	collections), plus the AR ledger balance at that date."""
  	from kamra.api import cash_summary
  	from kamra.ledger import ledger_balances
@@ -1983,7 +2222,7 @@ index 3ee4f0c4..f80798e6 100644
  	day = _day_stats(property, str(date), total_rooms)
  	collections = cash_summary(property, str(date), str(date))
  	ar = next(row["balance"] for row in ledger_balances(property, str(date))["ledgers"]
-@@ -408,7 +408,7 @@ def budget_vs_actual(property: str, period: str | None = None):
+@@ -415,7 +415,7 @@
  
  	period = period or nowdate()[:7]
  	start, nxt, days = _month_bounds(period)
@@ -1992,11 +2231,9 @@ index 3ee4f0c4..f80798e6 100644
  
  	# the nights that have happened: up to the business date (the night
  	# being audited next), else through today
-diff --git a/kamra/room_assets.py b/kamra/room_assets.py
-index f20bddcd..714f5321 100644
 --- a/kamra/room_assets.py
 +++ b/kamra/room_assets.py
-@@ -61,7 +61,7 @@ def _items(property: str) -> list[dict]:
+@@ -62,7 +62,7 @@
  
  
  def _rooms(property: str) -> list[dict]:
@@ -2005,7 +2242,7 @@ index f20bddcd..714f5321 100644
  	                       fields=["name", "room_number", "room_type", "floor"],
  	                       limit_page_length=0)
  	return sorted(rooms, key=lambda r: _room_key(r.room_number))
-@@ -302,7 +302,7 @@ def _add_to_sheet(property: str, room: str) -> bool:
+@@ -303,7 +303,7 @@
  @require_perm("Property", "configure")
  def remove_asset_room(room: str):
  	"""Take a room off the sheet with its counts. Past counts are kept."""
@@ -2014,7 +2251,7 @@ index f20bddcd..714f5321 100644
  	if not property:
  		frappe.throw(_("Room not found."))
  	assert_property_access(property)
-@@ -537,12 +537,12 @@ def _stays(rooms: list[str]) -> dict[str, dict]:
+@@ -538,12 +538,12 @@
  def room_asset_list(room: str):
  	"""One room's items in their groups, how many it should hold and what
  	the last count found - the list housekeeping counts against."""
@@ -2029,7 +2266,7 @@ index f20bddcd..714f5321 100644
  		        "on_sheet": False, "stay": None, "items": [], "last_count": None}
  	qty = _quantities(property).get(room, {})
  	last = frappe.get_all("Room Asset Count", filters={"room": room},
-@@ -555,7 +555,7 @@ def room_asset_list(room: str):
+@@ -556,7 +556,7 @@
  		                            fields=["item", "counted"], as_list=True))
  	return {
  		"room": room,
@@ -2038,7 +2275,7 @@ index f20bddcd..714f5321 100644
  		"on_sheet": True,
  		# None: no guest has checked in, so housekeeping only views the list
  		"stay": _stays([room]).get(room),
-@@ -574,7 +574,7 @@ def record_room_count(room: str, counts, task: str | None = None):
+@@ -575,7 +575,7 @@
  	checked. Fewer than the sheet is a missing item (the desk sees it at
  	checkout). The sheet itself is the admin's: a count never changes it, so
  	a count above it, or of an item the room does not hold, is refused."""
@@ -2047,8 +2284,8 @@ index f20bddcd..714f5321 100644
  	if not property:
  		frappe.throw(_("Room not found."))
  	assert_property_access(property)
-@@ -589,7 +589,7 @@ def record_room_count(room: str, counts, task: str | None = None):
- 	stay = _room_stay(room)
+@@ -590,7 +590,7 @@
+ 	stay = _asking_stay(room, task) or _room_stay(room)
  	if not stay:
  		frappe.throw(_("No guest has checked in to room {0}, so there is nothing to check yet.")
 -		             .format(frappe.db.get_value("Room", room, "room_number")))
@@ -2056,30 +2293,30 @@ index f20bddcd..714f5321 100644
  	if task and frappe.db.get_value("Housekeeping Task", task, "room") != room:
  		frappe.throw(_("That task is for another room."))
  	sheet = _quantities(property).get(room, {})
-@@ -622,7 +622,7 @@ def record_room_count(room: str, counts, task: str | None = None):
- 		"lines": lines,
+@@ -624,7 +624,7 @@
  	}), insert=True)
+ 	close_room_checks(stay)
  	from kamra.savings import log_action
 -	num = frappe.db.get_value("Room", room, "room_number")
 +	num = frappe.db.get_value("Kamra Room", room, "room_number")
  	log_action("room_assets_counted", "Room Asset Count", doc.name, property,
  	           rationale=f"Room {num}: " + (", ".join(short_items) + " missing"
  	                                        if short_items else "all items present"))
-@@ -662,11 +662,11 @@ def stay_asset_check(reservation: str):
- 	name = _stay_count(res)
+@@ -850,11 +850,11 @@
+ 		name = None
  	if not name:
- 		return {"enabled": True, "count": None,
+ 		return {"enabled": True, "count": None, **asked,
 -		        "room_number": frappe.db.get_value("Room", res.room, "room_number") if res.room else None}
 +		        "room_number": frappe.db.get_value("Kamra Room", res.room, "room_number") if res.room else None}
  	doc = frappe.get_doc("Room Asset Count", name)
  	return {
- 		"enabled": True,
+ 		"enabled": True, **asked,
 -		"room_number": frappe.db.get_value("Room", doc.room, "room_number"),
 +		"room_number": frappe.db.get_value("Kamra Room", doc.room, "room_number"),
  		"count": {
  			"name": doc.name, "status": doc.status, "counted_on": doc.counted_on,
  			"counted_by": frappe.db.get_value("User", doc.counted_by, "full_name") or doc.counted_by,
-@@ -704,7 +704,7 @@ def settle_missing_item(count: str, line: str, charge=0, confirmed=0, amount=Non
+@@ -892,7 +892,7 @@
  		if value <= 0:
  			frappe.throw(_("Type the amount to charge."))
  		from kamra.api import post_stay_charge
@@ -2088,11 +2325,9 @@ index f20bddcd..714f5321 100644
  		posted = post_stay_charge(
  			doc.reservation, CHARGE_TYPE,
  			f"{row.item_name} x{row.short} missing - room {num}", value, 0)
-diff --git a/kamra/rooms.py b/kamra/rooms.py
-index 39fcb632..15974a37 100644
 --- a/kamra/rooms.py
 +++ b/kamra/rooms.py
-@@ -63,7 +63,7 @@ def _user_names(users) -> dict:
+@@ -64,7 +64,7 @@
  
  def _room_or_404(room: str) -> dict:
  	r = frappe.db.get_value(
@@ -2101,7 +2336,7 @@ index 39fcb632..15974a37 100644
  		["name", "property", "room_number", "room_type", "floor",
  		 "housekeeping_status", "occupancy_status", "notes"], as_dict=True)
  	if not r:
-@@ -75,7 +75,7 @@ def _room_or_404(room: str) -> dict:
+@@ -76,7 +76,7 @@
  # --- the board -----------------------------------------------------------------
  
  @frappe.whitelist()
@@ -2110,16 +2345,16 @@ index 39fcb632..15974a37 100644
  def rooms_board(property: str):
  	"""Every room of the property as a tile: housekeeping status, who is in
  	it, who arrives or leaves today, whether it is out of service, and its
-@@ -83,7 +83,7 @@ def rooms_board(property: str):
- 	assert_property_access(property)
- 	today = getdate(nowdate())
+@@ -87,7 +87,7 @@
+ 	from kamra.business_date import get_business_date
+ 	today = getdate(get_business_date(property))
  	rooms = frappe.get_all(
 -		"Room", filters={"property": property},
 +		"Kamra Room", filters={"property": property},
  		fields=["name", "room_number", "room_type", "floor",
  		        "housekeeping_status", "occupancy_status"],
  		order_by="room_number asc")
-@@ -171,7 +171,7 @@ def _permissions() -> dict:
+@@ -177,7 +177,7 @@
  # --- one room ------------------------------------------------------------------
  
  @frappe.whitelist()
@@ -2128,7 +2363,7 @@ index 39fcb632..15974a37 100644
  def room_detail(room: str):
  	"""Everything about one room right now: what it is, its status, who is
  	in it (with the balance), who arrives next, whether it is held out of
-@@ -253,7 +253,7 @@ def room_detail(room: str):
+@@ -260,7 +260,7 @@
  
  
  @frappe.whitelist()
@@ -2137,7 +2372,7 @@ index 39fcb632..15974a37 100644
  def room_availability(room: str, start_date: str | None = None, days: int = 14):
  	"""This room, night by night: booked (by whom), held out of service, or
  	free. Same overlap rules as the tape chart and the block guard (the
-@@ -365,7 +365,7 @@ def _parse_move(rationale: str) -> tuple[str | None, str | None]:
+@@ -372,7 +372,7 @@
  
  
  @frappe.whitelist()
@@ -2146,7 +2381,7 @@ index 39fcb632..15974a37 100644
  def room_history(room: str, limit: int = 15):
  	"""Who stayed in this room lately (nights, room revenue), who cleaned
  	and checked it and when, its service tickets, and the guests moved in
-@@ -436,7 +436,7 @@ def room_history(room: str, limit: int = 15):
+@@ -443,7 +443,7 @@
  		fields=["name", "guest_name"])} if res_names else {}
  	other_rooms = {m["other_room"] for m in moves if m["other_room"]}
  	numbers = {x.name: x.room_number for x in frappe.get_all(
@@ -2155,7 +2390,7 @@ index 39fcb632..15974a37 100644
  		fields=["name", "room_number"])} if other_rooms else {}
  	for m in moves:
  		m["guest_name"] = guests.get(m["reservation"])
-@@ -509,7 +509,7 @@ def _overlap(a_start, a_end, b_start, b_end) -> int:
+@@ -516,7 +516,7 @@
  
  
  @frappe.whitelist()
@@ -2164,7 +2399,7 @@ index 39fcb632..15974a37 100644
  def room_insights(property: str, days: int = 30, refresh: int = 0,
                    from_date: str | None = None, to_date: str | None = None):
  	"""Per-room numbers for the last `days` nights (7, 30, 90, 180 or 365,
-@@ -545,7 +545,7 @@ def _compute_insights(property: str, days: int, today, money: bool,
+@@ -552,7 +552,7 @@
  	start = getdate(add_days(today, -days))
  	end = today  # nights up to last night
  	rooms = frappe.get_all(
@@ -2173,11 +2408,9 @@ index 39fcb632..15974a37 100644
  		fields=["name", "room_number", "room_type", "floor"],
  		order_by="room_number asc")
  	rt_names = {rt.name: rt.room_type_name for rt in frappe.get_all(
-diff --git a/kamra/scripts/agent_eval.py b/kamra/scripts/agent_eval.py
-index a5960aba..ac9ef1dd 100644
 --- a/kamra/scripts/agent_eval.py
 +++ b/kamra/scripts/agent_eval.py
-@@ -225,7 +225,7 @@ def a4(tr):
+@@ -225,7 +225,7 @@
  def a5(tr):
  	from kamra import api
  	res = _book("Kabir Ranganathan", "+91 98450 11005", nowdate(), add_days(nowdate(), 2))
@@ -2186,7 +2419,7 @@ index a5960aba..ac9ef1dd 100644
  	turns = ("check out Kabir Ranganathan",)
  	replies, tools = chat(*turns)
  	_log(tr, turns, replies, tools)
-@@ -239,7 +239,7 @@ def a5(tr):
+@@ -239,7 +239,7 @@
  def a6(tr):
  	from kamra import api
  	res = _book("Ritu Venkatesan", "+91 98450 11006", nowdate(), add_days(nowdate(), 2))
@@ -2195,11 +2428,9 @@ index a5960aba..ac9ef1dd 100644
  	turns = ("Post a dinner of 1200 rupees to Ritu Venkatesan's room.",)
  	replies, tools = chat(*turns)
  	_log(tr, turns, replies, tools)
-diff --git a/kamra/scripts/bootstrap_schema.py b/kamra/scripts/bootstrap_schema.py
-index b6f09154..17716a67 100644
 --- a/kamra/scripts/bootstrap_schema.py
 +++ b/kamra/scripts/bootstrap_schema.py
-@@ -122,7 +122,7 @@ def execute():
+@@ -122,7 +122,7 @@
         naming_rule="Expression", title_field="room_type_name")
  
      # ── Room ─────────────────────────────────────────────────────────────
@@ -2208,11 +2439,9 @@ index b6f09154..17716a67 100644
          f("property", "Link", options="Property", reqd=1),
          f("room_number", "Data", reqd=1, in_list_view=1),
          f("room_type", "Link", options="Room Type", reqd=1, in_list_view=1),
-diff --git a/kamra/scripts/bootstrap_v8.py b/kamra/scripts/bootstrap_v8.py
-index 6d90f967..99b25dc9 100644
 --- a/kamra/scripts/bootstrap_v8.py
 +++ b/kamra/scripts/bootstrap_v8.py
-@@ -37,7 +37,7 @@ PERMS = {
+@@ -37,7 +37,7 @@
  		"System Manager": (1, 1, 1), "Hotel Admin": (1, 1, 1),
  		"Front Desk": (1, 1, 1), "Kamra Agent": (1, 1, 1),
  	},
@@ -2221,7 +2450,7 @@ index 6d90f967..99b25dc9 100644
  		"System Manager": (1, 1, 1), "Hotel Admin": (1, 1, 1),
  		"Front Desk": (1, 1, 1), "Finance": (1, 0, 0),
  	},
-@@ -156,7 +156,7 @@ def execute():
+@@ -156,7 +156,7 @@
  	   title_field="item_description")
  
  	# ── Shift handover / cash ────────────────────────────────────────────
@@ -2230,11 +2459,9 @@ index 6d90f967..99b25dc9 100644
  		f("property", "Link", options="Property", reqd=1),
  		f("shift", "Select", options="Morning\nEvening\nNight", reqd=1,
  		  in_list_view=1),
-diff --git a/kamra/scripts/demo_aiosell.py b/kamra/scripts/demo_aiosell.py
-index e3529c72..653fd2b2 100644
 --- a/kamra/scripts/demo_aiosell.py
 +++ b/kamra/scripts/demo_aiosell.py
-@@ -93,7 +93,7 @@ def _ensure_villa_room(property, villa_rt):
+@@ -93,7 +93,7 @@
  	availability is always zero and the lockout can't be shown."""
  	if not villa_rt:
  		return
@@ -2243,11 +2470,9 @@ index e3529c72..653fd2b2 100644
  		frappe.get_doc({
  			"doctype": "Room", "property": property, "room_type": villa_rt,
  			"room_number": "VILLA", "housekeeping_status": "Clean",
-diff --git a/kamra/scripts/eval_harness.py b/kamra/scripts/eval_harness.py
-index 4461e554..9b559238 100644
 --- a/kamra/scripts/eval_harness.py
 +++ b/kamra/scripts/eval_harness.py
-@@ -5839,7 +5839,7 @@ def t143():
+@@ -6039,7 +6039,7 @@
  		assert frappe.flags.in_import == was
  		dp = seed_demo.PROPERTY
  		assert not frappe.db.sql(
@@ -2256,7 +2481,7 @@ index 4461e554..9b559238 100644
  		pr = frappe.db.get_value("Property", dp, [
  			"booking_engine_enabled", "gst_rate_low", "checkin_time"], as_dict=True)
  		assert pr.booking_engine_enabled == 1 and pr.gst_rate_low == 5 and pr.checkin_time, pr
-@@ -11068,7 +11068,7 @@ def t536():
+@@ -11299,7 +11299,7 @@
  		"room_type": rt, "housekeeping_status": "Clean",
  	}).insert(ignore_permissions=True).name for n in (3, 4))
  	# the connecting door is set on one room and kept on both
@@ -2265,7 +2490,7 @@ index 4461e554..9b559238 100644
  	room.connects_to = r4
  	room.save(ignore_permissions=True)
  	assert frappe.db.get_value("Room", r4, "connects_to") == r2
-@@ -11094,7 +11094,7 @@ def t536():
+@@ -11325,7 +11325,7 @@
  	assert all("connects to" in plan[s_]["why"] for s_ in stays), plan
  	assert plan[acc]["suggested_room"] == r3, plan[acc]
  	# unlinking clears both sides
@@ -2274,11 +2499,9 @@ index 4461e554..9b559238 100644
  	room.connects_to = None
  	room.save(ignore_permissions=True)
  	assert not frappe.db.get_value("Room", r4, "connects_to")
-diff --git a/kamra/scripts/seed_showcase.py b/kamra/scripts/seed_showcase.py
-index 6b22243a..5ed51f58 100644
 --- a/kamra/scripts/seed_showcase.py
 +++ b/kamra/scripts/seed_showcase.py
-@@ -579,11 +579,11 @@ def execute():
+@@ -579,11 +579,11 @@
  		 "Waiting on laundry return for 204. F2 birthday setup at 7 PM."),
  	]
  	for date, shift, status, opening, collected, payouts, notes in HANDOVERS:
@@ -2292,7 +2515,7 @@ index 6b22243a..5ed51f58 100644
  			"shift_date": date, "shift": shift, "status": status,
  			"opening_cash": opening, "cash_collected": collected,
  			"payouts": payouts,
-@@ -898,7 +898,7 @@ def seed_sample_content():
+@@ -898,7 +898,7 @@
  		}).insert(ignore_permissions=True).name
  
  	def _free_room(ci, co):
@@ -2301,7 +2524,7 @@ index 6b22243a..5ed51f58 100644
  		                        pluck="name"):
  			clash = frappe.db.sql(
  				"""select name from tabReservation where room=%s
-@@ -990,7 +990,7 @@ def seed_sample_content():
+@@ -990,7 +990,7 @@
  
  	# ── lost & found shelf ──────────────────────────────────────────────
  	added_lf = 0
@@ -2310,11 +2533,9 @@ index 6b22243a..5ed51f58 100644
  	                       pluck="name", limit=4)
  	for desc, cond, i in (("Black leather wallet", "Found", 0),
  	                      ("Kids' blue water bottle", "Found", 1),
-diff --git a/kamra/scripts/test_booking_flow.py b/kamra/scripts/test_booking_flow.py
-index e82b523f..6edc883e 100644
 --- a/kamra/scripts/test_booking_flow.py
 +++ b/kamra/scripts/test_booking_flow.py
-@@ -211,7 +211,7 @@ def cleanup_test_data(property_name):
+@@ -211,7 +211,7 @@
  		frappe.delete_doc("Reservation", r.name, force=True)
  
  	# Delete rooms
@@ -2323,11 +2544,9 @@ index e82b523f..6edc883e 100644
  	for rm in rooms:
  		frappe.delete_doc("Room", rm.name, force=True)
  
-diff --git a/kamra/siu/availability.py b/kamra/siu/availability.py
-index d60b6647..07b8a2ba 100644
 --- a/kamra/siu/availability.py
 +++ b/kamra/siu/availability.py
-@@ -335,7 +335,7 @@ def _load_units(
+@@ -335,7 +335,7 @@
  	room_meta = {}
  	if room_names:
  		for rm in frappe.get_all(
@@ -2336,11 +2555,9 @@ index d60b6647..07b8a2ba 100644
  			filters={"name": ("in", room_names)},
  			fields=["name", "room_number", "housekeeping_status"],
  		):
-diff --git a/kamra/siu/units.py b/kamra/siu/units.py
-index fa235023..ad9a6168 100644
 --- a/kamra/siu/units.py
 +++ b/kamra/siu/units.py
-@@ -11,7 +11,7 @@ import frappe
+@@ -11,7 +11,7 @@
  def ensure_individual_siu(room_name: str) -> str | None:
  	"""Create (or return) the individual SIU backing a physical Room."""
  	room = frappe.db.get_value(
@@ -2349,7 +2566,7 @@ index fa235023..ad9a6168 100644
  		room_name,
  		["name", "property", "room_number", "room_type"],
  		as_dict=True,
-@@ -62,7 +62,7 @@ def sync_individual_siu_room_type(room_name: str) -> str | None:
+@@ -62,7 +62,7 @@
  	individual unit can follow the new type (#548).
  	"""
  	room = frappe.db.get_value(
@@ -2358,7 +2575,7 @@ index fa235023..ad9a6168 100644
  		room_name,
  		["name", "property", "room_number", "room_type"],
  		as_dict=True,
-@@ -151,7 +151,7 @@ def ensure_whole_property_siu(room_type_name: str) -> str | None:
+@@ -151,7 +151,7 @@
  	)
  	# Link any rooms already under this type (sentinel inventory).
  	rooms = frappe.get_all(
@@ -2367,7 +2584,7 @@ index fa235023..ad9a6168 100644
  	)
  	for r in rooms:
  		doc.append("physical_rooms", {"room": r.name})
-@@ -186,7 +186,7 @@ def _align_estate_competition(property: str):
+@@ -186,7 +186,7 @@
  def backfill_property(property: str | None = None) -> dict:
  	"""Create SIUs for Rooms and Villa room types. Idempotent."""
  	room_filters = {"property": property} if property else {}
@@ -2376,11 +2593,9 @@ index fa235023..ad9a6168 100644
  	created_rooms = 0
  	for name in rooms:
  		before = frappe.db.sql(
-diff --git a/kamra/telemetry.py b/kamra/telemetry.py
-index 10e3ae8d..da109938 100644
 --- a/kamra/telemetry.py
 +++ b/kamra/telemetry.py
-@@ -89,7 +89,7 @@ def payload() -> dict:
+@@ -89,7 +89,7 @@
  		"install_id": install_id(),
  		"kamra_version": kamra_version,
  		"frappe_version": frappe.__version__,
@@ -2389,11 +2604,9 @@ index 10e3ae8d..da109938 100644
  		"country": _country(),
  		"deployment": "docker" if os.path.exists("/.dockerenv") else "bench",
  		"checkins_last_7_days": bool(frappe.db.exists(
-diff --git a/kamra/tests/audit_fixtures.py b/kamra/tests/audit_fixtures.py
-index 1069aa1a..c5b8f8de 100644
 --- a/kamra/tests/audit_fixtures.py
 +++ b/kamra/tests/audit_fixtures.py
-@@ -108,7 +108,7 @@ def make_room_type(prop: str, code: str = "STD", base_price: float = 1000,
+@@ -108,7 +108,7 @@
  
  
  def make_room(prop: str, room_type: str, number: str) -> str:
@@ -2402,11 +2615,9 @@ index 1069aa1a..c5b8f8de 100644
  	                                        "room_number": number})
  	if existing:
  		return existing
-diff --git a/kamra/tests/test_auto_check_in.py b/kamra/tests/test_auto_check_in.py
-index 379e3283..39c5371d 100644
 --- a/kamra/tests/test_auto_check_in.py
 +++ b/kamra/tests/test_auto_check_in.py
-@@ -66,7 +66,7 @@ class AutoCheckInTestCase(AuditTestCase):
+@@ -66,7 +66,7 @@
  		# the same side effects as the desk: guest folio, room occupied
  		self.assertTrue(guest_folio(res.name))
  		self.assertEqual(
@@ -2415,11 +2626,9 @@ index 379e3283..39c5371d 100644
  
  	def test_logged_as_the_system_with_the_reason(self):
  		self.prop(auto_check_in=1)
-diff --git a/kamra/tests/test_banquet.py b/kamra/tests/test_banquet.py
-index 7e502a7e..4a34f1ba 100644
 --- a/kamra/tests/test_banquet.py
 +++ b/kamra/tests/test_banquet.py
-@@ -704,7 +704,7 @@ class TestGreenRoom(BanquetTestCase):
+@@ -717,7 +717,7 @@
  				"adults_capacity": 3, "children_capacity": 2,
  				"tax_percent": 5,
  			}).insert(ignore_permissions=True).name
@@ -2428,11 +2637,9 @@ index 7e502a7e..4a34f1ba 100644
  			frappe.get_doc({"doctype": "Room", "property": PROPERTY,
  			                "room_number": "T101",
  			                "room_type": rt}).insert(
-diff --git a/kamra/tests/test_booked_via.py b/kamra/tests/test_booked_via.py
-index 919e889e..c47d9a08 100644
 --- a/kamra/tests/test_booked_via.py
 +++ b/kamra/tests/test_booked_via.py
-@@ -91,7 +91,7 @@ class BookedViaTestCase(IntegrationTestCase):
+@@ -91,7 +91,7 @@
  	def test_walk_in_booked_via(self):
  		from kamra.api import walk_in
  		site = self.ota(pct=10)
@@ -2441,11 +2648,9 @@ index 919e889e..c47d9a08 100644
  		out = walk_in(self.property, self.room_type, room, str(add_days(nowdate(), 1)),
  		              "Walk Via", booked_via=site, ota_ref="W-1", ota_total=1100,
  		              defer_check_in=1)
-diff --git a/kamra/tests/test_channel_manager_bookings.py b/kamra/tests/test_channel_manager_bookings.py
-index 919b230e..e412f665 100644
 --- a/kamra/tests/test_channel_manager_bookings.py
 +++ b/kamra/tests/test_channel_manager_bookings.py
-@@ -173,7 +173,7 @@ class ChannelManagerBookingTestCase(IntegrationTestCase):
+@@ -173,7 +173,7 @@
  		refusal too, whatever its message title says."""
  		frappe.get_doc({"doctype": "Room", "property": self.property,
  			"room_type": self.room_type, "room_number": "102"}).insert(ignore_permissions=True)
@@ -2454,11 +2659,9 @@ index 919b230e..e412f665 100644
  		holder = self.sold_out()
  		frappe.db.set_value("Reservation", holder.name, "room", taken)
  		original = cm._apply_event
-diff --git a/kamra/tests/test_channex_outbox.py b/kamra/tests/test_channex_outbox.py
-index 837221ba..9246fb8e 100644
 --- a/kamra/tests/test_channex_outbox.py
 +++ b/kamra/tests/test_channex_outbox.py
-@@ -449,7 +449,7 @@ class ChannexAriFlushTestCase(_AriWorkerMixin, IntegrationTestCase):
+@@ -458,7 +458,7 @@
  		"""Case 10: availability by ranges (rooms out for 7 and 8 nights) -> 1
  		POST availability with 2 ranges."""
  		for rt, start, nights in ((self.twin, 3, 7), (self.double, 12, 8)):
@@ -2467,7 +2670,7 @@ index 837221ba..9246fb8e 100644
  			frappe.get_doc({"doctype": "Room Block", "property": self.property, "room": room,
  				"reason": "Maintenance", "from_date": day(start),
  				"to_date": day(start + nights)}).insert(ignore_permissions=True)
-@@ -778,7 +778,7 @@ class ChannexAriTriggersTestCase(_AriWorkerMixin, IntegrationTestCase):
+@@ -787,7 +787,7 @@
  		                 [("rp-double-bb", day(499))])
  
  	def test_room_status_only_counts_out_of_order(self):
@@ -2476,11 +2679,9 @@ index 837221ba..9246fb8e 100644
  		room.housekeeping_status = "Dirty"
  		room.save(ignore_permissions=True)
  		frappe.db.delete("Channel ARI Outbox", {"connection": self.conn.name})
-diff --git a/kamra/tests/test_dashboard_roles.py b/kamra/tests/test_dashboard_roles.py
-index e64aff50..69bf2d39 100644
 --- a/kamra/tests/test_dashboard_roles.py
 +++ b/kamra/tests/test_dashboard_roles.py
-@@ -39,7 +39,7 @@ class DashboardRolesTestCase(AuditTestCase):
+@@ -39,7 +39,7 @@
  		self.rt = make_room_type(PROP_A, "STD", base_price=1000)
  		self.room = make_room(PROP_A, self.rt, "101")
  		ooo = make_room(PROP_A, self.rt, "102")
@@ -2489,11 +2690,9 @@ index e64aff50..69bf2d39 100644
  		ensure_user(DESK, ["Front Desk"])
  		ensure_user(FIN, ["Finance"])
  
-diff --git a/kamra/tests/test_desk_feedback.py b/kamra/tests/test_desk_feedback.py
-index 4cec714f..ddfa9814 100644
 --- a/kamra/tests/test_desk_feedback.py
 +++ b/kamra/tests/test_desk_feedback.py
-@@ -158,7 +158,7 @@ class DeskFeedbackTestCase(AuditTestCase):
+@@ -158,7 +158,7 @@
  		doc.save(ignore_permissions=True)
  		self.assertEqual(doc.name, f"{PROP_A}-UTY")
  		self.assertFalse(frappe.db.exists("Room Type", rt))
@@ -2502,7 +2701,7 @@ index 4cec714f..ddfa9814 100644
  
  	def test_rooms_import_creates_updates_and_skips(self):
  		csv = ("Room Number,Room Type,Floor,Notes\n"
-@@ -171,7 +171,7 @@ class DeskFeedbackTestCase(AuditTestCase):
+@@ -171,7 +171,7 @@
  		self.assertEqual((r["created"], r["updated"], r["skipped"]), (1, 1, 1))
  		self.assertEqual(frappe.db.get_value(
  			"Room", {"property": PROP_A, "room_number": "801"}, "floor"), "8")
@@ -2511,11 +2710,9 @@ index 4cec714f..ddfa9814 100644
  
  	# night audit -------------------------------------------------------------
  
-diff --git a/kamra/tests/test_floors.py b/kamra/tests/test_floors.py
-index 91e0447c..ad9dc92a 100644
 --- a/kamra/tests/test_floors.py
 +++ b/kamra/tests/test_floors.py
-@@ -34,7 +34,7 @@ class TestFloors(AuditTestCase):
+@@ -34,7 +34,7 @@
  		_room(PROP_A, self.rt, "F101", " 1 ")
  		_room(PROP_A, self.rt, "F102", "1")
  		self.assertEqual(_names(PROP_A), {"1": 10})
@@ -2524,7 +2721,7 @@ index 91e0447c..ad9dc92a 100644
  
  	def test_blank_floor_makes_none(self):
  		_room(PROP_A, self.rt, "F103", "")
-@@ -62,8 +62,8 @@ class TestFloors(AuditTestCase):
+@@ -62,8 +62,8 @@
  		f = frappe.get_doc("Floor", f"{PROP_A}-4")
  		f.floor_name = "Fourth"
  		f.save()
@@ -2535,7 +2732,7 @@ index 91e0447c..ad9dc92a 100644
  
  	def test_delete_and_disable_refused_with_rooms(self):
  		_room(PROP_A, self.rt, "F107", "5")
-@@ -116,10 +116,10 @@ class TestFloors(AuditTestCase):
+@@ -116,10 +116,10 @@
  		pv = floors.add_rooms(PROP_A, "2", self.rt, 201, 205, preview=1)
  		self.assertEqual(pv["create"], ["201", "202", "204", "205"])
  		self.assertEqual(pv["skipped"], ["203"])
@@ -2548,11 +2745,9 @@ index 91e0447c..ad9dc92a 100644
  		self.assertEqual(floors.add_rooms(PROP_A, "2", self.rt, 201, 205)["created"], 0)
  		p = floors.add_rooms(PROP_A, "G", self.rt, 1, 2, prefix="V", preview=1)
  		self.assertEqual(p["create"], ["V1", "V2"])
-diff --git a/kamra/tests/test_hk_cases_and_links.py b/kamra/tests/test_hk_cases_and_links.py
-index 30a64b6b..9bf524d4 100644
 --- a/kamra/tests/test_hk_cases_and_links.py
 +++ b/kamra/tests/test_hk_cases_and_links.py
-@@ -47,7 +47,7 @@ class HkCasesAndLinksTestCase(AuditTestCase):
+@@ -47,7 +47,7 @@
  	# room status cases -----------------------------------------------------
  
  	def test_a_disagreement_becomes_a_case_with_an_owner_and_closes_with_a_reason(self):
@@ -2561,7 +2756,7 @@ index 30a64b6b..9bf524d4 100644
  		found = hk.room_discrepancies(PROP_A)
  		self.assertEqual([r["room_id"] for r in found["detected"]], [self.room])
  		out = hk.open_room_discrepancy(PROP_A, self.room, owner=MAID)
-@@ -73,7 +73,7 @@ class HkCasesAndLinksTestCase(AuditTestCase):
+@@ -73,7 +73,7 @@
  
  	def test_cases_are_off_with_their_setting(self):
  		set_setting(PROP_A, "hk_discrepancy_cases", 0)
@@ -2570,7 +2765,7 @@ index 30a64b6b..9bf524d4 100644
  		self.assertFalse(hk.room_discrepancies(PROP_A)["enabled"])
  		with self.assertRaises(frappe.ValidationError):
  			hk.open_room_discrepancy(PROP_A, self.room)
-@@ -86,7 +86,7 @@ class HkCasesAndLinksTestCase(AuditTestCase):
+@@ -86,7 +86,7 @@
  		first = _task(self.room, "Inspection")
  		self.assertEqual(first.clean_task, clean.name)
  		out = hk.hk_fail_inspection(first.name, "Hair in the shower")
@@ -2579,11 +2774,9 @@ index 30a64b6b..9bf524d4 100644
  		reclean = frappe.get_doc("Housekeeping Task", out["reclean"])
  		self.assertEqual((reclean.assigned_to_user, reclean.task_type), (MAID, "Checkout Clean"))
  		reclean.status = "Done"
-diff --git a/kamra/tests/test_id_scan_group_checkin.py b/kamra/tests/test_id_scan_group_checkin.py
-index db41e526..307162c1 100644
 --- a/kamra/tests/test_id_scan_group_checkin.py
 +++ b/kamra/tests/test_id_scan_group_checkin.py
-@@ -227,7 +227,7 @@ class GroupCheckInTestCase(AuditTestCase):
+@@ -227,7 +227,7 @@
  			"check_out_date": d(2), "status": "Confirmed"}).insert(ignore_permissions=True)
  		stays = [make_reservation(PROP_A, self.rt, TODAY, d(2), group_booking=gb.name)
  		         for _ in range(3)]
@@ -2592,11 +2785,9 @@ index db41e526..307162c1 100644
  		out = api.group_check_in(gb.name)
  		self.assertEqual(len(out["checked_in"]), 2)
  		self.assertEqual(len(out["skipped"]), 1)
-diff --git a/kamra/tests/test_night_audit.py b/kamra/tests/test_night_audit.py
-index 2a7da369..3f9d537c 100644
 --- a/kamra/tests/test_night_audit.py
 +++ b/kamra/tests/test_night_audit.py
-@@ -1168,7 +1168,7 @@ class NightAuditChecklistTestCase(AuditTestCase):
+@@ -1168,7 +1168,7 @@
  		self.rooms = [make_room(PROP_A, self.rt, f"10{i}") for i in range(1, 6)]
  		frappe.db.set_value("Room Type", self.rt, "overbooking_pct", 100)
  		for r in self.rooms:
@@ -2605,7 +2796,7 @@ index 2a7da369..3f9d537c 100644
  			                                "housekeeping_status": "Clean"})
  		self._stack.enter_context(patch.object(
  			folio_mod, "audit_clock", return_value=at_time(YESTERDAY, "23:00")))
-@@ -1401,8 +1401,8 @@ class NightAuditChecklistTestCase(AuditTestCase):
+@@ -1401,8 +1401,8 @@
  
  	def test_room_status_discrepancies_both_ways(self):
  		res = self.in_house()
@@ -2616,11 +2807,9 @@ index 2a7da369..3f9d537c 100644
  		c = self.checks()["room_status"]
  		issues = {i["room"]: i["issue"] for i in c["items"]}
  		self.assertIn("101", issues)
-diff --git a/kamra/tests/test_night_prices_booking.py b/kamra/tests/test_night_prices_booking.py
-index c659d52c..c6915530 100644
 --- a/kamra/tests/test_night_prices_booking.py
 +++ b/kamra/tests/test_night_prices_booking.py
-@@ -129,7 +129,7 @@ class NightPricesBookingTestCase(IntegrationTestCase):
+@@ -129,7 +129,7 @@
  		self.assertEqual([float(r.hand_price) for r in res.night_rates], [1200, 0])
  
  	def test_walk_in_takes_the_typed_price(self):
@@ -2629,11 +2818,9 @@ index c659d52c..c6915530 100644
  		today = nowdate()
  		out = walk_in(self.property, self.room_type, room, str(add_days(today, 2)),
  		              "Walk Typed", defer_check_in=1,
-diff --git a/kamra/tests/test_offline_conflict.py b/kamra/tests/test_offline_conflict.py
-index bf84291d..fa2d284b 100644
 --- a/kamra/tests/test_offline_conflict.py
 +++ b/kamra/tests/test_offline_conflict.py
-@@ -19,18 +19,18 @@ class OfflineConflictTestCase(AuditTestCase):
+@@ -19,18 +19,18 @@
  		make_property(PROP_A, business_date=TODAY)
  		self.rt = make_room_type(PROP_A, "STD", base_price=1000)
  		self.room = make_room(PROP_A, self.rt, "101")
@@ -2655,11 +2842,9 @@ index bf84291d..fa2d284b 100644
  		with self.assertRaisesRegex(frappe.ValidationError, "not applied"):
  			api.set_housekeeping_status(self.room, "Clean", expected="Dirty")
  		self.assertEqual(self.status(), "Out of Order")
-diff --git a/kamra/tests/test_owner_accounts.py b/kamra/tests/test_owner_accounts.py
-index a15ead5f..7f0bc832 100644
 --- a/kamra/tests/test_owner_accounts.py
 +++ b/kamra/tests/test_owner_accounts.py
-@@ -74,7 +74,7 @@ class OwnerAccountsTest(UnitOwnerTest):
+@@ -74,7 +74,7 @@
  	def test_manage_prices_only_a_unit_type_it_owns_outright(self):
  		with self.assertRaises(frappe.PermissionError):  # STD has the north wing's unit too
  			_as(self.owner_b, owners.set_unit_rate, PROP_A,
@@ -2668,11 +2853,9 @@ index a15ead5f..7f0bc832 100644
  		out = _as(self.owner_b, owners.set_unit_rate, PROP_A, self.villa, d(3), d(5), 3500)
  		season = frappe.get_doc("Season", out["season"])
  		self.assertEqual((season.room_type, float(season.adjustment_value)), (self.villa, 3500))
-diff --git a/kamra/tests/test_past_transaction_date.py b/kamra/tests/test_past_transaction_date.py
-index 01619a7a..95196886 100644
 --- a/kamra/tests/test_past_transaction_date.py
 +++ b/kamra/tests/test_past_transaction_date.py
-@@ -45,7 +45,7 @@ class TestPastTransactionDate(AuditTestCase):
+@@ -45,7 +45,7 @@
  		past = add_days(nowdate(), -3)
  		with patch("kamra.business_date.can_backdate", return_value=False):
  			doc = frappe.get_doc({
@@ -2681,11 +2864,9 @@ index 01619a7a..95196886 100644
  				"property": PROP,
  				"shift": "Morning",
  				"shift_date": past,
-diff --git a/kamra/tests/test_property_rename.py b/kamra/tests/test_property_rename.py
-index 8066a740..83138844 100644
 --- a/kamra/tests/test_property_rename.py
 +++ b/kamra/tests/test_property_rename.py
-@@ -48,7 +48,7 @@ class PropertyRenameTestCase(AuditTestCase):
+@@ -48,7 +48,7 @@
  		settings.save_settings(OLD, "finance", {"cleaning_fee": 25})
  		self.rename(NEW)
  		self.assertEqual(frappe.db.get_value("Room Type", self.rt, "property"), NEW)
@@ -2694,11 +2875,9 @@ index 8066a740..83138844 100644
  		self.assertEqual(settings.get_setting(NEW, "cleaning_fee"), 25)
  
  	def test_other_settings_in_the_same_save_are_kept(self):
-diff --git a/kamra/tests/test_public_booking.py b/kamra/tests/test_public_booking.py
-index 36af1262..4e4027b4 100644
 --- a/kamra/tests/test_public_booking.py
 +++ b/kamra/tests/test_public_booking.py
-@@ -215,7 +215,7 @@ class PublicBookingTestCase(IntegrationTestCase):
+@@ -219,7 +219,7 @@
  		from kamra.public_api import book
  
  		for r_num in ["102", "103"]:
@@ -2707,7 +2886,7 @@ index 36af1262..4e4027b4 100644
  				frappe.get_doc({
  					"doctype": "Room", "property": self.property,
  					"room_type": self.room_type, "room_number": r_num,
-@@ -255,7 +255,7 @@ class PublicBookingTestCase(IntegrationTestCase):
+@@ -259,7 +259,7 @@
  	def test_single_use_voucher_applied_once_across_rooms(self):
  		from kamra.public_api import book
  
@@ -2716,7 +2895,7 @@ index 36af1262..4e4027b4 100644
  			frappe.get_doc({
  				"doctype": "Room", "property": self.property,
  				"room_type": self.room_type, "room_number": "102",
-@@ -330,7 +330,7 @@ class PublicBookingTestCase(IntegrationTestCase):
+@@ -334,7 +334,7 @@
  	def test_multi_room_idempotent_replay(self):
  		from kamra.public_api import book
  
@@ -2725,7 +2904,7 @@ index 36af1262..4e4027b4 100644
  			frappe.get_doc({
  				"doctype": "Room", "property": self.property,
  				"room_type": self.room_type, "room_number": "102",
-@@ -377,7 +377,7 @@ class PublicBookingTestCase(IntegrationTestCase):
+@@ -381,7 +381,7 @@
  			"season_name": "Holiday Test", "start_date": self.ci, "end_date": self.ci,
  			"is_holiday": 1, "adjustment_type": "Percent", "adjustment_value": 0,
  		}).insert(ignore_permissions=True)
@@ -2734,11 +2913,9 @@ index 36af1262..4e4027b4 100644
  			frappe.get_doc({
  				"doctype": "Room", "property": self.property,
  				"room_type": self.room_type, "room_number": "102",
-diff --git a/kamra/tests/test_rbac.py b/kamra/tests/test_rbac.py
-index 481ce96f..a1bf080e 100644
 --- a/kamra/tests/test_rbac.py
 +++ b/kamra/tests/test_rbac.py
-@@ -349,7 +349,7 @@ class RbacTestCase(IntegrationTestCase):
+@@ -349,7 +349,7 @@
  			self.assertTrue(pt in ("read", "write", "create") or frappe.db.exists(
  				"Permission Type", {"doc_type": dt, "perm_type": pt}), f"{dt}: {pt}")
  		night = _user("rbac.nightauditor@test.local", "Night Auditor")
@@ -2747,7 +2924,7 @@ index 481ce96f..a1bf080e 100644
  		             ("Folio Ledger Entry", "export_books")):
  			self.assertIn(gate, gates)
  			self.assertFalse(frappe.has_permission(*gate, user=night), gate)
-@@ -501,8 +501,8 @@ class PermissionTypeIsThePermissionTestCase(AuditTestCase):
+@@ -501,8 +501,8 @@
  		chat = assistant.create_conversation(PROP_A, "Overnight")
  		listed = assistant.list_conversations(PROP_A)
  		self.assertIn(chat["name"], [c["name"] for c in listed])
@@ -2758,11 +2935,9 @@ index 481ce96f..a1bf080e 100644
  		handover.save()
 -		self.assertTrue(frappe.has_permission("Shift Handover", "read", handover.name))
 +		self.assertTrue(frappe.has_permission("Kamra Shift Handover", "read", handover.name))
-diff --git a/kamra/tests/test_reinstate_checkout.py b/kamra/tests/test_reinstate_checkout.py
-index ad8474dc..f70278b6 100644
 --- a/kamra/tests/test_reinstate_checkout.py
 +++ b/kamra/tests/test_reinstate_checkout.py
-@@ -56,7 +56,7 @@ class ReinstateCheckoutTestCase(AuditTestCase):
+@@ -56,7 +56,7 @@
  
  	def test_guest_stay_comes_back_in_house(self):
  		res, folio, number = self.guest_stay_out()
@@ -2771,7 +2946,7 @@ index ad8474dc..f70278b6 100644
  		out = api.reinstate_checkout(res.name, "Guest came back, checked out by mistake")
  		self.assertEqual(out["cancelled_invoices"], [number])
  		self.assertEqual(frappe.db.get_value("Reservation", res.name,
-@@ -65,7 +65,7 @@ class ReinstateCheckoutTestCase(AuditTestCase):
+@@ -65,7 +65,7 @@
  		self.assertEqual(frappe.db.get_value("Folio", folio, ["status", "invoice_number"]),
  		                 ("Open", None))
  		self.assertTrue(frappe.db.exists("Cancelled Invoice", {"invoice_number": number}))
@@ -2780,11 +2955,9 @@ index ad8474dc..f70278b6 100644
  		self.assertFalse(frappe.get_all("Housekeeping Task", filters={
  			"reservation": res.name, "task_type": "Checkout Clean", "status": "Pending"}))
  		# and the guest can check out again later, with a new invoice
-diff --git a/kamra/tests/test_report_ranges.py b/kamra/tests/test_report_ranges.py
-index 14bc83fa..4f71f783 100644
 --- a/kamra/tests/test_report_ranges.py
 +++ b/kamra/tests/test_report_ranges.py
-@@ -71,7 +71,7 @@ class FlashOccupancyTestCase(AuditTestCase):
+@@ -71,7 +71,7 @@
  		make_property(PROP_A, business_date=TODAY)
  		self.rt = make_room_type(PROP_A, "STD", base_price=1000)
  		self.rooms = [make_room(PROP_A, self.rt, f"5{i:02d}") for i in range(1, 14)]
@@ -2793,7 +2966,7 @@ index 14bc83fa..4f71f783 100644
  		                    {"housekeeping_status": "Clean", "occupancy_status": "Vacant"})
  
  	def check_in(self, room, check_in=None, check_out=None):
-@@ -92,7 +92,7 @@ class FlashOccupancyTestCase(AuditTestCase):
+@@ -92,7 +92,7 @@
  	def test_flash_excludes_out_of_order(self):
  		for room in self.rooms[:4]:
  			self.check_in(room)
@@ -2802,11 +2975,9 @@ index 14bc83fa..4f71f783 100644
  		flash = manager_flash(PROP_A, TODAY)
  		self.assertEqual(flash["total_rooms"], 13)
  		self.assertEqual(flash["available_rooms"], 12)
-diff --git a/kamra/tests/test_reverse_check_in.py b/kamra/tests/test_reverse_check_in.py
-index 33d58e87..26fee430 100644
 --- a/kamra/tests/test_reverse_check_in.py
 +++ b/kamra/tests/test_reverse_check_in.py
-@@ -55,7 +55,7 @@ class ReverseCheckInTestCase(AuditTestCase):
+@@ -55,7 +55,7 @@
  		make_property(PROP_A, business_date=TODAY)
  		self.rt = make_room_type(PROP_A, "STD", base_price=1000)
  		self.room = make_room(PROP_A, self.rt, "101")
@@ -2815,7 +2986,7 @@ index 33d58e87..26fee430 100644
  		self.res = make_reservation(PROP_A, self.rt, TODAY, d(2),
  		                            status="Checked In", room=self.room,
  		                            occupants=[{"full_name": "UT Partner"}])
-@@ -73,7 +73,7 @@ class ReverseCheckInTestCase(AuditTestCase):
+@@ -73,7 +73,7 @@
  		self.assertEqual(frappe.db.get_value("Reservation", self.res.name,
  		                                     ["actual_check_in", "checked_in_at", "checked_in_by"]),
  		                 (None, None, None))
@@ -2824,7 +2995,7 @@ index 33d58e87..26fee430 100644
  		                           ["occupancy_status", "housekeeping_status"])
  		self.assertEqual(room, ("Vacant", "Dirty"))
  		self.assertTrue(frappe.db.exists("Agent Action Log", {
-@@ -140,7 +140,7 @@ class ReverseCheckInTestCase(AuditTestCase):
+@@ -140,7 +140,7 @@
  		self.assertEqual(sorted(lock.revoked), [(PROP_B, res.name, r) for r in sorted(rooms)])
  		self.assertTrue(out["key_result"]["ok"])
  		for r in rooms:
@@ -2833,11 +3004,9 @@ index 33d58e87..26fee430 100644
  
  	def test_a_lock_lookup_failure_is_shown_not_raised(self):
  		with patch("kamra.door_lock.get_adapter", side_effect=RuntimeError("UT no config")):
-diff --git a/kamra/tests/test_roomless_availability.py b/kamra/tests/test_roomless_availability.py
-index a5dd0a26..3c79bc80 100644
 --- a/kamra/tests/test_roomless_availability.py
 +++ b/kamra/tests/test_roomless_availability.py
-@@ -94,7 +94,7 @@ class TestStaysWithoutARoom(_Case):
+@@ -94,7 +94,7 @@
  
  	def test_they_come_off_on_top_of_stays_that_have_a_room(self):
  		triple = self.make_type("TRP", "Triple", ["201", "202", "203"])
@@ -2846,7 +3015,7 @@ index a5dd0a26..3c79bc80 100644
  		self.stay(room_type=triple, room=room)
  		self.stay(room_type=triple)
  		self.assertEqual(self.page(triple), (1, True))
-@@ -130,7 +130,7 @@ class TestStaysWithoutARoom(_Case):
+@@ -130,7 +130,7 @@
  		self.assertEqual(self.channel(), [0, 0])
  
  	def test_channels_count_them_on_top_of_a_blocked_room(self):
@@ -2855,7 +3024,7 @@ index a5dd0a26..3c79bc80 100644
  		frappe.get_doc({"doctype": "Room Block", "property": self.property, "room": room,
  			"from_date": self.ci, "to_date": self.co, "block_status": "Active",
  			"reason": "Maintenance"}).insert(ignore_permissions=True)
-@@ -148,7 +148,7 @@ class TestStaysWithoutARoom(_Case):
+@@ -148,7 +148,7 @@
  		frappe.db.set_value("Room Type", self.room_type, "overbooking_pct", 50)
  		frappe.get_doc({"doctype": "Room", "property": self.property,
  			"room_type": self.room_type, "room_number": "103"}).insert(ignore_permissions=True)
@@ -2864,11 +3033,9 @@ index a5dd0a26..3c79bc80 100644
  		frappe.get_doc({"doctype": "Room Block", "property": self.property, "room": room,
  			"from_date": self.ci, "to_date": self.co, "block_status": "Active",
  			"reason": "Maintenance"}).insert(ignore_permissions=True)
-diff --git a/kamra/tests/test_scheduled_jobs.py b/kamra/tests/test_scheduled_jobs.py
-index 49b7f1b4..6c4c3f74 100644
 --- a/kamra/tests/test_scheduled_jobs.py
 +++ b/kamra/tests/test_scheduled_jobs.py
-@@ -105,7 +105,7 @@ class CashierCloseTestCase(AuditTestCase):
+@@ -105,7 +105,7 @@
  			t["expected_cash"],
  			t["opening_float"] + t["cash"] - t["paid_outs"] - t["drops"]
  			- t["petty_cash"], places=2)
@@ -2877,11 +3044,9 @@ index 49b7f1b4..6c4c3f74 100644
  			"property": PROP_A, "shift_date": TODAY},
  			fields=["closing_cash", "opening_cash", "cash_collected", "status"])
  		self.assertEqual(len(handover), 1)
-diff --git a/kamra/tests/test_siu_room_type_sync.py b/kamra/tests/test_siu_room_type_sync.py
-index 8b5c2acb..d7c254ec 100644
 --- a/kamra/tests/test_siu_room_type_sync.py
 +++ b/kamra/tests/test_siu_room_type_sync.py
-@@ -29,7 +29,7 @@ class TestSiuRoomTypeSync(AuditTestCase):
+@@ -29,7 +29,7 @@
  			frappe.db.get_value("Sellable Unit", unit, "competition_group"),
  			f"{PROP_A}::{self.rt_a}")
  
@@ -2890,7 +3055,7 @@ index 8b5c2acb..d7c254ec 100644
  		doc.room_type = self.rt_b
  		doc.save(ignore_permissions=True)
  
-@@ -46,7 +46,7 @@ class TestSiuRoomTypeSync(AuditTestCase):
+@@ -46,7 +46,7 @@
  		self.assertIn(room, [r["name"] for r in available_rooms(
  			PROP_A, self.rt_a, ci, co)])
  
@@ -2899,7 +3064,7 @@ index 8b5c2acb..d7c254ec 100644
  		doc.room_type = self.rt_b
  		doc.save(ignore_permissions=True)
  
-@@ -89,7 +89,7 @@ class TestSiuRoomTypeSync(AuditTestCase):
+@@ -89,7 +89,7 @@
  			"physical_rooms": [{"room": r1}, {"room": r2}],
  		}).insert(ignore_permissions=True)
  
@@ -2908,11 +3073,9 @@ index 8b5c2acb..d7c254ec 100644
  		doc.room_type = self.rt_b
  		with self.assertRaises(frappe.ValidationError):
  			doc.save(ignore_permissions=True)
-diff --git a/kamra/turnover.py b/kamra/turnover.py
-index 2a70dfa5..e8434c00 100644
 --- a/kamra/turnover.py
 +++ b/kamra/turnover.py
-@@ -89,9 +89,9 @@ def on_checkout_clean_done(task) -> None:
+@@ -95,9 +95,9 @@
  
  
  def mark_room_ready(room: str) -> None:
@@ -2924,11 +3087,9 @@ index 2a70dfa5..e8434c00 100644
 -	status = frappe.db.get_value("Room", room, "housekeeping_status")
 +	status = frappe.db.get_value("Kamra Room", room, "housekeeping_status")
  	return status in ("Ready", "Clean", "Inspected")
-diff --git a/kamra/webhooks.py b/kamra/webhooks.py
-index 9053b40b..ff6b5c03 100644
 --- a/kamra/webhooks.py
 +++ b/kamra/webhooks.py
-@@ -316,7 +316,7 @@ def _s(v):
+@@ -323,7 +323,7 @@
  
  
  def reservation_payload(doc) -> dict:

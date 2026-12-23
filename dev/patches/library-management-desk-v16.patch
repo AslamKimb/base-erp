@@ -459,11 +459,11 @@
 +}
 --- /dev/null
 +++ b/library_management/desktop_icon/unity_library.json
-@@ -0,0 +1,22 @@
+@@ -0,0 +1,21 @@
 +{
 + "app": "library_management",
 + "bg_color": "gray",
-+ "creation": "2026-12-21 12:00:00.000000",
++ "creation": "2026-12-21 15:29:37.436827",
 + "docstatus": 0,
 + "doctype": "Desktop Icon",
 + "hidden": 0,
@@ -473,11 +473,10 @@
 + "link": "/desk/unity-library",
 + "link_type": "Workspace Sidebar",
 + "logo_url": "/assets/library_management/images/unity-library-logo.svg",
-+ "modified": "2026-12-21 12:00:00.000000",
++ "modified": "2026-12-21 15:29:37.436827",
 + "modified_by": "Administrator",
 + "name": "Unity Library",
 + "owner": "Administrator",
-+ "parent_icon": null,
 + "restrict_removal": 0,
 + "roles": [],
 + "standard": 1

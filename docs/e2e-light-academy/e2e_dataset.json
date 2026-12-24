@@ -1,0 +1,2823 @@
+{
+  "school": {
+    "name": "LIGHT ACADEMY SECONDARY SCHOOL",
+    "motto": "A Different Approach to Education",
+    "address_line": "Lweza - Kigo Road, Off Entebbe-Kla Road",
+    "po_box": "P.O. BOX 27130 Kampala, Uganda",
+    "phone": "+256 414 575 858",
+    "website": "www.lightacademy.ac.ug",
+    "email": "info@lightacademy.ac.ug"
+  },
+  "academic_years": [
+    2026,
+    2027
+  ],
+  "terms": [
+    {
+      "academic_year": 2026,
+      "term": "Term 1",
+      "start_date": "2026-02-09",
+      "end_date": "2026-05-15"
+    },
+    {
+      "academic_year": 2026,
+      "term": "Term 2",
+      "start_date": "2026-06-01",
+      "end_date": "2026-08-21"
+    },
+    {
+      "academic_year": 2026,
+      "term": "Term 3",
+      "start_date": "2026-09-14",
+      "end_date": "2026-12-04"
+    }
+  ],
+  "subjects": [
+    "Mathematics",
+    "English",
+    "Biology",
+    "Chemistry",
+    "Physics",
+    "History",
+    "Geography",
+    "Physical Education",
+    "Entrepreneurship",
+    "Kiswahili",
+    "I.R.E",
+    "ICT"
+  ],
+  "students": [
+    {
+      "name": "YAHYA ADAM HASSAN",
+      "admission": "261078",
+      "stream": "D",
+      "house": "ASIA",
+      "class": "S.1",
+      "program": "O Level",
+      "program_label": "S.1",
+      "year": 2026,
+      "term": "Term 3",
+      "topics": [
+        {
+          "course": "Mathematics",
+          "term_label": "Term 1",
+          "topic_code": "T1",
+          "competency": "Using decimal place value to develop understanding of numbers written in other bases.",
+          "score": 3.0,
+          "status": "scored",
+          "observation": "Hassan accurately interprets and converts numbers across bases with consistency.",
+          "initials": "KJ, AJ, KP"
+        },
+        {
+          "course": "Mathematics",
+          "term_label": "Term 1",
+          "topic_code": "T2",
+          "competency": "Carrying out calculations with positive and negative integers",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Adam can accurately and confidently write numbers in words and figures.",
+          "initials": "KJ, AJ, KP"
+        },
+        {
+          "course": "Mathematics",
+          "term_label": "Term 1",
+          "topic_code": "T3",
+          "competency": "Understanding and useing fractions, decimals and percentages.",
+          "score": 2.1,
+          "status": "scored",
+          "observation": "Adam can describe, convert, and work out decimal algebra and solve problems from real-life situations.",
+          "initials": "KJ, AJ, KP"
+        },
+        {
+          "course": "Mathematics",
+          "term_label": "Term 2",
+          "topic_code": "T4",
+          "competency": "Using the angle properties of lines and shapes to solve problems",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Adam can effectively construct geometrical figures such as triangle, square, rectangle, rhombus, parallelogram.",
+          "initials": "KJ, AJ, KP"
+        },
+        {
+          "course": "Mathematics",
+          "term_label": "Term 2",
+          "topic_code": "T5",
+          "competency": "Using campass points, bearings and scale drawings",
+          "score": 3.0,
+          "status": "scored",
+          "observation": "Adam can effectively differentiate between a sketch and a scale drawing.",
+          "initials": "KJ, AJ, KP"
+        },
+        {
+          "course": "Mathematics",
+          "term_label": "Term 2",
+          "topic_code": "T6",
+          "competency": "Collecting and presenting different sorts of data.",
+          "score": 2.1,
+          "status": "scored",
+          "observation": "Adam can identify and collect simple data.",
+          "initials": "KJ, AJ, KP"
+        },
+        {
+          "course": "Mathematics",
+          "term_label": "Term 2",
+          "topic_code": "T7",
+          "competency": "Using the angle properties of lines and shapes to solve problems.",
+          "score": 2.4,
+          "status": "scored",
+          "observation": "He can state and use the angle properties of polygons when solving problems.",
+          "initials": "KJ, AJ, KP"
+        },
+        {
+          "course": "Mathematics",
+          "term_label": "Term 2",
+          "topic_code": "T8",
+          "competency": "Plotting and interpreting points in a range of contents.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "He can analyse and use appropriate scale while dealing with large values of data for plotting.",
+          "initials": "KJ, AJ, KP"
+        },
+        {
+          "course": "Mathematics",
+          "term_label": "Term 3",
+          "topic_code": "T9",
+          "competency": "Understanding and using linear equations and their graphs.",
+          "score": 2.1,
+          "status": "scored",
+          "observation": "Adam can form and solve simple equations of lines but needs more practice to improve accuracy and confidence.",
+          "initials": "KJ, AJ, KP"
+        },
+        {
+          "course": "Mathematics",
+          "term_label": "Term 3",
+          "topic_code": "T10",
+          "competency": "Exploring number patterns and sequences.",
+          "score": 1.5,
+          "status": "scored",
+          "observation": "Adam can generate number patterns, use number machines to generate a sequence, and describe a general rule when a pattern is given.",
+          "initials": "KJ, AJ, KP"
+        },
+        {
+          "course": "Mathematics",
+          "term_label": "Term 3",
+          "topic_code": "T11",
+          "competency": "Reflecting shapes in a range of contexts and identifying lines of symmetry.",
+          "score": 1.8,
+          "status": "scored",
+          "observation": "Adam can identify lines of symmetry, and reflect shapes and objects.",
+          "initials": "KJ, AJ, KP"
+        },
+        {
+          "course": "Mathematics",
+          "term_label": "Term 3",
+          "topic_code": "T12",
+          "competency": "UNDERSTANDING AND USING TIME",
+          "score": 2.1,
+          "status": "scored",
+          "observation": "Yahya can read and interprettimetables and calculate time intervals in daily situations.",
+          "initials": "KJ, AJ, KP"
+        },
+        {
+          "course": "Mathematics",
+          "term_label": "Term 3",
+          "topic_code": "T13",
+          "competency": "UNDERSTANDING AND APPLYING BUSINESS ARITHMETIC",
+          "score": 2.1,
+          "status": "scored",
+          "observation": "Yahya can calculate profit, loss and discount but needs more practice in applying these concepts to practical situations.",
+          "initials": "KJ, AJ, KP"
+        },
+        {
+          "course": "Mathematics",
+          "term_label": "Term 3",
+          "topic_code": "T14",
+          "competency": "Forming and using simple algebraic expressions.",
+          "score": 2.1,
+          "status": "scored",
+          "observation": "Adam can simplify, and evaluate algebraic expressions by substituting numerical values.",
+          "initials": "KJ, AJ, KP"
+        },
+        {
+          "course": "English",
+          "term_label": "Term 1",
+          "topic_code": "T1",
+          "competency": "Narrating experiences, reading and responding to stories about personal and family life.",
+          "score": 1.8,
+          "status": "scored",
+          "observation": "Adam can use all forms of personal pronouns in conversation and writing.",
+          "initials": "NN, AK, CR"
+        },
+        {
+          "course": "English",
+          "term_label": "Term 1",
+          "topic_code": "T2",
+          "competency": "Finding information they need, carries out surveys, interprets oral and recorded materials and reads including use of information from different sources for a variety of purposes.",
+          "score": 1.5,
+          "status": "scored",
+          "observation": "Adam can identify different sources of information and find sources of information in a library on his own.",
+          "initials": "NN, AK, CR"
+        },
+        {
+          "course": "English",
+          "term_label": "Term 1",
+          "topic_code": "T3",
+          "competency": "Discussing the types of food grown in different parts of the country and how they can be prepared.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Adam can coherently discuss the types of food grown in different parts of the country and how they can be prepared.",
+          "initials": "NN, AK, CR"
+        },
+        {
+          "course": "English",
+          "term_label": "Term 2",
+          "topic_code": "T4",
+          "competency": "Listening to recordings, holding conversations and writing about visits made to the market, and using the language in advertisement.",
+          "score": 2.4,
+          "status": "scored",
+          "observation": "Adam can use vocabulary and tenses related to market scenarios.",
+          "initials": "NN, AK, CR"
+        },
+        {
+          "course": "English",
+          "term_label": "Term 2",
+          "topic_code": "T5",
+          "competency": "Discussing the types of work found in different areas, and settings and different work experiences, and engaging in a debate on a motion related to child labour.",
+          "score": 2.1,
+          "status": "scored",
+          "observation": "Hassan can comprehend extracts about work which children do in different places.",
+          "initials": "NN, AK, CR"
+        },
+        {
+          "course": "English",
+          "term_label": "Term 2",
+          "topic_code": "T6",
+          "competency": "Carrying out research,talking about the environment and pollution and suggesting ways of reducing pollution.",
+          "score": 2.4,
+          "status": "scored",
+          "observation": "Adam can moderately show understanding of the topic, however there is need for more consistent research and practice so as to improve significantly.",
+          "initials": "NN, AK, CR"
+        },
+        {
+          "course": "English",
+          "term_label": "Term 3",
+          "topic_code": "T7",
+          "competency": "Listening to and reading factual texts for information to support their arguments in discussions/debates and writing creatively on the topic of urban and rural life.",
+          "score": 3.0,
+          "status": "scored",
+          "observation": "Adam is able to use adverbs of time, manner and frequency correctly, on his own.",
+          "initials": "NN, AK, CR"
+        },
+        {
+          "course": "English",
+          "term_label": "Term 3",
+          "topic_code": "T8",
+          "competency": "Reading and listening to information about travel and tourism.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Adam is able to understand specific details in broadcast information related to travel.",
+          "initials": "NN, AK, CR"
+        },
+        {
+          "course": "English",
+          "term_label": "Term 3",
+          "topic_code": "T9",
+          "competency": "Talking about personal experiences of primary education and the first year of secondary school as a new student.",
+          "score": 3.0,
+          "status": "scored",
+          "observation": "Adam can eloquently talk about personal experiences of primary education and the first year of secondary school.",
+          "initials": "NN, AK, CR"
+        },
+        {
+          "course": "Biology",
+          "term_label": "Term 1",
+          "topic_code": "T1",
+          "competency": "Understanding biology as a study of life and that all living organisms experience common life processes.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Adam can easily describe life processes and explain their different manifestations in plants and animals.",
+          "initials": "KN, SR, MM"
+        },
+        {
+          "course": "Biology",
+          "term_label": "Term 1",
+          "topic_code": "T2",
+          "competency": "Understanding that classification is the sorting out of living things based on their similarities.",
+          "score": 2.1,
+          "status": "scored",
+          "observation": "Adam can list levels of classification of organisms and relate them to given analogies and can write scientific names of common organisms.",
+          "initials": "KN, SR, MM"
+        },
+        {
+          "course": "Biology",
+          "term_label": "Term 2",
+          "topic_code": "T3",
+          "competency": "Appreciating the cell as a basic unit of living organisms including how the structures of different specialised cells are related to their functions.",
+          "score": 2.1,
+          "status": "scored",
+          "observation": "He is able to briefly describe the cell as the basic unit of living organisms, including how the structures of different specialised cells are related to their functions.",
+          "initials": "KN, SR, MM"
+        },
+        {
+          "course": "Biology",
+          "term_label": "Term 2",
+          "topic_code": "T4",
+          "competency": "Understanding the key characteristics of the five kingdoms of living organisms and being able to identify examples of organisms from each kingdom.",
+          "score": 2.1,
+          "status": "scored",
+          "observation": "Yahya is able to describe some characteristics of organisms in the five kingdoms of living organisms and organisms in each kingdom.",
+          "initials": "KN, SR, MM"
+        },
+        {
+          "course": "Biology",
+          "term_label": "Term 2",
+          "topic_code": "T5",
+          "competency": "Understanding the characteristics of viruses, their means of infection and transmission as well as the symptoms of some key examples.",
+          "score": 3.0,
+          "status": "scored",
+          "observation": "yahya can easily explain that viruses have characteristics similar to other living organisms, and key differences, the symptoms, transmission and prevention of HIV, Ebola, hepatitis, and Cassava mosaic.",
+          "initials": "KN, SR, MM"
+        },
+        {
+          "course": "Biology",
+          "term_label": "Term 3",
+          "topic_code": "T6",
+          "competency": "Understanding that different parts of flowering plants carry out different functions, and understanding how the parts are suited to their functions.",
+          "score": 2.1,
+          "status": "scored",
+          "observation": "Yahya can explain the different functions of the parts of flowering plants.",
+          "initials": "KN, SR, MM"
+        },
+        {
+          "course": "Biology",
+          "term_label": "Term 3",
+          "topic_code": "T7",
+          "competency": "Understanding the characteristics of insects, relating structures to their functions in some common insects, and appreciating that insects have a direct or indirect effect on the well-being of other organisms.",
+          "score": 2.1,
+          "status": "scored",
+          "observation": "Adam is able to explain the characteristics of insects, relates structures to their functions in some common insects, and appreciates that insects have a direct or indirect effect on the well-being of other organisms.",
+          "initials": "KN, SR, MM"
+        },
+        {
+          "course": "Chemistry",
+          "term_label": "Term 1",
+          "topic_code": "T1",
+          "competency": "Understanding how materials are used and relates these uses to their molecular structures.",
+          "score": 3.0,
+          "status": "scored",
+          "observation": "Yahya can describe the molecular structures of materials and relate it to their use.",
+          "initials": "LC, MT, SM"
+        },
+        {
+          "course": "Chemistry",
+          "term_label": "Term 1",
+          "topic_code": "T2",
+          "competency": "Assessing the application of chemistry in our everyday life and its contribution to our economy.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "He demonstrates strong understanding of chemistry and effectively connects concepts to careers and broader scientific disciplines.",
+          "initials": "LC, MT, SM"
+        },
+        {
+          "course": "Chemistry",
+          "term_label": "Term 2",
+          "topic_code": "T3",
+          "competency": "Understanding that matter has states and using knowledge of the arrangement and motion of particles to explain the properties of solids, liquids and gases.",
+          "score": 2.1,
+          "status": "scored",
+          "observation": "Yahya can state the different properties of solids, liquids and gases and how they affect shape, pouring and compression.",
+          "initials": "LC, MT, SM"
+        },
+        {
+          "course": "Chemistry",
+          "term_label": "Term 2",
+          "topic_code": "T4",
+          "competency": "Understanding that chemistry is a process of evidence-based enquiry involving the collection of evidence about the natural world, the identification of trends and patterns in the evidence and the development of theories that help us explain the evidence.",
+          "score": 3.0,
+          "status": "scored",
+          "observation": "Yahya demonstrates excellent practical skills and consistently applies laboratory procedures accurately.",
+          "initials": "LC, MT, SM"
+        },
+        {
+          "course": "Chemistry",
+          "term_label": "Term 2",
+          "topic_code": "T5",
+          "competency": "Exploring the nature and characteristics of mixtures and compounds.",
+          "score": 2.4,
+          "status": "scored",
+          "observation": "Yahya can state the properties of liquids that are miscible and immiscible.",
+          "initials": "LC, MT, SM"
+        },
+        {
+          "course": "Chemistry",
+          "term_label": "Term 3",
+          "topic_code": "T6",
+          "competency": "Appreciating that air is a mixture of gases in which oxygen is the active constituent, and describe processes that may affect air quality.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Yahya exhibits excellent critical thinking and environmental awareness, effectively analysing air pollution and explaining oxygen-related chemical processes.",
+          "initials": "LC, MT, SM"
+        },
+        {
+          "course": "Chemistry",
+          "term_label": "Term 3",
+          "topic_code": "T7",
+          "competency": "Appreciating that rocks are composed of different minerals and these determine the properties of the rocks.",
+          "score": 2.1,
+          "status": "scored",
+          "observation": "Yahya can state the physical properties of rocks and distinguish between the different types..",
+          "initials": "LC, MT, SM"
+        },
+        {
+          "course": "Chemistry",
+          "term_label": "Term 3",
+          "topic_code": "T8",
+          "competency": "Appreciating that processes such as evaporation and condensation are natural processes essential for replenishing supplies of fresh water in the water cycle.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Yahya can clearly explain the occurrence of water as a natural resource and the processes involved in replenishing water in the water cycle",
+          "initials": "LC, MT, SM"
+        },
+        {
+          "course": "Physics",
+          "term_label": "Term 1",
+          "topic_code": "T1",
+          "competency": "Understanding the importance of Physics and safe laboratory practice.",
+          "score": 3.0,
+          "status": "scored",
+          "observation": "Hassan consistently applies Physics concepts to real-life contexts, demonstrating strong insight into the principles governing natural phenomena and practical applications.",
+          "initials": "MH, MM, AH"
+        },
+        {
+          "course": "Physics",
+          "term_label": "Term 1",
+          "topic_code": "T2",
+          "competency": "Estimating and measuring length, area, volume, mass, density, and time and expressing them using appropriate units.",
+          "score": 2.4,
+          "status": "scored",
+          "observation": "Yahya can measure length, area, volume, mass, density and time and he can clearly express them in the appropriate units.",
+          "initials": "MH, MM, AH"
+        },
+        {
+          "course": "Physics",
+          "term_label": "Term 2",
+          "topic_code": "T3",
+          "competency": "Exploring the nature and types of force and describe how forces move or change the shape of objects, and explain some common applications of forces.",
+          "score": 2.1,
+          "status": "scored",
+          "observation": "Yahya displays a good grasp of the basic types of forces and their role in moving or changing the shape of objects.",
+          "initials": "MH, MM, AH"
+        },
+        {
+          "course": "Physics",
+          "term_label": "Term 2",
+          "topic_code": "T4",
+          "competency": "Appreciating temperature changes as a result of heat effects in a body and that the daily temperature changes have an effect on our lives.",
+          "score": 2.1,
+          "status": "scored",
+          "observation": "Yahya is able to describe basic temperature changes caused by heat and recognizes how daily weather fluctuations affect common daily activities.",
+          "initials": "MH, MM, AH"
+        },
+        {
+          "course": "Physics",
+          "term_label": "Term 2",
+          "topic_code": "T5",
+          "competency": "Using the knowledge of the arrangement and motion of particles to explain the properties of solids, liquids, gases and plasma.",
+          "score": 2.4,
+          "status": "scored",
+          "observation": "Adam applies knowledge of the arrangement and motion of particles to explain the properties and behaviour of solids, liquids, gases and plasma, with some inconsistencies in analysis.",
+          "initials": "MH, MM, AH"
+        },
+        {
+          "course": "Physics",
+          "term_label": "Term 3",
+          "topic_code": "T6",
+          "competency": "Explaining the effect of heat on the expansion of solids, liquids, and gases and exploring their applications.",
+          "score": 2.4,
+          "status": "scored",
+          "observation": "Adam applies knowledge of thermal expansion to explain the behaviour of solids, liquids and gases and their applications, with occasional inaccuracies in his explanations.",
+          "initials": "MH, MM, AH"
+        },
+        {
+          "course": "Physics",
+          "term_label": "Term 3",
+          "topic_code": "T7",
+          "competency": "Explaining the modes of heat transfer and their applications to daily life.",
+          "score": 1.8,
+          "status": "scored",
+          "observation": "Yahya demonstrates a basic awareness of modes of heat transfer and can identify simple everyday examples with guidance.",
+          "initials": "MH, MM, AH"
+        },
+        {
+          "course": "Physics",
+          "term_label": "Term 3",
+          "topic_code": "T8",
+          "competency": "Investigating how some objects emit light resulting in light and shade, while other objects, such as a mirror, simply reflect light, and defining the applications of light/shade and reflection.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Yahya can clearly articulate the rectilinear propagation of light, model and explain solar and lunar eclipses including umbra and penumbra regions, and apply laws of reflection to solve problems involving plane surfaces.",
+          "initials": "MH, MM, AH"
+        },
+        {
+          "course": "History",
+          "term_label": "Term 1",
+          "topic_code": "T1",
+          "competency": "Understanding different methods of finding out about the past, and appreciate the importance of historical sites.",
+          "score": 2.4,
+          "status": "scored",
+          "observation": "He can clearly explain the difference between History and political education to the colleagues.",
+          "initials": "BJ, NE"
+        },
+        {
+          "course": "History",
+          "term_label": "Term 1",
+          "topic_code": "T2",
+          "competency": "Understanding the theories about the origin of man using a series of accounts.",
+          "score": 3.0,
+          "status": "scored",
+          "observation": "Adam can confidently explain the various theories about the origin of man using a range of well structured accounts.",
+          "initials": "BJ, NE"
+        },
+        {
+          "course": "History",
+          "term_label": "Term 2",
+          "topic_code": "T3",
+          "competency": "Understanding the concept of culture and the people relations in East Africa.",
+          "score": 2.4,
+          "status": "scored",
+          "observation": "Adam can present confidently the need to respect the cultures of other ethnic groups to avoid conflicts.",
+          "initials": "BJ, NE"
+        },
+        {
+          "course": "History",
+          "term_label": "Term 3",
+          "topic_code": "T4",
+          "competency": "Understanding the pre-colonial trade contacts and connecting them to the colonial trade systems in East Africa.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Adam can sort and analyze the impact of the abolition of slave trade in East Africa to appreciate the value of human freedom and rights today.",
+          "initials": "BJ, NE"
+        },
+        {
+          "course": "History",
+          "term_label": "Term 3",
+          "topic_code": "T5",
+          "competency": "Understanding the influence and impact of religions in East Africa.",
+          "score": 2.4,
+          "status": "scored",
+          "observation": "Adam can confidently explain why Christians and some Muslims were killed at Namugongo to appreciate religious freedom and respect for other people's beliefs today.",
+          "initials": "BJ, NE"
+        },
+        {
+          "course": "History",
+          "term_label": "Term 3",
+          "topic_code": "T6",
+          "competency": "Appreciating the organisation of centralised and non-centralised states in East Africa.",
+          "score": 3.0,
+          "status": "scored",
+          "observation": "Adam can use technology to research the factors that contributed to the growth and decline of pre-colonial societies to understand and make reasoned decisions about how a society can stay strong and united.",
+          "initials": "BJ, NE"
+        },
+        {
+          "course": "Geography",
+          "term_label": "Term 1",
+          "topic_code": "T1",
+          "competency": "Understanding and appreciating the importance of studying geography.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Adam can excellently explain that the environment is all the things around us.",
+          "initials": "SA, NE, OJ"
+        },
+        {
+          "course": "Geography",
+          "term_label": "Term 1",
+          "topic_code": "T2",
+          "competency": "Knowing the main physical and human features of the local area and how they can be shown on a map.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Adam excellently use and interpret symbols and identify features on a map using a key.",
+          "initials": "SA, NE, OJ"
+        },
+        {
+          "course": "Geography",
+          "term_label": "Term 2",
+          "topic_code": "T3",
+          "competency": "Understanding geography through the use of field work and photographs.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Adam can effectively describe an area seen on a photograph.",
+          "initials": "SA, NE, OJ"
+        },
+        {
+          "course": "Geography",
+          "term_label": "Term 2",
+          "topic_code": "T4",
+          "competency": "Understanding the relationship between the Earth and the sun and the effects these have on our lives.",
+          "score": 2.1,
+          "status": "scored",
+          "observation": "Adam can easily use and measure latitude and longitude..",
+          "initials": "SA, NE, OJ"
+        },
+        {
+          "course": "Geography",
+          "term_label": "Term 2",
+          "topic_code": "T5",
+          "competency": "Understanding the main elements of the weather, their causes and how to measure them.",
+          "score": 3.0,
+          "status": "scored",
+          "observation": "Adam can effectively explain the elements of weather and how they are measured.",
+          "initials": "SA, NE, OJ"
+        },
+        {
+          "course": "Geography",
+          "term_label": "Term 3",
+          "topic_code": "T6",
+          "competency": "Understanding the main types of climate in East Africa and how the climate influences the vegetation, appreciating this as a natural resource which can be used to benefit the present and future generations.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Yahya can excellently explain the characteristics of the climates of Uganda and the rest of East Africa and the factors influencing them\"",
+          "initials": "SA, NE, OJ"
+        },
+        {
+          "course": "Geography",
+          "term_label": "Term 3",
+          "topic_code": "T7",
+          "competency": "Understanding how each of the main types of landforms in East Africa was formed, the main types of rocks and the main features of the drainage.",
+          "score": 2.4,
+          "status": "scored",
+          "observation": "Adam can work with others to explain the characteristics of important kinds of physical features in East Africa, including mountain ranges, volcanoes, plateaus, basins and rift valleys.",
+          "initials": "SA, NE, OJ"
+        },
+        {
+          "course": "Physical Education",
+          "term_label": "Term 1",
+          "topic_code": "T1",
+          "competency": "Explaining the benefits of Physical Education to an individual as well as the society.",
+          "score": 3.0,
+          "status": "scored",
+          "observation": "Adam can excellently identify the need for Physical Education and explain its benefit to an individual as well as the society.",
+          "initials": "MG, MJ"
+        },
+        {
+          "course": "Physical Education",
+          "term_label": "Term 2",
+          "topic_code": "T2",
+          "competency": "Knowing when and how to perform first aid on basic injuries incurred at school and at home.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Adam can excellently perform first aid on basic injuries incurred at school.",
+          "initials": "MG, MJ"
+        },
+        {
+          "course": "Physical Education",
+          "term_label": "Term 2",
+          "topic_code": "T3",
+          "competency": "Understanding his body and performing warm-up and cool down exercises as key safety precautions for performance of physical activities.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Adam can excellently work with others to perform warm-up and cool down exercises as key safety precautions for performance of physical activities.",
+          "initials": "MG, MJ"
+        },
+        {
+          "course": "Physical Education",
+          "term_label": "Term 2",
+          "topic_code": "T4",
+          "competency": "Understanding the relevance of exercise, rest and hygiene to live a healthy lifestyle.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Adam can excellently explain the relevance of personal hygiene after engaging in exercises.",
+          "initials": "MG, MJ"
+        },
+        {
+          "course": "Physical Education",
+          "term_label": "Term 3",
+          "topic_code": "T5",
+          "competency": "Appreciating various types of skill exercises and the dietary requirements for a physically active person.",
+          "score": 1.8,
+          "status": "scored",
+          "observation": "Adam understands basic dietary requirements but needs more practice in relating them to sporting performance.",
+          "initials": "MG, MJ"
+        },
+        {
+          "course": "Physical Education",
+          "term_label": "Term 3",
+          "topic_code": "T6",
+          "competency": "Performing basic techniques of the game with consideration of safety.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Adam can demonstrate good balance and flexibility when executing different body movements.",
+          "initials": "MG, MJ"
+        },
+        {
+          "course": "Entrepreneurship",
+          "term_label": "Term 1",
+          "topic_code": "T1",
+          "competency": "Appreciating the importance of studying Entrepreneurship and demonstrating characteristics of an entrepreneur.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Hassan can clearly explain the measures to the risks faced by businesses.",
+          "initials": "ZB"
+        },
+        {
+          "course": "Entrepreneurship",
+          "term_label": "Term 2",
+          "topic_code": "T2",
+          "competency": "Identifying and participating in business.",
+          "score": 2.8,
+          "status": "scored",
+          "observation": "Adam can ably explain the indicators of a successful business.",
+          "initials": "ZB"
+        },
+        {
+          "course": "Entrepreneurship",
+          "term_label": "Term 2",
+          "topic_code": "T3",
+          "competency": "Selecting a business opportunity and conducting a market survey.",
+          "score": 1.8,
+          "status": "scored",
+          "observation": "Adam can ably select good business ideas from the environment.",
+          "initials": "ZB"
+        },
+        {
+          "course": "Entrepreneurship",
+          "term_label": "Term 3",
+          "topic_code": "T4",
+          "competency": "Following the steps involved in starting a business, saving money and investing in a profitable business.",
+          "score": 2.1,
+          "status": "scored",
+          "observation": "Adam can ably explain the reasons for saving.",
+          "initials": "ZB"
+        },
+        {
+          "course": "Entrepreneurship",
+          "term_label": "Term 3",
+          "topic_code": "T5",
+          "competency": "Understanding the sources and importance of government revenue.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Adam has the ability to explain the sources of government revenue.",
+          "initials": "ZB"
+        },
+        {
+          "course": "Kiswahili",
+          "term_label": "Term 1",
+          "topic_code": "T1",
+          "competency": "Developing vocabulary related to family members, greetings, and polite expressions, as well as to use selected language elements to improve their communication.",
+          "score": 3.0,
+          "status": "scored",
+          "observation": "Adam is able to read words and sentences with correct pronunciation.",
+          "initials": "AA"
+        },
+        {
+          "course": "Kiswahili",
+          "term_label": "Term 2",
+          "topic_code": "T2",
+          "competency": "Developing vocabulary related to the community and other vocabularies that can help them in thier communication.",
+          "score": 3.0,
+          "status": "scored",
+          "observation": "Adam is able to use community vocabulary correctly and give appropriate directions.",
+          "initials": "AA"
+        },
+        {
+          "course": "Kiswahili",
+          "term_label": "Term 2",
+          "topic_code": "T3",
+          "competency": "Developing vocabulary related to the counting and other vocabularies that can help them in thier communication.",
+          "score": 3.0,
+          "status": "scored",
+          "observation": "Hassan can count and write numbers accurately up to 1,000.",
+          "initials": "AA"
+        },
+        {
+          "course": "Kiswahili",
+          "term_label": "Term 3",
+          "topic_code": "T4",
+          "competency": "Identifying the vocabulary related to domestic and wild animals and birds, as well as applying selected language structures to enhance effective communication in Kiswahili.",
+          "score": 2.1,
+          "status": "scored",
+          "observation": "Hassan demonstrates a fair understanding of the topic but needs guidance in using vocabulary and grammatical structures correctly.",
+          "initials": "AA"
+        },
+        {
+          "course": "Kiswahili",
+          "term_label": "Term 3",
+          "topic_code": "T5",
+          "competency": "Identifying the vocabulary related to plants, fruits and foods, explain their importance, and apply selected grammatical structures to enhance effective communication in Kiswahili.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Hassan can confidently identify different plants, fruits and foods and explain their importance to the community.",
+          "initials": "AA"
+        },
+        {
+          "course": "I.R.E",
+          "term_label": "Term 1",
+          "topic_code": "T1",
+          "competency": "Understanding worship and how it is derived from the holy books and relating it to daily life.",
+          "score": 3.0,
+          "status": "scored",
+          "observation": "Yahya can excellently identify and describe the practices that contradict Tawheed.",
+          "initials": "WB, KR"
+        },
+        {
+          "course": "I.R.E",
+          "term_label": "Term 2",
+          "topic_code": "T2",
+          "competency": "Learners understand religious rituals and celebrations as a means of promoting unity, love and commitment to Allah.",
+          "score": 3.0,
+          "status": "scored",
+          "observation": "Yahya demonstrates an exceptional and profound understanding of Islamic rituals and celebrations confidently articulating their significance",
+          "initials": "WB, KR"
+        },
+        {
+          "course": "I.R.E",
+          "term_label": "Term 3",
+          "topic_code": "T3",
+          "competency": "Islam and values in Christianity and African Traditional Religion",
+          "score": 2.4,
+          "status": "scored",
+          "observation": "Adam can confidently identifies moral standards across the Islam, African Traditional Religion & Christianity",
+          "initials": "WB, KR"
+        },
+        {
+          "course": "ICT",
+          "term_label": "Term 1",
+          "topic_code": "T1",
+          "competency": "Understanding the concept of ICT and related terminologies, its benefits and the required safety precautions.",
+          "score": 2.1,
+          "status": "scored",
+          "observation": "Hassan has acquired knowledge about common ICT tools and their use in various fields.",
+          "initials": "AS"
+        },
+        {
+          "course": "ICT",
+          "term_label": "Term 1",
+          "topic_code": "T2",
+          "competency": "",
+          "score": null,
+          "status": "missing",
+          "observation": "",
+          "initials": "AS"
+        },
+        {
+          "course": "ICT",
+          "term_label": "Term 1",
+          "topic_code": "T3",
+          "competency": "",
+          "score": null,
+          "status": "missing",
+          "observation": "",
+          "initials": "AS"
+        },
+        {
+          "course": "ICT",
+          "term_label": "Term 2",
+          "topic_code": "T4",
+          "competency": "Understanding the importance of the physical devices of a computer system and uses them in everyday life.",
+          "score": 2.1,
+          "status": "scored",
+          "observation": "Hassan has a good understanding of basic computer hardware and is able to identify common components with accuracy.",
+          "initials": "AS"
+        },
+        {
+          "course": "ICT",
+          "term_label": "Term 2",
+          "topic_code": "T5",
+          "competency": "POETRY: Understanding form and structure in poetry, responding to poetic techniques and thinking critically about a poem's meaning.",
+          "score": null,
+          "status": "missing",
+          "observation": "",
+          "initials": "AS"
+        },
+        {
+          "course": "ICT",
+          "term_label": "Term 2",
+          "topic_code": "T6",
+          "competency": "POETRY: Understanding form and structure in poetry, responding to poetic techniques and thinking critically about a poem's meaning.",
+          "score": null,
+          "status": "missing",
+          "observation": "",
+          "initials": "AS"
+        },
+        {
+          "course": "ICT",
+          "term_label": "Term 3",
+          "topic_code": "T7",
+          "competency": "Understanding the different types of storage media to store information following the structure of files, folders and directories.",
+          "score": 2.2,
+          "status": "scored",
+          "observation": "Hassan shows a good understanding of file and folder management and generally keeps digital work well-organized.",
+          "initials": "AS"
+        },
+        {
+          "course": "ICT",
+          "term_label": "Term 3",
+          "topic_code": "T8",
+          "competency": "Understanding form and structure in poetry, responding to poetic techniques and thinking critically about a poem's meaning",
+          "score": null,
+          "status": "exempt",
+          "observation": "",
+          "initials": "AS"
+        }
+      ],
+      "marks": {
+        "Mathematics": {
+          "term1": 83.7,
+          "term2": 70.2,
+          "hw": {
+            "value": 75,
+            "status": "scored"
+          },
+          "bot": 94,
+          "eot": 85,
+          "comment": "Excellent performance, keep it up"
+        },
+        "English": {
+          "term1": 70.9,
+          "term2": 88.63,
+          "hw": {
+            "value": 100,
+            "status": "scored"
+          },
+          "bot": 66,
+          "eot": 85,
+          "comment": "Excellent performance, keep it up"
+        },
+        "Biology": {
+          "term1": 70.4,
+          "term2": 78.5,
+          "hw": {
+            "value": 88,
+            "status": "scored"
+          },
+          "bot": 80,
+          "eot": 84,
+          "comment": "Excellent performance, keep it up"
+        },
+        "Chemistry": {
+          "term1": 72.6,
+          "term2": 76.7,
+          "hw": {
+            "value": 85,
+            "status": "scored"
+          },
+          "bot": 31,
+          "eot": 65,
+          "comment": "A lot is expected from you, work harder."
+        },
+        "Physics": {
+          "term1": 84.4,
+          "term2": 79.5,
+          "hw": {
+            "value": 90,
+            "status": "scored"
+          },
+          "bot": 75.9,
+          "eot": 73,
+          "comment": "You can do better, maximize your potential.."
+        },
+        "History": {
+          "term1": 66.0,
+          "term2": 77.8,
+          "hw": {
+            "value": 75,
+            "status": "scored"
+          },
+          "bot": 68,
+          "eot": 100,
+          "comment": "Excellent performance, keep it up"
+        },
+        "Geography": {
+          "term1": 66.0,
+          "term2": 85.7,
+          "hw": {
+            "value": 90,
+            "status": "scored"
+          },
+          "bot": 90,
+          "eot": 90,
+          "comment": "Excellent performance, keep it up"
+        },
+        "Physical Education": {
+          "term1": 100.0,
+          "term2": 83.0,
+          "hw": {
+            "value": 100,
+            "status": "scored"
+          },
+          "bot": 100,
+          "eot": 100,
+          "comment": "Exceptional work and outstanding achievement. Keep it up"
+        },
+        "Entrepreneurship": {
+          "term1": 74.0,
+          "term2": 94.0,
+          "hw": {
+            "value": 92,
+            "status": "scored"
+          },
+          "bot": 75,
+          "eot": 92,
+          "comment": "Excellent performance, keep it up"
+        },
+        "Kiswahili": {
+          "term1": 90.4,
+          "term2": 99.6,
+          "hw": {
+            "value": 93,
+            "status": "scored"
+          },
+          "bot": 100,
+          "eot": 100,
+          "comment": "Exceptional work and outstanding achievement. Keep it up"
+        },
+        "I.R.E": {
+          "term1": 100.0,
+          "term2": 95.5,
+          "hw": {
+            "value": 95,
+            "status": "scored"
+          },
+          "bot": 85,
+          "eot": 90,
+          "comment": "Excellent performance, keep it up"
+        },
+        "ICT": {
+          "term1": 75.6,
+          "term2": 91.2,
+          "hw": {
+            "value": 0,
+            "status": "scored",
+            "note": "sample treats blank as zero"
+          },
+          "bot": 65,
+          "eot": 82,
+          "comment": "A lot is expected from you, work harder."
+        }
+      },
+      "projects": [
+        {
+          "seq": 1,
+          "title": "A homemade cleanser from synthetic materials",
+          "objective": "To make a cleanser used to remove permanent stains from school tables and white boards",
+          "remarks": "Yahya made a remarkable contribution to the project.",
+          "supervisor": "Ssemamda Abdulihad",
+          "score": 2.8
+        },
+        {
+          "seq": 2,
+          "title": "A simple Illustration of the human digestive system",
+          "objective": "To Illustrate the main parts of the digestive system and how food is digested and absorbed in the human body",
+          "remarks": "Successfully illustrated the main parts of a digestive system",
+          "supervisor": "Ssemamda Abdulihad",
+          "score": 2.8
+        },
+        {
+          "seq": 3,
+          "title": "Understanding statistics and data collection in everyday life",
+          "objective": "To identify different methods of collecting data.",
+          "remarks": "Yahya successfully identified different methods of collecting data and their importance in everyday life.",
+          "supervisor": "MR MUDOMA ASHIRAFU",
+          "score": 2.8
+        }
+      ],
+      "turkish": {
+        "topic": "Understanding future tense (Gelecek zaman) in Turkish language.",
+        "skill": "He can speak basic Turkish words.",
+        "score": 100
+      },
+      "remarks": {
+        "class_teacher": {
+          "comment": "Hassan is a humble and dedicated student who demonstrates a strong commitment to learning. He maintains a positive attitude towards his studies.",
+          "by": "Mr.Kayemba Muhammad"
+        },
+        "coordinator": {
+          "comment": "Hassan has set a benchmark for excellence this term; continue to lead with such diligence.",
+          "by": "MR. WASSWA ADNAN"
+        },
+        "head_teacher_comment": "",
+        "promotion_decision": "Promoted",
+        "destination_class": "S.2",
+        "destination_year": 2027,
+        "head_teacher_by": "MR. ONDER YAVUZ"
+      },
+      "printed_expected": {
+        "per_subject": {
+          "Mathematics": {
+            "term1": 83.7,
+            "term2": 70.2,
+            "hw_raw": 75,
+            "bot": 94,
+            "aoi_display": 2.0,
+            "eot": 85,
+            "final_mark": 81.8,
+            "final_grade": "B",
+            "yearly_mark": 78.6,
+            "yearly_grade": "B",
+            "comment": "Excellent performance, keep it up",
+            "initials": "KJ, AJ, KP"
+          },
+          "English": {
+            "term1": 70.9,
+            "term2": 88.63,
+            "hw_raw": 100,
+            "bot": 66,
+            "aoi_display": 2.9,
+            "eot": 85,
+            "final_mark": 85.0,
+            "final_grade": "A",
+            "yearly_mark": 81.5,
+            "yearly_grade": "B",
+            "comment": "Excellent performance, keep it up",
+            "initials": "NN, AK, CR"
+          },
+          "Biology": {
+            "term1": 70.4,
+            "term2": 78.5,
+            "hw_raw": 88,
+            "bot": 80,
+            "aoi_display": 2.1,
+            "eot": 84,
+            "final_mark": 80.6,
+            "final_grade": "B",
+            "yearly_mark": 76.5,
+            "yearly_grade": "B",
+            "comment": "Excellent performance, keep it up",
+            "initials": "KN, SR, MM"
+          },
+          "Chemistry": {
+            "term1": 72.6,
+            "term2": 76.7,
+            "hw_raw": 85,
+            "bot": 31,
+            "aoi_display": 2.5,
+            "eot": 65,
+            "final_mark": 63.9,
+            "final_grade": "C",
+            "yearly_mark": 71.0,
+            "yearly_grade": "B",
+            "comment": "A lot is expected from you, work harder.",
+            "initials": "LC, MT, SM"
+          },
+          "Physics": {
+            "term1": 84.4,
+            "term2": 79.5,
+            "hw_raw": 90,
+            "bot": 75.9,
+            "aoi_display": 2.3,
+            "eot": 73,
+            "final_mark": 76.0,
+            "final_grade": "B",
+            "yearly_mark": 80.0,
+            "yearly_grade": "B",
+            "comment": "You can do better, maximize your potential..",
+            "initials": "MH, MM, AH"
+          },
+          "History": {
+            "term1": 66.0,
+            "term2": 77.8,
+            "hw_raw": 75,
+            "bot": 68,
+            "aoi_display": 2.7,
+            "eot": 100,
+            "final_mark": 89.1,
+            "final_grade": "A",
+            "yearly_mark": 77.6,
+            "yearly_grade": "B",
+            "comment": "Excellent performance, keep it up",
+            "initials": "BJ, NE"
+          },
+          "Geography": {
+            "term1": 66.0,
+            "term2": 85.7,
+            "hw_raw": 90,
+            "bot": 90,
+            "aoi_display": 2.6,
+            "eot": 90,
+            "final_mark": 89.0,
+            "final_grade": "A",
+            "yearly_mark": 80.2,
+            "yearly_grade": "B",
+            "comment": "Excellent performance, keep it up",
+            "initials": "SA, NE, OJ"
+          },
+          "Physical Education": {
+            "term1": 100.0,
+            "term2": 83.0,
+            "hw_raw": 100,
+            "bot": 100,
+            "aoi_display": 2.3,
+            "eot": 100,
+            "final_mark": 95.0,
+            "final_grade": "A",
+            "yearly_mark": 92.7,
+            "yearly_grade": "A",
+            "comment": "Exceptional work and outstanding achievement. Keep it up",
+            "initials": "MG, MJ"
+          },
+          "Entrepreneurship": {
+            "term1": 74.0,
+            "term2": 94.0,
+            "hw_raw": 92,
+            "bot": 75,
+            "aoi_display": 2.4,
+            "eot": 92,
+            "final_mark": 86.2,
+            "final_grade": "A",
+            "yearly_mark": 84.7,
+            "yearly_grade": "B",
+            "comment": "Excellent performance, keep it up",
+            "initials": "ZB"
+          },
+          "Kiswahili": {
+            "term1": 90.4,
+            "term2": 99.6,
+            "hw_raw": 93,
+            "bot": 100,
+            "aoi_display": 2.4,
+            "eot": 100,
+            "final_mark": 95.1,
+            "final_grade": "A",
+            "yearly_mark": 95.0,
+            "yearly_grade": "A",
+            "comment": "Exceptional work and outstanding achievement. Keep it up",
+            "initials": "AA"
+          },
+          "I.R.E": {
+            "term1": 100.0,
+            "term2": 95.5,
+            "hw_raw": 95,
+            "bot": 85,
+            "aoi_display": 2.4,
+            "eot": 90,
+            "final_mark": 87.5,
+            "final_grade": "A",
+            "yearly_mark": 94.3,
+            "yearly_grade": "A",
+            "comment": "Excellent performance, keep it up",
+            "initials": "WB, KR"
+          },
+          "ICT": {
+            "term1": 75.6,
+            "term2": 91.2,
+            "hw_raw": null,
+            "bot": 65,
+            "aoi_display": 2.2,
+            "eot": 82,
+            "final_mark": 68.7,
+            "final_grade": "C",
+            "yearly_mark": 78.5,
+            "yearly_grade": "B",
+            "comment": "A lot is expected from you, work harder.",
+            "initials": "AS"
+          }
+        },
+        "summary": {
+          "aoi_average": 2.38,
+          "final_average": 83.17,
+          "yearly_average": 82.57
+        }
+      }
+    },
+    {
+      "name": "AISHA NAMONO",
+      "admission": "261079",
+      "stream": "D",
+      "house": "AFRICA",
+      "class": "S.1",
+      "program": "O Level",
+      "program_label": "S.1",
+      "year": 2026,
+      "term": "Term 3",
+      "mark_deltas_from_yahya": {
+        "Mathematics": -3,
+        "English": -2,
+        "Biology": -5,
+        "Chemistry": 3,
+        "Physics": -4,
+        "History": 2,
+        "Geography": -2,
+        "Physical Education": -4,
+        "Entrepreneurship": 5,
+        "Kiswahili": -6,
+        "I.R.E": -1,
+        "ICT": -3
+      },
+      "mark_exceptions": "Chemistry HW exempt (value null); History EOT override 52; ICT HW scored 80 (Yahya PDF blank)",
+      "topics": [
+        {
+          "course": "Mathematics",
+          "term_label": "Term 1",
+          "topic_code": "T1",
+          "competency": "Using decimal place value to develop understanding of numbers written in other bases.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Aisha accurately interprets and converts numbers across bases with consistency.",
+          "initials": "KJ, AJ, KP"
+        },
+        {
+          "course": "Mathematics",
+          "term_label": "Term 1",
+          "topic_code": "T2",
+          "competency": "Carrying out calculations with positive and negative integers",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Aisha can accurately and confidently write numbers in words and figures.",
+          "initials": "KJ, AJ, KP"
+        },
+        {
+          "course": "Mathematics",
+          "term_label": "Term 1",
+          "topic_code": "T3",
+          "competency": "Understanding and useing fractions, decimals and percentages.",
+          "score": 2.4,
+          "status": "scored",
+          "observation": "Aisha can describe, convert, and work out decimal algebra and solve problems from real-life situations.",
+          "initials": "KJ, AJ, KP"
+        },
+        {
+          "course": "Mathematics",
+          "term_label": "Term 2",
+          "topic_code": "T4",
+          "competency": "Using the angle properties of lines and shapes to solve problems",
+          "score": 2.4,
+          "status": "scored",
+          "observation": "Aisha can effectively construct geometrical figures such as triangle, square, rectangle, rhombus, parallelogram.",
+          "initials": "KJ, AJ, KP"
+        },
+        {
+          "course": "Mathematics",
+          "term_label": "Term 2",
+          "topic_code": "T5",
+          "competency": "Using campass points, bearings and scale drawings",
+          "score": 3.0,
+          "status": "scored",
+          "observation": "Aisha can effectively differentiate between a sketch and a scale drawing.",
+          "initials": "KJ, AJ, KP"
+        },
+        {
+          "course": "Mathematics",
+          "term_label": "Term 2",
+          "topic_code": "T6",
+          "competency": "Collecting and presenting different sorts of data.",
+          "score": 2.4,
+          "status": "scored",
+          "observation": "Aisha can identify and collect simple data.",
+          "initials": "KJ, AJ, KP"
+        },
+        {
+          "course": "Mathematics",
+          "term_label": "Term 2",
+          "topic_code": "T7",
+          "competency": "Using the angle properties of lines and shapes to solve problems.",
+          "score": 2.1,
+          "status": "scored",
+          "observation": "She can state and use the angle properties of polygons when solving problems.",
+          "initials": "KJ, AJ, KP"
+        },
+        {
+          "course": "Mathematics",
+          "term_label": "Term 2",
+          "topic_code": "T8",
+          "competency": "Plotting and interpreting points in a range of contents.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "She can analyse and use appropriate scale while dealing with large values of data for plotting.",
+          "initials": "KJ, AJ, KP"
+        },
+        {
+          "course": "Mathematics",
+          "term_label": "Term 3",
+          "topic_code": "T9",
+          "competency": "Understanding and using linear equations and their graphs.",
+          "score": 2.4,
+          "status": "scored",
+          "observation": "Aisha can form and solve simple equations of lines but needs more practice to improve accuracy and confidence.",
+          "initials": "KJ, AJ, KP"
+        },
+        {
+          "course": "Mathematics",
+          "term_label": "Term 3",
+          "topic_code": "T10",
+          "competency": "Exploring number patterns and sequences.",
+          "score": 1.2,
+          "status": "scored",
+          "observation": "Aisha can generate number patterns, use number machines to generate a sequence, and describe a general rule when a pattern is given.",
+          "initials": "KJ, AJ, KP"
+        },
+        {
+          "course": "Mathematics",
+          "term_label": "Term 3",
+          "topic_code": "T11",
+          "competency": "Reflecting shapes in a range of contexts and identifying lines of symmetry.",
+          "score": 1.8,
+          "status": "scored",
+          "observation": "Aisha can identify lines of symmetry, and reflect shapes and objects.",
+          "initials": "KJ, AJ, KP"
+        },
+        {
+          "course": "Mathematics",
+          "term_label": "Term 3",
+          "topic_code": "T12",
+          "competency": "UNDERSTANDING AND USING TIME",
+          "score": 2.4,
+          "status": "scored",
+          "observation": "Aisha can read and interprettimetables and calculate time intervals in daily situations.",
+          "initials": "KJ, AJ, KP"
+        },
+        {
+          "course": "Mathematics",
+          "term_label": "Term 3",
+          "topic_code": "T13",
+          "competency": "UNDERSTANDING AND APPLYING BUSINESS ARITHMETIC",
+          "score": 1.8,
+          "status": "scored",
+          "observation": "Aisha can calculate profit, loss and discount but needs more practice in applying these concepts to practical situations.",
+          "initials": "KJ, AJ, KP"
+        },
+        {
+          "course": "Mathematics",
+          "term_label": "Term 3",
+          "topic_code": "T14",
+          "competency": "Forming and using simple algebraic expressions.",
+          "score": 2.1,
+          "status": "scored",
+          "observation": "Aisha can simplify, and evaluate algebraic expressions by substituting numerical values.",
+          "initials": "KJ, AJ, KP"
+        },
+        {
+          "course": "English",
+          "term_label": "Term 1",
+          "topic_code": "T1",
+          "competency": "Narrating experiences, reading and responding to stories about personal and family life.",
+          "score": 1.5,
+          "status": "scored",
+          "observation": "Aisha can use all forms of personal pronouns in conversation and writing.",
+          "initials": "NN, AK, CR"
+        },
+        {
+          "course": "English",
+          "term_label": "Term 1",
+          "topic_code": "T2",
+          "competency": "Finding information they need, carries out surveys, interprets oral and recorded materials and reads including use of information from different sources for a variety of purposes.",
+          "score": 1.5,
+          "status": "scored",
+          "observation": "Aisha can identify different sources of information and find sources of information in a library on her own.",
+          "initials": "NN, AK, CR"
+        },
+        {
+          "course": "English",
+          "term_label": "Term 1",
+          "topic_code": "T3",
+          "competency": "Discussing the types of food grown in different parts of the country and how they can be prepared.",
+          "score": 3.0,
+          "status": "scored",
+          "observation": "Aisha can coherently discuss the types of food grown in different parts of the country and how they can be prepared.",
+          "initials": "NN, AK, CR"
+        },
+        {
+          "course": "English",
+          "term_label": "Term 2",
+          "topic_code": "T4",
+          "competency": "Listening to recordings, holding conversations and writing about visits made to the market, and using the language in advertisement.",
+          "score": 2.1,
+          "status": "scored",
+          "observation": "Aisha can use vocabulary and tenses related to market scenarios.",
+          "initials": "NN, AK, CR"
+        },
+        {
+          "course": "English",
+          "term_label": "Term 2",
+          "topic_code": "T5",
+          "competency": "Discussing the types of work found in different areas, and settings and different work experiences, and engaging in a debate on a motion related to child labour.",
+          "score": 2.1,
+          "status": "scored",
+          "observation": "Aisha can comprehend extracts about work which children do in different places.",
+          "initials": "NN, AK, CR"
+        },
+        {
+          "course": "English",
+          "term_label": "Term 2",
+          "topic_code": "T6",
+          "competency": "Carrying out research,talking about the environment and pollution and suggesting ways of reducing pollution.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Aisha can moderately show understanding of the topic, however there is need for more consistent research and practice so as to improve significantly.",
+          "initials": "NN, AK, CR"
+        },
+        {
+          "course": "English",
+          "term_label": "Term 3",
+          "topic_code": "T7",
+          "competency": "Listening to and reading factual texts for information to support their arguments in discussions/debates and writing creatively on the topic of urban and rural life.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Aisha is able to use adverbs of time, manner and frequency correctly, on her own.",
+          "initials": "NN, AK, CR"
+        },
+        {
+          "course": "English",
+          "term_label": "Term 3",
+          "topic_code": "T8",
+          "competency": "Reading and listening to information about travel and tourism.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Aisha is able to understand specific details in broadcast information related to travel.",
+          "initials": "NN, AK, CR"
+        },
+        {
+          "course": "English",
+          "term_label": "Term 3",
+          "topic_code": "T9",
+          "competency": "Talking about personal experiences of primary education and the first year of secondary school as a new student.",
+          "score": 3.0,
+          "status": "scored",
+          "observation": "Aisha can eloquently talk about personal experiences of primary education and the first year of secondary school.",
+          "initials": "NN, AK, CR"
+        },
+        {
+          "course": "Biology",
+          "term_label": "Term 1",
+          "topic_code": "T1",
+          "competency": "Understanding biology as a study of life and that all living organisms experience common life processes.",
+          "score": 2.4,
+          "status": "scored",
+          "observation": "Aisha can easily describe life processes and explain their different manifestations in plants and animals.",
+          "initials": "KN, SR, MM"
+        },
+        {
+          "course": "Biology",
+          "term_label": "Term 1",
+          "topic_code": "T2",
+          "competency": "Understanding that classification is the sorting out of living things based on their similarities.",
+          "score": 2.1,
+          "status": "scored",
+          "observation": "Aisha can list levels of classification of organisms and relate them to given analogies and can write scientific names of common organisms.",
+          "initials": "KN, SR, MM"
+        },
+        {
+          "course": "Biology",
+          "term_label": "Term 2",
+          "topic_code": "T3",
+          "competency": "Appreciating the cell as a basic unit of living organisms including how the structures of different specialised cells are related to their functions.",
+          "score": 2.4,
+          "status": "scored",
+          "observation": "She is able to briefly describe the cell as the basic unit of living organisms, including how the structures of different specialised cells are related to their functions.",
+          "initials": "KN, SR, MM"
+        },
+        {
+          "course": "Biology",
+          "term_label": "Term 2",
+          "topic_code": "T4",
+          "competency": "Understanding the key characteristics of the five kingdoms of living organisms and being able to identify examples of organisms from each kingdom.",
+          "score": 1.8,
+          "status": "scored",
+          "observation": "Aisha is able to describe some characteristics of organisms in the five kingdoms of living organisms and organisms in each kingdom.",
+          "initials": "KN, SR, MM"
+        },
+        {
+          "course": "Biology",
+          "term_label": "Term 2",
+          "topic_code": "T5",
+          "competency": "Understanding the characteristics of viruses, their means of infection and transmission as well as the symptoms of some key examples.",
+          "score": 3.0,
+          "status": "scored",
+          "observation": "Aisha can easily explain that viruses have characteristics similar to other living organisms, and key differences, the symptoms, transmission and prevention of HIV, Ebola, hepatitis, and Cassava mosaic.",
+          "initials": "KN, SR, MM"
+        },
+        {
+          "course": "Biology",
+          "term_label": "Term 3",
+          "topic_code": "T6",
+          "competency": "Understanding that different parts of flowering plants carry out different functions, and understanding how the parts are suited to their functions.",
+          "score": 2.4,
+          "status": "scored",
+          "observation": "Aisha can explain the different functions of the parts of flowering plants.",
+          "initials": "KN, SR, MM"
+        },
+        {
+          "course": "Biology",
+          "term_label": "Term 3",
+          "topic_code": "T7",
+          "competency": "Understanding the characteristics of insects, relating structures to their functions in some common insects, and appreciating that insects have a direct or indirect effect on the well-being of other organisms.",
+          "score": 1.8,
+          "status": "scored",
+          "observation": "Aisha is able to explain the characteristics of insects, relates structures to their functions in some common insects, and appreciates that insects have a direct or indirect effect on the well-being of other organisms.",
+          "initials": "KN, SR, MM"
+        },
+        {
+          "course": "Chemistry",
+          "term_label": "Term 1",
+          "topic_code": "T1",
+          "competency": "Understanding how materials are used and relates these uses to their molecular structures.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Aisha can describe the molecular structures of materials and relate it to their use.",
+          "initials": "LC, MT, SM"
+        },
+        {
+          "course": "Chemistry",
+          "term_label": "Term 1",
+          "topic_code": "T2",
+          "competency": "Assessing the application of chemistry in our everyday life and its contribution to our economy.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "She demonstrates strong understanding of chemistry and effectively connects concepts to careers and broader scientific disciplines.",
+          "initials": "LC, MT, SM"
+        },
+        {
+          "course": "Chemistry",
+          "term_label": "Term 2",
+          "topic_code": "T3",
+          "competency": "Understanding that matter has states and using knowledge of the arrangement and motion of particles to explain the properties of solids, liquids and gases.",
+          "score": 2.4,
+          "status": "scored",
+          "observation": "Aisha can state the different properties of solids, liquids and gases and how they affect shape, pouring and compression.",
+          "initials": "LC, MT, SM"
+        },
+        {
+          "course": "Chemistry",
+          "term_label": "Term 2",
+          "topic_code": "T4",
+          "competency": "Understanding that chemistry is a process of evidence-based enquiry involving the collection of evidence about the natural world, the identification of trends and patterns in the evidence and the development of theories that help us explain the evidence.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Aisha demonstrates excellent practical skills and consistently applies laboratory procedures accurately.",
+          "initials": "LC, MT, SM"
+        },
+        {
+          "course": "Chemistry",
+          "term_label": "Term 2",
+          "topic_code": "T5",
+          "competency": "Exploring the nature and characteristics of mixtures and compounds.",
+          "score": 2.4,
+          "status": "scored",
+          "observation": "Aisha can state the properties of liquids that are miscible and immiscible.",
+          "initials": "LC, MT, SM"
+        },
+        {
+          "course": "Chemistry",
+          "term_label": "Term 3",
+          "topic_code": "T6",
+          "competency": "Appreciating that air is a mixture of gases in which oxygen is the active constituent, and describe processes that may affect air quality.",
+          "score": 3.0,
+          "status": "scored",
+          "observation": "Aisha exhibits excellent critical thinking and environmental awareness, effectively analysing air pollution and explaining oxygen-related chemical processes.",
+          "initials": "LC, MT, SM"
+        },
+        {
+          "course": "Chemistry",
+          "term_label": "Term 3",
+          "topic_code": "T7",
+          "competency": "Appreciating that rocks are composed of different minerals and these determine the properties of the rocks.",
+          "score": 1.8,
+          "status": "scored",
+          "observation": "Aisha can state the physical properties of rocks and distinguish between the different types..",
+          "initials": "LC, MT, SM"
+        },
+        {
+          "course": "Chemistry",
+          "term_label": "Term 3",
+          "topic_code": "T8",
+          "competency": "Appreciating that processes such as evaporation and condensation are natural processes essential for replenishing supplies of fresh water in the water cycle.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Aisha can clearly explain the occurrence of water as a natural resource and the processes involved in replenishing water in the water cycle",
+          "initials": "LC, MT, SM"
+        },
+        {
+          "course": "Physics",
+          "term_label": "Term 1",
+          "topic_code": "T1",
+          "competency": "Understanding the importance of Physics and safe laboratory practice.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Aisha consistently applies Physics concepts to real-life contexts, demonstrating strong insight into the principles governing natural phenomena and practical applications.",
+          "initials": "MH, MM, AH"
+        },
+        {
+          "course": "Physics",
+          "term_label": "Term 1",
+          "topic_code": "T2",
+          "competency": "Estimating and measuring length, area, volume, mass, density, and time and expressing them using appropriate units.",
+          "score": 2.4,
+          "status": "scored",
+          "observation": "Aisha can measure length, area, volume, mass, density and time and she can clearly express them in the appropriate units.",
+          "initials": "MH, MM, AH"
+        },
+        {
+          "course": "Physics",
+          "term_label": "Term 2",
+          "topic_code": "T3",
+          "competency": "Exploring the nature and types of force and describe how forces move or change the shape of objects, and explain some common applications of forces.",
+          "score": 2.4,
+          "status": "scored",
+          "observation": "Aisha displays a good grasp of the basic types of forces and their role in moving or changing the shape of objects.",
+          "initials": "MH, MM, AH"
+        },
+        {
+          "course": "Physics",
+          "term_label": "Term 2",
+          "topic_code": "T4",
+          "competency": "Appreciating temperature changes as a result of heat effects in a body and that the daily temperature changes have an effect on our lives.",
+          "score": 1.8,
+          "status": "scored",
+          "observation": "Aisha is able to describe basic temperature changes caused by heat and recognizes how daily weather fluctuations affect common daily activities.",
+          "initials": "MH, MM, AH"
+        },
+        {
+          "course": "Physics",
+          "term_label": "Term 2",
+          "topic_code": "T5",
+          "competency": "Using the knowledge of the arrangement and motion of particles to explain the properties of solids, liquids, gases and plasma.",
+          "score": 2.4,
+          "status": "scored",
+          "observation": "Aisha applies knowledge of the arrangement and motion of particles to explain the properties and behaviour of solids, liquids, gases and plasma, with some inconsistencies in analysis.",
+          "initials": "MH, MM, AH"
+        },
+        {
+          "course": "Physics",
+          "term_label": "Term 3",
+          "topic_code": "T6",
+          "competency": "Explaining the effect of heat on the expansion of solids, liquids, and gases and exploring their applications.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Aisha applies knowledge of thermal expansion to explain the behaviour of solids, liquids and gases and their applications, with occasional inaccuracies in her explanations.",
+          "initials": "MH, MM, AH"
+        },
+        {
+          "course": "Physics",
+          "term_label": "Term 3",
+          "topic_code": "T7",
+          "competency": "Explaining the modes of heat transfer and their applications to daily life.",
+          "score": 1.5,
+          "status": "scored",
+          "observation": "Aisha demonstrates a basic awareness of modes of heat transfer and can identify simple everyday examples with guidance.",
+          "initials": "MH, MM, AH"
+        },
+        {
+          "course": "Physics",
+          "term_label": "Term 3",
+          "topic_code": "T8",
+          "competency": "Investigating how some objects emit light resulting in light and shade, while other objects, such as a mirror, simply reflect light, and defining the applications of light/shade and reflection.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Aisha can clearly articulate the rectilinear propagation of light, model and explain solar and lunar eclipses including umbra and penumbra regions, and apply laws of reflection to solve problems involving plane surfaces.",
+          "initials": "MH, MM, AH"
+        },
+        {
+          "course": "History",
+          "term_label": "Term 1",
+          "topic_code": "T1",
+          "competency": "Understanding different methods of finding out about the past, and appreciate the importance of historical sites.",
+          "score": 2.1,
+          "status": "scored",
+          "observation": "She can clearly explain the difference between History and political education to the colleagues.",
+          "initials": "BJ, NE"
+        },
+        {
+          "course": "History",
+          "term_label": "Term 1",
+          "topic_code": "T2",
+          "competency": "Understanding the theories about the origin of man using a series of accounts.",
+          "score": 3.0,
+          "status": "scored",
+          "observation": "Aisha can confidently explain the various theories about the origin of man using a range of well structured accounts.",
+          "initials": "BJ, NE"
+        },
+        {
+          "course": "History",
+          "term_label": "Term 2",
+          "topic_code": "T3",
+          "competency": "Understanding the concept of culture and the people relations in East Africa.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Aisha can present confidently the need to respect the cultures of other ethnic groups to avoid conflicts.",
+          "initials": "BJ, NE"
+        },
+        {
+          "course": "History",
+          "term_label": "Term 3",
+          "topic_code": "T4",
+          "competency": "Understanding the pre-colonial trade contacts and connecting them to the colonial trade systems in East Africa.",
+          "score": 2.4,
+          "status": "scored",
+          "observation": "Aisha can sort and analyze the impact of the abolition of slave trade in East Africa to appreciate the value of human freedom and rights today.",
+          "initials": "BJ, NE"
+        },
+        {
+          "course": "History",
+          "term_label": "Term 3",
+          "topic_code": "T5",
+          "competency": "Understanding the influence and impact of religions in East Africa.",
+          "score": 2.4,
+          "status": "scored",
+          "observation": "Aisha can confidently explain why Christians and some Muslims were killed at Namugongo to appreciate religious freedom and respect for other people's beliefs today.",
+          "initials": "BJ, NE"
+        },
+        {
+          "course": "History",
+          "term_label": "Term 3",
+          "topic_code": "T6",
+          "competency": "Appreciating the organisation of centralised and non-centralised states in East Africa.",
+          "score": 3.0,
+          "status": "scored",
+          "observation": "Aisha can use technology to research the factors that contributed to the growth and decline of pre-colonial societies to understand and make reasoned decisions about how a society can stay strong and united.",
+          "initials": "BJ, NE"
+        },
+        {
+          "course": "Geography",
+          "term_label": "Term 1",
+          "topic_code": "T1",
+          "competency": "Understanding and appreciating the importance of studying geography.",
+          "score": 2.4,
+          "status": "scored",
+          "observation": "Aisha can excellently explain that the environment is all the things around us.",
+          "initials": "SA, NE, OJ"
+        },
+        {
+          "course": "Geography",
+          "term_label": "Term 1",
+          "topic_code": "T2",
+          "competency": "Knowing the main physical and human features of the local area and how they can be shown on a map.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Aisha excellently use and interpret symbols and identify features on a map using a key.",
+          "initials": "SA, NE, OJ"
+        },
+        {
+          "course": "Geography",
+          "term_label": "Term 2",
+          "topic_code": "T3",
+          "competency": "Understanding geography through the use of field work and photographs.",
+          "score": 3.0,
+          "status": "scored",
+          "observation": "Aisha can effectively describe an area seen on a photograph.",
+          "initials": "SA, NE, OJ"
+        },
+        {
+          "course": "Geography",
+          "term_label": "Term 2",
+          "topic_code": "T4",
+          "competency": "Understanding the relationship between the Earth and the sun and the effects these have on our lives.",
+          "score": 1.8,
+          "status": "scored",
+          "observation": "Aisha can easily use and measure latitude and longitude..",
+          "initials": "SA, NE, OJ"
+        },
+        {
+          "course": "Geography",
+          "term_label": "Term 2",
+          "topic_code": "T5",
+          "competency": "Understanding the main elements of the weather, their causes and how to measure them.",
+          "score": 3.0,
+          "status": "scored",
+          "observation": "Aisha can effectively explain the elements of weather and how they are measured.",
+          "initials": "SA, NE, OJ"
+        },
+        {
+          "course": "Geography",
+          "term_label": "Term 3",
+          "topic_code": "T6",
+          "competency": "Understanding the main types of climate in East Africa and how the climate influences the vegetation, appreciating this as a natural resource which can be used to benefit the present and future generations.",
+          "score": 3.0,
+          "status": "scored",
+          "observation": "Aisha can excellently explain the characteristics of the climates of Uganda and the rest of East Africa and the factors influencing them\"",
+          "initials": "SA, NE, OJ"
+        },
+        {
+          "course": "Geography",
+          "term_label": "Term 3",
+          "topic_code": "T7",
+          "competency": "Understanding how each of the main types of landforms in East Africa was formed, the main types of rocks and the main features of the drainage.",
+          "score": 2.1,
+          "status": "scored",
+          "observation": "Aisha can work with others to explain the characteristics of important kinds of physical features in East Africa, including mountain ranges, volcanoes, plateaus, basins and rift valleys.",
+          "initials": "SA, NE, OJ"
+        },
+        {
+          "course": "Physical Education",
+          "term_label": "Term 1",
+          "topic_code": "T1",
+          "competency": "Explaining the benefits of Physical Education to an individual as well as the society.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Aisha can excellently identify the need for Physical Education and explain its benefit to an individual as well as the society.",
+          "initials": "MG, MJ"
+        },
+        {
+          "course": "Physical Education",
+          "term_label": "Term 2",
+          "topic_code": "T2",
+          "competency": "Knowing when and how to perform first aid on basic injuries incurred at school and at home.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Aisha can excellently perform first aid on basic injuries incurred at school.",
+          "initials": "MG, MJ"
+        },
+        {
+          "course": "Physical Education",
+          "term_label": "Term 2",
+          "topic_code": "T3",
+          "competency": "Understanding his body and performing warm-up and cool down exercises as key safety precautions for performance of physical activities.",
+          "score": 3.0,
+          "status": "scored",
+          "observation": "Aisha can excellently work with others to perform warm-up and cool down exercises as key safety precautions for performance of physical activities.",
+          "initials": "MG, MJ"
+        },
+        {
+          "course": "Physical Education",
+          "term_label": "Term 2",
+          "topic_code": "T4",
+          "competency": "Understanding the relevance of exercise, rest and hygiene to live a healthy lifestyle.",
+          "score": 2.4,
+          "status": "scored",
+          "observation": "Aisha can excellently explain the relevance of personal hygiene after engaging in exercises.",
+          "initials": "MG, MJ"
+        },
+        {
+          "course": "Physical Education",
+          "term_label": "Term 3",
+          "topic_code": "T5",
+          "competency": "Appreciating various types of skill exercises and the dietary requirements for a physically active person.",
+          "score": 1.8,
+          "status": "scored",
+          "observation": "Aisha understands basic dietary requirements but needs more practice in relating them to sporting performance.",
+          "initials": "MG, MJ"
+        },
+        {
+          "course": "Physical Education",
+          "term_label": "Term 3",
+          "topic_code": "T6",
+          "competency": "Performing basic techniques of the game with consideration of safety.",
+          "score": 3.0,
+          "status": "scored",
+          "observation": "Aisha can demonstrate good balance and flexibility when executing different body movements.",
+          "initials": "MG, MJ"
+        },
+        {
+          "course": "Entrepreneurship",
+          "term_label": "Term 1",
+          "topic_code": "T1",
+          "competency": "Appreciating the importance of studying Entrepreneurship and demonstrating characteristics of an entrepreneur.",
+          "score": 2.4,
+          "status": "scored",
+          "observation": "Aisha can clearly explain the measures to the risks faced by businesses.",
+          "initials": "ZB"
+        },
+        {
+          "course": "Entrepreneurship",
+          "term_label": "Term 2",
+          "topic_code": "T2",
+          "competency": "Identifying and participating in business.",
+          "score": 2.8,
+          "status": "scored",
+          "observation": "Aisha can ably explain the indicators of a successful business.",
+          "initials": "ZB"
+        },
+        {
+          "course": "Entrepreneurship",
+          "term_label": "Term 2",
+          "topic_code": "T3",
+          "competency": "Selecting a business opportunity and conducting a market survey.",
+          "score": 2.1,
+          "status": "scored",
+          "observation": "Aisha can ably select good business ideas from the environment.",
+          "initials": "ZB"
+        },
+        {
+          "course": "Entrepreneurship",
+          "term_label": "Term 3",
+          "topic_code": "T4",
+          "competency": "Following the steps involved in starting a business, saving money and investing in a profitable business.",
+          "score": 1.8,
+          "status": "scored",
+          "observation": "Aisha can ably explain the reasons for saving.",
+          "initials": "ZB"
+        },
+        {
+          "course": "Entrepreneurship",
+          "term_label": "Term 3",
+          "topic_code": "T5",
+          "competency": "Understanding the sources and importance of government revenue.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Aisha has the ability to explain the sources of government revenue.",
+          "initials": "ZB"
+        },
+        {
+          "course": "Kiswahili",
+          "term_label": "Term 1",
+          "topic_code": "T1",
+          "competency": "Developing vocabulary related to family members, greetings, and polite expressions, as well as to use selected language elements to improve their communication.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Aisha is able to read words and sentences with correct pronunciation.",
+          "initials": "AA"
+        },
+        {
+          "course": "Kiswahili",
+          "term_label": "Term 2",
+          "topic_code": "T2",
+          "competency": "Developing vocabulary related to the community and other vocabularies that can help them in thier communication.",
+          "score": 3.0,
+          "status": "scored",
+          "observation": "Aisha is able to use community vocabulary correctly and give appropriate directions.",
+          "initials": "AA"
+        },
+        {
+          "course": "Kiswahili",
+          "term_label": "Term 2",
+          "topic_code": "T3",
+          "competency": "Developing vocabulary related to the counting and other vocabularies that can help them in thier communication.",
+          "score": 3.0,
+          "status": "scored",
+          "observation": "Aisha can count and write numbers accurately up to 1,000.",
+          "initials": "AA"
+        },
+        {
+          "course": "Kiswahili",
+          "term_label": "Term 3",
+          "topic_code": "T4",
+          "competency": "Identifying the vocabulary related to domestic and wild animals and birds, as well as applying selected language structures to enhance effective communication in Kiswahili.",
+          "score": 1.8,
+          "status": "scored",
+          "observation": "Aisha demonstrates a fair understanding of the topic but needs guidance in using vocabulary and grammatical structures correctly.",
+          "initials": "AA"
+        },
+        {
+          "course": "Kiswahili",
+          "term_label": "Term 3",
+          "topic_code": "T5",
+          "competency": "Identifying the vocabulary related to plants, fruits and foods, explain their importance, and apply selected grammatical structures to enhance effective communication in Kiswahili.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Aisha can confidently identify different plants, fruits and foods and explain their importance to the community.",
+          "initials": "AA"
+        },
+        {
+          "course": "I.R.E",
+          "term_label": "Term 1",
+          "topic_code": "T1",
+          "competency": "Understanding worship and how it is derived from the holy books and relating it to daily life.",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Aisha can excellently identify and describe the practices that contradict Tawheed.",
+          "initials": "WB, KR"
+        },
+        {
+          "course": "I.R.E",
+          "term_label": "Term 2",
+          "topic_code": "T2",
+          "competency": "Learners understand religious rituals and celebrations as a means of promoting unity, love and commitment to Allah.",
+          "score": 3.0,
+          "status": "scored",
+          "observation": "Aisha demonstrates an exceptional and profound understanding of Islamic rituals and celebrations confidently articulating their significance",
+          "initials": "WB, KR"
+        },
+        {
+          "course": "I.R.E",
+          "term_label": "Term 3",
+          "topic_code": "T3",
+          "competency": "Islam and values in Christianity and African Traditional Religion",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Aisha can confidently identifies moral standards across the Islam, African Traditional Religion & Christianity",
+          "initials": "WB, KR"
+        },
+        {
+          "course": "ICT",
+          "term_label": "Term 1",
+          "topic_code": "T1",
+          "competency": "Understanding the concept of ICT and related terminologies, its benefits and the required safety precautions.",
+          "score": 1.8,
+          "status": "scored",
+          "observation": "Aisha has acquired knowledge about common ICT tools and their use in various fields.",
+          "initials": "AS"
+        },
+        {
+          "course": "ICT",
+          "term_label": "Term 1",
+          "topic_code": "T2",
+          "competency": "Understanding computer hardware and software",
+          "score": 2.4,
+          "status": "scored",
+          "observation": "Aisha can identify common computer hardware parts and basic software applications.",
+          "initials": "AS"
+        },
+        {
+          "course": "ICT",
+          "term_label": "Term 1",
+          "topic_code": "T3",
+          "competency": "Basic computer operations and file management",
+          "score": 2.7,
+          "status": "scored",
+          "observation": "Aisha can switch on a computer, open files and save her work in folders.",
+          "initials": "AS"
+        },
+        {
+          "course": "ICT",
+          "term_label": "Term 2",
+          "topic_code": "T4",
+          "competency": "Understanding the importance of the physical devices of a computer system and uses them in everyday life.",
+          "score": 1.8,
+          "status": "scored",
+          "observation": "Aisha has a good understanding of basic computer hardware and is able to identify common components with accuracy.",
+          "initials": "AS"
+        },
+        {
+          "course": "ICT",
+          "term_label": "Term 2",
+          "topic_code": "T5",
+          "competency": "Introduction to word processing",
+          "score": 2.1,
+          "status": "scored",
+          "observation": "Aisha can type and format a short document using a word processor.",
+          "initials": "AS"
+        },
+        {
+          "course": "ICT",
+          "term_label": "Term 2",
+          "topic_code": "T6",
+          "competency": "Introduction to spreadsheets",
+          "score": 1.8,
+          "status": "scored",
+          "observation": "Aisha can enter data into cells and use simple formulas in a spreadsheet.",
+          "initials": "AS"
+        },
+        {
+          "course": "ICT",
+          "term_label": "Term 3",
+          "topic_code": "T7",
+          "competency": "Understanding the different types of storage media to store information following the structure of files, folders and directories.",
+          "score": 1.9,
+          "status": "scored",
+          "observation": "Aisha shows a good understanding of file and folder management and generally keeps digital work well-organized.",
+          "initials": "AS"
+        },
+        {
+          "course": "ICT",
+          "term_label": "Term 3",
+          "topic_code": "T8",
+          "competency": "Internet and online safety",
+          "score": 2.4,
+          "status": "scored",
+          "observation": "Aisha can explain safe and responsible use of the internet.",
+          "initials": "AS"
+        }
+      ],
+      "marks": {
+        "Mathematics": {
+          "term1": 80.7,
+          "term2": 67.2,
+          "hw": {
+            "value": 72,
+            "status": "scored"
+          },
+          "bot": 91,
+          "eot": 82,
+          "comment": "Excellent performance, keep it up"
+        },
+        "English": {
+          "term1": 68.9,
+          "term2": 86.63,
+          "hw": {
+            "value": 98,
+            "status": "scored"
+          },
+          "bot": 64,
+          "eot": 83,
+          "comment": "Excellent performance, keep it up"
+        },
+        "Biology": {
+          "term1": 65.4,
+          "term2": 73.5,
+          "hw": {
+            "value": 83,
+            "status": "scored"
+          },
+          "bot": 75,
+          "eot": 79,
+          "comment": "Excellent performance, keep it up"
+        },
+        "Chemistry": {
+          "term1": 75.6,
+          "term2": 79.7,
+          "hw": {
+            "value": null,
+            "status": "exempt"
+          },
+          "bot": 34,
+          "eot": 68,
+          "comment": "A lot is expected from you, work harder."
+        },
+        "Physics": {
+          "term1": 80.4,
+          "term2": 75.5,
+          "hw": {
+            "value": 86,
+            "status": "scored"
+          },
+          "bot": 71.9,
+          "eot": 69,
+          "comment": "You can do better, maximize your potential.."
+        },
+        "History": {
+          "term1": 68.0,
+          "term2": 79.8,
+          "hw": {
+            "value": 77,
+            "status": "scored"
+          },
+          "bot": 70,
+          "eot": 52,
+          "comment": "Excellent performance, keep it up"
+        },
+        "Geography": {
+          "term1": 64.0,
+          "term2": 83.7,
+          "hw": {
+            "value": 88,
+            "status": "scored"
+          },
+          "bot": 88,
+          "eot": 88,
+          "comment": "Excellent performance, keep it up"
+        },
+        "Physical Education": {
+          "term1": 96.0,
+          "term2": 79.0,
+          "hw": {
+            "value": 96,
+            "status": "scored"
+          },
+          "bot": 96,
+          "eot": 96,
+          "comment": "Exceptional work and outstanding achievement. Keep it up"
+        },
+        "Entrepreneurship": {
+          "term1": 79.0,
+          "term2": 99.0,
+          "hw": {
+            "value": 97,
+            "status": "scored"
+          },
+          "bot": 80,
+          "eot": 97,
+          "comment": "Excellent performance, keep it up"
+        },
+        "Kiswahili": {
+          "term1": 84.4,
+          "term2": 93.6,
+          "hw": {
+            "value": 87,
+            "status": "scored"
+          },
+          "bot": 94,
+          "eot": 94,
+          "comment": "Exceptional work and outstanding achievement. Keep it up"
+        },
+        "I.R.E": {
+          "term1": 99.0,
+          "term2": 94.5,
+          "hw": {
+            "value": 94,
+            "status": "scored"
+          },
+          "bot": 84,
+          "eot": 89,
+          "comment": "Excellent performance, keep it up"
+        },
+        "ICT": {
+          "term1": 72.6,
+          "term2": 88.2,
+          "hw": {
+            "value": 80,
+            "status": "scored"
+          },
+          "bot": 62,
+          "eot": 79,
+          "comment": "A lot is expected from you, work harder."
+        }
+      },
+      "projects": [
+        {
+          "seq": 1,
+          "title": "Making liquid soap from ash and soda ash",
+          "objective": "To make liquid soap for washing clothes and cleaning the classroom",
+          "remarks": "Aisha worked well in her group and kept the project records neatly.",
+          "supervisor": "Ssemamda Abdulihad",
+          "score": 2.4
+        },
+        {
+          "seq": 2,
+          "title": "A model of the human heart",
+          "objective": "To make a model showing the chambers of the human heart and blood flow",
+          "remarks": "She labelled all four chambers correctly.",
+          "supervisor": "Ssemamda Abdulihad",
+          "score": 2.7
+        },
+        {
+          "seq": 3,
+          "title": "Collecting weather data for two weeks",
+          "objective": "To record rainfall and temperature each school day for two weeks",
+          "remarks": "She kept a complete daily weather record.",
+          "supervisor": "MR MUDOMA ASHIRAFU",
+          "score": 2.5
+        }
+      ],
+      "turkish": {
+        "topic": "Greetings and introducing yourself in Turkish language",
+        "skill": "She can greet people and introduce herself in basic Turkish.",
+        "score": 92
+      },
+      "remarks": {
+        "class_teacher": {
+          "comment": "Aisha is a polite and hardworking learner who participates well in class discussions.",
+          "by": "Mr.Kayemba Muhammad"
+        },
+        "coordinator": {
+          "comment": "Aisha has shown steady improvement this term; keep up the good work.",
+          "by": "MR. WASSWA ADNAN"
+        },
+        "head_teacher_comment": "",
+        "promotion_decision": "Promoted",
+        "destination_class": "S.2",
+        "destination_year": 2027,
+        "head_teacher_by": "MR. ONDER YAVUZ"
+      }
+    }
+  ],
+  "computed_expected_s1": {
+    "per_subject": {
+      "Mathematics": {
+        "term3_scored_topics": 6,
+        "term3_mean_unrounded_4dp": 1.95,
+        "aoi_display": 2.0,
+        "final_mark": 81.8,
+        "final_grade": "B",
+        "yearly_mark": 78.6,
+        "yearly_grade": "B",
+        "weights": {
+          "hw": 0.1,
+          "bot": 0.2,
+          "aoi": 0.2,
+          "eot": 0.5
+        },
+        "diff_vs_printed": {
+          "aoi_display": 0.0,
+          "final_mark": 0.0,
+          "yearly_mark": 0.0,
+          "final_grade_match": true,
+          "yearly_grade_match": true
+        }
+      },
+      "English": {
+        "term3_scored_topics": 3,
+        "term3_mean_unrounded_4dp": 2.9,
+        "aoi_display": 2.9,
+        "final_mark": 85.0,
+        "final_grade": "A",
+        "yearly_mark": 81.5,
+        "yearly_grade": "B",
+        "weights": {
+          "hw": 0.1,
+          "bot": 0.2,
+          "aoi": 0.2,
+          "eot": 0.5
+        },
+        "diff_vs_printed": {
+          "aoi_display": 0.0,
+          "final_mark": 0.0,
+          "yearly_mark": 0.0,
+          "final_grade_match": true,
+          "yearly_grade_match": true
+        }
+      },
+      "Biology": {
+        "term3_scored_topics": 2,
+        "term3_mean_unrounded_4dp": 2.1,
+        "aoi_display": 2.1,
+        "final_mark": 80.8,
+        "final_grade": "B",
+        "yearly_mark": 76.6,
+        "yearly_grade": "B",
+        "weights": {
+          "hw": 0.1,
+          "bot": 0.2,
+          "aoi": 0.2,
+          "eot": 0.5
+        },
+        "diff_vs_printed": {
+          "aoi_display": 0.0,
+          "final_mark": 0.2,
+          "yearly_mark": 0.1,
+          "final_grade_match": true,
+          "yearly_grade_match": true
+        }
+      },
+      "Chemistry": {
+        "term3_scored_topics": 3,
+        "term3_mean_unrounded_4dp": 2.5,
+        "aoi_display": 2.5,
+        "final_mark": 63.9,
+        "final_grade": "C",
+        "yearly_mark": 71.1,
+        "yearly_grade": "B",
+        "weights": {
+          "hw": 0.1,
+          "bot": 0.2,
+          "aoi": 0.2,
+          "eot": 0.5
+        },
+        "diff_vs_printed": {
+          "aoi_display": 0.0,
+          "final_mark": 0.0,
+          "yearly_mark": 0.1,
+          "final_grade_match": true,
+          "yearly_grade_match": true
+        }
+      },
+      "Physics": {
+        "term3_scored_topics": 3,
+        "term3_mean_unrounded_4dp": 2.3,
+        "aoi_display": 2.3,
+        "final_mark": 76.0,
+        "final_grade": "B",
+        "yearly_mark": 80.0,
+        "yearly_grade": "B",
+        "weights": {
+          "hw": 0.1,
+          "bot": 0.2,
+          "aoi": 0.2,
+          "eot": 0.5
+        },
+        "diff_vs_printed": {
+          "aoi_display": 0.0,
+          "final_mark": 0.0,
+          "yearly_mark": 0.0,
+          "final_grade_match": true,
+          "yearly_grade_match": true
+        }
+      },
+      "History": {
+        "term3_scored_topics": 3,
+        "term3_mean_unrounded_4dp": 2.7,
+        "aoi_display": 2.7,
+        "final_mark": 89.1,
+        "final_grade": "A",
+        "yearly_mark": 77.6,
+        "yearly_grade": "B",
+        "weights": {
+          "hw": 0.1,
+          "bot": 0.2,
+          "aoi": 0.2,
+          "eot": 0.5
+        },
+        "diff_vs_printed": {
+          "aoi_display": 0.0,
+          "final_mark": 0.0,
+          "yearly_mark": 0.0,
+          "final_grade_match": true,
+          "yearly_grade_match": true
+        }
+      },
+      "Geography": {
+        "term3_scored_topics": 2,
+        "term3_mean_unrounded_4dp": 2.55,
+        "aoi_display": 2.6,
+        "final_mark": 89.0,
+        "final_grade": "A",
+        "yearly_mark": 80.2,
+        "yearly_grade": "B",
+        "weights": {
+          "hw": 0.1,
+          "bot": 0.2,
+          "aoi": 0.2,
+          "eot": 0.5
+        },
+        "diff_vs_printed": {
+          "aoi_display": 0.0,
+          "final_mark": 0.0,
+          "yearly_mark": 0.0,
+          "final_grade_match": true,
+          "yearly_grade_match": true
+        }
+      },
+      "Physical Education": {
+        "term3_scored_topics": 2,
+        "term3_mean_unrounded_4dp": 2.25,
+        "aoi_display": 2.3,
+        "final_mark": 95.0,
+        "final_grade": "A",
+        "yearly_mark": 92.7,
+        "yearly_grade": "A",
+        "weights": {
+          "hw": 0.1,
+          "bot": 0.2,
+          "aoi": 0.2,
+          "eot": 0.5
+        },
+        "diff_vs_printed": {
+          "aoi_display": 0.0,
+          "final_mark": 0.0,
+          "yearly_mark": 0.0,
+          "final_grade_match": true,
+          "yearly_grade_match": true
+        }
+      },
+      "Entrepreneurship": {
+        "term3_scored_topics": 2,
+        "term3_mean_unrounded_4dp": 2.4,
+        "aoi_display": 2.4,
+        "final_mark": 86.2,
+        "final_grade": "A",
+        "yearly_mark": 84.7,
+        "yearly_grade": "B",
+        "weights": {
+          "hw": 0.1,
+          "bot": 0.2,
+          "aoi": 0.2,
+          "eot": 0.5
+        },
+        "diff_vs_printed": {
+          "aoi_display": 0.0,
+          "final_mark": 0.0,
+          "yearly_mark": 0.0,
+          "final_grade_match": true,
+          "yearly_grade_match": true
+        }
+      },
+      "Kiswahili": {
+        "term3_scored_topics": 2,
+        "term3_mean_unrounded_4dp": 2.4,
+        "aoi_display": 2.4,
+        "final_mark": 95.3,
+        "final_grade": "A",
+        "yearly_mark": 95.1,
+        "yearly_grade": "A",
+        "weights": {
+          "hw": 0.1,
+          "bot": 0.2,
+          "aoi": 0.2,
+          "eot": 0.5
+        },
+        "diff_vs_printed": {
+          "aoi_display": 0.0,
+          "final_mark": 0.2,
+          "yearly_mark": 0.1,
+          "final_grade_match": true,
+          "yearly_grade_match": true
+        }
+      },
+      "I.R.E": {
+        "term3_scored_topics": 1,
+        "term3_mean_unrounded_4dp": 2.4,
+        "aoi_display": 2.4,
+        "final_mark": 87.5,
+        "final_grade": "A",
+        "yearly_mark": 94.3,
+        "yearly_grade": "A",
+        "weights": {
+          "hw": 0.1,
+          "bot": 0.2,
+          "aoi": 0.2,
+          "eot": 0.5
+        },
+        "diff_vs_printed": {
+          "aoi_display": 0.0,
+          "final_mark": 0.0,
+          "yearly_mark": 0.0,
+          "final_grade_match": true,
+          "yearly_grade_match": true
+        }
+      },
+      "ICT": {
+        "term3_scored_topics": 1,
+        "term3_mean_unrounded_4dp": 2.2,
+        "aoi_display": 2.2,
+        "final_mark": 68.7,
+        "final_grade": "C",
+        "yearly_mark": 78.5,
+        "yearly_grade": "B",
+        "weights": {
+          "hw": 0.1,
+          "bot": 0.2,
+          "aoi": 0.2,
+          "eot": 0.5
+        },
+        "diff_vs_printed": {
+          "aoi_display": 0.0,
+          "final_mark": 0.0,
+          "yearly_mark": 0.0,
+          "final_grade_match": true,
+          "yearly_grade_match": true
+        }
+      }
+    },
+    "summary": {
+      "aoi_average": 2.4,
+      "final_average": 83.2,
+      "yearly_average": 82.6
+    }
+  },
+  "computed_expected_s2": {
+    "per_subject": {
+      "Mathematics": {
+        "term3_scored_topics": 6,
+        "term3_mean_unrounded_4dp": 1.95,
+        "aoi_display": 2.0,
+        "final_mark": 79.4,
+        "final_grade": "B",
+        "yearly_mark": 75.8,
+        "yearly_grade": "B",
+        "weights": {
+          "hw": 0.1,
+          "bot": 0.2,
+          "aoi": 0.2,
+          "eot": 0.5
+        }
+      },
+      "English": {
+        "term3_scored_topics": 3,
+        "term3_mean_unrounded_4dp": 2.8,
+        "aoi_display": 2.8,
+        "final_mark": 82.8,
+        "final_grade": "B",
+        "yearly_mark": 79.4,
+        "yearly_grade": "B",
+        "weights": {
+          "hw": 0.1,
+          "bot": 0.2,
+          "aoi": 0.2,
+          "eot": 0.5
+        }
+      },
+      "Biology": {
+        "term3_scored_topics": 2,
+        "term3_mean_unrounded_4dp": 2.1,
+        "aoi_display": 2.1,
+        "final_mark": 76.8,
+        "final_grade": "B",
+        "yearly_mark": 71.9,
+        "yearly_grade": "B",
+        "weights": {
+          "hw": 0.1,
+          "bot": 0.2,
+          "aoi": 0.2,
+          "eot": 0.5
+        }
+      },
+      "Chemistry": {
+        "term3_scored_topics": 3,
+        "term3_mean_unrounded_4dp": 2.5,
+        "aoi_display": 2.5,
+        "final_mark": 63.9,
+        "final_grade": "C",
+        "yearly_mark": 73.1,
+        "yearly_grade": "B",
+        "weights": {
+          "bot": 0.2,
+          "aoi": 0.2,
+          "eot": 0.5,
+          "redistributed_divisor": 0.9
+        }
+      },
+      "Physics": {
+        "term3_scored_topics": 3,
+        "term3_mean_unrounded_4dp": 2.3,
+        "aoi_display": 2.3,
+        "final_mark": 72.8,
+        "final_grade": "B",
+        "yearly_mark": 76.2,
+        "yearly_grade": "B",
+        "weights": {
+          "hw": 0.1,
+          "bot": 0.2,
+          "aoi": 0.2,
+          "eot": 0.5
+        }
+      },
+      "History": {
+        "term3_scored_topics": 3,
+        "term3_mean_unrounded_4dp": 2.6,
+        "aoi_display": 2.6,
+        "final_mark": 65.0,
+        "final_grade": "C",
+        "yearly_mark": 70.9,
+        "yearly_grade": "B",
+        "weights": {
+          "hw": 0.1,
+          "bot": 0.2,
+          "aoi": 0.2,
+          "eot": 0.5
+        }
+      },
+      "Geography": {
+        "term3_scored_topics": 2,
+        "term3_mean_unrounded_4dp": 2.55,
+        "aoi_display": 2.6,
+        "final_mark": 87.4,
+        "final_grade": "A",
+        "yearly_mark": 78.4,
+        "yearly_grade": "B",
+        "weights": {
+          "hw": 0.1,
+          "bot": 0.2,
+          "aoi": 0.2,
+          "eot": 0.5
+        }
+      },
+      "Physical Education": {
+        "term3_scored_topics": 2,
+        "term3_mean_unrounded_4dp": 2.4,
+        "aoi_display": 2.4,
+        "final_mark": 92.8,
+        "final_grade": "A",
+        "yearly_mark": 89.3,
+        "yearly_grade": "A",
+        "weights": {
+          "hw": 0.1,
+          "bot": 0.2,
+          "aoi": 0.2,
+          "eot": 0.5
+        }
+      },
+      "Entrepreneurship": {
+        "term3_scored_topics": 2,
+        "term3_mean_unrounded_4dp": 2.25,
+        "aoi_display": 2.3,
+        "final_mark": 89.2,
+        "final_grade": "A",
+        "yearly_mark": 89.1,
+        "yearly_grade": "A",
+        "weights": {
+          "hw": 0.1,
+          "bot": 0.2,
+          "aoi": 0.2,
+          "eot": 0.5
+        }
+      },
+      "Kiswahili": {
+        "term3_scored_topics": 2,
+        "term3_mean_unrounded_4dp": 2.25,
+        "aoi_display": 2.3,
+        "final_mark": 89.5,
+        "final_grade": "A",
+        "yearly_mark": 89.2,
+        "yearly_grade": "A",
+        "weights": {
+          "hw": 0.1,
+          "bot": 0.2,
+          "aoi": 0.2,
+          "eot": 0.5
+        }
+      },
+      "I.R.E": {
+        "term3_scored_topics": 1,
+        "term3_mean_unrounded_4dp": 2.7,
+        "aoi_display": 2.7,
+        "final_mark": 88.7,
+        "final_grade": "A",
+        "yearly_mark": 94.1,
+        "yearly_grade": "A",
+        "weights": {
+          "hw": 0.1,
+          "bot": 0.2,
+          "aoi": 0.2,
+          "eot": 0.5
+        }
+      },
+      "ICT": {
+        "term3_scored_topics": 2,
+        "term3_mean_unrounded_4dp": 2.15,
+        "aoi_display": 2.2,
+        "final_mark": 74.2,
+        "final_grade": "B",
+        "yearly_mark": 78.3,
+        "yearly_grade": "B",
+        "weights": {
+          "hw": 0.1,
+          "bot": 0.2,
+          "aoi": 0.2,
+          "eot": 0.5
+        }
+      }
+    },
+    "summary": {
+      "aoi_average": 2.4,
+      "final_average": 80.2,
+      "yearly_average": 80.5
+    }
+  },
+  "notes": [
+    "Formula (PDF p.1 KEY): final = HW*10% + BOT*20% + EOT*50% + AOI*20%, AOI component = (Term3 scored-topic mean / 3)*100*20%. AOI display = Term3 mean ROUND_HALF_UP to 1dp. Yearly = mean(term1, term2, final_unrounded), rounded half-up 1dp. Grades (PDF p.12): A 85-100, B 70-84, C 60-69, D 45-59, E 0-44, applied to rounded marks.",
+    "Exempt component redistribution (student2 Chemistry HW exempt): weighted sum of remaining components divided by 0.9 (0.20+0.20+0.50).",
+    "Student1 ICT HW is blank in PDF: marks.hw value=0 status=scored, sample treats blank as zero. printed_expected.hw_raw=null preserves the PDF blank.",
+    "Student1 ICT topics: T2/T3 competency and observation blank, status=missing; T5/T6 competency is poetry text, observation blank, status=missing; T8 competency is poetry text, observation blank, status=exempt (Term 3, no score).",
+    "Student2 mark deltas per subject from Yahya (term1/term2/HW/BOT/EOT, clipped 0-100): Mathematics -3, English -2, Biology -5, Chemistry +3 (HW exempt override), Physics -4, History +2 (EOT override 52, genuinely weaker), Geography -2, Physical Education -4, Entrepreneurship +5, Kiswahili -6, I.R.E -1, ICT -3 (HW scored 80 special case).",
+    "Student2 topic scores: per-subject index pattern -0.3, 0, +0.3 repeating from T1, clipped [0.9, 3.0]. ICT T2/T3/T5/T6/T8 use invented NCDC-style competencies with scores 2.4/2.7/2.1/1.8/2.4 and status=scored (she was assessed on them, same slot positions as Yahya blanks).",
+    "Student2 observations: Yahya texts with Adam/Yahya/Hassan->Aisha, He->She, his->her adjustments. Competencies unchanged except ICT overrides above.",
+    "Recomputed vs printed diffs not fudged: inputs are the authoritative printed grid; small diffs reflect hidden decimals in the PDF.",
+    "Extraction anomalies: none"
+  ]
+}

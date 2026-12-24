@@ -305,6 +305,10 @@
         {
           "path": "dev/patches/nl-school-code-nits.patch",
           "sha256": "c293c60dc97323b0682f0bf8fbaf902e99d2b4b49b300a7a0e2cbf47a9e3f9d7"
+        },
+        {
+          "path": "dev/patches/nl-school-term-reports.patch",
+          "sha256": "268d4d4885b118a5ade665963b1aae1a37efddbbd6434ef7a54b19ba6d989a2d"
         }
       ]
     },

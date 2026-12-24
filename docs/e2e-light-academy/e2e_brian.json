@@ -1,0 +1,1096 @@
+{
+ "student": {
+  "first_name": "BRIAN",
+  "middle_name": "OKELLO",
+  "last_name": "MUGISHA",
+  "name": "BRIAN OKELLO MUGISHA",
+  "email": "brian.mugisha@example.com",
+  "admission": "261080",
+  "stream": "D",
+  "house": "VICTORIA"
+ },
+ "marks": {
+  "Mathematics": {
+   "Term 1": [
+    78,
+    82,
+    80
+   ],
+   "Term 2": [
+    84,
+    79,
+    88
+   ],
+   "Term 3": [
+    88,
+    91,
+    86
+   ]
+  },
+  "English": {
+   "Term 1": [
+    82,
+    74,
+    79
+   ],
+   "Term 2": [
+    85,
+    80,
+    83
+   ],
+   "Term 3": [
+    90,
+    84,
+    89
+   ]
+  },
+  "Biology": {
+   "Term 1": [
+    76,
+    81,
+    78
+   ],
+   "Term 2": [
+    null,
+    83,
+    85
+   ],
+   "Term 3": [
+    89,
+    87,
+    90
+   ]
+  },
+  "Chemistry": {
+   "Term 1": [
+    68,
+    72,
+    70
+   ],
+   "Term 2": [
+    74,
+    69,
+    76
+   ],
+   "Term 3": [
+    80,
+    78,
+    82
+   ]
+  },
+  "Physics": {
+   "Term 1": [
+    80,
+    76,
+    77
+   ],
+   "Term 2": [
+    82,
+    84,
+    81
+   ],
+   "Term 3": [
+    86,
+    85,
+    88
+   ]
+  },
+  "History": {
+   "Term 1": [
+    72,
+    68,
+    71
+   ],
+   "Term 2": [
+    75,
+    73,
+    78
+   ],
+   "Term 3": [
+    81,
+    79,
+    84
+   ]
+  },
+  "Geography": {
+   "Term 1": [
+    84,
+    80,
+    82
+   ],
+   "Term 2": [
+    86,
+    88,
+    85
+   ],
+   "Term 3": [
+    90,
+    89,
+    92
+   ]
+  },
+  "Physical Education": {
+   "Term 1": [
+    95,
+    92,
+    96
+   ],
+   "Term 2": [
+    94,
+    96,
+    93
+   ],
+   "Term 3": [
+    97,
+    95,
+    98
+   ]
+  },
+  "Entrepreneurship": {
+   "Term 1": [
+    77,
+    73,
+    79
+   ],
+   "Term 2": [
+    82,
+    80,
+    84
+   ],
+   "Term 3": [
+    86,
+    84,
+    88
+   ]
+  },
+  "Kiswahili": {
+   "Term 1": [
+    88,
+    85,
+    87
+   ],
+   "Term 2": [
+    90,
+    89,
+    91
+   ],
+   "Term 3": [
+    93,
+    92,
+    94
+   ]
+  },
+  "I.R.E": {
+   "Term 1": [
+    91,
+    88,
+    90
+   ],
+   "Term 2": [
+    89,
+    92,
+    91
+   ],
+   "Term 3": [
+    94,
+    93,
+    95
+   ]
+  },
+  "ICT": {
+   "Term 1": [
+    74,
+    70,
+    76
+   ],
+   "Term 2": [
+    79,
+    76,
+    81
+   ],
+   "Term 3": [
+    85,
+    83,
+    87
+   ]
+  }
+ },
+ "topics": [
+  {
+   "course": "Mathematics",
+   "term_label": "Term 1",
+   "topic_code": "T1",
+   "competency": "Using decimal place value to develop understanding of numbers written in other bases.",
+   "score": 3.0,
+   "status": "scored",
+   "observation": "Brian accurately interprets and converts numbers across bases with consistency.",
+   "initials": "KJ, AJ, KP"
+  },
+  {
+   "course": "Mathematics",
+   "term_label": "Term 1",
+   "topic_code": "T2",
+   "competency": "Carrying out calculations with positive and negative integers",
+   "score": 3.0,
+   "status": "scored",
+   "observation": "Brian can accurately and confidently write numbers in words and figures.",
+   "initials": "KJ, AJ, KP"
+  },
+  {
+   "course": "Mathematics",
+   "term_label": "Term 1",
+   "topic_code": "T3",
+   "competency": "Understanding and useing fractions, decimals and percentages.",
+   "score": 2.1,
+   "status": "scored",
+   "observation": "Brian can describe, convert, and work out decimal algebra and solve problems from real-life situations.",
+   "initials": "KJ, AJ, KP"
+  },
+  {
+   "course": "Mathematics",
+   "term_label": "Term 2",
+   "topic_code": "T4",
+   "competency": "Using the angle properties of lines and shapes to solve problems",
+   "score": 2.4,
+   "status": "scored",
+   "observation": "Brian can effectively construct geometrical figures such as triangle, square, rectangle, rhombus, parallelogram.",
+   "initials": "KJ, AJ, KP"
+  },
+  {
+   "course": "Mathematics",
+   "term_label": "Term 2",
+   "topic_code": "T5",
+   "competency": "Using campass points, bearings and scale drawings",
+   "score": 3.0,
+   "status": "scored",
+   "observation": "Brian can effectively differentiate between a sketch and a scale drawing.",
+   "initials": "KJ, AJ, KP"
+  },
+  {
+   "course": "Mathematics",
+   "term_label": "Term 2",
+   "topic_code": "T6",
+   "competency": "Collecting and presenting different sorts of data.",
+   "score": 2.4,
+   "status": "scored",
+   "observation": "Brian can identify and collect simple data.",
+   "initials": "KJ, AJ, KP"
+  },
+  {
+   "course": "Mathematics",
+   "term_label": "Term 2",
+   "topic_code": "T7",
+   "competency": "Using the angle properties of lines and shapes to solve problems.",
+   "score": 2.4,
+   "status": "scored",
+   "observation": "Brian can state and use the angle properties of polygons when solving problems.",
+   "initials": "KJ, AJ, KP"
+  },
+  {
+   "course": "Mathematics",
+   "term_label": "Term 2",
+   "topic_code": "T8",
+   "competency": "Plotting and interpreting points in a range of contents.",
+   "score": 2.4,
+   "status": "scored",
+   "observation": "Brian can analyse and use appropriate scale while dealing with large values of data for plotting.",
+   "initials": "KJ, AJ, KP"
+  },
+  {
+   "course": "Mathematics",
+   "term_label": "Term 3",
+   "topic_code": "T9",
+   "competency": "Understanding and using linear equations and their graphs.",
+   "score": 2.1,
+   "status": "scored",
+   "observation": "Brian can form and solve simple equations of lines but needs more practice to improve accuracy and confidence.",
+   "initials": "KJ, AJ, KP"
+  },
+  {
+   "course": "Mathematics",
+   "term_label": "Term 3",
+   "topic_code": "T10",
+   "competency": "Exploring number patterns and sequences.",
+   "score": 1.8,
+   "status": "scored",
+   "observation": "Brian can generate number patterns, use number machines to generate a sequence, and describe a general rule when a pattern is given.",
+   "initials": "KJ, AJ, KP"
+  },
+  {
+   "course": "Mathematics",
+   "term_label": "Term 3",
+   "topic_code": "T11",
+   "competency": "Reflecting shapes in a range of contexts and identifying lines of symmetry.",
+   "score": 1.8,
+   "status": "scored",
+   "observation": "Brian can identify lines of symmetry, and reflect shapes and objects.",
+   "initials": "KJ, AJ, KP"
+  },
+  {
+   "course": "Mathematics",
+   "term_label": "Term 3",
+   "topic_code": "T12",
+   "competency": "UNDERSTANDING AND USING TIME",
+   "score": 1.8,
+   "status": "scored",
+   "observation": "Brian can read and interprettimetables and calculate time intervals in daily situations.",
+   "initials": "KJ, AJ, KP"
+  },
+  {
+   "course": "Mathematics",
+   "term_label": "Term 3",
+   "topic_code": "T13",
+   "competency": "UNDERSTANDING AND APPLYING BUSINESS ARITHMETIC",
+   "score": 2.1,
+   "status": "scored",
+   "observation": "Brian can calculate profit, loss and discount but needs more practice in applying these concepts to practical situations.",
+   "initials": "KJ, AJ, KP"
+  },
+  {
+   "course": "Mathematics",
+   "term_label": "Term 3",
+   "topic_code": "T14",
+   "competency": "Forming and using simple algebraic expressions.",
+   "score": 2.4,
+   "status": "scored",
+   "observation": "Brian can simplify, and evaluate algebraic expressions by substituting numerical values.",
+   "initials": "KJ, AJ, KP"
+  },
+  {
+   "course": "English",
+   "term_label": "Term 1",
+   "topic_code": "T1",
+   "competency": "Narrating experiences, reading and responding to stories about personal and family life.",
+   "score": 1.8,
+   "status": "scored",
+   "observation": "Brian can use all forms of personal pronouns in conversation and writing.",
+   "initials": "NN, AK, CR"
+  },
+  {
+   "course": "English",
+   "term_label": "Term 1",
+   "topic_code": "T2",
+   "competency": "Finding information they need, carries out surveys, interprets oral and recorded materials and reads including use of information from different sources for a variety of purposes.",
+   "score": 1.2,
+   "status": "scored",
+   "observation": "Brian can identify different sources of information and find sources of information in a library on his own.",
+   "initials": "NN, AK, CR"
+  },
+  {
+   "course": "English",
+   "term_label": "Term 1",
+   "topic_code": "T3",
+   "competency": "Discussing the types of food grown in different parts of the country and how they can be prepared.",
+   "score": 2.7,
+   "status": "scored",
+   "observation": "Brian can coherently discuss the types of food grown in different parts of the country and how they can be prepared.",
+   "initials": "NN, AK, CR"
+  },
+  {
+   "course": "English",
+   "term_label": "Term 2",
+   "topic_code": "T4",
+   "competency": "Listening to recordings, holding conversations and writing about visits made to the market, and using the language in advertisement.",
+   "score": 2.7,
+   "status": "scored",
+   "observation": "Brian can use vocabulary and tenses related to market scenarios.",
+   "initials": "NN, AK, CR"
+  },
+  {
+   "course": "English",
+   "term_label": "Term 2",
+   "topic_code": "T5",
+   "competency": "Discussing the types of work found in different areas, and settings and different work experiences, and engaging in a debate on a motion related to child labour.",
+   "score": 2.1,
+   "status": "scored",
+   "observation": "Brian can comprehend extracts about work which children do in different places.",
+   "initials": "NN, AK, CR"
+  },
+  {
+   "course": "English",
+   "term_label": "Term 2",
+   "topic_code": "T6",
+   "competency": "Carrying out research,talking about the environment and pollution and suggesting ways of reducing pollution.",
+   "score": 2.1,
+   "status": "scored",
+   "observation": "Brian can moderately show understanding of the topic, however there is need for more consistent research and practice so as to improve significantly.",
+   "initials": "NN, AK, CR"
+  },
+  {
+   "course": "English",
+   "term_label": "Term 3",
+   "topic_code": "T7",
+   "competency": "Listening to and reading factual texts for information to support their arguments in discussions/debates and writing creatively on the topic of urban and rural life.",
+   "score": 3.0,
+   "status": "scored",
+   "observation": "Brian is able to use adverbs of time, manner and frequency correctly, on his own.",
+   "initials": "NN, AK, CR"
+  },
+  {
+   "course": "English",
+   "term_label": "Term 3",
+   "topic_code": "T8",
+   "competency": "Reading and listening to information about travel and tourism.",
+   "score": 3.0,
+   "status": "scored",
+   "observation": "Brian is able to understand specific details in broadcast information related to travel.",
+   "initials": "NN, AK, CR"
+  },
+  {
+   "course": "English",
+   "term_label": "Term 3",
+   "topic_code": "T9",
+   "competency": "Talking about personal experiences of primary education and the first year of secondary school as a new student.",
+   "score": 3.0,
+   "status": "scored",
+   "observation": "Brian can eloquently talk about personal experiences of primary education and the first year of secondary school.",
+   "initials": "NN, AK, CR"
+  },
+  {
+   "course": "Biology",
+   "term_label": "Term 1",
+   "topic_code": "T1",
+   "competency": "Understanding biology as a study of life and that all living organisms experience common life processes.",
+   "score": 2.4,
+   "status": "scored",
+   "observation": "Brian can easily describe life processes and explain their different manifestations in plants and animals.",
+   "initials": "KN, SR, MM"
+  },
+  {
+   "course": "Biology",
+   "term_label": "Term 1",
+   "topic_code": "T2",
+   "competency": "Understanding that classification is the sorting out of living things based on their similarities.",
+   "score": 2.1,
+   "status": "scored",
+   "observation": "Brian can list levels of classification of organisms and relate them to given analogies and can write scientific names of common organisms.",
+   "initials": "KN, SR, MM"
+  },
+  {
+   "course": "Biology",
+   "term_label": "Term 2",
+   "topic_code": "T3",
+   "competency": "Appreciating the cell as a basic unit of living organisms including how the structures of different specialised cells are related to their functions.",
+   "score": 2.4,
+   "status": "scored",
+   "observation": "Brian is able to briefly describe the cell as the basic unit of living organisms, including how the structures of different specialised cells are related to their functions.",
+   "initials": "KN, SR, MM"
+  },
+  {
+   "course": "Biology",
+   "term_label": "Term 2",
+   "topic_code": "T4",
+   "competency": "Understanding the key characteristics of the five kingdoms of living organisms and being able to identify examples of organisms from each kingdom.",
+   "score": 2.1,
+   "status": "scored",
+   "observation": "Brian is able to describe some characteristics of organisms in the five kingdoms of living organisms and organisms in each kingdom.",
+   "initials": "KN, SR, MM"
+  },
+  {
+   "course": "Biology",
+   "term_label": "Term 2",
+   "topic_code": "T5",
+   "competency": "Understanding the characteristics of viruses, their means of infection and transmission as well as the symptoms of some key examples.",
+   "score": 2.7,
+   "status": "scored",
+   "observation": "yahya can easily explain that viruses have characteristics similar to other living organisms, and key differences, the symptoms, transmission and prevention of HIV, Ebola, hepatitis, and Cassava mosaic.",
+   "initials": "KN, SR, MM"
+  },
+  {
+   "course": "Biology",
+   "term_label": "Term 3",
+   "topic_code": "T6",
+   "competency": "Understanding that different parts of flowering plants carry out different functions, and understanding how the parts are suited to their functions.",
+   "score": 2.1,
+   "status": "scored",
+   "observation": "Brian can explain the different functions of the parts of flowering plants.",
+   "initials": "KN, SR, MM"
+  },
+  {
+   "course": "Biology",
+   "term_label": "Term 3",
+   "topic_code": "T7",
+   "competency": "Understanding the characteristics of insects, relating structures to their functions in some common insects, and appreciating that insects have a direct or indirect effect on the well-being of other organisms.",
+   "score": 2.4,
+   "status": "scored",
+   "observation": "Brian is able to explain the characteristics of insects, relates structures to their functions in some common insects, and appreciates that insects have a direct or indirect effect on the well-being of other organisms.",
+   "initials": "KN, SR, MM"
+  },
+  {
+   "course": "Chemistry",
+   "term_label": "Term 1",
+   "topic_code": "T1",
+   "competency": "Understanding how materials are used and relates these uses to their molecular structures.",
+   "score": 3.0,
+   "status": "scored",
+   "observation": "Brian can describe the molecular structures of materials and relate it to their use.",
+   "initials": "LC, MT, SM"
+  },
+  {
+   "course": "Chemistry",
+   "term_label": "Term 1",
+   "topic_code": "T2",
+   "competency": "Assessing the application of chemistry in our everyday life and its contribution to our economy.",
+   "score": 2.4,
+   "status": "scored",
+   "observation": "Brian demonstrates strong understanding of chemistry and effectively connects concepts to careers and broader scientific disciplines.",
+   "initials": "LC, MT, SM"
+  },
+  {
+   "course": "Chemistry",
+   "term_label": "Term 2",
+   "topic_code": "T3",
+   "competency": "Understanding that matter has states and using knowledge of the arrangement and motion of particles to explain the properties of solids, liquids and gases.",
+   "score": 2.1,
+   "status": "scored",
+   "observation": "Brian can state the different properties of solids, liquids and gases and how they affect shape, pouring and compression.",
+   "initials": "LC, MT, SM"
+  },
+  {
+   "course": "Chemistry",
+   "term_label": "Term 2",
+   "topic_code": "T4",
+   "competency": "Understanding that chemistry is a process of evidence-based enquiry involving the collection of evidence about the natural world, the identification of trends and patterns in the evidence and the development of theories that help us explain the evidence.",
+   "score": 3.0,
+   "status": "scored",
+   "observation": "Brian demonstrates excellent practical skills and consistently applies laboratory procedures accurately.",
+   "initials": "LC, MT, SM"
+  },
+  {
+   "course": "Chemistry",
+   "term_label": "Term 2",
+   "topic_code": "T5",
+   "competency": "Exploring the nature and characteristics of mixtures and compounds.",
+   "score": 2.4,
+   "status": "scored",
+   "observation": "Brian can state the properties of liquids that are miscible and immiscible.",
+   "initials": "LC, MT, SM"
+  },
+  {
+   "course": "Chemistry",
+   "term_label": "Term 3",
+   "topic_code": "T6",
+   "competency": "Appreciating that air is a mixture of gases in which oxygen is the active constituent, and describe processes that may affect air quality.",
+   "score": 2.4,
+   "status": "scored",
+   "observation": "Brian exhibits excellent critical thinking and environmental awareness, effectively analysing air pollution and explaining oxygen-related chemical processes.",
+   "initials": "LC, MT, SM"
+  },
+  {
+   "course": "Chemistry",
+   "term_label": "Term 3",
+   "topic_code": "T7",
+   "competency": "Appreciating that rocks are composed of different minerals and these determine the properties of the rocks.",
+   "score": 2.1,
+   "status": "scored",
+   "observation": "Brian can state the physical properties of rocks and distinguish between the different types..",
+   "initials": "LC, MT, SM"
+  },
+  {
+   "course": "Chemistry",
+   "term_label": "Term 3",
+   "topic_code": "T8",
+   "competency": "Appreciating that processes such as evaporation and condensation are natural processes essential for replenishing supplies of fresh water in the water cycle.",
+   "score": 3.0,
+   "status": "scored",
+   "observation": "Brian can clearly explain the occurrence of water as a natural resource and the processes involved in replenishing water in the water cycle",
+   "initials": "LC, MT, SM"
+  },
+  {
+   "course": "Physics",
+   "term_label": "Term 1",
+   "topic_code": "T1",
+   "competency": "Understanding the importance of Physics and safe laboratory practice.",
+   "score": 3.0,
+   "status": "scored",
+   "observation": "Brian consistently applies Physics concepts to real-life contexts, demonstrating strong insight into the principles governing natural phenomena and practical applications.",
+   "initials": "MH, MM, AH"
+  },
+  {
+   "course": "Physics",
+   "term_label": "Term 1",
+   "topic_code": "T2",
+   "competency": "Estimating and measuring length, area, volume, mass, density, and time and expressing them using appropriate units.",
+   "score": 2.1,
+   "status": "scored",
+   "observation": "Brian can measure length, area, volume, mass, density and time and Brian can clearly express them in the appropriate units.",
+   "initials": "MH, MM, AH"
+  },
+  {
+   "course": "Physics",
+   "term_label": "Term 2",
+   "topic_code": "T3",
+   "competency": "Exploring the nature and types of force and describe how forces move or change the shape of objects, and explain some common applications of forces.",
+   "score": 2.1,
+   "status": "scored",
+   "observation": "Brian displays a good grasp of the basic types of forces and their role in moving or changing the shape of objects.",
+   "initials": "MH, MM, AH"
+  },
+  {
+   "course": "Physics",
+   "term_label": "Term 2",
+   "topic_code": "T4",
+   "competency": "Appreciating temperature changes as a result of heat effects in a body and that the daily temperature changes have an effect on our lives.",
+   "score": 2.4,
+   "status": "scored",
+   "observation": "Brian is able to describe basic temperature changes caused by heat and recognizes how daily weather fluctuations affect common daily activities.",
+   "initials": "MH, MM, AH"
+  },
+  {
+   "course": "Physics",
+   "term_label": "Term 2",
+   "topic_code": "T5",
+   "competency": "Using the knowledge of the arrangement and motion of particles to explain the properties of solids, liquids, gases and plasma.",
+   "score": 2.4,
+   "status": "scored",
+   "observation": "Brian applies knowledge of the arrangement and motion of particles to explain the properties and behaviour of solids, liquids, gases and plasma, with some inconsistencies in analysis.",
+   "initials": "MH, MM, AH"
+  },
+  {
+   "course": "Physics",
+   "term_label": "Term 3",
+   "topic_code": "T6",
+   "competency": "Explaining the effect of heat on the expansion of solids, liquids, and gases and exploring their applications.",
+   "score": 2.1,
+   "status": "scored",
+   "observation": "Brian applies knowledge of thermal expansion to explain the behaviour of solids, liquids and gases and their applications, with occasional inaccuracies in his explanations.",
+   "initials": "MH, MM, AH"
+  },
+  {
+   "course": "Physics",
+   "term_label": "Term 3",
+   "topic_code": "T7",
+   "competency": "Explaining the modes of heat transfer and their applications to daily life.",
+   "score": 1.8,
+   "status": "scored",
+   "observation": "Brian demonstrates a basic awareness of modes of heat transfer and can identify simple everyday examples with guidance.",
+   "initials": "MH, MM, AH"
+  },
+  {
+   "course": "Physics",
+   "term_label": "Term 3",
+   "topic_code": "T8",
+   "competency": "Investigating how some objects emit light resulting in light and shade, while other objects, such as a mirror, simply reflect light, and defining the applications of light/shade and reflection.",
+   "score": 3.0,
+   "status": "scored",
+   "observation": "Brian can clearly articulate the rectilinear propagation of light, model and explain solar and lunar eclipses including umbra and penumbra regions, and apply laws of reflection to solve problems involving plane surfaces.",
+   "initials": "MH, MM, AH"
+  },
+  {
+   "course": "History",
+   "term_label": "Term 2",
+   "topic_code": "T3",
+   "competency": "Understanding the concept of culture and the people relations in East Africa.",
+   "score": 2.4,
+   "status": "scored",
+   "observation": "Brian can present confidently the need to respect the cultures of other ethnic groups to avoid conflicts.",
+   "initials": "BJ, NE"
+  },
+  {
+   "course": "History",
+   "term_label": "Term 3",
+   "topic_code": "T4",
+   "competency": "Understanding the pre-colonial trade contacts and connecting them to the colonial trade systems in East Africa.",
+   "score": 3.0,
+   "status": "scored",
+   "observation": "Brian can sort and analyze the impact of the abolition of slave trade in East Africa to appreciate the value of human freedom and rights today.",
+   "initials": "BJ, NE"
+  },
+  {
+   "course": "History",
+   "term_label": "Term 3",
+   "topic_code": "T5",
+   "competency": "Understanding the influence and impact of religions in East Africa.",
+   "score": 2.4,
+   "status": "scored",
+   "observation": "Brian can confidently explain why Christians and some Muslims were killed at Namugongo to appreciate religious freedom and respect for other people's beliefs today.",
+   "initials": "BJ, NE"
+  },
+  {
+   "course": "History",
+   "term_label": "Term 3",
+   "topic_code": "T6",
+   "competency": "Appreciating the organisation of centralised and non-centralised states in East Africa.",
+   "score": 2.7,
+   "status": "scored",
+   "observation": "Brian can use technology to research the factors that contributed to the growth and decline of pre-colonial societies to understand and make reasoned decisions about how a society can stay strong and united.",
+   "initials": "BJ, NE"
+  },
+  {
+   "course": "Geography",
+   "term_label": "Term 1",
+   "topic_code": "T1",
+   "competency": "Understanding and appreciating the importance of studying geography.",
+   "score": 2.7,
+   "status": "scored",
+   "observation": "Brian can excellently explain that the environment is all the things around us.",
+   "initials": "SA, NE, OJ"
+  },
+  {
+   "course": "Geography",
+   "term_label": "Term 1",
+   "topic_code": "T2",
+   "competency": "Knowing the main physical and human features of the local area and how they can be shown on a map.",
+   "score": 3.0,
+   "status": "scored",
+   "observation": "Brian excellently use and interpret symbols and identify features on a map using a key.",
+   "initials": "SA, NE, OJ"
+  },
+  {
+   "course": "Geography",
+   "term_label": "Term 2",
+   "topic_code": "T3",
+   "competency": "Understanding geography through the use of field work and photographs.",
+   "score": 2.7,
+   "status": "scored",
+   "observation": "Brian can effectively describe an area seen on a photograph.",
+   "initials": "SA, NE, OJ"
+  },
+  {
+   "course": "Geography",
+   "term_label": "Term 2",
+   "topic_code": "T4",
+   "competency": "Understanding the relationship between the Earth and the sun and the effects these have on our lives.",
+   "score": 1.8,
+   "status": "scored",
+   "observation": "Brian can easily use and measure latitude and longitude..",
+   "initials": "SA, NE, OJ"
+  },
+  {
+   "course": "Geography",
+   "term_label": "Term 2",
+   "topic_code": "T5",
+   "competency": "Understanding the main elements of the weather, their causes and how to measure them.",
+   "score": 3.0,
+   "status": "scored",
+   "observation": "Brian can effectively explain the elements of weather and how they are measured.",
+   "initials": "SA, NE, OJ"
+  },
+  {
+   "course": "Geography",
+   "term_label": "Term 3",
+   "topic_code": "T6",
+   "competency": "Understanding the main types of climate in East Africa and how the climate influences the vegetation, appreciating this as a natural resource which can be used to benefit the present and future generations.",
+   "score": 3.0,
+   "status": "scored",
+   "observation": "Brian can excellently explain the characteristics of the climates of Uganda and the rest of East Africa and the factors influencing them\"",
+   "initials": "SA, NE, OJ"
+  },
+  {
+   "course": "Geography",
+   "term_label": "Term 3",
+   "topic_code": "T7",
+   "competency": "Understanding how each of the main types of landforms in East Africa was formed, the main types of rocks and the main features of the drainage.",
+   "score": 2.4,
+   "status": "scored",
+   "observation": "Brian can work with others to explain the characteristics of important kinds of physical features in East Africa, including mountain ranges, volcanoes, plateaus, basins and rift valleys.",
+   "initials": "SA, NE, OJ"
+  },
+  {
+   "course": "Physical Education",
+   "term_label": "Term 1",
+   "topic_code": "T1",
+   "competency": "Explaining the benefits of Physical Education to an individual as well as the society.",
+   "score": 2.7,
+   "status": "scored",
+   "observation": "Brian can excellently identify the need for Physical Education and explain its benefit to an individual as well as the society.",
+   "initials": "MG, MJ"
+  },
+  {
+   "course": "Physical Education",
+   "term_label": "Term 2",
+   "topic_code": "T2",
+   "competency": "Knowing when and how to perform first aid on basic injuries incurred at school and at home.",
+   "score": 2.7,
+   "status": "scored",
+   "observation": "Brian can excellently perform first aid on basic injuries incurred at school.",
+   "initials": "MG, MJ"
+  },
+  {
+   "course": "Physical Education",
+   "term_label": "Term 2",
+   "topic_code": "T3",
+   "competency": "Understanding his body and performing warm-up and cool down exercises as key safety precautions for performance of physical activities.",
+   "score": 3.0,
+   "status": "scored",
+   "observation": "Brian can excellently work with others to perform warm-up and cool down exercises as key safety precautions for performance of physical activities.",
+   "initials": "MG, MJ"
+  },
+  {
+   "course": "Physical Education",
+   "term_label": "Term 2",
+   "topic_code": "T4",
+   "competency": "Understanding the relevance of exercise, rest and hygiene to live a healthy lifestyle.",
+   "score": 2.7,
+   "status": "scored",
+   "observation": "Brian can excellently explain the relevance of personal hygiene after engaging in exercises.",
+   "initials": "MG, MJ"
+  },
+  {
+   "course": "Physical Education",
+   "term_label": "Term 3",
+   "topic_code": "T5",
+   "competency": "Appreciating various types of skill exercises and the dietary requirements for a physically active person.",
+   "score": 1.5,
+   "status": "scored",
+   "observation": "Brian understands basic dietary requirements but needs more practice in relating them to sporting performance.",
+   "initials": "MG, MJ"
+  },
+  {
+   "course": "Physical Education",
+   "term_label": "Term 3",
+   "topic_code": "T6",
+   "competency": "Performing basic techniques of the game with consideration of safety.",
+   "score": 2.7,
+   "status": "scored",
+   "observation": "Brian can demonstrate good balance and flexibility when executing different body movements.",
+   "initials": "MG, MJ"
+  },
+  {
+   "course": "Entrepreneurship",
+   "term_label": "Term 1",
+   "topic_code": "T1",
+   "competency": "Appreciating the importance of studying Entrepreneurship and demonstrating characteristics of an entrepreneur.",
+   "score": 3.0,
+   "status": "scored",
+   "observation": "Brian can clearly explain the measures to the risks faced by businesses.",
+   "initials": "ZB"
+  },
+  {
+   "course": "Entrepreneurship",
+   "term_label": "Term 2",
+   "topic_code": "T2",
+   "competency": "Identifying and participating in business.",
+   "score": 2.8,
+   "status": "scored",
+   "observation": "Brian can ably explain the indicators of a successful business.",
+   "initials": "ZB"
+  },
+  {
+   "course": "Entrepreneurship",
+   "term_label": "Term 2",
+   "topic_code": "T3",
+   "competency": "Selecting a business opportunity and conducting a market survey.",
+   "score": 1.5,
+   "status": "scored",
+   "observation": "Brian can ably select good business ideas from the environment.",
+   "initials": "ZB"
+  },
+  {
+   "course": "Entrepreneurship",
+   "term_label": "Term 3",
+   "topic_code": "T4",
+   "competency": "Following the steps involved in starting a business, saving money and investing in a profitable business.",
+   "score": 2.1,
+   "status": "scored",
+   "observation": "Brian can ably explain the reasons for saving.",
+   "initials": "ZB"
+  },
+  {
+   "course": "Entrepreneurship",
+   "term_label": "Term 3",
+   "topic_code": "T5",
+   "competency": "Understanding the sources and importance of government revenue.",
+   "score": 3.0,
+   "status": "scored",
+   "observation": "Brian has the ability to explain the sources of government revenue.",
+   "initials": "ZB"
+  },
+  {
+   "course": "Kiswahili",
+   "term_label": "Term 1",
+   "topic_code": "T1",
+   "competency": "Developing vocabulary related to family members, greetings, and polite expressions, as well as to use selected language elements to improve their communication.",
+   "score": 3.0,
+   "status": "scored",
+   "observation": "Brian is able to read words and sentences with correct pronunciation.",
+   "initials": "AA"
+  },
+  {
+   "course": "Kiswahili",
+   "term_label": "Term 2",
+   "topic_code": "T2",
+   "competency": "Developing vocabulary related to the community and other vocabularies that can help them in thier communication.",
+   "score": 2.7,
+   "status": "scored",
+   "observation": "Brian is able to use community vocabulary correctly and give appropriate directions.",
+   "initials": "AA"
+  },
+  {
+   "course": "Kiswahili",
+   "term_label": "Term 2",
+   "topic_code": "T3",
+   "competency": "Developing vocabulary related to the counting and other vocabularies that can help them in thier communication.",
+   "score": 3.0,
+   "status": "scored",
+   "observation": "Brian can count and write numbers accurately up to 1,000.",
+   "initials": "AA"
+  },
+  {
+   "course": "Kiswahili",
+   "term_label": "Term 3",
+   "topic_code": "T4",
+   "competency": "Identifying the vocabulary related to domestic and wild animals and birds, as well as applying selected language structures to enhance effective communication in Kiswahili.",
+   "score": 2.4,
+   "status": "scored",
+   "observation": "Brian demonstrates a fair understanding of the topic but needs guidance in using vocabulary and grammatical structures correctly.",
+   "initials": "AA"
+  },
+  {
+   "course": "Kiswahili",
+   "term_label": "Term 3",
+   "topic_code": "T5",
+   "competency": "Identifying the vocabulary related to plants, fruits and foods, explain their importance, and apply selected grammatical structures to enhance effective communication in Kiswahili.",
+   "score": 2.7,
+   "status": "scored",
+   "observation": "Brian can confidently identify different plants, fruits and foods and explain their importance to the community.",
+   "initials": "AA"
+  },
+  {
+   "course": "I.R.E",
+   "term_label": "Term 1",
+   "topic_code": "T1",
+   "competency": "Understanding worship and how it is derived from the holy books and relating it to daily life.",
+   "score": 2.7,
+   "status": "scored",
+   "observation": "Brian can excellently identify and describe the practices that contradict Tawheed.",
+   "initials": "WB, KR"
+  },
+  {
+   "course": "I.R.E",
+   "term_label": "Term 2",
+   "topic_code": "T2",
+   "competency": "Learners understand religious rituals and celebrations as a means of promoting unity, love and commitment to Allah.",
+   "score": 3.0,
+   "status": "scored",
+   "observation": "Brian demonstrates an exceptional and profound understanding of Islamic rituals and celebrations confidently articulating their significance",
+   "initials": "WB, KR"
+  },
+  {
+   "course": "I.R.E",
+   "term_label": "Term 3",
+   "topic_code": "T3",
+   "competency": "Islam and values in Christianity and African Traditional Religion",
+   "score": 2.7,
+   "status": "scored",
+   "observation": "Brian can confidently identifies moral standards across the Islam, African Traditional Religion & Christianity",
+   "initials": "WB, KR"
+  },
+  {
+   "course": "ICT",
+   "term_label": "Term 1",
+   "topic_code": "T1",
+   "competency": "Understanding the concept of ICT and related terminologies, its benefits and the required safety precautions.",
+   "score": 2.1,
+   "status": "scored",
+   "observation": "Brian has acquired knowledge about common ICT tools and their use in various fields.",
+   "initials": "AS"
+  },
+  {
+   "course": "ICT",
+   "term_label": "Term 1",
+   "topic_code": "T2",
+   "competency": "Understanding computer hardware and software components and their functions",
+   "score": 2.4,
+   "status": "scored",
+   "observation": "Brian can explain this topic confidently in class.",
+   "initials": "AS"
+  },
+  {
+   "course": "ICT",
+   "term_label": "Term 1",
+   "topic_code": "T3",
+   "competency": "Basic computer operations, files, folders and directories",
+   "score": 2.7,
+   "status": "scored",
+   "observation": "Brian can explain this topic confidently in class.",
+   "initials": "AS"
+  },
+  {
+   "course": "ICT",
+   "term_label": "Term 2",
+   "topic_code": "T4",
+   "competency": "Understanding the importance of the physical devices of a computer system and uses them in everyday life.",
+   "score": 2.4,
+   "status": "scored",
+   "observation": "Brian has a good understanding of basic computer hardware and is able to identify common components with accuracy.",
+   "initials": "AS"
+  },
+  {
+   "course": "ICT",
+   "term_label": "Term 2",
+   "topic_code": "T5",
+   "competency": "Introduction to word processing: creating and editing documents",
+   "score": 2.1,
+   "status": "scored",
+   "observation": "Brian can explain this topic confidently in class.",
+   "initials": "AS"
+  },
+  {
+   "course": "ICT",
+   "term_label": "Term 2",
+   "topic_code": "T6",
+   "competency": "Introduction to spreadsheets: entering data and using formulae",
+   "score": 1.8,
+   "status": "scored",
+   "observation": "Brian can explain this topic confidently in class.",
+   "initials": "AS"
+  },
+  {
+   "course": "ICT",
+   "term_label": "Term 3",
+   "topic_code": "T7",
+   "competency": "Understanding the different types of storage media to store information following the structure of files, folders and directories.",
+   "score": 2.2,
+   "status": "scored",
+   "observation": "Brian shows a good understanding of file and folder management and generally keeps digital work well-organized.",
+   "initials": "AS"
+  },
+  {
+   "course": "ICT",
+   "term_label": "Term 3",
+   "topic_code": "T8",
+   "competency": "Internet services and staying safe online",
+   "score": 2.4,
+   "status": "scored",
+   "observation": "Brian can explain this topic confidently in class.",
+   "initials": "AS"
+  }
+ ],
+ "projects": [
+  {
+   "seq": 1,
+   "title": "Making a charcoal stove from old tins",
+   "objective": "To make a fuel-saving charcoal stove for home use",
+   "remarks": "Brian made a remarkable contribution to the project.",
+   "supervisor": "Ssemamda Abdulihad",
+   "score": 2.7
+  },
+  {
+   "seq": 2,
+   "title": "A chart of Ugandan crops and their growing regions",
+   "objective": "To show the main food crops of Uganda and where they are grown",
+   "remarks": "Brian labelled every crop and region correctly.",
+   "supervisor": "Ssemamda Abdulihad",
+   "score": 2.6
+  },
+  {
+   "seq": 3,
+   "title": "Surveying the price of food in the local market",
+   "objective": "To collect and compare prices of basic foods in the market",
+   "remarks": "Brian collected prices from five stalls and presented a neat table.",
+   "supervisor": "MR MUDOMA ASHIRAFU",
+   "score": 2.4
+  }
+ ],
+ "turkish": {
+  "topic": "Greetings and introducing yourself in Turkish language",
+  "skill": "Brian can greet people and introduce himself in basic Turkish.",
+  "score": 90
+ },
+ "remarks": {
+  "class_teacher": "Brian is a disciplined and curious learner who asks thoughtful questions in class.",
+  "coordinator": "Brian has improved steadily across all three terms; keep aiming high.",
+  "head_teacher_comment": "PROMOTED TO S.2 2027."
+ }
+}

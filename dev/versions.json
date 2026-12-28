@@ -35,6 +35,10 @@
         {
           "path": "dev/patches/frappe-onboarding-null-route.patch",
           "sha256": "ab4286b3b531ce659019f2b910abb29a05bafd9d564aad5a3218d0660d9903bd"
+        },
+        {
+          "path": "dev/patches/frappe-assessment-sharing-guard.patch",
+          "sha256": "074f1039634dd21df3b7d20e5087d6383c6d894acfa3985ddb6af64c6e342bab"
         }
       ]
     },
@@ -246,7 +250,17 @@
       "ref": "develop",
       "commit": "f2531b4a17256633a48c43c103042dd4d771a787",
       "patch": "dev/patches/education-navigation.patch",
-      "patch_sha256": "d8247f6e22028bd71f32fbfaa534ef02db727fcb2c4a7769a96637e4cf4fc59e"
+      "patch_sha256": "d8247f6e22028bd71f32fbfaa534ef02db727fcb2c4a7769a96637e4cf4fc59e",
+      "patch_overlays": [
+        {
+          "path": "dev/patches/education-student-group-sync.patch",
+          "sha256": "3bc72122a3bb4a9ee4708e30c4aa84b604d5e9648668648170544a8ec2405850"
+        },
+        {
+          "path": "dev/patches/education-assessment-lifecycle.patch",
+          "sha256": "c1a6801d9f90a9c607030ac98d2bbee03acfc9d6aa2602025977be7ca4469cc7"
+        }
+      ]
     },
     {
       "name": "frappe_npo",
@@ -309,6 +323,14 @@
         {
           "path": "dev/patches/nl-school-term-reports.patch",
           "sha256": "268d4d4885b118a5ade665963b1aae1a37efddbbd6434ef7a54b19ba6d989a2d"
+        },
+        {
+          "path": "dev/patches/nl-school-student-group-sync.patch",
+          "sha256": "c29bd45b6d3728a65942c98d98d42e4067836e70b8c70553d9f65955e738b5e5"
+        },
+        {
+          "path": "dev/patches/nl-school-assessment-lifecycle.patch",
+          "sha256": "9787fe455e6440d2167da6a391e1f6db95ec69b98aab36175b7c89bd0945ec6d"
         }
       ]
     },

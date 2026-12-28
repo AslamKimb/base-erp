@@ -1,0 +1,239 @@
+diff --git a/nl_school/hooks.py b/nl_school/hooks.py
+index b59b6ec..9b665b5 100644
+--- a/nl_school/hooks.py
++++ b/nl_school/hooks.py
+@@ -206,7 +206,6 @@ scheduler_events = {
+         ],
+     },
+     "weekly": [
+-        "nl_school.junior_school_customization.utils.update_academic_term",
+         "nl_school.junior_school_customization.utils.close_assessment_plan",
+     ],
+ }
+diff --git a/nl_school/patches.txt b/nl_school/patches.txt
+index 32fc642..e050067 100644
+--- a/nl_school/patches.txt
++++ b/nl_school/patches.txt
+@@ -7,4 +7,5 @@ nl_school.junior_school_customization.patches.add_company_field
+ nl_school.junior_school_customization.patches.relax_company_field
+ nl_school.junior_school_customization.patches.add_assessment_plan_status
+ nl_school.junior_school_customization.patches.add_school_fields
++nl_school.junior_school_customization.patches.relabel_stream_group
+ # Patches added in this section will be executed after doctypes are migrated
+\ No newline at end of file
+diff --git a/nl_school/junior_school_customization/utils.py b/nl_school/junior_school_customization/utils.py
+index 8ffe9ce..8bfabe8 100644
+--- a/nl_school/junior_school_customization/utils.py
++++ b/nl_school/junior_school_customization/utils.py
+@@ -291,7 +291,6 @@ def change_student_status(doc):
+     if doc.date_of_leaving:
+         doc.custom_status = "Left"
+         doc.enabled = 0
+-        remove_student_stream(doc)
+         cancel_class_enrollment(doc)
+ 
+ 
+@@ -299,14 +298,6 @@ def before_save(doc, method=None):
+     change_student_status(doc)
+ 
+ 
+-def remove_student_stream(student):
+-    student_stream = frappe.db.get_value(
+-        "Student Group Student", {"student": student.name}, "name"
+-    )
+-    if student_stream:
+-        frappe.delete_doc("Student Group Student", student_stream, ignore_permissions=True)
+-
+-
+ def cancel_class_enrollment(student):
+     latest_student_enrollment = frappe.get_all(
+         "Program Enrollment",
+@@ -376,56 +367,6 @@ def get_template_details():
+     }
+ 
+ 
+-def update_academic_term():
+-    """Automatically updates academic terms for student groups based on today's date."""
+-    today = getdate()
+-    current_year = getdate().year
+-    academic_year_name = f"{current_year} Academic Year"
+-
+-    # Find the academic term that matches today's date
+-    academic_term = frappe.get_all(
+-        "Academic Term",
+-        filters={
+-            "term_start_date": ["<=", today],
+-            "term_end_date": [">=", today],
+-            "academic_year": academic_year_name,
+-        },
+-        fields=["name"],
+-        limit=1,
+-    )
+-
+-    if not academic_term:
+-        frappe.log_error(
+-            "No Academic Term found for today's date", "Academic Term Update"
+-        )
+-        return
+-
+-    academic_term_name = academic_term[0]["name"]
+-
+-    # Get all student groups for the current academic year
+-    streams = frappe.get_all(
+-        "Student Group",
+-        filters={"academic_year": academic_year_name},
+-        fields=["name", "academic_term"],
+-    )
+-
+-    # Update each student group with the new academic term
+-    for stream in streams:
+-        if stream.academic_term != academic_term_name:
+-            frappe.db.set_value(
+-                "Student Group", stream.name, "academic_term", academic_term_name
+-            )
+-        else:
+-            frappe.db.set_value(
+-                "Student Group", stream.name, "academic_term", academic_term_name
+-            )
+-        frappe.db.commit()
+-
+-    frappe.msgprint(
+-        f"Academic Term updated to {academic_term_name} for {len(streams)} student groups."
+-    )
+-
+-
+ def close_assessment_plan():
+     # Education's Assessment Plan has no status field at this pin.
+     if not frappe.get_meta("Assessment Plan").has_field("status"):
+diff --git a/nl_school/junior_school_customization/controllers/term_report_builder.py b/nl_school/junior_school_customization/controllers/term_report_builder.py
+index da51db6..da49286 100644
+--- a/nl_school/junior_school_customization/controllers/term_report_builder.py
++++ b/nl_school/junior_school_customization/controllers/term_report_builder.py
+@@ -48,6 +48,9 @@ def _subject_key(course):
+ def _stream_for(student_group):
+     if not student_group:
+         return ""
++    stream = frappe.db.get_value("Student Group", student_group, "batch")
++    if stream:
++        return frappe.db.get_value("Program Stream", stream, "stream") or stream
+     name = frappe.db.get_value("Student Group", student_group, "student_group_name") or ""
+     tokens = name.split()
+     if len(tokens) >= 2 and re.match(r"^S\.\d+$", tokens[0]):
+diff --git a/nl_school/junior_school_customization/doctype/automated_program_enrollment_tool/automated_program_enrollment_tool.json b/nl_school/junior_school_customization/doctype/automated_program_enrollment_tool/automated_program_enrollment_tool.json
+index 4fd3b15..fc0e05c 100644
+--- a/nl_school/junior_school_customization/doctype/automated_program_enrollment_tool/automated_program_enrollment_tool.json
++++ b/nl_school/junior_school_customization/doctype/automated_program_enrollment_tool/automated_program_enrollment_tool.json
+@@ -69,8 +69,9 @@
+    "depends_on": "eval:doc.get_students_from==\"Program Enrollment\"",
+    "fieldname": "student_batch",
+    "fieldtype": "Link",
+-   "label": "Student Batch",
+-   "options": "Student Batch Name"
++   "label": "Stream",
++   "link_filters": "[[\"Program Stream\",\"parent\",\"=\",\"eval:doc.program\"]]",
++   "options": "Program Stream"
+   },
+   {
+    "fieldname": "column_break_3",
+@@ -172,9 +173,10 @@
+    "depends_on": "eval: doc.get_students_from==\"Student Applicant\"",
+    "fieldname": "new_student_batch",
+    "fieldtype": "Link",
+-   "label": "New Student Batch",
++   "label": "New Stream",
++   "link_filters": "[[\"Program Stream\",\"parent\",\"=\",\"eval:doc.new_program\"]]",
+    "mandatory_depends_on": "eval:doc.student_batch",
+-   "options": "Student Batch Name"
++   "options": "Program Stream"
+   },
+   {
+    "fieldname": "enroll_students",
+@@ -186,7 +188,7 @@
+  "grid_page_length": 50,
+  "hide_toolbar": 1,
+  "links": [],
+- "modified": "2026-01-22 17:19:24.150414",
++ "modified": "2026-12-26 01:05:00.000000",
+  "modified_by": "Administrator",
+  "module": "Junior School Customization",
+  "name": "Automated Program Enrollment Tool",
+diff --git a/nl_school/junior_school_customization/doctype/enhanced_program_enrollment_tool/enhanced_program_enrollment_tool.json b/nl_school/junior_school_customization/doctype/enhanced_program_enrollment_tool/enhanced_program_enrollment_tool.json
+index 01c8537..95f6e46 100644
+--- a/nl_school/junior_school_customization/doctype/enhanced_program_enrollment_tool/enhanced_program_enrollment_tool.json
++++ b/nl_school/junior_school_customization/doctype/enhanced_program_enrollment_tool/enhanced_program_enrollment_tool.json
+@@ -52,8 +52,9 @@
+    "depends_on": "eval:doc.get_students_from==\"Program Enrollment\"",
+    "fieldname": "student_batch",
+    "fieldtype": "Link",
+-   "label": "Student Batch",
+-   "options": "Student Batch Name"
++   "label": "Stream",
++   "link_filters": "[[\"Program Stream\",\"parent\",\"=\",\"eval:doc.program\"]]",
++   "options": "Program Stream"
+   },
+   {
+    "fieldname": "column_break_3",
+@@ -114,9 +115,10 @@
+    "depends_on": "eval: doc.get_students_from==\"Student Applicant\"",
+    "fieldname": "new_student_batch",
+    "fieldtype": "Link",
+-   "label": "New Student Batch",
++   "label": "New Stream",
++   "link_filters": "[[\"Program Stream\",\"parent\",\"=\",\"eval:doc.new_program\"]]",
+    "mandatory_depends_on": "eval:doc.student_batch",
+-   "options": "Student Batch Name"
++   "options": "Program Stream"
+   },
+   {
+    "fieldname": "enroll_students",
+@@ -184,7 +186,7 @@
+  "hide_toolbar": 1,
+  "issingle": 1,
+  "links": [],
+- "modified": "2026-01-22 18:50:05.368872",
++ "modified": "2026-12-26 01:05:00.000000",
+  "modified_by": "Administrator",
+  "module": "Junior School Customization",
+  "name": "Enhanced Program Enrollment Tool",
+diff --git a/nl_school/junior_school_customization/patches/add_school_fields.py b/nl_school/junior_school_customization/patches/add_school_fields.py
+index 055869f..f493393 100644
+--- a/nl_school/junior_school_customization/patches/add_school_fields.py
++++ b/nl_school/junior_school_customization/patches/add_school_fields.py
+@@ -29,7 +29,7 @@ FIELDS = {
+     "Student": [
+         {
+             "fieldname": "custom_stream",
+-            "label": "Stream",
++            "label": "Stream Group",
+             "fieldtype": "Link",
+             "options": "Student Group",
+             "reqd": 0,
+@@ -38,7 +38,7 @@ FIELDS = {
+     "Program Enrollment": [
+         {
+             "fieldname": "custom_stream",
+-            "label": "Stream",
++            "label": "Stream Group",
+             "fieldtype": "Link",
+             "options": "Student Group",
+             "reqd": 0,
+diff --git a/nl_school/junior_school_customization/patches/relabel_stream_group.py b/nl_school/junior_school_customization/patches/relabel_stream_group.py
+new file mode 100644
+index 0000000..f03b9d2
+--- /dev/null
++++ b/nl_school/junior_school_customization/patches/relabel_stream_group.py
+@@ -0,0 +1,14 @@
++import frappe
++
++
++def execute():
++    """The per-class stream is now Program Stream (labelled Stream); the old
++    custom_stream Student Group link is labelled Stream Group to keep the
++    program enrollment and student forms unambiguous."""
++    for dt in ("Student", "Program Enrollment"):
++        name = frappe.db.get_value(
++            "Custom Field", {"dt": dt, "fieldname": "custom_stream"}, "name"
++        )
++        if name and frappe.db.get_value("Custom Field", name, "label") != "Stream Group":
++            frappe.db.set_value("Custom Field", name, "label", "Stream Group")
++    frappe.clear_cache()

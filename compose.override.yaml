@@ -1,0 +1,4 @@
+volumes:
+  database:
+    external: true
+    name: base-erp_school26

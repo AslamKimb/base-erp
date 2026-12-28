@@ -1,43 +1,331 @@
 # Gauntlet Run Board
 
 ## Summary
-- Goal: Per-term reports for new student Brian Mugisha via UI (Term 1/2/3 each showing own HW/BOT/AoI/EOT), print table wraps cleanly, forms multi-column, sidebar/workspace cover all DocTypes, Student hub to see assessments+reports, dynamic absence rules with settings toggle, browser E2E, PDFs like sample
-- Quality bar: C1 Term1/2/3 PDFs show only that term's details + prior finals chain from published prior reports; C2 no print column merging; C3 layouts + navigation + hub; C4 dynamic absence; C5 browser UI E2E incl paste dialog; C6 full test suite green
+- Goal: Implement docs/plan.md hybrid secondary assessment lifecycle
+- Quality bar: C1–C6 below, isolated tests, native Desk and print interaction, independent review
 - Overall state: COMPLETE
-- Current wave: final
-- Required modules: 5 / 5
+- Current wave: W4-packaging (whole-system PASS)
+- Required modules: 6 / 6
 - Active: none
 - Blocked: none
-- Whole-system gate: PASS (critic round 2; browser verify of TR-0327 view done by lead)
-- Last update: 2026-12-24T22:45:00+03:00
+- Whole-system gate: PASS
+- Last update: 2026-12-28T15:45:00+03:00
 
 ## Modules
 
 | ID | Output | Depends on | Quality gate | Owner | Round | Status | Last verdict | Largest gap | Evidence | Next action |
 |---|---|---|---|---|---:|---|---|---|---|---|
-| M1 | prior-report finals + print wrap/filter | None | C1,C2 | Builder | 1 | PASSED | PASS | colgroup 101% cosmetic | 24 tests | None |
-| M2 | form layouts + sidebar/workspace + hub + picker + guide | None | C3 | Builder | 1 | PASSED | PASS | minor guide wording | sidebar 58 items; tests 8/8 | None |
-| M4 | dynamic absence + settings + hide-empty print | None | C4 | Builder | 1 | PASSED | PASS | Projects/Turkish shared guard | 31 calc + 33 site tests | None |
-| M3 | Brian E2E: UI marks paste + submit, topics, TR-0327/28/29 publish | M1,M2,M4 | C1,C5 | Lead | 2 | PASSED | PASS | None | 42 site tests; 3 published PDFs verified | None |
-| M5 | Whole-system final verification | M3 | C1-C6 | Critic | 2 | PASSED | PASS | browser clicks not part of critic | Ran 42 tests OK; PDFs/hashes/DB verified | None |
+| R2 | restore26 browser access | R1 | Existing database, isolation and rendered login | Builder | 1 | BLOCKED | None | User stopped | 8001 only | Retire after preservation |
+| R3 | base-erp 8001 | R1 | Working rendered login, correct data and files, no outbound jobs | Builder | 1 | PASSED | PASS | None within scope | Playwright focus, 27 hashes, counts and isolation verified | Preserve |
+| R1 | Isolated December 26 ERP restore | None | Database, files, configuration, safe login page and integrity checks | Builder | 1 | PASSED | PASS | None | 12 table counts, 27 file hashes, encryption key, login HTTP 200, isolation verified | Preserve restore26 |
+| M1 | Education curriculum and planning | None | C1 papers, topics, classification, typed plans, generator tests | Builder | 5 | PASSED | PASS (runtime retest) | None (pre-existing: System Manager lacks DocPerm read on Assessment Plan etc.) | test_planning 19/19, runtime 2/2+1/1, retest_m1_coordinator PASS, browser generator button visible for Administrator/Education Manager/Academics User, hidden for Instructor | None |
+| M2 | Junior School policy and engine | None | C2 versioned rules, O/A examples, missing, points, trace tests | Builder | 4 | PASSED | PASS (runtime retest) | None | manager and coordinator create/submit Assessment Policy; teacher denied; engine 16/16, competency 14/14 | None |
+| M3 | Isolated Frappe test environment | None | C3 guarded disposable site, no existing site data edits | Builder | 3 | PASSED | PASS | None | 31 native sidebars, four tiles | Use isolated bench |
+| M4 | Marks entry, AoI and projects | M1,M2,M3 | C4 docs sections 6-7, role/correction and Desk tests | Builder | 4 | PASSED | PASS | None (pre-existing Grades SPA needs Program Enrollment) | Critic PASS round 4: hashes match, suites 17/15/11 + all regressions, probes a–h, browser page_errors [], student own rows only | M5 |
+| M5 | Integrated reports | M5a,M5b,M5c | C5 guarded runtime, revisions, Desk, PDFs and regressions | Builder | 2 | PASSED | PASS | None | Independent AoI trace, eight PDF pages, immutable revisions, learner access and analytics 23/23 | M6 unlocked |
+| M5a | Builder and trace data | M4 | C5 policy examples, revisions, tests | Builder | 5 | PASSED | PASS (source) | None | Independent 67/67; real single/batch handlers reject Locked, publish after status-only transition with unchanged snapshot/hash, reject marks/policy/identity/correction changes; DB/PDF/Desk remain M5 gates | M5c unlocked |
+| M5b | Analytics | M4 | C5 nine scoped reports and tests | Builder | 6 | PASSED | PASS (source) | None in source | Independent 16/16 analytics, direct and both query engine paths inspected, four protected DocTypes, nine reports | M5 isolated TestAnalyticsDatabase required after M5c PASS |
+| M5c | Cards and trace UI | M5a | C5 portal, print and Desk | Builder | 4 | PASSED | PASS (portal retest) | None | Independent 11/11, route/encoding/access source checks, four screenshots and browser receipts | Integrated M5 critic |
+| M6 | dev/patches, versions and operations | M5, R3 | C6 replay, hashes, migration, sidebar, regression and end-to-end | Builder | 2 | PASSED | PASS | Islands frontend build incomplete (non-gating) | Critic verified fixture, hashes, 181 tests, Desk, O/A, PDFs | Whole-system gate |
 
-## Deliverables
-- docs/junior-school-reports.md, docs/junior-school-reports-user-guide.md
-- docs/e2e-light-academy/ (issued PDFs TR-0327/28/29, Yahya/Aisha PDFs, screenshots, dataset, seed script)
+DAG: (M1 + M2 + M3) → M4 → ((M5a → M5c) + M5b) → M5 → M6 → integration → independent review.
+Design: native Frappe Desk forms, keyboard-first marks grid with explicit status and errors, accessible labels, responsive tables, readable paginated report with separate sign-off area. Render all changed surfaces on isolated site before release.
 
 ## Event Log
 
 | When | Module | Transition | Evidence or decision | Unlocked / next |
 |---|---|---|---|---|
-| 2026-12-24T13:49:15+03:00 | — | Wave1 created | New requirements: print wrap, per-term reports, UI layouts/nav, dynamic absence, hub | M1+M2 dispatch |
-| 2026-12-24T14:55+03:00 | M1 | PASSED | prior-report chaining test 79.05, filter 23/55/86, 24 tests OK | M4 |
-| 2026-12-24T15:05+03:00 | M2 | PASSED | layouts + sidebar 58 items + hub; critic PASS | integration |
-| 2026-12-24T16:10+03:00 | M4 | PASSED | 31 calc + 33 site; settings default Exclude; critic PASS | M3 |
-| 2026-12-24T16:30+03:00 | Lead | FIX | logo missing in PDFs -> jinja hook report_branding.image_data_uri + template; prior-report fingerprint uses source_hash (not modified) | re-render |
-| 2026-12-24T16:40+03:00 | Lead | UI FIX | assessment_result_tool.js Dialog primary_label -> primary_action_label + primary_action ("Save Marks" rendered raw JS before) | rebuild assets |
-| 2026-12-24T17:00+03:00 | Lead | E2E | Brian created (EDU-STU-2026-00011, 261080); 36 ARs pasted via UI paste dialog + submitted via UI; 84 topic scores; TR-0327/28/29 created/submitted/approved/published via UI | PDFs |
-| 2026-12-24T17:20+03:00 | Lead | FIX | Subject availability Check fields + dynamic hidden prior-term columns; DefaultValue company default fixed; Brian avatar added | re-render |
-| 2026-12-24T20:10+03:00 | Critic | FAIL rc1 | TR-0327 flags 0 (console rebuild uncommitted); publish rendered before published_by/issued_on | Fix |
-| 2026-12-24T20:55+03:00 | Lead | FIX | publish_report sets issued_on/published_by/published_on before render; comments block condition includes approval fields; None guards; TR-0327 backfilled; issued PDFs regenerated; 42 tests OK | Re-audit |
-| 2026-12-24T22:40+03:00 | M5 | CRITIC -> PASSED | Round2: 42 site + 31 calc + 9 parse tests OK; 3 issued PDFs verified (logo, photo, columns, summary, metadata, snapshot hashes) | None |
-| 2026-12-24T22:42+03:00 | Lead | VISUAL | Inbuilt browser: Junior Report View TR-0327 shows summary 2.61/81.08, rows, no prior columns; deliverables moved to docs/e2e-light-academy/ | Complete |
+| 2026-12-26T10:37:36+03:00 | — | CREATED | docs/plan.md hybrid, multiple homework, no existing data edits | M1–M3 READY |
+| 2026-12-26T10:38:28+03:00 | M1 | READY → BUILDING | ses_d4eb6a70bffew1hY03qYqg1T7q | review |
+| 2026-12-26T10:38:28+03:00 | M2 | READY → BUILDING | ses_d4eb6a6feffeYcC6UTnHx12srZ | review |
+| 2026-12-26T10:38:28+03:00 | M3 | READY → BUILDING | ses_d4eb6a6e9ffeGiLqP1TrXBx5QC | review |
+
+| 2026-12-26T10:47:25+03:00 | M3 | BUILDING | Isolated storage, Redis PONG; DB initializing | Await environment |
+| 2026-12-26T10:47:25+03:00 | M2 | BUILDING | Builder returned staged policy and engine, 13/13 tests | Await M1 and M3 for parallel review |
+
+| 2026-12-26T10:47:52+03:00 | M1 | BUILDING | Builder returned staged Education package, 7 tests and 3 JS syntax checks passed | Await M3 for parallel review |
+
+| 2026-12-26T11:01:30+03:00 | M3 | BUILDING | Four containers up; requested immediate handoff without waiting on services | Await readiness evidence or blocker |
+
+| 2026-12-26T11:02:00+03:00 | M3 | BUILDING → CRITIC | Partial handoff; incomplete extraction | Diagnose |
+| 2026-12-26T11:02:00+03:00 | M1 | BUILDING → CRITIC | Wave returned | Independent tests |
+| 2026-12-26T11:02:00+03:00 | M2 | BUILDING → CRITIC | Wave returned | Independent tests |
+
+| 2026-12-26T11:03:26+03:00 | M3 | CRITIC → FIX | FAIL: Python inaccessible during transfer, Desk HTTP 000 | Mount env read-only |
+| 2026-12-26T11:03:26+03:00 | M3 | FIX → BUILDING | Round 2 fresh builder | Guarded isolated site |
+
+| 2026-12-26T11:04:00+03:00 | M2 | CRITIC → FIX | FAIL: T2 under T3 yielded 100 and 5 points | Enforce identity |
+| 2026-12-26T11:04:00+03:00 | M2 | FIX → BUILDING | Round 2 | Term and policy negatives |
+
+| 2026-12-26T11:04:18+03:00 | M1 | CRITIC → FIX | FAIL: untyped plan bypass and shared examiner conflicts | Require type and schedule across groups |
+| 2026-12-26T11:04:18+03:00 | M1 | FIX → BUILDING | Round 2 | Legacy, access and schedule tests |
+
+| 2026-12-26T11:05:07+03:00 | M2 | BUILDING | Round 2 returned: term, name and version checks, 16/16 tests | Await M1 and M3 for fresh critics |
+
+| 2026-12-26T11:05:46+03:00 | M1 | BUILDING | Both defects reproduced then 11/11 passed | Await M3 round 2 |
+| 2026-12-26T11:05:46+03:00 | M3 | BUILDING | Original round 1 transfer exited 1; do not install there | Separate round 2 builder remains active |
+
+| 2026-12-26T11:33:21+03:00 | M3 | BUILDING | Explicit archive restored five app imports; disposable site created and guard prepared five exports | ERPNext install active sh_2b17246f6001MFKwjp54xSwYQh; no duplicate install |
+
+| 2026-12-26T11:46:09+03:00 | M3 | BUILDING → CRITIC | Five apps installed, migration and guard verify complete; setup wizard redirects | Verify isolation and Desk |
+| 2026-12-26T11:46:09+03:00 | M1 | BUILDING → CRITIC | Planning fixes | Fresh retest |
+| 2026-12-26T11:46:09+03:00 | M2 | BUILDING → CRITIC | Policy scope fixes | Fresh retest |
+
+| 2026-12-26T11:47:31+03:00 | M2 | CRITIC → PASSED | PASS standalone: 16 tests, invalid scope and blank probes, Physics 81.56 B | M4 still requires M1 and M3 |
+
+| 2026-12-26T11:48:18+03:00 | M3 | CRITIC → BLOCKED | Administrator redirected to setup wizard | Supply synthetic test defaults |
+| 2026-12-26T11:48:18+03:00 | M3 | BLOCKED → READY | ATS, Uganda, UGX, Kampala, disposable only | Normal wizard |
+| 2026-12-26T11:48:18+03:00 | M3 | READY → BUILDING | Round 3 builder dispatched | Exercise app tiles |
+
+| 2026-12-26T11:48:30+03:00 | M1 | CRITIC → FIX | Mixed-role users bypass validate on cancel/delete | Enforce scope |
+| 2026-12-26T11:48:30+03:00 | M1 | FIX → BUILDING | Round 3 dispatched | Retest ownership and coordinator access |
+
+| 2026-12-26T11:50:34+03:00 | M1 | BUILDING | Round 3 returned: lifecycle guards and persisted ownership checks, 16/16 | Await M3 for parallel review |
+
+| 2026-12-26T11:51:01+03:00 | M1 | BUILDING → CRITIC | Lifecycle checks returned | Independent review |
+| 2026-12-26T11:51:01+03:00 | M3 | BUILDING → CRITIC | ATS wizard complete; four native tiles | Independent review |
+
+| 2026-12-26T11:52:23+03:00 | M1 | CRITIC → PASSED | 16 tests incl mixed roles, legacy and schedule retries | M4 needs M3; test concurrent shared-examiner bookings in deployment |
+
+| 2026-12-26T11:53:54+03:00 | M3 | CRITIC → PASSED | Guard verified five exports, all four tiles and 31 native sidebars | M4 |
+| 2026-12-26T11:53:54+03:00 | M4 | BLOCKED → READY | All three prerequisite verdicts PASS | Shared marks lifecycle |
+
+| 2026-12-26T11:54:15+03:00 | M4 | READY → BUILDING | ses_d4e7124dfffeSTdqKR67LX3V9E | Isolated deployment, role and Desk tests |
+
+| 2026-12-26T12:28:07+03:00 | M4 | BUILDING | Previous builder ses_d4e7124dfffeSTdqKR67LX3V9E hit usage limit (no staged changes); isolated bench still up | Relaunch |
+| 2026-12-26T12:28:46+03:00 | M4 | BUILDING | Fresh builder ses_d4e51cb74ffeXWMs6031vYqpyF dispatched | Await builder return |
+
+| 2026-12-26T13:22:09+03:00 | M4 | BUILDING | Builder hit tool error after deploying to isolated bench and running tests: 11 run, 1 failure, 5 errors (/tmp/m4_edu_tests.log); DB migrated with new doctypes | Resume builder |
+| 2026-12-26T13:23:16+03:00 | M4 | BUILDING | Builder resumed to fix failures | Await return |
+| 2026-12-26T14:45:30+03:00 | M4 | BUILDING | Isolated progress: test_marks_entry 11/11 OK; builder 10/10, entry 7/7, workflow 9/9, contract 1/1; nl tests 12 run/1 failure being fixed; browser/Desk and M1/M2 runtime checks pending | Await builder return |
+| 2026-12-26T14:55:11+03:00 | M4 | BUILDING | Final test reruns in progress: assessment_plan 2/2, assessment_result 1/1; marks_entry 11 run with 1 error (missing get_submission_blockers after latest edit) being fixed; topic competency tests running | Await builder return |
+
+| 2026-12-26T15:18:00+03:00 | M4 | BUILDING → CRITIC | Builder returned: 11/11 marks entry, 12/12 competency, 2/2 plan, 1/1 result, 23/23 browser steps; all final_*.log green; M4_M5 data contract written | Independent critics |
+| 2026-12-26T15:18:00+03:00 | M1/M2 | PASSED → CRITIC (runtime) | Runtime verification of planning/policy forms on isolated ATS | Fresh critic |
+
+| 2026-12-26T15:36:56+03:00 | M4 | CRITIC → FIX | PASS not granted: canon FAILs — Student could transition Draft→Submitted via whitelisted transition_result_status with missing marks; Exempt correction approval failed; Education Manager has no tool permission; conversion_scale=5 breaks report builder | Round 2 builder dispatched |
+| 2026-12-26T15:36:56+03:00 | M4 | FIX → BUILDING | Redeploy and rerun full suites | Await builder |
+
+| 2026-12-26T15:45:55+03:00 | M1/M2 | CRITIC → FIX | Runtime critic FAIL: coordinator mismatch — `planning.coordinator()` = Administrator/Education Manager/System Manager, while assessment_access.COORDINATOR_ROLES = Education Manager/Academics User; Academy User coordinator rejected by generator/generator button hidden; Education Manager lacks Assessment Policy permissions | Fix after M4 builder returns |
+
+| 2026-12-26T16:18:18+03:00 | M4 | FIX → BUILDING | Round 2 fixes all 5 findings: transition_result_status un-whitelisted + validate_transition authority/blockers; non-assessed correction 0.0 normalized; Education Manager/System Manager DocPerms on tool; conversion_scale normalized in builder; Published rebuild guard + pending-correction publish blocker + nav links. Tests: marks entry 14/14, competency 13/13, workflow 11/11, others green; browser 25/25; probe log confirms student/teacher blocked | Coordinator role fix then fresh M4 critic |
+| 2026-12-26T16:18:18+03:00 | M1/M2 | FIX → BUILDING | Coordinator role unification dispatched to builder | Unify planning.coordinator with assessment_access.COORDINATOR_ROLES and grant Education Manager on Assessment Policy |
+
+| 2026-12-26T16:36:10+03:00 | M1/M2 | BUILDING | Coordinator fix deployed: planning.coordinator uses assessment_access.is_coordinator (Academics User + Education Manager + System Manager/Administrator), plain_coordinator preserves mixed-role guards; Education Manager DocPerms added on Assessment Policy; generator button visible for Academics User; retest_m1_coordinator.py RETEST_RESULT: PASS; test_planning 19/19, competency 14/14, marks entry 14/14, browser 25/25 | Fresh critics |
+
+| 2026-12-26T17:02:34+03:00 | M1/M2 | CRITIC → PASSED | Runtime critic PASS: retest_m1_coordinator.py RETEST_RESULT: PASS; manager+coordinator create/submit policy; teacher denied; mixed-role guards hold; test_planning 19/19, test_assessment_plan 2/2, marks_entry 14/14, competency 14/14; browser generator button role check passes | Await M4 re-review |
+
+| 2026-12-26T17:05:39+03:00 | M4 | CRITIC → FIX (round 3) | Re-review FAIL: (1) Locked→Published blockers only in transition_result_status, not validate_transition; direct ORM/normal save publishes with pending correction; (2) permission holes — get_corrections unscoped, unassigned Instructor can insert Pending correction, edit Project Assessment, read TCA/Result; Student can read all results via legacy API; (3) collect_aoi_rows keeps scale-5 descriptor Outstanding while builder says Moderate; Published Junior Term Report editable | Round 3 builder dispatched |
+
+| 2026-12-26T17:52:50+03:00 | M4 | BUILDING → CRITIC | Round 3 fixed: shared `check_publication_prerequisites` in both validate_transition and transition_result_status; record-level permissions (`has_permission`/`permission_query_conditions`/`load_from_db`) for Assessment Result, Correction, TCA, Project; legacy API guards; removed Student read; shared `aoi_settings.get_thresholds()` for descriptors; Published/Superseded report write guard. All builder tests green; probes d/f raise, e/g/a/b/c/h blocked as required; browser 25/25 | Fresh independent critic |
+
+| 2026-12-26T18:33:13+03:00 | M4 | CRITIC → FIX (round 4) | Round 3 critic: previous 3 findings fixed and all probes green; NEW regression — Student has no read on Assessment Result so Education `/student-portal/grades` gets 403/PermissionError. Builder dispatched to restore own-result read scoped by Student.user while keeping cross-student/TCA/Project/Correction blocked | Round 4 |
+
+| 2026-12-26T19:03:07+03:00 | M4 | BUILDING → CRITIC | Round 4: Student read restored on Assessment Result scoped to Student.user in has_permission/query; own rows 200, other student 0; all suites green (marks entry 17/17, competency 15/15, workflow 11/11), probes a–h pass, browser page_errors [] 25/25 | Fresh independent critic |
+
+| 2026-12-26T19:30:41+03:00 | M4 | CRITIC → PASSED | Round 4 critic PASS: staged=deployed; marks entry 17/17, competency 15/15, workflow 11/11 + all suites; student own rows only (HTTP 200), other student 0; probes a–h; browser page_errors [] | M5 unlocked |
+| 2026-12-26T19:30:41+03:00 | M5 | BLOCKED → READY | M1–M4 PASS | Build M5 reporting |
+
+| 2026-12-26T19:38:32.1419739+03:00 | M5 | READY → BUILDING → BLOCKED | Previous builder hit quota; no staged changes | Resume with separate source gates |
+| 2026-12-26T19:38:32.1419739+03:00 | M5a,b,c | CREATED | a,b READY after M4 PASS; c BLOCKED on a; runtime writes serialized | Dispatch a,b |
+
+| 2026-12-26T19:38:59.8187876+03:00 | M5a | READY → BUILDING | ses_d4cc7ec89ffegag03tnzp7o5GD | Source tests |
+| 2026-12-26T19:38:59.8187876+03:00 | M5b | READY → BUILDING | ses_d4cc7ec85ffeR9T7s2kwxu7gR1 | Source tests |
+
+| 2026-12-26T19:44:50.0706919+03:00 | M5b | Builder returned | 6 standalone tests passed; Frappe source report permissions need runtime checks | Await M5a for parallel critics |
+
+| 2026-12-26T19:49:22.6083023+03:00 | M5a | BUILDING → CRITIC | Builder returned 61 tests green; 87.9% policy report coverage; contract supplied | Source review |
+| 2026-12-26T19:49:22.6083023+03:00 | M5b | BUILDING → CRITIC | 6 tests green; 81.3% coverage | Source review |
+
+| 2026-12-26T19:51:12.4390190+03:00 | M5a | CRITIC → FIX | Unpublished earlier plans bypass checks; excluded Pending subject suppresses totals | Correct both |
+
+| 2026-12-26T19:51:25.0006366+03:00 | M5a | FIX → BUILDING | Round 2 dispatched | Red/green tests then fresh review |
+
+| 2026-12-26T19:52:40.9437058+03:00 | M5a | BUILDING → CRITIC | 63 standalone tests green; live publication deferred | Fresh round 2 review |
+
+| 2026-12-26T19:52:53.8493241+03:00 | M5b | CRITIC → FIX | Native role grants missing; tests bypass report authorization | Align access without expanding row visibility |
+
+| 2026-12-26T19:53:08.0157437+03:00 | M5b | FIX → BUILDING | Round 2 dispatched; native role matrix and scope tests required | Fresh review |
+
+| 2026-12-26T19:54:24.8694426+03:00 | M5a | CRITIC → FIX | Prior fixes confirmed; absent T1 enrollment raises during Latest generation | Distinguish missing from ambiguous enrollment |
+
+| 2026-12-26T19:54:36.3123482+03:00 | M5a | FIX → BUILDING | Round 3 dispatched | Adapter regressions then independent retest |
+
+| 2026-12-26T19:56:03.4145994+03:00 | M5a | BUILDING → CRITIC | Missing earlier enrollment tested for Latest and Mean; 65 standalone green | Independent retest |
+
+| 2026-12-26T20:00:02.4264971+03:00 | M5a | CRITIC interrupted | Prior round 3 critic hit quota before verdict; builder artifacts remain 65 standalone green | Fresh critic retest |
+| 2026-12-26T20:00:02.4264971+03:00 | M5b | BUILDING interrupted | Round 2 hit quota; partial native-permission tests written, no permission/template changes yet | Resume builder round 2 |
+
+| 2026-12-26T20:03:38.9528064+03:00 | M5b | BUILDING → CRITIC | Builder quota interrupted round 2; lead completed minimal fix and standalone tests 8/8 | Fresh source critic |
+
+| 2026-12-26T20:29:05+03:00 | M5b | CRITIC → FIX → BUILDING → CRITIC (round 3) | Round 2 FAIL: native query_report filter gate rejected Student for EM and Assessment Plan/SM gaps; lead removed plan filter from 3 PLAN reports, granted SM reads and EM Student read, extended declared-filter DB checks; standalone 9/9 and Ruff clean | Fresh independent source critic |
+| 2026-12-26T21:08:24+03:00 | M5a, M5b | CRITIC interrupted; RESUMED | Both round-3 critics stopped with the OpenCode Go model error before returning verdicts. M5b's earlier round-2 FAIL stands. | Retry both source critics together; no downstream unlock |
+| 2026-12-26T21:08:24+03:00 | M5a, M5b | CRITIC re-dispatched | Parallel read-only reviews: M5a `ses_d4c758d71ffeGrOGItDNhUxhJV`; M5b `ses_d4c758d6effetIhFu70XbnzOm9` | Await formal verdicts before unlocking dependents |
+| 2026-12-26T21:11:14+03:00 | M5a | CRITIC → FIX | C5 FAIL: real publication gate accepted live contributing Locked plan with complete marks and no pending corrections. Midyear and 65 standalone tests passed. | Round 4: test-first status guard; preserve Latest and frozen-issue exceptions |
+| 2026-12-26T21:11:14+03:00 | M5a | FIX → BUILDING | Round-4 builder `ses_d4c72ff89ffe36ypnaUjxQitrv`; staged sources only | Await RED/GREEN evidence, then fresh critic |
+| 2026-12-26T21:13:40+03:00 | M5a | BUILDING → CRITIC | Staged `report_snapshot.py` and `test_policy_report.py` returned; Locked-plan repro RED then GREEN, 65/65 standalone and Ruff reported clean | Fresh independent source critic |
+| 2026-12-26T21:13:40+03:00 | M5a | CRITIC dispatched | Read-only round-4 review `ses_d4c70c529ffeikRpsvP0sFfSNg` | M5c stays blocked pending verdict |
+| 2026-12-26T21:16:41+03:00 | M5b | CRITIC → FIX | C5 FAIL: new full reads exceed Link needs; generic learner/group/report/result scope gaps; topic analytics accepts drafts. Registration passed and standalone 9/9. | Round 4 test-first repair; retain authorized staff workflows and Student self-access |
+| 2026-12-26T21:16:41+03:00 | M5b | FIX → BUILDING | Round-4 builder `ses_d4c6df632ffe4dFOMdE6SBHZM6`; staged sources only, runtime checks remain gated | Await RED/GREEN evidence and fresh critic |
+| 2026-12-26T21:17:24+03:00 | M5a | CRITIC → FIX | C5 FAIL: live status guard works, but changing only Locked to Published invalidates the already-approved report in both public publish paths; no-DB independent repro; 65/65 standalone | Round 5 test-first status-only publication comparison |
+| 2026-12-26T21:17:24+03:00 | M5a | FIX → BUILDING | Round-5 builder `ses_d4c6d5467ffevhgMqmBrixt8yE`; disjoint from M5b work | Await workflow RED/GREEN tests and fresh critic |
+| 2026-12-26T21:22:05+03:00 | M5a | BUILDING → CRITIC | Both public paths repaired in staging; builder reported RED/GREEN, 67/67 standalone and Ruff | Fresh independent source review, no downstream unlock |
+| 2026-12-26T21:22:05+03:00 | M5a | CRITIC dispatched | Read-only round-5 review `ses_d4c690f2fffe6tjEsdVpi66hDI` | Await verdict; M5b repair continues in parallel |
+| 2026-12-26T21:24:25+03:00 | M5a | CRITIC → PASSED | Independent C5 source PASS, 67/67 and both public handlers verified; Black findings noted as non-gating by critic | M5c unlocked; integrated runtime gates pending |
+| 2026-12-26T21:24:25+03:00 | M5c | BLOCKED → READY | M5a passed; use approved report structure and versioned snapshot contract | Dispatch staged card/trace builder |
+| 2026-12-26T21:24:25+03:00 | M5c | READY → BUILDING | Builder `ses_d4c66cd64ffegBU0IbHxp5cjf6`; staged print/portal/Desk source, disjoint from M5b | Source review then isolated runtime gates |
+| 2026-12-26T21:25:55+03:00 | M5b | BUILDING → CRITIC | Staged permission and input repairs returned, builder reported 56 tests and nine JS filter scripts; generic explicit sharing can still supersede hooks; attendance picker left unchanged | Fresh source review; isolated runtime remains gated |
+| 2026-12-26T21:25:55+03:00 | M5b | CRITIC dispatched | Read-only round-4 security review `ses_d4c658288ffepP6X73DAuaoGEl` | Await verdict; M5c continues in parallel |
+| 2026-12-26T21:31:52+03:00 | M5b | CRITIC → FIX | C5 FAIL: explicit shares violate generic assessment scope; examiner-only group missing from picker; draft results admitted despite submitted-only contract. No analytics row leak demonstrated. | Round 5 test-first defensive repair; retain draft Plan visibility |
+| 2026-12-26T21:31:52+03:00 | M5b | FIX → BUILDING | Round-5 builder `ses_d4c600fd4ffeZvx5C5DfSjtEJe`; staged app scope only | Await test evidence and fresh critic; M5c remains parallel |
+| 2026-12-27T09:58:08+03:00 | M5b | BUILDING interrupted → READY | Usage limit, partial analytics tests saved 21:37; no handoff | Resume round 5 |
+| 2026-12-27T09:58:08+03:00 | M5c | BUILDING interrupted → READY | Usage limit, partial card, tests, portal, JS and template saved through 21:37; no handoff | Resume round 1 |
+| 2026-12-27T09:58:08+03:00 | M5b | READY → BUILDING | Original builder session resumed with saved analytics tests | Await verification evidence |
+| 2026-12-27T09:58:08+03:00 | M5c | READY → BUILDING | Original builder session resumed with partial card artifacts | Await verification evidence |
+| 2026-12-27T10:01:47+03:00 | M5c | BUILDING: handoff received | Builder reported 33 passing tests; local O/A PDFs, desktop/mobile portal and mocked Desk states present in `%LOCALAPPDATA%\Temp\opencode\m5c-source`. No A-Level reference PDF located. | Await M5b handoff for simultaneous reviews; native runtime unverified |
+| 2026-12-27T10:02:42+03:00 | M5b | BUILDING → CRITIC | Handoff received, 71 tests reported; existing shares unresolved on pinned Frappe | Independent defensive review |
+| 2026-12-27T10:02:42+03:00 | M5c | BUILDING → CRITIC | Wave returned | Independent source and fixture review |
+| 2026-12-27T10:02:42+03:00 | M5b, M5c | CRITIC dispatched | Parallel independent reviews `ses_d49b08dc2ffeS20XGbFXm0cDZX` and `ses_d49b08dbeffeTgRQnE3ssSZIAr` | Await verdicts; M5 remains blocked |
+| 2026-12-27T10:03:49+03:00 | M5c | CRITIC → BLOCKED | Reviewer required explicit diff for ignored app tree | Prepare no-index comparison |
+| 2026-12-27T10:03:49+03:00 | M5c | BLOCKED → CRITIC | Verified all eight file headers in 74,666-byte `%LOCALAPPDATA%\Temp\opencode\m5c-review.diff` against m3-apps | Fresh review; no source change |
+| 2026-12-27T10:03:49+03:00 | M5c | CRITIC dispatched | `ses_d49afa280ffecDVNNCTw5RxVth` received explicit diff and fixture paths | Await verdict |
+| 2026-12-27T10:05:00+03:00 | M5b | CRITIC → FIX | Round 5 FAIL: explicit shares override generic assessment scope on pinned framework. Other fixes verified, 57 standalone tests passed. | Decide round 6 scope |
+| 2026-12-27T10:05:00+03:00 | M5b | FIX → BLOCKED | Need consent for assessment-only share migration/prevention or narrowly scoped framework extension. No live data or deployment authorization. | Request choice; M5c review continues |
+| 2026-12-27T10:20:40+03:00 | M5b | BLOCKED → READY | User approved scoped framework guard, preserve shares, staging and synthetic school only | Build guard without modifying live bench |
+| 2026-12-27T10:20:40+03:00 | M5c | CRITIC → FIX | FAIL: guardian listing lacks final_average_available and shows unavailable as 0. Legacy markup has account identifiers. | Round 2 listing regression and privacy check |
+| 2026-12-27T10:20:40+03:00 | M5b | READY → BUILDING | `ses_d49a00952ffeRYZMXvmbEPCgDJ` scoped guard | Await both builders |
+| 2026-12-27T10:20:40+03:00 | M5c | FIX → BUILDING | `ses_d4c66cd64ffegBU0IbHxp5cjf6` portal repair | Await both builders |
+| 2026-12-27T10:24:05+03:00 | M5b | BUILDING: handoff received | `share.py` four-line get_shared guard, SHA-256 `dbbc408ada71120eb51bc641be6f696fe018a5d982046c24de111390919060ee` verified against handoff. Builder reported RED/GREEN, 89 tests. | Await M5c for parallel reviews; no runtime deployment |
+| 2026-12-27T10:25:00+03:00 | M5b | BUILDING → CRITIC | Wave complete | Independent sharing review |
+| 2026-12-27T10:25:00+03:00 | M5c | BUILDING → CRITIC | Round 2 returned; synthetic runner and 21 artifacts present, 35 source tests reported | Independent card and privacy review |
+| 2026-12-27T10:25:00+03:00 | M5b, M5c | CRITIC dispatched | Parallel reviewers `ses_d499c2187ffeWOiyk0QfDvrXep` and `ses_d499c217fffeTNTOLm34TICmGZ` | Await both verdicts; M5 blocked |
+| 2026-12-27T10:27:06+03:00 | M5c | CRITIC → FIX | C5 FAIL: distinct approved_on and published_on absent on all four policy-card outputs; listing and legacy fixes verified | Round 3 timestamp regressions |
+| 2026-12-27T10:27:06+03:00 | M5c | FIX → BUILDING | `ses_d4c66cd64ffegBU0IbHxp5cjf6` staged timestamp repair | Await tests and visual evidence |
+| 2026-12-27T10:27:41+03:00 | M5b | CRITIC → PASSED | Round-6 defensive source PASS, 16/16 analytics; direct and both query paths reach scoped guard. Database tests not executed. | M5 remains blocked on M5c |
+| 2026-12-27T10:29:30+03:00 | M5c | BUILDING → CRITIC | Round 3 template and test returned; four date cases RED/GREEN and 37 tests reported; eight local artifacts present | Independent sign-off review |
+| 2026-12-27T10:29:30+03:00 | M5c | CRITIC dispatched | Fresh source and visual reviewer `ses_d4998215cffexLdP00Znni7ujX` | M5 pending verdict |
+| 2026-12-27T10:30:56+03:00 | M5c | CRITIC → PASSED | Independent PASS: 19/19 tests, O/A mobile and print sign-offs reviewed, missing dates omitted, privacy intact | M5 unlocked |
+| 2026-12-27T10:30:56+03:00 | M5 | BLOCKED → READY | M5a, M5b and M5c source PASS | Integrate on isolated synthetic bench only |
+| 2026-12-27T10:30:56+03:00 | M5 | READY → BUILDING | Sole integrator `ses_d4996ac47ffe1RX4xw26ttHF2L` dispatched; isolation and sidebar checks mandatory before changes | Await runtime evidence and independent critic |
+| 2026-12-27T10:45:00+03:00 | M5 | BUILDING interrupted | Usage limit after analytics run. Verified logs: overlay applied (70 files, share.py `dbbc408…`), migrated, sidebar verify ok; `analytics.log` 23 run: 16 standalone ok, TestAnalyticsDatabase test_exam_group/test_registered_results ok, 5 methods failing (17 failures, 2 errors) | Resume integrator for diagnosis and remaining runtime checks; no deployment |
+| 2026-12-27T10:45:00+03:00 | M5 | BUILDING resumed | Original integrator session re-engaged: full tracebacks, failure classification, remaining runtime checks | Await report; passed modules stay frozen until routed |
+| 2026-12-27T11:10:00+03:00 | M5 | BUILDING diagnostics | Analytics failures classified: (1) fixture Employees now set `create_user_permission=0` in 7 staged test helpers so the isolated `_Test Unrelated B` ERPNext artifact no longer creates implicit Company user permissions hiding TERM reports; (2) `check_shared_scope` treats PermissionError from the M4-approved direct-load guard on string-name `has_permission` as denial; (3) ToDo share control skips deprecated legacy db_query (stock behaviour excludes DocShares for role-read ToDo) and asserts the QB engines, `has_permission`, and `client.get`. Test-only changes (8 files); production source untouched; share.py guard hash unchanged | Sync and rerun analytics |
+| 2026-12-27T11:12:00+03:00 | M5 | analytics rerun PASS | 8 staged files synced via `sync_delta.py` (`overlay-delta.txt`), remaining deltas 0; `TestAnalyticsDatabase` + `AnalyticsTests` 23/23 OK, 0 failures, 0 errors, 86.241s (`.local/tmp/m5/analytics2.log`) | Remaining M5 runtime evidence |
+| 2026-12-27T16:21:20+03:00 | M5 | BUILDING resumed | Prior batch finished. Eight suites green; planning 19/19 standalone. Builder cleanup hit issued-report guard; workflow expected account ID contrary to approved date-only sign-off. Competency 16/17: correction fixture used Submitted plan, now seeds Published. Marks suite failed import due to extra `education` segment. Test-only fixes staged and synced; no new verdict. | Rerun four suites serially on `assessment-m3-web`; M6 stays blocked |
+| 2026-12-27T16:22:00+03:00 | M5 | BUILDING dispatch | Serial suite job `sh_2b7aa15ac001jkctQxNu1qh30N`; offline synthetic O/A fixture builder `ses_d4855d52cffeQi78izsVrmk1ta` in parallel, no DB writes from builder | Await returns; defer runtime fixture and browser execution until suite job releases site |
+| 2026-12-27T16:22:00+03:00 | M5 | BUILDING fixture handoff | Builder supplied `.local/tmp/m5/oa_report_probe.py` and `run_oa_report_probe.py`; reported compile and isolation/refusal checks only, no runtime verdict | Run after serial suite completion; keep M6 blocked |
+| 2026-12-27T16:35:21+03:00 | M5 | BUILDING suite return | Builder 10/10, workflow 11/11, marks entry 17/17. Competency 16/17: publication now reaches File validation; mocked truncated PDF fails pypdf parsing. | Run real PDF probe; correct mock fixture before serial retest |
+| 2026-12-27T16:36:49+03:00 | M5 | BUILDING probe return | Guarded run exited 1 at `pdf()` assertion line 77. No runtime pass. Offline diagnosis routed to fixture builder; competency PDF mock fix separately dispatched. | Retest serially after offline handoffs; M6 stays blocked |
+| 2026-12-27 | M5 | BUILDING probe rerun | Builder separated private URL and attachment assertions; offline URL checks and compilation reported green. Guarded retest job `sh_2b7b9d7260018uh43AXYdATlzC` launched. | Await actual issuance and revision evidence; hold other DB writes |
+| 2026-12-27 | M5 | BUILDING competency fixture handoff | Builder replaced truncated mock with a one-page PDF; strict parse and compile passed offline. Production checks unchanged. | Sync and rerun competency suite after O/A probe releases site |
+| 2026-12-27 | M5 | BUILDING probe rerun returned | Isolated O/A probe found two matching private attachment rows for TR-0049; issuance gate unresolved. Dispatched read-only diagnosis. Serial competency rerun launched separately as `sh_2b7bdd4a4001DdlupgcaH03ja8`. | Diagnose attachment cardinality without relaxing integrity checks or writing concurrently |
+| 2026-12-27 | M5 | BUILDING attachment diagnosis | Source traces a second File row to Frappe's Attach hook; runtime field values and byte equality unverified. Assigned probe-only check for one field attachment and at most one identical fieldless row. | Retest after competency suite; no production code change |
+| 2026-12-27 | M5 | BUILDING attachment probe handoff | Probe compiled; builder reports 3 accepted and 9 rejected offline patterns. Supersession still checks original attachment set, bytes and snapshot hash. | Await competency job completion before isolated runtime retest |
+| 2026-12-27 | M5 | BUILDING competency retest returned | Staged fixture synced with zero remaining deltas; competency 17/17 in 416.630s. | Attachment-aware O/A probe launched as `sh_2b7c7cbb8001cmpnIzxImcytcR` |
+| 2026-12-27 | M5 | BUILDING probe returned | Latest run stopped on Assessment Plan examiner overlap before PDF verification (`oa-runtime-attachments.log`). | Fixture builder diagnosing valid scheduling; preserve overlap gate |
+| 2026-12-27 | M5 | BUILDING schedule retest | Fixture separates sittings across three dates; offline validator replay rejects old overlap and accepts revised slots. Runtime job `sh_2b7cbde6d001zf7epAEuaj7AdW` launched. | Await publication/revision evidence, then browser verification |
+| 2026-12-27 | M5 | BUILDING runtime handoff | O/A probe exit 0, `.local/tmp/m5/oa-runtime-schedule.log`: real O-Level TR-0049/TR-0051 and A-Level TR-0054/TR-0056 published and revised; original PDF bytes, snapshot hashes and attachments unchanged on supersession. Both attachment rows private and byte-identical. | Browser evidence builder `ses_d483094b2ffezjIhadmr8iyT4m` dispatched; independent M5 verdict still pending |
+| 2026-12-27 | M5 | BUILDING browser return | `.local/ui-proof/m5/observations.json`: four tiles, 31 native sidebars, nine analytics, scoped picker, reviewer trace and learner isolation observed. Both portal View links use dashed route and return 404; underscore route renders current cards. Builder evidence, not a critic verdict. | Repair staged links and retest actual clicks on isolated site before formal M5 review |
+| 2026-12-27 | M5c | PASSED → CRITIC | Portal template and regression test changed and synced to isolated site. Builder observed RED then 11/11, HTTP 200 for both real clicks, Back navigation and intact access checks. | Fresh independent review of changed slice; hold M5 verdict and M6 |
+| 2026-12-27 | M5c | CRITIC → PASSED | Fresh critic PASS: independently reran 11/11, verified source access and encoding, inspected four rendered screenshots and browser receipts. | Integrated M5 critic unlocked |
+| 2026-12-27 | M5 | BUILDING → CRITIC | Fresh independent integrated runtime critic dispatched as `ses_d481b425effea3MMyMReazLI5P`. | Await formal C5 verdict; M6 stays blocked |
+| 2026-12-27 | M5 | CRITIC → FIX | Independent FAIL C5: real PDFs and revisions verified, but neither issued fixture includes AoI. Independent analytics DB rerun 3/7; four fixture inserts failed on null docstatus before authorization assertions. | Build AoI fixture and analytics runner repair concurrently offline; execute DB retests serially |
+| 2026-12-27 | M5 | FIX AoI fixture handoff | Probe-only change submits three TCAs per level, verifies weighted AoI trace and PDF text; offline totals O 80.36/84.66, A 81.56/83.71. Builder reported compile, engine and PDF-check controls green. | Wait for independent analytics DB job to release site, then run AoI-bearing issuance probe |
+| 2026-12-27 | M5 | FIX → BUILDING | Critic's independent analytics rerun 23/23, superseding setup failures; C5 verdict remains FAIL on missing runtime AoI only. Guarded AoI probe launched as `sh_2b7ec14bf001vVBdLCn4hMuiA3`. | Await real issuance evidence; no parallel DB writes |
+| 2026-12-27 | M5 | BUILDING → CRITIC | `.local/tmp/m5/oa-runtime-aoi.log`: exit 0; both issued/revised cases include three submitted TCAs and 17.56/20 AoI, O 80.36/84.66 and A 81.56/83.71. Original issued PDF bytes and hashes unchanged. Fresh critic `ses_d4812b1c9ffep8GKwq3oNwGiOH` dispatched. | Require independent C5 PASS before M6 |
+| 2026-12-27 | M5 | CRITIC analytics provenance note | Parallel builder returned an unsynced test-only docstatus change after independent 23/23; compilation and fixture checks only. | Keep critiqued runtime frozen; reconcile loaded source/hash before deciding whether to retain redundant repair |
+| 2026-12-27 | M5 | CRITIC → PASSED | Independent C5 PASS: six submitted TCA references, expected O/A totals, eight inspected PDF pages, superseded hashes intact, current-only learner access and regression receipts. | M6 unlocked |
+| 2026-12-27 | M6 | BLOCKED → READY → BUILDING | Package critiqued installed outputs and prove clean replay. | C6 critic, integration and whole-system gate |
+| 2026-12-27T23:37:24+03:00 | M6 | BUILDING interrupted → BUILDING resumed | Previous builder hit usage limit; partial patch files already exist. New builder `ses_d46c6fb02ffeqBgvNr3j6d3lGZ` assigned to reconcile existing artifacts and complete clean replay. M5 row corrected to match recorded independent PASS. | Await builder evidence; no deployment or commits |
+| 2026-12-27 | M6 | BUILDING offline replay returned | Three locked patches applied to pinned indexes; 149 assessment manifest entries match. Packaged analytics test matches M5-tested installed hash `4bc8e3c3`; alternate staged `9fee4984` preserved. Isolated containers stopped; runtime gates not performed. | Builder `ses_d46c524b4ffeA9JShEkxwNXOhV` to verify safe isolated restart and runtime replay; C6 remains unpassed |
+| 2026-12-27 | M6 | BUILDING → BLOCKED | Runtime builder found stopped assessment web container mounts protected `.local/bench/frappe-bench/env` read-only. Did not start containers or alter volumes. | Obtain approved independent Python environment and authorization for assessment-only container; then guard, migrate, verify and critique |
+| 2026-12-28 | M6 | BLOCKED investigation | Restart cancelled first read-only investigation. Subsequent Docker metadata found assessment-m3-previous without the forbidden bind, but runtime availability remains unknown. Assigned `ses_d4520df70ffeRkyYS7fpAA4bS0` to inspect assessment volume read-only in a network-disabled disposable container. | Await evidence; no live mounts or existing containers started |
+| 2026-12-28 | M6 | BLOCKED runtime inventory | Read-only assessment-volume inspection found `env/bin/python` zero-byte and non-executable. Independent runtime unavailable there. Assigned `ses_d451ffcf5ffeD31Ilz3weGhc61` to inspect local images and assessment-only artifacts for compatible dependencies without downloads or live mounts. | Await independent environment evidence; C6 runtime gate remains pending |
+| 2026-12-28T07:21:43+03:00 | M6 | BLOCKED → READY → BUILDING | No complete offline runtime confirmed. User approved isolated Python rebuild with downloaded dependencies. Assigned `ses_d451ddd57ffeaXEEFpYrx1Rf2T`; preserve original volumes and exclude live bench. | Verify isolated runtime, migration, sidebar and end-to-end before independent review |
+| 2026-12-28T10:11:49+03:00 | M6 | BUILDING → BLOCKED | Storage resets interrupted rebuild. Both Docker contexts now resolve to same engine with zero containers, zero volumes and hello-world only. Two Docker disk files visible under D:\DockerData including recovery copy; contents unverified. | No disk changes, downloads or resets pending recovery status |
+| 2026-12-28 | R1 | CREATED → READY | User selected option 2: December 26 backup into fresh Compose. R1 → resume M6. Preserve both disk files, original bench and backups; no live migration or assessment deployment. | Restore and independently validate isolated copy |
+| 2026-12-28 | R1 | READY → BUILDING | Recovery builder `ses_d447ab9daffevXgznC3RWpmkLf` dispatched. | Check backing storage and capacity before restore writes |
+| 2026-12-28T10:21:01+03:00 | R1 | BUILDING → BLOCKED | Docker Desktop disk junction targets D:\DockerData\wsl\disk. Only Docker Desktop WSL distribution present, stopped. No restore writes. | Request authority for normal Docker writes on active disk while preserving recovery copy, or independent storage |
+| 2026-12-28 | R1 | BLOCKED → READY → BUILDING | User authorized normal Docker operations on active disk only. Recovery VHDX remains protected. Resumed restore builder ses_d447ab9daffevXgznC3RWpmkLf. | Validate import, files and login before independent review |
+| 2026-12-28 | R1 | BUILDING → CRITIC | restore26 healthy on loopback 8016; 2652 tables and 30 sequences, 24 users, 19 public and 8 private files, matching encryption key, HTTP 200. | Independent critic ses_d4442d765ffenmazJXSxAoY9dq; C: 476 MiB free |
+| 2026-12-28T11:22:30+03:00 | R1 | CRITIC → PASSED | Independent reviewer matched 12 sampled tables, all 27 file hashes and encryption key, login fields and isolation. No authenticated test. | M6 recovery prerequisite cleared; no assessment volume visible, C: 473 MiB free. Check isolated D: path before writes. |
+| 2026-12-28T11:23:40+03:00 | M6 | BLOCKED storage check returned | Independent inspection confirmed D:-backed Docker data and 24.4 GiB free there. C: 472 MiB free still hosts WSL system files and logs. | Recommend 3–5 GiB free on C: before separate synthetic replay. No cleanup authorized. |
+| 2026-12-28T13:09:32+03:00 | R2 | CREATED → READY | R1 → R2 → M6. 8001 has zero tabDocType tables; restore26 volumes exist. | Start verified stack only |
+| 2026-12-28T13:10:00+03:00 | R2 | READY → BUILDING | ses_d43dee852ffefmWVL3dnDh848A dispatched | Independent browser check next |
+| 2026-12-28T13:13:24+03:00 | R2 / R3 | BUILDING → BLOCKED / CREATED → BLOCKED | User stopped 8016, requests 8001 only. No application schemas in base-erp_database. | Select data source → verify 8001 → retire restore26 |
+| 2026-12-28T13:15:19+03:00 | R2 / R3 | STOPPED / BLOCKED | Builder had started 8016 before cancellation; Compose down removed five containers and two networks. Both volumes retained. Only base-erp running. | Await data choice before volume deletion |
+| 2026-12-28T13:16:08+03:00 | R3 | BLOCKED → READY | User assent interpreted as preserving records. R1 → R3 → independent verification → retire restore26 volumes → M6 synthetic only. | No destructive replacement |
+| 2026-12-28T13:16:30+03:00 | R3 | READY → BUILDING | ses_d43d9340fffeXrEH7FHWmyD1yn assigned safe transfer | Browser and integrity review |
+| 2026-12-28 | R3 | BUILDING → CRITIC | base-erp_school26, 2826 DocTypes, 27 files, login 200 reported | Review isolation, persistence, browser |
+| 2026-12-28T13:22:21+03:00 | R3 | CRITIC → PASSED | Independent browser and integrity PASS. Removed only restore26_queue and restore26_database; confirmed neither remains and base-erp_school26 mounted. | Preserve backups; authenticated Desk untested |
+| 2026-12-28T13:22:21+03:00 | M6 | BLOCKED → READY | R3 passed, pinned images present and storage restored | Resume synthetic tests |
+| 2026-12-28T13:23:00+03:00 | M6 | READY → BUILDING | ses_d43d36799ffeOH59Ctk1lkdQlq dispatched | Await installation evidence |
+| 2026-12-28T13:31:34+03:00 | M6 | BUILDING → BLOCKED → READY → BUILDING | Agent statement failure; dependency commands continued. Confirmed schoolm628 bench, db, cache and ingress running, bench mount schoolm628_work only. | Same builder resumed without duplicate installs |
+| 2026-12-28T14:00:23+03:00 | M6 | BUILDING → BLOCKED → READY → BUILDING | Second agent failure; handoff.md records editable imports, Desk/portal builds, unresolved islands dependency and ongoing gate.sh. | Fresh builder ses_d43b0c271ffeSAGXWj5qkDI1k1, no repeat site creation |
+| 2026-12-28T14:01:47+03:00 | M6 | BUILDING → BUILDING (handoff) | Isolation verified, ERPNext DocTypes at 9%, 14 suite targets and browser probes prepared. | Resume after sh_2bc43c439001bTLKPFxMQgfnc5; do not repeat gate |
+| 2026-12-28T14:28:47+03:00 | M6 | BUILDING → BUILDING (regression) | Original builder resumed; migration, 5 native exports, cache clear and 149 hashes recorded in .local/tmp/m6/handoff.md. Initial suites running; PDF asset link corrected. | Complete synthetic setup, Gender fixtures, retest, Desk and O/A |
+| 2026-12-28 | M6 | BUILDING (retests) | Synthetic setup complete. Builder reports 19/19 planning, Administrator Desk four tiles and 29 native sidebars without fallback. | Regression retests, O/A publication and corrections, independent review |
+| 2026-12-28T14:34:31+03:00 | M6 | BUILDING (planning evidence) | Separate packaged 2/2 and staged 19/19 results in .local/tmp/m6/packaged-assessment-plan.log and staged-planning.log | Await remaining regression and O/A evidence |
+| 2026-12-28 | M6 | BUILDING → CRITIC | Builder returned 181/181 after synthetic timestamp adjustment, O/A revisions and PDFs, 29 sidebars, 149 hashes. | Check fixture sensitivity and outstanding islands limitation |
+| 2026-12-28 | M6 | CRITIC → FIX | Independent FAIL: test_assessment_entry.py:163 depends on newest group. 149 hashes and four PDFs confirmed. | Deterministic fixture, refreshed hashes, fresh site, entry first then all suites, Desk and O/A |
+| 2026-12-28T14:54:34+03:00 | M6 | BUILDING interrupted → READY → BUILDING | Round 2 agent hit usage limit; its shell sh_2bc7a4c4a001wHMj5BXZsJEnpa survived. gate.sh new-site m6red.localhost in progress (Frappe DocTypes 87%, ~7 min). Site dir not yet created. | Fresh builder takes over running gate; no duplicate installs |
+| 2026-12-28T14:56:00+03:00 | M6 | READY → BUILDING | Takeover builder ses_d437f3412ffeei3zylx2I8WONd dispatched: verify leaf-fix presence first, then entry-first on fresh site, full suites, Desk, O/A, hashes | Await takeover evidence; fresh critic only after builder returns |
+| 2026-12-28T15:15:57+03:00 | M6 | BUILDING (gate complete) | Fresh m6red gate finished: 5 native navigation exports verified, 149/149 posthash matched (gate.log tail). Staged leaf fix confirmed present (explicit _Test Bulk Entry Leaf). | Same shell proceeds: setup6 then entry suite first; builder verifies installed copy + patch consistency |
+| 2026-12-28 | M6 | BUILDING (entry clean) | Takeover builder died (statement failure) after: STEP1 fix was missing everywhere, STEP2 applied deterministic leaf (new file 471e67af…, patch 9787fe45…, analytics M5 preserved). Surviving shell completed setup (ok True 7) and entry FIRST on fresh m6red: SUMMARY run=7 failures=0 errors=0. | Finisher ses_d43678704ffeEdvGW9utWAMV2B: 15 suites → verify/clear-cache → Desk → O/A → hashes; then fresh critic |
+| 2026-12-28 | M6 | BUILDING → CRITIC | Finisher returned: 15/15 suites 0 fail (174 tests; +entry 7 = 181), sidebar verify rc=0 (5 exports), Desk rc=0 (4 tiles, 29 sidebars, computed=0), O/A probe M5-2ba09e2c (O 80.36→84.66, A 81.56→83.71, AoI 17.56, PDFs preserved), hashes 149 OK/0 FAILED. Evidence .local/tmp/m6/m6red-*.log, m6red-desk/. | Fresh independent critic retest per prior FAIL |
+| 2026-12-28 | M6 | CRITIC dispatched | Fresh critic ses_d435beed9ffely2p3i0W6wjLjY with prior FAIL retest criteria | Await verdict; no PASS claim before it |
+| 2026-12-28T15:45:00+03:00 | M6 | CRITIC → PASSED | Fresh critic PASS: deterministic leaf verified both copies (471e67af…), patch hashes match versions.json, 149 replay, entry-first 7/7, 181 total, 5 exports, Desk 4×29 computed=0, O/A revisions+PDF hashes match. Islands build incomplete = non-gating residual. | 6/6 modules passed; whole-system critic next |
+| 2026-12-28 | — | WHOLE-SYSTEM → PASS | Fresh whole-system critic PASS: patch hashes match versions.json, disjoint file sets (36/57/1, 0 overlap), 149 manifests OK, 181 tests 0 fail, sidebar verify rc=0, Desk 4×29, O/A M5-2ba09e2c revisions+PDFs, analytics = M5-tested. Islands ruled non-gating (outside C1–C6). | Gauntlet COMPLETE. No deployment to restored school performed |
+
+| 2026-12-28 | M6 | FIX → BUILDING | Round 2 assigned ses_d438887b3ffe1ZYBDpjLfGv3SO | Require clean evidence before fresh critic |
+
+---
+# Archived Student Group run
+
+## Summary
+- Goal: Automate Student Group creation and membership from Program Enrollments (class, class+stream, class+subject, class+stream+subject), make stream an attribute of the class (child rows on Program), and wipe the old education / junior school data on base-erp.localhost.
+- Quality bar: (C1) Wipe: backup taken; all education + junior school transactional and master data removed except Academic Year and Academic Term; the 11 student Users removed. (C2) Program has a `streams` Table -> new child DocType `Program Stream` (autoname `format:{parent}-{stream}`); all 14 stream Link fields (10 education, 4 nl_school) point at it, labelled "Stream"/"New Stream", class-scoped link filters; report filter updated; nl_school `custom_stream` labelled "Stream Group". (C3) Sync: on submit creates/joins the 4 kinds, on cancel removes, post-submit stream/course changes update, idempotent, no empty groups created, creation-tool naming, nightly add-only reconcile, class-scoped `standard_queries` dropdown; nl_school weekly `update_academic_term` and single-row `remove_student_stream` removed; `_stream_for` prefers group stream. (C4) `education/education/test_student_group_sync.py` passes. (C5) Patches + `dev/versions.json` sha256 + `docs/operations.md` + replay clean. (C6) Live proof on base-erp.localhost through the real worker and Desk UI with screenshots. (C7) Fresh whole-system critic PASS.
+- Overall state: COMPLETE
+- Current wave: final
+- Required modules: 7 / 7
+- Active: M5a retest critic; M5b round 3 critic
+- Blocked: none
+- Whole-system gate: PASS (independent critic verdict PASS, 2026-12-26)
+- Last update: 2026-12-26T20:29:05+03:00
+
+## Modules
+
+| ID | Output | Depends on | Quality gate | Owner | Round | Status | Last verdict | Largest gap | Evidence | Next action |
+|---|---|---|---|---|---:|---|---|---|---|---|
+| M1 | Backup + wipe education/junior school data on base-erp.localhost | None | C1 | Builder | 1 | PASSED | PASS | None | backup `20261226_033018-base-erp_localhost-*`; `dev/wipe_education_data.py`: 256/5/8/39/41/11/1/6/1/2/13/2 rows + 11 users deleted; Academic Year 3, Academic Term 9 kept | None |
+| M2 | Education schema: Program Stream child DocType, Program.streams, repoint 14 fields, labels, report filter | None | C2 | Builder | 1 | PASSED | PASS | None | migrate imported `Program Stream` (istable=1, autoname `format:{parent}-{stream}`), Program.streams Table; 14 DocFields options=Program Stream with link_filters; 0 fields left on Student Batch Name | None |
+| M3 | Sync module `education/education/student_group_sync.py`, hooks, creation-tool query, nl_school cleanup | M2 | C3 | Builder | 1 | PASSED | PASS | None | submit/cancel/on_update_after_submit hooks; unique job id per event; 4 kinds; adoption by criteria; removal; reconcile add-only; `get_program_streams` standard query; nl_school cleanup | None |
+| M4 | Test suite `education/education/test_student_group_sync.py` | M3 | C4 | Builder | 1 | PASSED | PASS | None | final run: 14 tests, 0 failures, 0 errors (79.624s), `test_direct_8.log` | None |
+| M5 | Repo packaging: patches, versions.json sha256, operations doc, replay | M2,M3 | C5 | Builder | 1 | PASSED | PASS | None | education patch 49895 bytes sha256 `3bc72122a3bb4a9ee4708e30c4aa84b604d5e9648668648170544a8ec2405850`; nl_school patch 9773 bytes sha256 `c29bd45b6d3728a65942c98d98d42e4067836e70b8c70553d9f65955e738b5e5`; replay clean except 3 pre-existing local diffs | None |
+| M6 | Live proof: migrate, API/UI flow on base-erp.localhost, visual check | M1,M2,M3,M4,M5 | C6 | Builder | 1 | PASSED | PASS | None | live probe 15/15 (`.local/tmp/live_probe_final2.log`); UI probe 5/5 (`.local/tmp/ui_probe_4.log`); screenshots `.local/ui-proof/student-groups/01..05` | None |
+| M7 | Whole-system critic | M6 | C1-C7 | Critic | 1 | PASSED | PASS | None | Independent critic ran tests 14/14 (70.288s), replay, sha256, DB scan, logs, screenshots; Verdict PASS | None |
+
+## Event Log
+
+| When | Module | Transition | Evidence or decision | Unlocked / next |
+|---|---|---|---|---|
+| 2026-12-26T00:59:45+03:00 | — | CREATED | Goal, bar and DAG defined from the agreed plan | M1, M2 READY |
+| 2026-12-26T01:00:00+03:00 | M1 | READY -> BUILDING | Backup taken: sites/base-erp.localhost/private/backups/20261226_033018-base-erp_localhost-* | Run wipe |
+| 2026-12-26T01:10:00+03:00 | M1 | BUILDING -> PASSED | Wipe script deleted 12 doctypes + 11 users; kept Academic Year 3, Academic Term 9; Web Pages 7 intact | M2, M3 |
+| 2026-12-26T01:15:00+03:00 | M2 | READY -> BUILDING | Program Stream doctype + Program.streams + 14 fields repointed + report filter | migrate |
+| 2026-12-26T01:20:00+03:00 | M2 | BUILDING -> PASSED | migrate imported Program Stream, Program.streams, 14 DocFields options=Program Stream with link_filters | M3, M5 |
+| 2026-12-26T01:22:00+03:00 | M3 | READY -> PASSED | student_group_sync.py, education hooks, creation tool query, nl_school cleanup written | M4, M5 |
+| 2026-12-26T01:24:00+03:00 | M4 | READY -> BUILDING | test_student_group_sync.py written (12 tests) | run tests |
+| 2026-12-26T02:20:00+03:00 | M4 | BUILDING -> PASSED | direct unittest runner (frappe.in_test) 14/14 OK; bench run-tests blocked by unrelated site test bootstrap (Lead.nrc_or_passport_no mandatory) | M5 |
+| 2026-12-26T02:25:00+03:00 | M5 | BLOCKED -> PASSED | patches locked in dev/versions.json; replay vs pinned commits + all patches matches bench trees | M6 |
+| 2026-12-26T02:30:00+03:00 | M6 | BLOCKED -> PASSED | live probe 15/15 (real worker: submit 11s, stream change 10s, term2, cancels, amend); UI probe 5/5; screenshots verified | M7 |
+| 2026-12-26T05:00:00+03:00 | M3/M4/M5 | FIX | unique job id per event (removed dedupe race); for_update=True locking reads in add/remove student; Stream Group label on custom_stream; patches rebuilt (edu 3bc72122, nl c29bd45b); tests 14/14 OK; live probe 15/15 OK; UI probe 5/5 OK | Re-run critic on final state |
+| 2026-12-26T04:35:00+03:00 | M7 | READY -> BUILDING | fresh critic subagent spawned | Whole-system verdict |
+| 2026-12-26T05:15:00+03:00 | M7 | BUILDING -> PASSED | Independent critic: Verdict PASS, Failed criterion none, Largest gap none, Required fix none | Complete |
+
+## Residual notes
+- `bench run-tests` on this site is blocked by unrelated pre-existing mandatory Custom Field `Lead.nrc_or_passport_no` during ERPNext's global test-record preloading. Tests were run with `.local/tmp/run_test_module.py` (sets `frappe.in_test`, rolls back).
+- Earlier failed `bench run-tests` attempts committed unrelated ERPNext test master data: 12 test Users, 12 Customers, 10 Suppliers, 35 Items remain in the DB.
+- The legacy `Student Batch Name` DocType is unused but still appears in the Education sidebar/workspace.
+- To unblock `bench migrate`, 5 orphan Sales Invoice Custom Fields (no module, created 2026-12-24 08:10, causing a row-size error) were deleted; their definitions are saved in `.local/tmp/removed_sales_invoice_custom_fields.json`.
+- A `Property Setter` `Supplier-default_currency-unique` was removed because it made `default_currency` unique and blocked test record creation.

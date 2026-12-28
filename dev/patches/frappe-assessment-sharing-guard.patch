@@ -1,0 +1,15 @@
+diff --git a/frappe/share.py b/frappe/share.py
+index b234ef6dc61ec9a153abe3f99c952ed8217ebe27..c7e56f4d96dadffa792fdb10098c806c9d172917 100644
+--- a/frappe/share.py
++++ b/frappe/share.py
+@@ -187,6 +187,10 @@ def get_shared(doctype, user=None, rights=None, *, filters=None, limit=None):
+ 	:param user: User for which shared names are queried.
+ 	:param rights: List of rights for which the document is shared. List of `read`, `write`, `share`"""
+ 
++	# Keep existing shares inert where app permissions define the complete scope.
++	if doctype in frappe.get_hooks("ignore_share_permissions_for"):
++		return []
++
+ 	if not user:
+ 		user = frappe.session.user
+ 

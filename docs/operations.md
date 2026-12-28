@@ -67,6 +67,70 @@ from scratch gets it from `dev/bootstrap.sh`; the image build still needs it ven
 `Issue.package` from list view: cargo_management adds that Parcel link, and the Issues
 Web Form asked for Parcel options it does not include, failing with a permission error.
 
+## Student groups
+
+Student Groups are kept in sync with Program Enrollments by the education app patch
+`dev/patches/education-student-group-sync.patch` (sha256 locked in `dev/versions.json`).
+`nl-school-student-group-sync.patch` removes the weekly `update_academic_term` job and the
+single-row `remove_student_stream` cleanup from `nl_school`, which used to flatten per-term
+groups.
+
+- **Class** = `Program`. **Stream** = a `Program Stream` row in the new *Streams* child table on
+  the Program (`Program.name-stream`, for example `S.1-D`). **Subject** = the enrollment's
+  `courses` rows.
+- `Program Enrollment.student_batch_name`, `Student Group.batch` and the other stream fields
+  now link to `Program Stream`, labelled "Stream", and their dropdowns are filtered by the
+  selected class. The `Student Group` and `Program Enrollment` fieldnames did not change.
+  The old `nl_school` `custom_stream` Student Group links are labelled "Stream Group" so the
+  two fields are not confused.
+- After applying the patch, run `bench --site base-erp.localhost migrate` (and
+  `bench --site base-erp.localhost clear-cache`); the new `Program Stream` DocType and the
+  relabel patch `nl_school.junior_school_customization.patches.relabel_stream_group` are applied
+  there.
+- Submitting a Program Enrollment creates (if missing) and fills four kinds of groups for its
+  academic year and term: class only, class + stream, class + subject, class + stream + subject.
+  Cancelling removes the student. Editing courses or stream after submit re-syncs. Groups are
+  created only from an enrollment, so no empty groups appear.
+- Group names follow the Student Group Creation Tool convention:
+  `[course/]program[/stream]/[academic_term or academic_year]`.
+- `education.education.student_group_sync.sync_student_groups` is enqueued after commit on
+  `on_submit`, `on_cancel` and `on_update_after_submit`; the nightly
+  `reconcile_student_groups` job is add-only.
+- The `Program Stream` link dropdown uses the `standard_queries` hook in the education app
+  (`get_program_streams`) because child-table link search needs the parent class context.
+
+Before enrolling, fill the class's *Streams* and *Program Courses* (required courses become the
+enrollment's default subjects). Tests:
+
+```powershell
+docker compose exec -T -e CI=1 --user frappe frappe bash -lc 'cd /home/frappe/benches/frappe-bench && bench --site base-erp.localhost run-tests --module education.education.test_student_group_sync'
+```
+
+`dev/wipe_education_data.py` removes all education and junior school data (keeping Academic
+Year and Academic Term) and is the script used to reset the dev site.
+
+## Secondary school assessment
+
+Apply the assessment overlays in `dev/versions.json` order:
+
+- `education-assessment-lifecycle.patch` adds curriculum, typed assessment planning and
+  marks entry after the Education navigation and Student Group overlays.
+- `nl-school-assessment-lifecycle.patch` adds Junior School policy, competency and project
+  assessment, term report workflow, analytics, and report cards after its Student Group overlay.
+- `frappe-assessment-sharing-guard.patch` supplies the framework sharing guard used by the
+  assessment access rules. Keep it with the two app overlays.
+
+The app overlays use Git binary hunks for files with installed CRLF bytes. This preserves
+their tested hashes through the repository's LF checkout rules.
+
+For an authorized upgrade, follow **Upgrading the app set** below, including the backup and
+sidebar guard before migration, sidebar verification after migration, and cache clear.
+Run regression and browser checks against an isolated copy before upgrading a shared site.
+Check Student Group sync, assessment planning, marks and corrections, analytics permissions,
+and O-Level/A-Level report issuance and revision. Confirm the learner portal only offers the
+current report and that a revision leaves the earlier issued PDF intact. Use the pre-upgrade
+database and file backup if schema or issued-report data needs to be rolled back.
+
 ## Document approvals
 
 `dev/patches/erpnext-approvals-v16-rebased.patch` (sha256 locked in `dev/versions.json`) adds the

@@ -1,0 +1,1417 @@
+diff --git a/education/hooks.py b/education/hooks.py
+index 8b31f44..b7b0c32 100644
+--- a/education/hooks.py
++++ b/education/hooks.py
+@@ -55,6 +55,7 @@ treeviews = ["Assessment Group"]
+ 
+ standard_queries = {
+     "Scholar": "education.education.doctype.scholar.scholar.scholar_query",
++    "Program Stream": "education.education.student_group_sync.get_program_streams",
+ }
+ 
+ calendars = [
+@@ -216,7 +217,12 @@ doc_events = {
+         "on_submit": "education.education.doctype.fee_request.fee_request.update_fee_request_from_payment_entry",
+         "on_cancel": "education.education.doctype.fee_request.fee_request.update_fee_request_from_payment_entry",
+         "on_update_after_submit": "education.education.doctype.fee_request.fee_request.update_fee_request_from_payment_entry",
+-    }
++    },
++    "Program Enrollment": {
++        "on_submit": "education.education.student_group_sync.on_program_enrollment_change",
++        "on_cancel": "education.education.student_group_sync.on_program_enrollment_change",
++        "on_update_after_submit": "education.education.student_group_sync.on_program_enrollment_change",
++    },
+ }
+ 
+ # Scheduled Tasks
+@@ -226,6 +232,9 @@ scheduler_events = {
+     "cron": {
+         "0 2 1 1 *": ["education.education.scheduler.auto_promote_scholars"],
+     },
++    "daily": [
++        "education.education.student_group_sync.reconcile_student_groups",
++    ],
+ }
+ 
+ 
+diff --git a/education/education/doctype/program/program.json b/education/education/doctype/program/program.json
+index 7959999..d2c3f1d 100644
+--- a/education/education/doctype/program/program.json
++++ b/education/education/doctype/program/program.json
+@@ -12,6 +12,7 @@
+   "hero_image",
+   "column_break_3",
+   "program_abbreviation",
++  "streams",
+   "section_break_courses",
+   "courses",
+   "connections_tab"
+@@ -65,6 +66,12 @@
+    "fieldtype": "Attach Image",
+    "hidden": 1,
+    "label": "Image"
++  },
++  {
++   "fieldname": "streams",
++   "fieldtype": "Table",
++   "label": "Streams",
++   "options": "Program Stream"
+   }
+  ],
+  "image_field": "hero_image",
+@@ -110,7 +117,7 @@
+    "link_fieldname": "program"
+   }
+  ],
+- "modified": "2026-02-04 12:17:24.314384",
++ "modified": "2026-12-26 01:05:00.000000",
+  "modified_by": "Administrator",
+  "module": "Education",
+  "name": "Program",
+diff --git a/education/education/doctype/program_enrollment/program_enrollment.json b/education/education/doctype/program_enrollment/program_enrollment.json
+index 4c7489e..692da35 100644
+--- a/education/education/doctype/program_enrollment/program_enrollment.json
++++ b/education/education/doctype/program_enrollment/program_enrollment.json
+@@ -57,8 +57,9 @@
+    "fieldname": "student_batch_name",
+    "fieldtype": "Link",
+    "in_global_search": 1,
+-   "label": "Student Batch",
+-   "options": "Student Batch Name"
++   "label": "Stream",
++   "link_filters": "[[\"Program Stream\",\"parent\",\"=\",\"eval:doc.program\"]]",
++   "options": "Program Stream"
+   },
+   {
+    "fieldname": "column_break_4",
+@@ -175,7 +176,7 @@
+    "link_fieldname": "program_enrollment"
+   }
+  ],
+- "modified": "2024-01-30 15:41:31.016037",
++ "modified": "2026-12-26 01:05:00.000000",
+  "modified_by": "Administrator",
+  "module": "Education",
+  "name": "Program Enrollment",
+@@ -212,4 +213,4 @@
+  "sort_order": "DESC",
+  "states": [],
+  "title_field": "student_name"
+-}
+\ No newline at end of file
++}
+diff --git a/education/education/doctype/student_group/student_group.json b/education/education/doctype/student_group/student_group.json
+index 5562ab7..9831151 100644
+--- a/education/education/doctype/student_group/student_group.json
++++ b/education/education/doctype/student_group/student_group.json
+@@ -78,8 +78,9 @@
+    "fieldname": "batch",
+    "fieldtype": "Link",
+    "in_global_search": 1,
+-   "label": "Batch",
+-   "options": "Student Batch Name"
++   "label": "Stream",
++   "link_filters": "[[\"Program Stream\",\"parent\",\"=\",\"eval:doc.program\"]]",
++   "options": "Program Stream"
+   },
+   {
+    "depends_on": "eval:doc.group_based_on == 'Course'",
+@@ -133,7 +134,7 @@
+   }
+  ],
+  "links": [],
+- "modified": "2022-12-05 10:50:08.798494",
++ "modified": "2026-12-26 01:05:00.000000",
+  "modified_by": "Administrator",
+  "module": "Education",
+  "name": "Student Group",
+@@ -162,4 +163,4 @@
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": []
+-}
+\ No newline at end of file
++}
+diff --git a/education/education/doctype/fees/fees.json b/education/education/doctype/fees/fees.json
+index ea27b37..62818ec 100644
+--- a/education/education/doctype/fees/fees.json
++++ b/education/education/doctype/fees/fees.json
+@@ -171,8 +171,9 @@
+    "fetch_from": ".",
+    "fieldname": "student_batch",
+    "fieldtype": "Link",
+-   "label": "Student Batch",
+-   "options": "Student Batch Name",
++   "label": "Stream",
++   "link_filters": "[[\"Program Stream\",\"parent\",\"=\",\"eval:doc.program\"]]",
++   "options": "Program Stream",
+    "print_hide": 1
+   },
+   {
+@@ -370,7 +371,7 @@
+  "in_create": 1,
+  "is_submittable": 1,
+  "links": [],
+- "modified": "2024-01-24 13:09:22.125166",
++ "modified": "2026-12-26 01:05:00.000000",
+  "modified_by": "Administrator",
+  "module": "Education",
+  "name": "Fees",
+@@ -424,4 +425,4 @@
+  "sort_order": "DESC",
+  "states": [],
+  "title_field": "student_name"
+-}
+\ No newline at end of file
++}
+diff --git a/education/education/doctype/fee_schedule_program/fee_schedule_program.json b/education/education/doctype/fee_schedule_program/fee_schedule_program.json
+index 372bf4d..db8418b 100644
+--- a/education/education/doctype/fee_schedule_program/fee_schedule_program.json
++++ b/education/education/doctype/fee_schedule_program/fee_schedule_program.json
+@@ -62,10 +62,11 @@
+    "in_global_search": 0,
+    "in_list_view": 1,
+    "in_standard_filter": 0,
+-   "label": "Student Batch",
++   "label": "Stream",
+    "length": 0,
++   "link_filters": "[[\"Program Stream\",\"parent\",\"=\",\"eval:doc.program\"]]",
+    "no_copy": 0,
+-   "options": "Student Batch Name",
++   "options": "Program Stream",
+    "permlevel": 0,
+    "precision": "",
+    "print_hide": 0,
+@@ -122,7 +123,7 @@
+  "issingle": 0,
+  "istable": 1,
+  "max_attachments": 0,
+- "modified": "2018-11-04 03:37:57.763134",
++ "modified": "2026-12-26 01:05:00.000000",
+  "modified_by": "Administrator",
+  "module": "Education",
+  "name": "Fee Schedule Program",
+@@ -139,4 +140,4 @@
+  "track_changes": 1,
+  "track_seen": 0,
+  "track_views": 0
+-}
+\ No newline at end of file
++}
+diff --git a/education/education/doctype/program_enrollment_tool/program_enrollment_tool.json b/education/education/doctype/program_enrollment_tool/program_enrollment_tool.json
+index dce4982..26d7943 100644
+--- a/education/education/doctype/program_enrollment_tool/program_enrollment_tool.json
++++ b/education/education/doctype/program_enrollment_tool/program_enrollment_tool.json
+@@ -44,8 +44,9 @@
+    "depends_on": "eval:doc.get_students_from==\"Program Enrollment\"",
+    "fieldname": "student_batch",
+    "fieldtype": "Link",
+-   "label": "Student Batch",
+-   "options": "Student Batch Name"
++   "label": "Stream",
++   "link_filters": "[[\"Program Stream\",\"parent\",\"=\",\"eval:doc.program\"]]",
++   "options": "Program Stream"
+   },
+   {
+    "fieldname": "column_break_3",
+@@ -96,9 +97,10 @@
+   {
+    "fieldname": "new_student_batch",
+    "fieldtype": "Link",
+-   "label": "New Student Batch",
++   "label": "New Stream",
++   "link_filters": "[[\"Program Stream\",\"parent\",\"=\",\"eval:doc.new_program\"]]",
+    "mandatory_depends_on": "eval:doc.student_batch",
+-   "options": "Student Batch Name"
++   "options": "Program Stream"
+   },
+   {
+    "fieldname": "enroll_students",
+@@ -135,7 +137,7 @@
+  "hide_toolbar": 1,
+  "issingle": 1,
+  "links": [],
+- "modified": "2023-11-16 14:35:38.467928",
++ "modified": "2026-12-26 01:05:00.000000",
+  "modified_by": "Administrator",
+  "module": "Education",
+  "name": "Program Enrollment Tool",
+@@ -151,4 +153,4 @@
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": []
+-}
+\ No newline at end of file
++}
+diff --git a/education/education/doctype/program_enrollment_tool_student/program_enrollment_tool_student.json b/education/education/doctype/program_enrollment_tool_student/program_enrollment_tool_student.json
+index 08ff612..0deb25f 100644
+--- a/education/education/doctype/program_enrollment_tool_student/program_enrollment_tool_student.json
++++ b/education/education/doctype/program_enrollment_tool_student/program_enrollment_tool_student.json
+@@ -42,8 +42,9 @@
+    "fieldname": "student_batch_name",
+    "fieldtype": "Link",
+    "in_list_view": 1,
+-   "label": "Student Batch Name",
+-   "options": "Student Batch Name"
++   "label": "Stream",
++   "link_filters": "[[\"Program Stream\",\"parent\",\"=\",\"eval:parent.program\"]]",
++   "options": "Program Stream"
+   },
+   {
+    "fieldname": "student_category",
+@@ -55,7 +56,7 @@
+  ],
+  "istable": 1,
+  "links": [],
+- "modified": "2021-07-29 18:19:54.471594",
++ "modified": "2026-12-26 01:05:00.000000",
+  "modified_by": "Administrator",
+  "module": "Education",
+  "name": "Program Enrollment Tool Student",
+@@ -65,4 +66,4 @@
+  "restrict_to_domain": "",
+  "sort_field": "modified",
+  "sort_order": "DESC"
+-}
+\ No newline at end of file
++}
+diff --git a/education/education/doctype/student_log/student_log.json b/education/education/doctype/student_log/student_log.json
+index c0e7a12..8924156 100644
+--- a/education/education/doctype/student_log/student_log.json
++++ b/education/education/doctype/student_log/student_log.json
+@@ -291,10 +291,11 @@
+    "in_global_search": 0,
+    "in_list_view": 0,
+    "in_standard_filter": 0,
+-   "label": "Student Batch",
++   "label": "Stream",
+    "length": 0,
++   "link_filters": "[[\"Program Stream\",\"parent\",\"=\",\"eval:doc.program\"]]",
+    "no_copy": 0,
+-   "options": "Student Batch Name",
++   "options": "Program Stream",
+    "permlevel": 0,
+    "precision": "",
+    "print_hide": 0,
+@@ -382,7 +383,7 @@
+  "issingle": 0,
+  "istable": 0,
+  "max_attachments": 0,
+- "modified": "2018-08-21 16:15:47.027649",
++ "modified": "2026-12-26 01:05:00.000000",
+  "modified_by": "Administrator",
+  "module": "Education",
+  "name": "Student Log",
+@@ -420,4 +421,4 @@
+  "track_changes": 0,
+  "track_seen": 1,
+  "track_views": 0
+-}
+\ No newline at end of file
++}
+diff --git a/education/education/doctype/student_report_generation_tool/student_report_generation_tool.json b/education/education/doctype/student_report_generation_tool/student_report_generation_tool.json
+index 9e18829..1ca8288 100644
+--- a/education/education/doctype/student_report_generation_tool/student_report_generation_tool.json
++++ b/education/education/doctype/student_report_generation_tool/student_report_generation_tool.json
+@@ -48,8 +48,9 @@
+   {
+    "fieldname": "student_batch",
+    "fieldtype": "Link",
+-   "label": "Batch",
+-   "options": "Student Batch Name"
++   "label": "Stream",
++   "link_filters": "[[\"Program Stream\",\"parent\",\"=\",\"eval:doc.program\"]]",
++   "options": "Program Stream"
+   },
+   {
+    "default": "0",
+@@ -131,7 +132,7 @@
+  "hide_toolbar": 1,
+  "issingle": 1,
+  "links": [],
+- "modified": "2022-12-07 17:53:40.391739",
++ "modified": "2026-12-26 01:05:00.000000",
+  "modified_by": "Administrator",
+  "module": "Education",
+  "name": "Student Report Generation Tool",
+@@ -150,4 +151,4 @@
+  "sort_order": "DESC",
+  "states": [],
+  "track_changes": 1
+-}
+\ No newline at end of file
++}
+diff --git a/education/education/doctype/student_group_creation_tool_course/student_group_creation_tool_course.json b/education/education/doctype/student_group_creation_tool_course/student_group_creation_tool_course.json
+index 3f1eb8a..0f6f8cd 100644
+--- a/education/education/doctype/student_group_creation_tool_course/student_group_creation_tool_course.json
++++ b/education/education/doctype/student_group_creation_tool_course/student_group_creation_tool_course.json
+@@ -95,10 +95,11 @@
+    "in_global_search": 0,
+    "in_list_view": 1,
+    "in_standard_filter": 0,
+-   "label": "Batch",
++   "label": "Stream",
+    "length": 0,
++   "link_filters": "[[\"Program Stream\",\"parent\",\"=\",\"eval:parent.program\"]]",
+    "no_copy": 0,
+-   "options": "Student Batch Name",
++   "options": "Program Stream",
+    "permlevel": 0,
+    "precision": "",
+    "print_hide": 0,
+@@ -252,7 +253,7 @@
+  "issingle": 0,
+  "istable": 1,
+  "max_attachments": 0,
+- "modified": "2018-11-04 03:38:52.525155",
++ "modified": "2026-12-26 01:05:00.000000",
+  "modified_by": "Administrator",
+  "module": "Education",
+  "name": "Student Group Creation Tool Course",
+@@ -269,4 +270,4 @@
+  "track_changes": 1,
+  "track_seen": 0,
+  "track_views": 0
+-}
+\ No newline at end of file
++}
+diff --git a/education/education/doctype/student_group_creation_tool/student_group_creation_tool.py b/education/education/doctype/student_group_creation_tool/student_group_creation_tool.py
+index c30dbcd..5720cc2 100644
+--- a/education/education/doctype/student_group_creation_tool/student_group_creation_tool.py
++++ b/education/education/doctype/student_group_creation_tool/student_group_creation_tool.py
+@@ -15,10 +15,18 @@ class StudentGroupCreationTool(Document):
+ 		group_list = []
+ 
+ 		batches = frappe.db.sql(
+-			"""select name as batch from `tabStudent Batch Name`""", as_dict=1
++			"""select name as batch, stream as stream_label from `tabProgram Stream` where parent=%s""",
++			(self.program,),
++			as_dict=1,
+ 		)
+ 		for batch in batches:
+-			group_list.append({"group_based_on": "Batch", "batch": batch.batch})
++			group_list.append(
++				{
++					"group_based_on": "Batch",
++					"batch": batch.batch,
++					"stream_label": batch.stream_label,
++				}
++			)
+ 
+ 		courses = frappe.db.sql(
+ 			"""select course, course_name from `tabProgram Course` where parent=%s""",
+@@ -45,7 +53,7 @@ class StudentGroupCreationTool(Document):
+ 				student_group_name = (
+ 					self.program
+ 					+ "/"
+-					+ group.get("batch")
++					+ (group.get("stream_label") or group.get("batch"))
+ 					+ "/"
+ 					+ (self.academic_term if self.academic_term else self.academic_year)
+ 				)
+@@ -55,7 +63,11 @@ class StudentGroupCreationTool(Document):
+ 					group.get("course")
+ 					+ "/"
+ 					+ self.program
+-					+ ("/" + group.get("batch") if group.get("batch") else "")
++					+ (
++						"/" + (group.get("stream_label") or group.get("batch"))
++						if group.get("batch")
++						else ""
++					)
+ 					+ "/"
+ 					+ (self.academic_term if self.academic_term else self.academic_year)
+ 				)
+diff --git a/education/education/report/student_and_guardian_contact_details/student_and_guardian_contact_details.js b/education/education/report/student_and_guardian_contact_details/student_and_guardian_contact_details.js
+index 2db7f61..bc58978 100644
+--- a/education/education/report/student_and_guardian_contact_details/student_and_guardian_contact_details.js
++++ b/education/education/report/student_and_guardian_contact_details/student_and_guardian_contact_details.js
+@@ -19,10 +19,17 @@ frappe.query_reports['Student and Guardian Contact Details'] = {
+     },
+     {
+       fieldname: 'student_batch_name',
+-      label: __('Batch Name'),
++      label: __('Stream'),
+       fieldtype: 'Link',
+-      options: 'Student Batch Name',
++      options: 'Program Stream',
+       reqd: 1,
++      get_query: function () {
++        return {
++          filters: {
++            parent: frappe.query_report.get_filter_value('program'),
++          },
++        };
++      },
+     },
+   ],
+ }
+diff --git a/education/education/doctype/program_stream/__init__.py b/education/education/doctype/program_stream/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/education/education/doctype/program_stream/program_stream.json b/education/education/doctype/program_stream/program_stream.json
+new file mode 100644
+index 0000000..121fdde
+--- /dev/null
++++ b/education/education/doctype/program_stream/program_stream.json
+@@ -0,0 +1,34 @@
++{
++ "actions": [],
++ "autoname": "format:{parent}-{stream}",
++ "creation": "2026-12-26 01:05:00.000000",
++ "doctype": "DocType",
++ "editable_grid": 1,
++ "engine": "InnoDB",
++ "field_order": [
++  "stream"
++ ],
++ "fields": [
++  {
++   "fieldname": "stream",
++   "fieldtype": "Data",
++   "in_list_view": 1,
++   "label": "Stream",
++   "reqd": 1
++  }
++ ],
++ "index_web_pages_for_search": 0,
++ "istable": 1,
++ "links": [],
++ "modified": "2026-12-26 01:05:00.000000",
++ "modified_by": "Administrator",
++ "module": "Education",
++ "name": "Program Stream",
++ "naming_rule": "Expression",
++ "owner": "Administrator",
++ "permissions": [],
++ "row_format": "Dynamic",
++ "sort_field": "modified",
++ "sort_order": "DESC",
++ "states": []
++}
+diff --git a/education/education/doctype/program_stream/program_stream.py b/education/education/doctype/program_stream/program_stream.py
+new file mode 100644
+index 0000000..d1065d5
+--- /dev/null
++++ b/education/education/doctype/program_stream/program_stream.py
+@@ -0,0 +1,9 @@
++from frappe.model.document import Document
++
++
++class ProgramStream(Document):
++	def before_naming(self):
++		# Rows added to an unsaved Program have no parent yet; the parent name is
++		# already set when Frappe names children, so use it for {parent}-{stream}.
++		if not self.parent and self.parent_doc:
++			self.parent = self.parent_doc.name
+diff --git a/education/education/student_group_sync.py b/education/education/student_group_sync.py
+new file mode 100644
+index 0000000..7802c50
+--- /dev/null
++++ b/education/education/student_group_sync.py
+@@ -0,0 +1,347 @@
++"""Keep Student Groups in sync with submitted Program Enrollments.
++
++Every submitted enrollment implies four kinds of Student Group for its
++academic year and term: class (program), class + stream (program + batch),
++class + subject (program + course) and class + stream + subject
++(program + batch + course). Groups are created on first use so no empty
++group exists, the student joins each of them, and a membership is removed
++when no submitted enrollment justifies it any more.
++
++Group names follow the Student Group Creation Tool convention:
++``[course/]program[/batch]/[academic_term or academic_year]``, using the
++stream's own name (``D``), not the composite Program Stream id (``S.1-D``).
++"""
++
++import uuid
++
++import frappe
++
++SYNC_METHOD = "education.education.student_group_sync.sync_student_groups"
++
++
++def on_program_enrollment_change(doc, method=None):
++	enqueue_sync(doc.student, doc.academic_year, doc.academic_term, doc.program)
++
++
++def enqueue_sync(student, academic_year, academic_term=None, program=None):
++	if frappe.in_test:
++		# Run inline so tests do not depend on a background worker.
++		return sync_student_groups(student, academic_year, academic_term, program)
++	# One job per event: a unique job id keeps every transition of the same
++	# enrollment queued (a shared id would drop a change made while the
++	# previous sync job is still running). sync_student_groups is idempotent.
++	frappe.enqueue(
++		SYNC_METHOD,
++		queue="short",
++		job_id="student-group-sync-" + uuid.uuid4().hex,
++		enqueue_after_commit=True,
++		student=student,
++		academic_year=academic_year,
++		academic_term=academic_term,
++		program=program,
++	)
++
++
++def sync_student_groups(student, academic_year, academic_term=None, program=None):
++	"""Add the student to every group implied by their submitted enrollments in
++	the year/term and drop memberships no remaining enrollment justifies."""
++	enrollments = get_enrollments(student, academic_year, academic_term)
++	desired = get_desired_keys(enrollments)
++
++	for key in sorted(desired, key=lambda k: (k[0], k[1] or "", k[2] or "")):
++		try:
++			group = get_or_create_group(
++				*key, academic_year=academic_year, academic_term=academic_term
++			)
++			if group:
++				add_student(group, student)
++		except Exception:
++			frappe.log_error(
++				title="Student Group sync: could not add student to group",
++				message=frappe.get_traceback(),
++			)
++
++	programs = {row["program"] for row in enrollments if row.get("program")}
++	if program:
++		programs.add(program)
++	for group in get_stale_groups(
++		student, academic_year, academic_term, desired, programs
++	):
++		try:
++			remove_student(group, student)
++		except Exception:
++			frappe.log_error(
++				title="Student Group sync: could not remove student from group",
++				message=frappe.get_traceback(),
++			)
++
++	return desired
++
++
++def reconcile_student_groups():
++	"""Nightly safety net: add every student to the groups their submitted
++	enrollments imply. Add-only, never removes memberships."""
++	rows = frappe.db.sql(
++		"""
++		select distinct student, academic_year, ifnull(academic_term, '') as academic_term
++		from `tabProgram Enrollment`
++		where docstatus = 1
++		order by student, academic_year, academic_term
++		""",
++		as_dict=True,
++	)
++	for row in rows:
++		try:
++			enrollments = get_enrollments(row.student, row.academic_year, row.academic_term)
++			for key in get_desired_keys(enrollments):
++				group = get_or_create_group(
++					*key,
++					academic_year=row.academic_year,
++					academic_term=row.academic_term,
++				)
++				if group:
++					add_student(group, row.student)
++		except Exception:
++			frappe.log_error(
++				title="Student Group sync: reconcile failed",
++				message=frappe.get_traceback(),
++			)
++
++
++def get_enrollments(student, academic_year, academic_term=None):
++	rows = frappe.db.sql(
++		"""
++		select name, program, ifnull(student_batch_name, '') as stream
++		from `tabProgram Enrollment`
++		where student = %(student)s
++			and academic_year = %(academic_year)s
++			and ifnull(academic_term, '') = %(academic_term)s
++			and docstatus = 1
++		order by creation asc, name asc
++		""",
++		{
++			"student": student,
++			"academic_year": academic_year,
++			"academic_term": academic_term or "",
++		},
++		as_dict=True,
++	)
++	if not rows:
++		return []
++
++	courses = frappe.db.sql(
++		"""
++		select parent, course
++		from `tabProgram Enrollment Course`
++		where parent in %(parents)s and ifnull(course, '') != ''
++		""",
++		{"parents": tuple(row.name for row in rows)},
++		as_dict=True,
++	)
++	courses_by_enrollment = {}
++	for row in courses:
++		courses_by_enrollment.setdefault(row.parent, set()).add(row.course)
++
++	for row in rows:
++		row["courses"] = sorted(courses_by_enrollment.get(row.name, ()))
++	return rows
++
++
++def get_desired_keys(enrollments):
++	"""Return the (program, stream, course) criteria of every group the
++	enrollments justify. Empty stream/course means that dimension is absent."""
++	keys = set()
++	for row in enrollments:
++		program = row.get("program")
++		if not program:
++			continue
++		stream = row.get("stream") or None
++		keys.add((program, None, None))
++		if stream:
++			keys.add((program, stream, None))
++		for course in row.get("courses") or ():
++			keys.add((program, None, course))
++			if stream:
++				keys.add((program, stream, course))
++	return keys
++
++
++def get_or_create_group(program, stream, course, academic_year, academic_term=None):
++	group_based_on = "Course" if course else "Batch"
++	existing = frappe.db.sql(
++		"""
++		select name from `tabStudent Group`
++		where program = %(program)s
++			and academic_year = %(academic_year)s
++			and ifnull(academic_term, '') = %(academic_term)s
++			and ifnull(batch, '') = %(batch)s
++			and ifnull(course, '') = %(course)s
++			and ifnull(student_category, '') = ''
++			and group_based_on = %(group_based_on)s
++		order by creation asc, name asc
++		limit 1
++		""",
++		{
++			"program": program,
++			"academic_year": academic_year,
++			"academic_term": academic_term or "",
++			"batch": stream or "",
++			"course": course or "",
++			"group_based_on": group_based_on,
++		},
++	)
++	if existing:
++		return existing[0][0]
++
++	student_group = frappe.new_doc("Student Group")
++	student_group.student_group_name = make_group_name(
++		program, stream, course, academic_year, academic_term
++	)
++	student_group.group_based_on = group_based_on
++	student_group.program = program
++	student_group.batch = stream
++	student_group.course = course
++	student_group.academic_year = academic_year
++	student_group.academic_term = academic_term or None
++	student_group.max_strength = 0
++	student_group.flags.ignore_permissions = True
++	try:
++		student_group.insert(ignore_permissions=True)
++	except frappe.DuplicateEntryError:
++		existing = frappe.db.get_value(
++			"Student Group",
++			{"student_group_name": student_group.student_group_name},
++			"name",
++		)
++		if existing:
++			return existing
++		raise
++	return student_group.name
++
++
++def make_group_name(program, stream, course, academic_year, academic_term=None):
++	parts = [program]
++	stream_label = get_stream_label(stream)
++	if stream_label:
++		parts.append(stream_label)
++	base = "/".join(parts)
++	if course:
++		base = f"{course}/{base}"
++	return f"{base}/{academic_term or academic_year}"
++
++
++def get_stream_label(stream):
++	if not stream:
++		return ""
++	return frappe.db.get_value("Program Stream", stream, "stream") or stream
++
++
++def add_student(group, student):
++	# Lock the group and read it with a locking read, so a concurrent worker's
++	# committed rows are visible before the membership check.
++	student_group = frappe.get_doc("Student Group", group, for_update=True)
++	if any(row.student == student for row in student_group.students):
++		return False
++
++	student_details = (
++		frappe.db.get_value(
++			"Student", student, ["student_name", "enabled"], as_dict=True
++		)
++		or {}
++	)
++	student_group.append(
++		"students",
++		{
++			"student": student,
++			"student_name": student_details.get("student_name"),
++			"active": 1 if student_details.get("enabled") else 0,
++		},
++	)
++	student_group.flags.ignore_permissions = True
++	student_group.save(ignore_permissions=True)
++	return True
++
++
++def get_stale_groups(student, academic_year, academic_term, desired, programs):
++	if not programs:
++		return []
++	memberships = frappe.db.sql(
++		"""
++		select distinct g.name, g.program, ifnull(g.batch, '') as batch,
++			ifnull(g.course, '') as course
++		from `tabStudent Group` g
++		inner join `tabStudent Group Student` s on s.parent = g.name
++		where s.student = %(student)s
++			and g.academic_year = %(academic_year)s
++			and ifnull(g.academic_term, '') = %(academic_term)s
++			and ifnull(g.student_category, '') = ''
++			and g.group_based_on in ('Batch', 'Course')
++			and g.program in %(programs)s
++		""",
++		{
++			"student": student,
++			"academic_year": academic_year,
++			"academic_term": academic_term or "",
++			"programs": tuple(sorted(programs)),
++		},
++		as_dict=True,
++	)
++	return [
++		row.name
++		for row in memberships
++		if (row.program, row.batch or None, row.course or None) not in desired
++	]
++
++
++def remove_student(group, student):
++	student_group = frappe.get_doc("Student Group", group, for_update=True)
++	remaining = [row for row in student_group.students if row.student != student]
++	if len(remaining) == len(student_group.students):
++		return False
++	student_group.students = remaining
++	student_group.flags.ignore_permissions = True
++	student_group.save(ignore_permissions=True)
++	return True
++
++
++def _link_filters(filters):
++	if not filters:
++		return {}
++	if isinstance(filters, dict):
++		return dict(filters)
++	# Link filters arrive as [doctype, fieldname, operator, value] conditions.
++	return {
++		condition[1]: [condition[2], condition[3]]
++		for condition in filters
++		if len(condition) >= 4
++	}
++
++
++@frappe.whitelist()
++@frappe.validate_and_sanitize_search_inputs
++def get_program_streams(doctype, txt, searchfield, start, page_len, filters, **kwargs):
++	"""Link query for Program Stream: only the streams of the selected class."""
++	filters = _link_filters(filters)
++	program = filters.get("parent")
++	if isinstance(program, list | tuple):
++		program = program[-1]
++	if not program:
++		return []
++
++	query_filters = {"parent": program}
++	or_filters = None
++	if txt:
++		or_filters = [
++			["name", "like", f"%{txt}%"],
++			["stream", "like", f"%{txt}%"],
++		]
++	return frappe.get_all(
++		"Program Stream",
++		filters=query_filters,
++		or_filters=or_filters,
++		fields=["name", "stream"],
++		limit_start=int(start or 0),
++		limit_page_length=int(page_len or 20),
++		order_by="stream asc, name asc",
++		as_list=True,
++	)
+diff --git a/education/education/test_student_group_sync.py b/education/education/test_student_group_sync.py
+new file mode 100644
+index 0000000..2b82c4a
+--- /dev/null
++++ b/education/education/test_student_group_sync.py
+@@ -0,0 +1,552 @@
++import json
++
++import frappe
++from frappe.tests.utils import FrappeTestCase
++
++from education.education.student_group_sync import (
++    get_program_streams,
++    reconcile_student_groups,
++    sync_student_groups,
++)
++
++
++class TestStudentGroupSync(FrappeTestCase):
++    def setUp(self):
++        self.suffix = frappe.generate_hash(length=6)
++        self.year = self._make_year()
++        self.term = self._make_term("Term 1")
++        self.term2 = self._make_term("Term 2")
++        self.maths = self._make_course("Maths")
++        self.biology = self._make_course("Biology")
++        self.geography = self._make_course("Geography")
++
++    def tearDown(self):
++        frappe.db.rollback()
++
++    # --- fixtures ---------------------------------------------------------
++    def _make_year(self):
++        name = f"SG Sync Year {self.suffix}"
++        frappe.get_doc(
++            {
++                "doctype": "Academic Year",
++                "academic_year_name": name,
++                "year_start_date": "2026-01-01",
++                "year_end_date": "2026-12-31",
++            }
++        ).insert(ignore_permissions=True)
++        return name
++
++    def _make_term(self, term_name):
++        doc = frappe.new_doc("Academic Term")
++        doc.academic_year = self.year
++        doc.term_name = term_name
++        doc.term_start_date = "2026-02-01"
++        doc.term_end_date = "2026-04-30"
++        doc.insert(ignore_permissions=True)
++        return doc.name
++
++    def _make_course(self, course_name):
++        doc = frappe.new_doc("Course")
++        doc.course_name = f"{course_name} {self.suffix}"
++        doc.insert(ignore_permissions=True)
++        return doc.name
++
++    def _make_program(self, name, streams=(), courses=()):
++        doc = frappe.new_doc("Program")
++        doc.program_name = f"{name} {self.suffix}"
++        for stream in streams:
++            doc.append("streams", {"stream": stream})
++        for course in courses:
++            doc.append("courses", {"course": course, "required": 1})
++        doc.insert(ignore_permissions=True)
++        return doc
++
++    def _make_student(self):
++        territory = frappe.db.get_single_value("Selling Settings", "territory") or "All Territories"
++        customer = frappe.get_doc(
++            {
++                "doctype": "Customer",
++                "customer_name": f"SG Sync {frappe.generate_hash(length=8)}",
++                "customer_group": "Student",
++                "customer_type": "Individual",
++                "territory": territory,
++            }
++        ).insert(ignore_permissions=True)
++        doc = frappe.new_doc("Student")
++        doc.first_name = "SG Sync"
++        doc.last_name = self.suffix
++        doc.student_email_id = f"sg-sync-{frappe.generate_hash(length=10)}@example.com"
++        doc.customer = customer.name
++        doc.customer_group = "Student"
++        doc.insert(ignore_permissions=True)
++        return doc.name
++
++    def _enroll(self, student, program, courses=(), stream=None, term=None):
++        doc = frappe.new_doc("Program Enrollment")
++        doc.student = student
++        doc.program = program
++        doc.academic_year = self.year
++        doc.academic_term = term or self.term
++        doc.enrollment_date = "2026-02-10"
++        if stream:
++            doc.student_batch_name = stream
++        for course in courses:
++            doc.append("courses", {"course": course})
++        doc.insert(ignore_permissions=True)
++        doc.submit()
++        return doc
++
++    def _groups_of(self, student, term=None):
++        return frappe.db.sql_list(
++            """
++            select parent from `tabStudent Group Student`
++            where student = %(student)s
++              and parent in (
++                  select name from `tabStudent Group`
++                  where ifnull(academic_term, '') = %(term)s
++              )
++            order by parent
++            """,
++            {"student": student, "term": term or self.term},
++        )
++
++    def _row_count(self, group, student):
++        return frappe.db.count(
++            "Student Group Student", {"parent": group, "student": student}
++        )
++
++    # --- tests ------------------------------------------------------------
++    def test_submit_creates_all_four_kinds_and_memberships(self):
++        program = self._make_program(
++            "SG Sync S1",
++            streams=["A", "B"],
++            courses=[self.maths, self.biology],
++        )
++        self.assertEqual(
++            [row.name for row in program.streams],
++            [f"{program.name}-A", f"{program.name}-B"],
++        )
++        stream_a = program.streams[0].name
++        student = self._make_student()
++
++        self._enroll(student, program.name, [self.maths, self.biology], stream=stream_a)
++
++        term = self.term
++        class_only = f"{program.name}/{term}"
++        class_stream = f"{program.name}/A/{term}"
++        class_maths = f"{self.maths}/{program.name}/{term}"
++        class_bio = f"{self.biology}/{program.name}/{term}"
++        class_stream_maths = f"{self.maths}/{program.name}/A/{term}"
++        class_stream_bio = f"{self.biology}/{program.name}/A/{term}"
++        expected = sorted(
++            [
++                class_only,
++                class_stream,
++                class_maths,
++                class_bio,
++                class_stream_maths,
++                class_stream_bio,
++            ]
++        )
++        self.assertEqual(self._groups_of(student), expected)
++
++        group = frappe.get_doc("Student Group", class_only)
++        self.assertEqual(
++            (
++                group.program,
++                group.batch,
++                group.course,
++                group.group_based_on,
++                group.academic_year,
++                group.academic_term,
++            ),
++            (program.name, None, None, "Batch", self.year, term),
++        )
++        group = frappe.get_doc("Student Group", class_stream)
++        self.assertEqual(
++            (group.batch, group.course, group.group_based_on),
++            (stream_a, None, "Batch"),
++        )
++        group = frappe.get_doc("Student Group", class_maths)
++        self.assertEqual(
++            (group.batch, group.course, group.group_based_on),
++            (None, self.maths, "Course"),
++        )
++        group = frappe.get_doc("Student Group", class_stream_maths)
++        self.assertEqual(
++            (group.batch, group.course, group.group_based_on),
++            (stream_a, self.maths, "Course"),
++        )
++
++    def test_required_program_courses_create_subject_groups(self):
++        program = self._make_program(
++            "SG Sync Required", streams=["A"], courses=[self.maths]
++        )
++        stream_a = program.streams[0].name
++        student = self._make_student()
++
++        # No explicit courses: Program Enrollment copies required Program Courses.
++        self._enroll(student, program.name, [], stream=stream_a)
++
++        self.assertEqual(
++            self._groups_of(student),
++            sorted(
++                [
++                    f"{program.name}/{self.term}",
++                    f"{program.name}/A/{self.term}",
++                    f"{self.maths}/{program.name}/{self.term}",
++                    f"{self.maths}/{program.name}/A/{self.term}",
++                ]
++            ),
++        )
++
++    def test_cancel_removes_student_from_all_groups(self):
++        program = self._make_program(
++            "SG Sync Cancel",
++            streams=["A"],
++            courses=[self.maths, self.biology],
++        )
++        stream_a = program.streams[0].name
++        student = self._make_student()
++        enrollment = self._enroll(
++            student, program.name, [self.maths, self.biology], stream=stream_a
++        )
++        self.assertEqual(len(self._groups_of(student)), 6)
++
++        enrollment.cancel()
++
++        self.assertEqual(self._groups_of(student), [])
++        groups = frappe.get_all(
++            "Student Group", filters={"program": program.name}, pluck="name"
++        )
++        self.assertEqual(len(groups), 6)
++
++    def test_resubmit_is_idempotent(self):
++        program = self._make_program(
++            "SG Sync Idem", streams=["A"], courses=[self.maths]
++        )
++        stream_a = program.streams[0].name
++        student = self._make_student()
++        self._enroll(student, program.name, [self.maths], stream=stream_a)
++        groups = self._groups_of(student)
++        self.assertEqual(len(groups), 4)
++
++        sync_student_groups(student, self.year, self.term, program.name)
++        sync_student_groups(student, self.year, self.term, program.name)
++        self.assertEqual(self._groups_of(student), groups)
++        for group in groups:
++            self.assertEqual(self._row_count(group, student), 1)
++
++    def test_stream_change_after_submit_moves_membership(self):
++        program = self._make_program(
++            "SG Sync Move", streams=["A", "B"], courses=[self.maths]
++        )
++        stream_a = program.streams[0].name
++        stream_b = program.streams[1].name
++        student = self._make_student()
++        enrollment = self._enroll(
++            student, program.name, [self.maths], stream=stream_a
++        )
++
++        enrollment.reload()
++        enrollment.student_batch_name = stream_b
++        enrollment.save()
++
++        term = self.term
++        self.assertEqual(
++            self._groups_of(student),
++            sorted(
++                [
++                    f"{program.name}/{term}",
++                    f"{program.name}/B/{term}",
++                    f"{self.maths}/{program.name}/{term}",
++                    f"{self.maths}/{program.name}/B/{term}",
++                ]
++            ),
++        )
++        self.assertEqual(self._row_count(f"{program.name}/A/{term}", student), 0)
++        self.assertEqual(
++            self._row_count(f"{self.maths}/{program.name}/A/{term}", student), 0
++        )
++
++        # Clearing the stream drops the stream groups, keeps class + subject.
++        enrollment.reload()
++        enrollment.student_batch_name = None
++        enrollment.save()
++        self.assertEqual(
++            self._groups_of(student),
++            sorted(
++                [
++                    f"{program.name}/{term}",
++                    f"{self.maths}/{program.name}/{term}",
++                ]
++            ),
++        )
++
++    def test_courses_change_after_submit_updates_subject_groups(self):
++        program = self._make_program(
++            "SG Sync Courses",
++            streams=["A"],
++            courses=[self.maths, self.biology],
++        )
++        stream_a = program.streams[0].name
++        student = self._make_student()
++        enrollment = self._enroll(
++            student, program.name, [self.maths], stream=stream_a
++        )
++        self.assertEqual(len(self._groups_of(student)), 4)
++
++        # Add Biology after submit.
++        enrollment.reload()
++        enrollment.append("courses", {"course": self.biology})
++        enrollment.save()
++        self.assertEqual(
++            self._groups_of(student),
++            sorted(
++                [
++                    f"{program.name}/{self.term}",
++                    f"{program.name}/A/{self.term}",
++                    f"{self.maths}/{program.name}/{self.term}",
++                    f"{self.maths}/{program.name}/A/{self.term}",
++                    f"{self.biology}/{program.name}/{self.term}",
++                    f"{self.biology}/{program.name}/A/{self.term}",
++                ]
++            ),
++        )
++
++        # Remove Maths after submit: Biology stays.
++        enrollment.reload()
++        enrollment.courses = [
++            row for row in enrollment.courses if row.course == self.biology
++        ]
++        enrollment.save()
++        self.assertEqual(
++            self._groups_of(student),
++            sorted(
++                [
++                    f"{program.name}/{self.term}",
++                    f"{program.name}/A/{self.term}",
++                    f"{self.biology}/{program.name}/{self.term}",
++                    f"{self.biology}/{program.name}/A/{self.term}",
++                ]
++            ),
++        )
++        self.assertEqual(
++            self._row_count(f"{self.maths}/{program.name}/{self.term}", student), 0
++        )
++
++    def test_second_student_joins_the_same_groups(self):
++        program = self._make_program(
++            "SG Sync Share", streams=["A"], courses=[self.maths]
++        )
++        stream_a = program.streams[0].name
++        first = self._make_student()
++        second = self._make_student()
++        self._enroll(first, program.name, [self.maths], stream=stream_a)
++        groups = self._groups_of(first)
++
++        self._enroll(second, program.name, [self.maths], stream=stream_a)
++
++        self.assertEqual(self._groups_of(second), groups)
++        self.assertEqual(
++            frappe.db.count("Student Group", {"program": program.name}), 4
++        )
++        for group in groups:
++            self.assertEqual(self._row_count(group, first), 1)
++            self.assertEqual(self._row_count(group, second), 1)
++
++    def test_no_group_is_created_before_submit(self):
++        program = self._make_program(
++            "SG Sync Empty", streams=["A"], courses=[self.maths]
++        )
++        stream_a = program.streams[0].name
++        student = self._make_student()
++
++        draft = frappe.new_doc("Program Enrollment")
++        draft.student = student
++        draft.program = program.name
++        draft.academic_year = self.year
++        draft.academic_term = self.term
++        draft.enrollment_date = "2026-02-10"
++        draft.student_batch_name = stream_a
++        draft.append("courses", {"course": self.maths})
++        draft.insert(ignore_permissions=True)
++
++        self.assertEqual(
++            frappe.db.count("Student Group", {"program": program.name}), 0
++        )
++
++    def test_existing_group_is_adopted_by_criteria(self):
++        program = self._make_program("SG Sync Adopt", streams=["A"])
++        student = self._make_student()
++        existing = frappe.get_doc(
++            {
++                "doctype": "Student Group",
++                "student_group_name": f"Adopted Group {self.suffix}",
++                "group_based_on": "Batch",
++                "program": program.name,
++                "academic_year": self.year,
++                "academic_term": self.term,
++            }
++        ).insert(ignore_permissions=True)
++
++        self._enroll(student, program.name, [])
++
++        self.assertEqual(self._groups_of(student), [existing.name])
++        self.assertEqual(
++            frappe.db.count("Student Group", {"program": program.name}), 1
++        )
++
++    def test_terms_are_isolated(self):
++        program = self._make_program(
++            "SG Sync Terms", streams=["A"], courses=[self.maths]
++        )
++        stream_a = program.streams[0].name
++        student = self._make_student()
++        term1 = self._enroll(student, program.name, [self.maths], stream=stream_a)
++        self.assertEqual(len(self._groups_of(student, self.term)), 4)
++
++        term2 = self._enroll(
++            student, program.name, [self.maths], stream=stream_a, term=self.term2
++        )
++        self.assertEqual(len(self._groups_of(student, self.term)), 4)
++        self.assertEqual(len(self._groups_of(student, self.term2)), 4)
++
++        term2.cancel()
++        self.assertEqual(len(self._groups_of(student, self.term)), 4)
++        self.assertEqual(self._groups_of(student, self.term2), [])
++        self.assertEqual(term1.docstatus, 1)
++
++    def test_reconcile_is_add_only(self):
++        program = self._make_program(
++            "SG Sync Reconcile", streams=["A", "B"], courses=[self.maths]
++        )
++        stream_a = program.streams[0].name
++        stream_b = program.streams[1].name
++        student = self._make_student()
++        self._enroll(student, program.name, [self.maths], stream=stream_a)
++        groups = self._groups_of(student)
++        self.assertEqual(len(groups), 4)
++
++        # Simulate a missed add: drop the student from the class-only group.
++        class_only = f"{program.name}/{self.term}"
++        group = frappe.get_doc("Student Group", class_only)
++        group.students = [row for row in group.students if row.student != student]
++        group.save(ignore_permissions=True)
++        self.assertEqual(self._row_count(class_only, student), 0)
++
++        # A manually added row in an unrelated stream group must survive reconcile.
++        other_group_name = f"{program.name}/B/{self.term}"
++        frappe.get_doc(
++            {
++                "doctype": "Student Group",
++                "student_group_name": other_group_name,
++                "group_based_on": "Batch",
++                "program": program.name,
++                "batch": stream_b,
++                "academic_year": self.year,
++                "academic_term": self.term,
++                "students": [{"student": student, "active": 1}],
++            }
++        ).insert(ignore_permissions=True)
++
++        reconcile_student_groups()
++
++        self.assertEqual(self._row_count(class_only, student), 1)
++        self.assertEqual(self._row_count(other_group_name, student), 1)
++        for name in groups:
++            self.assertEqual(self._row_count(name, student), 1)
++
++    def test_stream_fields_point_to_program_stream(self):
++        expected = {
++            ("Program Enrollment", "student_batch_name"): "eval:doc.program",
++            ("Student Group", "batch"): "eval:doc.program",
++            ("Fees", "student_batch"): "eval:doc.program",
++            ("Fee Schedule Program", "student_batch"): "eval:doc.program",
++            ("Program Enrollment Tool", "student_batch"): "eval:doc.program",
++            ("Program Enrollment Tool", "new_student_batch"): "eval:doc.new_program",
++            ("Program Enrollment Tool Student", "student_batch_name"): "eval:parent.program",
++            ("Student Log", "student_batch"): "eval:doc.program",
++            ("Student Report Generation Tool", "student_batch"): "eval:doc.program",
++            ("Student Group Creation Tool Course", "batch"): "eval:parent.program",
++            ("Automated Program Enrollment Tool", "student_batch"): "eval:doc.program",
++            ("Automated Program Enrollment Tool", "new_student_batch"): "eval:doc.new_program",
++            ("Enhanced Program Enrollment Tool", "student_batch"): "eval:doc.program",
++            ("Enhanced Program Enrollment Tool", "new_student_batch"): "eval:doc.new_program",
++        }
++        for (doctype, fieldname), expression in expected.items():
++            field = frappe.get_meta(doctype).get_field(fieldname)
++            self.assertEqual(field.options, "Program Stream", f"{doctype}.{fieldname}")
++            self.assertEqual(field.label, "Stream" if fieldname != "new_student_batch" else "New Stream")
++            self.assertEqual(
++                json.loads(field.link_filters),
++                [["Program Stream", "parent", "=", expression]],
++                f"{doctype}.{fieldname}",
++            )
++
++    def test_creation_tool_lists_program_streams(self):
++        program = self._make_program(
++            "SG Sync Tool", streams=["A", "B"], courses=[self.maths]
++        )
++        tool = frappe.new_doc("Student Group Creation Tool")
++        tool.program = program.name
++        tool.academic_year = self.year
++        tool.academic_term = self.term
++        tool.separate_groups = 1
++
++        groups = tool.get_courses()
++        names = {(row["group_based_on"], row.get("course"), row["student_group_name"]) for row in groups}
++        self.assertIn(
++            ("Batch", None, f"{program.name}/A/{self.term}"), names
++        )
++        self.assertIn(
++            ("Batch", None, f"{program.name}/B/{self.term}"), names
++        )
++        self.assertIn(
++            ("Course", self.maths, f"{self.maths}/{program.name}/A/{self.term}"), names
++        )
++        self.assertIn(
++            ("Course", self.maths, f"{self.maths}/{program.name}/B/{self.term}"), names
++        )
++        self.assertEqual(len(groups), 4)
++
++    def test_program_stream_query_is_scoped_to_program(self):
++        first = self._make_program("SG Sync Query One", streams=["Stream One", "Stream Two"])
++        second = self._make_program("SG Sync Query Two", streams=["Stream Three"])
++
++        rows = get_program_streams(
++            "Program Stream", "", "name", 0, 20, {"parent": ["=", first.name]}
++        )
++        self.assertEqual(
++            {(row[0], row[1]) for row in rows},
++            {(f"{first.name}-Stream One", "Stream One"), (f"{first.name}-Stream Two", "Stream Two")},
++        )
++
++        rows = get_program_streams(
++            "Program Stream",
++            "",
++            "name",
++            0,
++            20,
++            [["Program Stream", "parent", "=", second.name]],
++        )
++        self.assertEqual(
++            {(row[0], row[1]) for row in rows}, {(f"{second.name}-Stream Three", "Stream Three")}
++        )
++
++        rows = get_program_streams(
++            "Program Stream", "Two", "name", 0, 20, {"parent": ["=", first.name]}
++        )
++        self.assertEqual(
++            {(row[0], row[1]) for row in rows}, {(f"{first.name}-Stream Two", "Stream Two")}
++        )
++
++        self.assertEqual(
++            get_program_streams("Program Stream", "", "name", 0, 20, {}), []
++        )
++        self.assertEqual(
++            get_program_streams(
++                "Program Stream", "", "name", 0, 20, {"parent": ["=", None]}
++            ),
++            [],
++        )

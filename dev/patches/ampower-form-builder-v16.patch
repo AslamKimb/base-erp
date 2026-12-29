@@ -1,0 +1,533 @@
+diff --git a/ampower_form_builder/ampower_form_builder/sidebar/form_builder/form_builder.json b/ampower_form_builder/ampower_form_builder/sidebar/form_builder/form_builder.json
+new file mode 100644
+index 0000000..df8ae71
+--- /dev/null
++++ b/ampower_form_builder/ampower_form_builder/sidebar/form_builder/form_builder.json
+@@ -0,0 +1,157 @@
++{
++ "app": "ampower_form_builder",
++ "creation": "2026-12-28 12:00:00.000000",
++ "docstatus": 0,
++ "doctype": "Sidebar",
++ "header_icon": "milestone",
++ "idx": 0,
++ "items": [
++  {
++   "added": 0,
++   "child": 0,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Home",
++   "link_type": "Workspace",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link",
++   "link_to": "Form Builder",
++   "icon": "house"
++  },
++  {
++   "added": 0,
++   "child": 0,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Ampower Form Builder",
++   "link_type": "DocType",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Section Break"
++  },
++  {
++   "added": 0,
++   "child": 1,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Form Builder",
++   "link_type": "Page",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link",
++   "link_to": "form_builder",
++   "icon": "hammer"
++  },
++  {
++   "added": 0,
++   "child": 1,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Form Viewer",
++   "link_type": "Page",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link",
++   "link_to": "form_viewer",
++   "icon": "eye"
++  },
++  {
++   "added": 0,
++   "child": 1,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Form Builder Documentation",
++   "link_type": "Page",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link",
++   "link_to": "form-builder-docs",
++   "icon": "book-open"
++  },
++  {
++   "added": 0,
++   "child": 1,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Dynamic Form Template",
++   "link_type": "DocType",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link",
++   "link_to": "Dynamic Form Template",
++   "icon": "layout-template"
++  },
++  {
++   "added": 0,
++   "child": 1,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Dynamic Form Submission",
++   "link_type": "DocType",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link",
++   "link_to": "Dynamic Form Submission",
++   "icon": "inbox"
++  },
++  {
++   "added": 0,
++   "child": 0,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Setup",
++   "link_type": "DocType",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Section Break"
++  },
++  {
++   "added": 0,
++   "child": 1,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Form Builder Config",
++   "link_type": "DocType",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link",
++   "link_to": "Form Builder Config",
++   "icon": "settings"
++  }
++ ],
++ "modified": "2026-12-28 12:00:00.000000",
++ "modified_by": "Administrator",
++ "module": "Ampower Form Builder",
++ "name": "Form Builder",
++ "owner": "Administrator",
++ "standard": 1,
++ "title": "Form Builder"
++}
+diff --git a/ampower_form_builder/dock/ampower_form_builder/ampower_form_builder.json b/ampower_form_builder/dock/ampower_form_builder/ampower_form_builder.json
+new file mode 100644
+index 0000000..550096e
+--- /dev/null
++++ b/ampower_form_builder/dock/ampower_form_builder/ampower_form_builder.json
+@@ -0,0 +1,32 @@
++{
++ "app": "ampower_form_builder",
++ "creation": "2026-12-28 12:00:00.000000",
++ "docstatus": 0,
++ "doctype": "Dock",
++ "idx": 0,
++ "items": [
++  {
++   "added": 0,
++   "hidden": 0,
++   "icon": "milestone",
++   "link_to": "Form Builder",
++   "link_type": "Sidebar",
++   "title": "Form Builder"
++  },
++  {
++   "added": 0,
++   "hidden": 0,
++   "icon": "printer",
++   "link_to": "Print Builder",
++   "link_type": "Sidebar",
++   "title": "Print Builder"
++  }
++ ],
++ "modified": "2026-12-28 12:00:00.000000",
++ "modified_by": "Administrator",
++ "mount_on": "ampower_form_builder",
++ "name": "ampower_form_builder",
++ "owner": "Administrator",
++ "standard": 1,
++ "user": ""
++}
+diff --git a/ampower_form_builder/hooks.py b/ampower_form_builder/hooks.py
+index 37b7f3e..1c2de14 100644
+--- a/ampower_form_builder/hooks.py
++++ b/ampower_form_builder/hooks.py
+@@ -1,125 +1,134 @@
+-app_name = "ampower_form_builder"
+-app_title = "Ampower Form Builder"
+-app_publisher = "Ambibuzz Technologies LLP"
+-app_description = "Drag-and-drop dynamic form builder for Frappe/ERPNext. Stores form schemas and submissions as JSON — no DocType pollution."
+-app_email = "buzz@ambibuzz.com"
+-app_license = "mit"
+-
+-# Apps
+-# ------------------
+-
+-# required_apps = []
+-
+-# Includes in <head>
+-# ------------------
+-
+-# include js, css files in header of desk.html
+-# Assets for the Form Builder page are loaded explicitly from the page controller.
+-app_include_js = "ampower_form_builder.bundle.js"
+-app_include_css = "ampower_form_builder.bundle.css"
+-
+-# include js, css files in header of web template
+-# web_include_css = "/assets/ampower_form_builder/css/ampower_form_builder.css"
+-# web_include_js = "/assets/ampower_form_builder/js/ampower_form_builder.js"
+-
+-# include custom scss in every website theme (without file extension ".scss")
+-# website_theme_scss = "ampower_form_builder/public/scss/website"
+-
+-# include js, css files in header of web form
+-# webform_include_js = {"doctype": "public/js/doctype.js"}
+-# webform_include_css = {"doctype": "public/css/doctype.css"}
+-
+-# include js in page
+-# page_js = {"page" : "public/js/file.js"}
+-
+-# include js in doctype views
+-# doctype_js = {"doctype" : "public/js/doctype.js"}
+-# doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
+-# doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
+-# doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
+-
+-# Fixtures
+-# --------
+-fixtures = [
+-    {"dt": "Role", "filters": [["name", "in", ["Form Builder Admin", "Form Builder User"]]]},
+-]
+-
+-# Home Pages
+-# ----------
+-
+-# application home page (will override Website Settings)
+-# home_page = "login"
+-
+-# website user home page (by Role)
+-# role_home_page = {
+-# 	"Role": "home_page"
+-# }
+-
+-# Generators
+-# ----------
+-
+-# automatically create page for each record of this doctype
+-# website_generators = ["Web Page"]
+-
+-# Jinja
+-# ----------
+-
+-# add methods and filters to jinja environment
+-# jinja = {
+-# 	"methods": "ampower_form_builder.utils.jinja_methods",
+-# 	"filters": "ampower_form_builder.utils.jinja_filters"
+-# }
+-
+-# Installation
+-# ------------
+-
+-# before_install = "ampower_form_builder.install.before_install"
+-# after_install = "ampower_form_builder.install.after_install"
+-
+-# Uninstallation
+-# ------------
+-
+-# before_uninstall = "ampower_form_builder.uninstall.before_uninstall"
+-# after_uninstall = "ampower_form_builder.uninstall.after_uninstall"
+-
+-# Document Events
+-# ---------------
+-
+-# doc_events = {
+-# 	"*": {
+-# 		"on_update": "method",
+-# 		"on_cancel": "method",
+-# 		"on_trash": "method"
+-# 	}
+-# }
+-
+-# Scheduled Tasks
+-# ---------------
+-
+-# scheduler_events = {}
+-
+-# Testing
+-# -------
+-
+-# before_tests = "ampower_form_builder.install.before_tests"
+-
+-# Overriding Methods
+-# ------------------------------
+-
+-# override_whitelisted_methods = {}
+-
+-# exempt linked doctypes from being automatically cancelled
+-# auto_cancel_exempted_doctypes = ["Auto Repeat"]
+-
+-# Ignore links to specified DocTypes when deleting documents
+-# ignore_links_on_delete = ["Communication", "ToDo"]
+-
+-# User Data Protection
+-# --------------------
+-
+-# user_data_fields = []
+-
+-# Authentication and authorization
+-# --------------------------------
+-
+-# auth_hooks = []
++app_name = "ampower_form_builder"
++app_title = "Ampower Form Builder"
++app_publisher = "Ambibuzz Technologies LLP"
++app_description = "Drag-and-drop dynamic form builder for Frappe/ERPNext. Stores form schemas and submissions as JSON — no DocType pollution."
++app_email = "buzz@ambibuzz.com"
++app_license = "mit"
++app_logo_url = "/assets/ampower_form_builder/images/ampower-form-builder-logo.svg"
++add_to_apps_screen = [
++	{
++		"name": app_name,
++		"logo": app_logo_url,
++		"title": app_title,
++		"route": "/desk/form-builder",
++	}
++]
++
++# Apps
++# ------------------
++
++# required_apps = []
++
++# Includes in <head>
++# ------------------
++
++# include js, css files in header of desk.html
++# Assets for the Form Builder page are loaded explicitly from the page controller.
++app_include_js = "ampower_form_builder.bundle.js"
++app_include_css = "ampower_form_builder.bundle.css"
++
++# include js, css files in header of web template
++# web_include_css = "/assets/ampower_form_builder/css/ampower_form_builder.css"
++# web_include_js = "/assets/ampower_form_builder/js/ampower_form_builder.js"
++
++# include custom scss in every website theme (without file extension ".scss")
++# website_theme_scss = "ampower_form_builder/public/scss/website"
++
++# include js, css files in header of web form
++# webform_include_js = {"doctype": "public/js/doctype.js"}
++# webform_include_css = {"doctype": "public/css/doctype.css"}
++
++# include js in page
++# page_js = {"page" : "public/js/file.js"}
++
++# include js in doctype views
++# doctype_js = {"doctype" : "public/js/doctype.js"}
++# doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
++# doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
++# doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
++
++# Fixtures
++# --------
++fixtures = [
++    {"dt": "Role", "filters": [["name", "in", ["Form Builder Admin", "Form Builder User"]]]},
++]
++
++# Home Pages
++# ----------
++
++# application home page (will override Website Settings)
++# home_page = "login"
++
++# website user home page (by Role)
++# role_home_page = {
++# 	"Role": "home_page"
++# }
++
++# Generators
++# ----------
++
++# automatically create page for each record of this doctype
++# website_generators = ["Web Page"]
++
++# Jinja
++# ----------
++
++# add methods and filters to jinja environment
++# jinja = {
++# 	"methods": "ampower_form_builder.utils.jinja_methods",
++# 	"filters": "ampower_form_builder.utils.jinja_filters"
++# }
++
++# Installation
++# ------------
++
++# before_install = "ampower_form_builder.install.before_install"
++# after_install = "ampower_form_builder.install.after_install"
++
++# Uninstallation
++# ------------
++
++# before_uninstall = "ampower_form_builder.uninstall.before_uninstall"
++# after_uninstall = "ampower_form_builder.uninstall.after_uninstall"
++
++# Document Events
++# ---------------
++
++# doc_events = {
++# 	"*": {
++# 		"on_update": "method",
++# 		"on_cancel": "method",
++# 		"on_trash": "method"
++# 	}
++# }
++
++# Scheduled Tasks
++# ---------------
++
++# scheduler_events = {}
++
++# Testing
++# -------
++
++# before_tests = "ampower_form_builder.install.before_tests"
++
++# Overriding Methods
++# ------------------------------
++
++# override_whitelisted_methods = {}
++
++# exempt linked doctypes from being automatically cancelled
++# auto_cancel_exempted_doctypes = ["Auto Repeat"]
++
++# Ignore links to specified DocTypes when deleting documents
++# ignore_links_on_delete = ["Communication", "ToDo"]
++
++# User Data Protection
++# --------------------
++
++# user_data_fields = []
++
++# Authentication and authorization
++# --------------------------------
++
++# auth_hooks = []
+diff --git a/ampower_form_builder/print_builder/sidebar/print_builder/print_builder.json b/ampower_form_builder/print_builder/sidebar/print_builder/print_builder.json
+new file mode 100644
+index 0000000..2d0cbc2
+--- /dev/null
++++ b/ampower_form_builder/print_builder/sidebar/print_builder/print_builder.json
+@@ -0,0 +1,49 @@
++{
++ "app": "ampower_form_builder",
++ "creation": "2026-12-28 12:00:00.000000",
++ "docstatus": 0,
++ "doctype": "Sidebar",
++ "header_icon": "printer",
++ "idx": 0,
++ "items": [
++  {
++   "added": 0,
++   "child": 1,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Print Builder",
++   "link_type": "Page",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link",
++   "link_to": "print_builder",
++   "icon": "printer"
++  },
++  {
++   "added": 0,
++   "child": 1,
++   "collapsible": 1,
++   "hidden": 0,
++   "indent": 0,
++   "is_default_module": 0,
++   "keep_closed": 0,
++   "label": "Dynamic Print Format",
++   "link_type": "DocType",
++   "open_in_new_tab": 0,
++   "show_arrow": 0,
++   "type": "Link",
++   "link_to": "Dynamic Print Format",
++   "icon": "file-text"
++  }
++ ],
++ "modified": "2026-12-28 12:00:00.000000",
++ "modified_by": "Administrator",
++ "module": "Print Builder",
++ "name": "Print Builder",
++ "owner": "Administrator",
++ "standard": 1,
++ "title": "Print Builder"
++}
+diff --git a/ampower_form_builder/public/images/ampower-form-builder-logo.svg b/ampower_form_builder/public/images/ampower-form-builder-logo.svg
+new file mode 100644
+index 0000000..528f7ad
+--- /dev/null
++++ b/ampower_form_builder/public/images/ampower-form-builder-logo.svg
+@@ -0,0 +1,7 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Ampower Form Builder">
++  <rect width="128" height="128" rx="28" fill="#7C3AED"/>
++  <rect x="28" y="30" width="72" height="68" rx="8" fill="#ffffff" opacity="0.95"/>
++  <rect x="40" y="44" width="48" height="8" rx="4" fill="#7C3AED"/>
++  <rect x="40" y="60" width="34" height="8" rx="4" fill="#C4B5FD"/>
++  <rect x="40" y="76" width="24" height="8" rx="4" fill="#FACC15"/>
++</svg>

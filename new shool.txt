@@ -1,0 +1,104 @@
+I'll reverse engineer this report card in phases: read the file properly, check the official Ugandan rules, then put every number on trial with Python.
+
+The rulebook is in hand. Now the fun part: making Python cross-examine every number on the card.
+
+A report card is like a sausage: parents see the final product, and the school hopes nobody asks what went in. I asked. **The arithmetic mostly holds up, but one blank cell may have cost him a grade in ICT.**
+
+## Phase 1: The logic tree
+
+```
+REPORT CARD
+├── Rules
+│   ├── NCDC: curriculum and competency language
+│   ├── UNEB: what counts towards the S.4 certificate
+│   └── School: weights, grade bands, comments, layout
+├── Inputs
+│   ├── Identity: name, admission number, stream, house
+│   ├── Marks: Term 1, Term 2, HW, BOT, AoI, EOT
+│   └── Words: skill statements, projects, remarks
+├── Engine
+│   └── Topic AoIs → Final → Grade → Yearly → Averages
+└── Sign-off
+    └── Subject teachers → class teacher → coordinator → head teacher → stamp
+```
+
+## Phase 2: The rulebook
+
+**NCDC** designs the curriculum. An Activity of Integration (AoI) is the closing task of a chapter, testing whether a learner can solve a realistic problem. A typical conversion is a mark out of 10 multiplied into a score out of 3, so 7/10 becomes 2.1.
+
+NCDC's generic skills include critical thinking, communication, creativity, cooperation, self-directed learning, and maths and ICT proficiency.
+
+**UNEB** builds the certificate grade from 20% school assessment and 80% final exam. That school portion comes from Senior Three and Senior Four, so this S.1 card is a dress rehearsal. Important, but UNEB isn't in the audience.
+
+**The school** appears to set its own 10/20/20/50 weighting. I found no national rule requiring it. An NCDC sample from 2022 used 20% formative, 80% end of year, and an eight-level scale from A* to G.
+
+## Phase 3: The engine
+
+**Step 1:** The subject AoI is the average of the **Term 3 topic scores only**. For Maths:
+
+$$AoI = \frac{2.1+1.5+1.8+2.1+2.1+2.1}{6} = 1.95 \ (\text{printed as } 2.0)$$
+
+**Step 2:** The Term 3 final mark:
+
+$$Final = 0.10(HW) + 0.20(BOT) + 0.20\left(\frac{AoI}{3}\times 100\right) + 0.50(EOT)$$
+
+HW is homework, BOT is the beginning of term test and EOT is the end of term exam.
+
+**Step 3:** The yearly mark is a plain average:
+
+$$Yearly = \frac{Term\ 1 + Term\ 2 + Term\ 3\ Final}{3}$$
+
+| Subject | AoI /3 | HW /10 | BOT /20 | AoI /20 | EOT /50 | Final | Yearly |
+|---|---|---|---|---|---|---|---|
+| Maths | 1.95 | 7.5 | 18.8 | 13.0 | 42.5 | 81.8 B | 78.6 B |
+| English | 2.90 | 10.0 | 13.2 | 19.3 | 42.5 | 85.0 A | 81.5 B |
+| Biology | 2.10 | 8.8 | 16.0 | 14.0 | 42.0 | 80.8* B | 76.5 B |
+| Chemistry | 2.50 | 8.5 | 6.2 | 16.7 | 32.5 | 63.9 C | 71.1* B |
+| Physics | 2.30 | 9.0 | 15.2 | 15.3 | 36.5 | 76.0 B | 80.0 B |
+| History | 2.70 | 7.5 | 13.6 | 18.0 | 50.0 | 89.1 A | 77.6 B |
+| Geography | 2.55 | 9.0 | 18.0 | 17.0 | 45.0 | 89.0 A | 80.2 B |
+| PE | 2.25 | 10.0 | 20.0 | 15.0 | 50.0 | 95.0 A | 92.7 A |
+| Entrepreneurship | 2.40 | 9.2 | 15.0 | 16.0 | 46.0 | 86.2 A | 84.7 B |
+| Kiswahili | 2.40 | 9.3 | 20.0 | 16.0 | 50.0 | 95.3* A | 95.0 A |
+| IRE | 2.40 | 9.5 | 17.0 | 16.0 | 45.0 | 87.5 A | 94.3 A |
+| ICT | 2.20 | **0** | 13.0 | 14.7 | 41.0 | 68.7 C | 78.5 B |
+
+\*The card prints Biology 80.6, Kiswahili 95.1 and Chemistry yearly 71.0. Hidden decimals are the likely culprit.
+
+**Step 4:** The summary box averages all 12 subjects:
+
+- **AoI average:** 2.38, which matches when hidden decimals are kept.
+- **Final average:** 83.17 (the printed marks give 83.16).
+- **Yearly average:** 82.57 (the printed marks give 82.55).
+
+## Phase 4: Grades and words
+
+**Letter grades:** A is 85 to 100, B is 70 to 84, C is 60 to 69, D is 45 to 59 and E is 0 to 44. The letters stand for exceptional, outstanding, satisfactory, basic and elementary. These percentage bands are what the card uses; UNEB's certificate levels come from statistical and psychometric analysis.
+
+**Topic descriptors:** 0.9 to 1.4 is Basic, 1.5 to 2.4 is Moderate and 2.5 to 3.0 is Outstanding.
+
+**Subject comments** look automated. This is my inference from the pattern:
+
+- Marks of 95 and above get "Exceptional".
+- Marks from about 81 to 89 get "Excellent".
+- The 76 gets "You can do better", and the two marks in the 60s get "work harder".
+
+**Project work:** Each of three projects has a title, objective, remark, supervisor and score (all 2.8). They sit outside the averages, as does Turkish (100). At S.4 level, project scores appear separately on the certificate.
+
+## Phase 5: The autopsy
+
+- **ICT homework is blank and counted as zero.** If it was never set or never entered, reweighting the other 90% gives **76.3 (B)** instead of 68.7 (C). His overall final average would be about 83.8. If he simply didn't submit it, the zero may be fair. Ask the school.
+- **ICT has wandered into a poetry reading.** Three topic rows are about poems, and several rows have no score. Copy and paste, we meet again.
+- **The "Generic Skill" column mostly isn't one.** It holds "can do" statements about subject content.
+- **Some statements miss their topic.** Maths T2 is about positive and negative integers, but the remark praises writing numbers in words.
+- **Quality control took early holidays.** You get "Entreprenuership", "useing", "campass" and "thier", plus a stamp sitting on text on every page.
+
+## Phase 6: What it takes to produce one
+
+1. Set up subjects, topics, competencies, weights and grade bands.
+2. Run and mark an AoI after each topic, then collect HW, BOT and EOT.
+3. Validate the data, so a blank cell raises a flag instead of quietly becoming zero.
+4. Compute marks, grades, comments and averages.
+5. Add projects and teacher remarks, review, sign and stamp.
+
+Would you like Phase 7 to be a reusable Excel calculator that runs these formulas and catches blank cells before a parent does?

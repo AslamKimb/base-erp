@@ -79,13 +79,13 @@ The Student Group improvements overlays apply **after** the assessment-lifecycle
 (in `dev/versions.json` `patch_overlays` order; hashes locked there):
 
 - `education-student-group-improvements.patch` — 15 files,
-  sha256 `cebe18d4757d672a2aa68c16ff42e7f0ccad47bdd214496c7a04811c75722b76`. Adds
+  sha256 `d74200c26529903290f05679a88e666aa949399f9199355eab6060e57ee6cf08`. Adds
   `Student Group Membership History`, stream-aware sync (`group_sync_status` on Program
   Enrollment, Class/Class+Stream/Class+Subject/Class+Stream+Subject memberships), the
   Assessment Plan `stream` field link filter, automatic group resolution in the Student
   Attendance Tool, and route-option consumption in the Assessment Result Tool.
 - `nl-school-student-group-improvements.patch` — 46 files,
-  sha256 `2e3af731ef17ba46483c2586054ea8373371e07cbd453dda8d61822fd00a016c`. Adds the Student
+  sha256 `d90cd0cff8e9be2f6691df628e7a175aa70eb06a1410fb5be73aa57a19c2fe30`. Adds the Student
   Group Manager page (`page/junior_student_groups`), Junior Teaching Assignments (including
   Education Manager permissions and automatic instructor painting on group creation), term
   operations, report view, transfer guards, the promotion-tool group sync, attendance and
@@ -437,8 +437,8 @@ excluded from the row size (live-verified: `column_type=text`, 264 columns).
 Before the next image build, refresh the ignored
 `.local/build-context/vendor` clones to the pins in `dev/versions.json` (see
 "Prepare build sources" in `docs/deployment.md`): 17 vendor HEADs are stale
-and 4 app directories are missing (`xpos`, `vuna_transport`, `frappe_social`,
-`library_management`) — 21 of 43 pins are not build-ready, including all 18
+and 5 app directories are missing (`xpos`, `vuna_transport`, `frappe_social`,
+`library_management`, `ampower_form_builder`) - 22 of 44 pins are not build-ready, including all 18
 revised pins (17 stale + `xpos` missing). Do not build until every vendor
 HEAD matches its pin; the Containerfile HEAD tests fail otherwise.
 

@@ -75,6 +75,25 @@ Student Groups are kept in sync with Program Enrollments by the education app pa
 single-row `remove_student_stream` cleanup from `nl_school`, which used to flatten per-term
 groups.
 
+The Student Group improvements overlays apply **after** the assessment-lifecycle overlays
+(in `dev/versions.json` `patch_overlays` order; hashes locked there):
+
+- `education-student-group-improvements.patch` — 15 files,
+  sha256 `cebe18d4757d672a2aa68c16ff42e7f0ccad47bdd214496c7a04811c75722b76`. Adds
+  `Student Group Membership History`, stream-aware sync (`group_sync_status` on Program
+  Enrollment, Class/Class+Stream/Class+Subject/Class+Stream+Subject memberships), the
+  Assessment Plan `stream` field link filter, automatic group resolution in the Student
+  Attendance Tool, and route-option consumption in the Assessment Result Tool.
+- `nl-school-student-group-improvements.patch` — 46 files,
+  sha256 `2e3af731ef17ba46483c2586054ea8373371e07cbd453dda8d61822fd00a016c`. Adds the Student
+  Group Manager page (`page/junior_student_groups`), Junior Teaching Assignments (including
+  Education Manager permissions and automatic instructor painting on group creation), term
+  operations, report view, transfer guards, the promotion-tool group sync, attendance and
+  timetable group resolution, and report/comment resolution. Regenerate from the pristine
+  upstream-plus-prior-overlays baseline trees (education `5172b1c`, nl_school `6c1dc6f`)
+  with LF-normalized live files, then update the hashes here and in `dev/versions.json`.
+  Replay is verified forward and reverse from those trees.
+
 - **Class** = `Program`. **Stream** = a `Program Stream` row in the new *Streams* child table on
   the Program (`Program.name-stream`, for example `S.1-D`). **Subject** = the enrollment's
   `courses` rows.
@@ -83,10 +102,17 @@ groups.
   selected class. The `Student Group` and `Program Enrollment` fieldnames did not change.
   The old `nl_school` `custom_stream` Student Group links are labelled "Stream Group" so the
   two fields are not confused.
-- After applying the patch, run `bench --site base-erp.localhost migrate` (and
-  `bench --site base-erp.localhost clear-cache`); the new `Program Stream` DocType and the
+- After applying the patches, run the sidebar guard before migration and verify after
+  (see **Upgrading the app set**): `prepare_sidebars.py --site base-erp.localhost`, then
+  `bench --site base-erp.localhost migrate`, then the guard with `--verify`, then
+  `bench --site base-erp.localhost clear-cache`. The new `Program Stream` DocType and the
   relabel patch `nl_school.junior_school_customization.patches.relabel_stream_group` are applied
-  there.
+  by migration. Note: on the dev stack a full migrate previously reached 100% DocType sync
+  for every app and was then killed during the post-sync *Syncing jobs* wait; the M7
+  integration therefore used targeted DocType imports for the changed doctypes plus the
+  rollback suites below instead of a clean full migrate. Re-run a full migrate only when
+  it completes, and always `bench build --app nl_school` (and `--app education` when its
+  JS changes) afterwards so Desk assets include the term-operations and manager JS.
 - Submitting a Program Enrollment creates (if missing) and fills four kinds of groups for its
   academic year and term: class only, class + stream, class + subject, class + stream + subject.
   Cancelling removes the student. Editing courses or stream after submit re-syncs. Groups are
@@ -100,11 +126,83 @@ groups.
   (`get_program_streams`) because child-table link search needs the parent class context.
 
 Before enrolling, fill the class's *Streams* and *Program Courses* (required courses become the
-enrollment's default subjects). Tests:
+enrollment's default subjects).
+
+### Student Group Manager, teaching assignments, term operations
+
+- **Student Group Manager** (`Page: junior-student-groups`, linked from the Junior School
+  sidebar) defaults the academic year/term from
+  `student_group_manager.get_current_defaults`, lists groups with Open / Students /
+  Register / Export actions, and runs a membership health check. Quick actions on the
+  Student Group form include *Check Memberships*; the Student form hub (Junior Student
+  Report JS) offers the same check per student.
+- **Junior Teaching Assignment** rows are the source for instructors of the Automatic
+  Student Groups they cover (`teaching_assignments.apply_teaching_assignments` paints
+  existing Automatic groups only — it never creates groups and never touches Manual
+  groups). Lists are scoped by permission query conditions and records by the
+  `has_permission` hook: an *Instructor* sees/reads only assignments naming them (via
+  `Employee.user_id`); *Academics User* / *System Manager* are unrestricted. Note bare
+  `frappe.get_doc` does not check permissions in Frappe 16 — the Desk/API gate is
+  `check_permission`, which the hook serves.
+- **Term operations** (`frappe.term_operations.open_prepare_next_term`, Preview then
+  Proceed) carries active enrollments into a target term idempotently (existing target
+  enrollments are skipped, never duplicated). The dialog sends `program_map`,
+  `stream_map`, and `promotion_rules` as JSON text fields plus a per-line
+  `exclude_students` list; cross-year targets require `confirm_cross_year`. Bulk Stream
+  Transfer is in the same JS (`nl_school/public/js/term_operations.js`, backend
+  `controllers/term_operations.py`).
+
+### Worker requirement
+
+Enrollment sync is enqueued **after commit** on submit/cancel/update-after-submit, so a
+running worker is required — without one, `group_sync_status` stays `Pending` and groups
+do not change. The nightly `reconcile_student_groups` job is add-only and is not a
+substitute. For the isolated sg bench the proven worker form is:
 
 ```powershell
-docker compose exec -T -e CI=1 --user frappe frappe bash -lc 'cd /home/frappe/benches/frappe-bench && bench --site base-erp.localhost run-tests --module education.education.test_student_group_sync'
+docker compose exec -d --user frappe frappe bash -lc 'cd /tmp/sg-bench/sites && PYTHONPATH=/tmp/sg-bench/apps nohup ../env/bin/python -m frappe.utils.bench_helper frappe worker --queue short,default,long > /tmp/sg-worker.log 2>&1 &'
 ```
+
+(Submitted enrollment → `Pending` → worker runs
+`education.education.student_group_sync.sync_student_groups` → `Completed` with the four
+group types; verified on `sg-test.localhost`, redis db 15.)
+
+Tests (rollback-only on the live site; commits blocked by `/tmp/run_jr.py`):
+
+```powershell
+docker compose exec -T --user frappe frappe bash -lc 'cd /home/frappe/benches/frappe-bench && env/bin/python /tmp/run_jr.py education.education.test_student_group_sync'
+```
+
+Suites run green: `test_student_group_sync` (21),
+`program_enrollment_tool.test_program_enrollment_tool` (3), `test_enrollment_moves` (10,
+including Automated + Enhanced `enroll_students` e2e and Student Transfer
+`create_new_student_id` e2e), `test_teaching_assignments` (33),
+`test_student_group_manager` (13), `test_report_view` (8), `test_term_operations` (12),
+and the assessment regression suites (`test_assessment_entry` 7,
+`test_assessment_entry_parse` 9, `test_term_report_builder` 10,
+`test_term_report_workflow` 11, `test_term_report_search` 7,
+`test_term_report_calculator` 31). Known residual: the legacy
+`enhanced_program_enrollment_tool.test_enhanced_program_enrollment_tool` suite hardcodes
+`Test Program` / `2025-2026` fixture links that do not exist on the live site (setUp fails
+link validation before app code runs); the Enhanced invocation path is covered by
+`test_enrollment_moves` instead. Desk UI was verified in the inbuilt browser:
+the Student Group Manager page folder rename (hyphens to underscores), filter labels and
+default-term loading were fixed from live screenshots in `docs/e2e-student-groups/`
+(before-fix error, defaults, and data views). Note: full `bench migrate` on the dev site
+currently fails in the fixtures phase on a pre-existing unrelated Sales Invoice
+custom-field row-size error; the DocTypes phase completes.
+
+### Isolated sg bench cleanup
+
+The M7 isolated site `sg-test.localhost` lives in container `/tmp/sg-bench`
+(redis db 15, MariaDB database `_2d9e5a8b30215d79`). Its `apps/education` and
+`apps/nl_school` are symlinks to the live bench apps (the original 0-byte stub copies are
+kept as `*.stub-bak`); deleting `/tmp/sg-bench` removes only the symlinks. To clean up:
+stop any sg worker (`pkill -f 'sg-bench.*bench_helper frappe worker'` — never the live
+bench serve/worker), drop the database and user, flush redis db 15, then
+`rm -rf /tmp/sg-bench /tmp/sg-revtest /tmp/sg-worker.log /tmp/sg-suites` inside the
+container. Host-side scratch clones under `%LOCALAPPDATA%\Temp\opencode\sg-baseline`
+and `sg-replay` can be deleted the same way.
 
 `dev/wipe_education_data.py` removes all education and junior school data (keeping Academic
 Year and Academic Term) and is the script used to reset the dev site.

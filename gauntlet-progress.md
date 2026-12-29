@@ -1,6 +1,153 @@
 # Gauntlet Run Board
 
 ## Summary
+- Goal: Implement docs/student group improvemen.md, sections 1–3
+- Quality bar: RED/GREEN, protected manual/history data, scoped access, live Desk and worker, overlay replay, independent PASS
+- Overall state: COMPLETE
+- Current wave: W3-revalidation
+- Required modules: 8 / 8
+- Active: none
+- Blocked: none
+- Whole-system gate: PASS
+- Last update: 2026-12-29T07:56:19.2150790+03:00
+
+## Modules
+
+| ID | Output | Depends on | Quality gate | Owner | Round | Status | Last verdict | Largest gap | Evidence | Next action |
+|---|---|---|---|---|---:|---|---|---|---|---|
+| M1 | Education student_group_sync.py, group/enrollment schema, history | None | ownership, failures, capacity, duplicates, status, nightly, picker, tests | Builder | 2 | PASSED | PASS | None | 21/21; manual validation intact | Integrate |
+| M2 | nl_school promotion utils and Student Transfer | None | submitted enrollment, valid stream, preserve history, tests | Builder | 2 | PASSED | PASS | None blocking | 10/10 rollback, ruff clean | Integrate; e2e follow-ups in M7 |
+| M3 | dev overlay baseline and replay | None | verify pinned patches, isolate checkout drift, protect local changes | Builder | 2 | PASSED | PASS | None | 14 exact reverse and forward | Integrate |
+| M4 | nl_school manager page, visibility, health, actions and registers | M1,M3 | A,D,E,H and §3 tests + Desk | Builder | 4 | PASSED | PASS | None blocking | 14/14 rollback; fresh critic PASS + Enter Marks recheck PASS | Integrate |
+| M5 | teaching assignments and context selection | M1,M3 | B,C permissions and UI | Builder | 5 | PASSED | PASS | None blocking | 36/36 + EDM PQ probe; critic PASS round 5 | Integrate |
+| M6 | term and bulk transfer dialogs and services | M1,M2,M3 | F,G preview, exceptions, safety, UI | Builder | 1 | PASSED | PASS | None blocking | 11/11 rerun; dialog mapping fields to M7/UAT | Integrate |
+| M7 | dev/patches, versions, operations, runtime | M4,M5,M6,M8 | replay, guard, tests, UI flows | Builder | 3 | PASSED | PASS | None blocking | edu 15 cebe18d4, nl 46 2e3af731 (binary-hunk regen, LF blobs); lean critic PASS; plain replay+reverse exact; suites 21/36/14/12; guard 17; Desk screenshots round4 | Whole-system critic |
+| M8 | Isolated Frappe runtime | M3 | disposable local site, pinned apps, guard, Desk, worker | Builder | 2 | PASSED | PASS | None | AP stream parity + smoke ALL_OK | Integrate |
+
+## Event Log
+
+| When | Module | Transition | Evidence or decision | Unlocked / next |
+|---|---|---|---|---|
+| 2026-12-28T20:33:52+03:00 | — | CREATED | Guard exit 0, 17 exports. DAG M1+M3 → M4,M5; M1+M2+M3 → M6; M4+M5+M6 → M7 → integration → system | W1 |
+
+| 2026-12-28T20:35:10.6080669+03:00 | M1 | READY -> BUILDING | Parallel builder dispatched | RED/GREEN or replay |
+| 2026-12-28T20:35:10.6080669+03:00 | M2 | READY -> BUILDING | Parallel builder dispatched | RED/GREEN or replay |
+| 2026-12-28T20:35:10.6080669+03:00 | M3 | READY -> BUILDING | Parallel builder dispatched | RED/GREEN or replay |
+
+| 2026-12-28T20:38:22.1976036+03:00 | M3 | Builder returned | 14 hashes, two baseline trees; assessment overlaps Student Group | Await W1 critics |
+
+| 2026-12-28T20:44:19.8567696+03:00 | M1 | Builder returned | 19/19, 310/366 lines; worker and Desk pending | Await W1 critics |
+
+| 2026-12-28T20:44:58.0462860+03:00 | M1 | BUILDING -> CRITIC | W1 artifacts returned; M2 6/6 mocked sync, native tool risk | Independent review |
+| 2026-12-28T20:44:58.0462860+03:00 | M2 | BUILDING -> CRITIC | W1 artifacts returned; M2 6/6 mocked sync, native tool risk | Independent review |
+| 2026-12-28T20:44:58.0462860+03:00 | M3 | BUILDING -> CRITIC | W1 artifacts returned; M2 6/6 mocked sync, native tool risk | Independent review |
+
+| 2026-12-28T20:46:41.1187112+03:00 | M1 | CRITIC -> FIX | Two cancellations leave stale rows under validation | Test Batch + Course |
+| 2026-12-28T20:46:41.1187112+03:00 | M1 | FIX -> BUILDING | R2 assigned | Retest |
+
+| 2026-12-28T20:48:41.4130893+03:00 | M1 | BUILDING -> CRITIC | R2 21/21, Batch and Course | Fresh review |
+
+| 2026-12-28T20:49:05.5171938+03:00 | M2 | CRITIC -> FIX | Native promotion old stream; expand scope | R2 |
+| 2026-12-28T20:49:05.5171938+03:00 | M2 | FIX -> BUILDING | Dispatched | Retest |
+| 2026-12-28T20:49:05.5171938+03:00 | M3 | CRITIC -> FIX | Line ending drift in baseline | R2 |
+| 2026-12-28T20:49:05.5171938+03:00 | M3 | FIX -> BUILDING | Dispatched | Retest |
+
+| 2026-12-28T20:51:31.9273360+03:00 | M3 | R2 returned | Raw bytes restored; 14/14 reverse replay | Await M2 |
+
+| 2026-12-28T20:52:04.6531088+03:00 | M2 | BUILDING -> CRITIC | R2 returned | Fresh review |
+| 2026-12-28T20:52:04.6531088+03:00 | M3 | BUILDING -> CRITIC | R2 returned | Fresh review |
+
+| 2026-12-28T20:52:28.7929650+03:00 | M1 | CRITIC -> PASSED | 21/21 rollback verified; two Left events; manual rejected | Await M3 |
+
+| 2026-12-28T20:53:32.7378453+03:00 | M3 | CRITIC -> PASSED | 14/14 exact; live missing assessment schema, add M3 -> M8 -> M7 | M4 M5 M8 |
+| 2026-12-28T20:53:32.7378453+03:00 | M4 | BLOCKED -> READY | prerequisites M1+M3 passed | Dispatch |
+| 2026-12-28T20:53:32.7378453+03:00 | M5 | BLOCKED -> READY | prerequisites passed | Dispatch |
+| 2026-12-28T20:53:32.7378453+03:00 | M8 | BLOCKED -> READY | prerequisites passed | Dispatch |
+
+| 2026-12-28T20:54:22.3288078+03:00 | M2 | CRITIC | Previous critic hit usage limit; fresh critic dispatched | Verdict |
+| 2026-12-28T20:54:22.3288078+03:00 | M4 | READY -> BUILDING | Builder dispatched | Build Manager, health, views, registers |
+| 2026-12-28T20:54:22.3288078+03:00 | M5 | READY -> BUILDING | Builder dispatched | RED/GREEN |
+| 2026-12-28T20:54:22.3288078+03:00 | M8 | READY -> BUILDING | Builder dispatched | Isolated site evidence |
+
+| 2026-12-28T20:56:33.3926865+03:00 | M2 | CRITIC -> PASSED | 10/10 commit-blocked rollback; destination stream validated; follow-ups non-blocking | M6 unlocked |
+| 2026-12-28T20:56:33.3926865+03:00 | M6 | BLOCKED -> READY | M1+M2+M3 passed | Dispatch |
+
+| 2026-12-28T20:56:47.5763675+03:00 | M6 | READY -> BUILDING | Builder dispatched | RED/GREEN |
+
+| 2026-12-28T21:05:24.8131977+03:00 | M6 | BUILDING -> CRITIC | 11/11; dialogs syntax-only, hooks pending | Fresh review |
+
+| 2026-12-28T21:07:08.8911986+03:00 | M5 | BUILDING -> CRITIC | 22/22, no hooks needed for JS; PQ/doc_events snippets pending integrator | Fresh review |
+
+| 2026-12-28T21:08:04.6270271+03:00 | M4 | BUILDING -> CRITIC | Builder returned | Fresh review |
+
+| 2026-12-28T21:12:27.5366368+03:00 | M5 | CRITIC -> FIX | JS always combined_exam; hooks/PQ/gate/resolver gaps | R2 |
+| 2026-12-28T21:12:27.5366368+03:00 | M5 | FIX -> BUILDING | Expanded scope: AP stream field + hooks.py | Retest |
+
+| 2026-12-28T21:12:40.7071200+03:00 | M4 | CRITIC -> FIX | Critic gaps | Round 2 dispatched |
+| 2026-12-28T21:12:40.7071200+03:00 | M4 | FIX -> BUILDING | Round 2 builder dispatched | Retest |
+
+| 2026-12-28T21:15:58.7423390+03:00 | M6 | CRITIC -> PASSED | 11/11 independent rerun; revalidating apply; source intact | Await M4/M5 R2 + M8 |
+
+| 2026-12-28T21:18:44.1622341+03:00 | M5 | BUILDING -> CRITIC | R2 stream field + hooks + strict resolver; 30/30 | Fresh review |
+
+| 2026-12-28T21:21:24.4868851+03:00 | M4 | BUILDING -> CRITIC | Round 2 returned 13/13+8/8 | Fresh review |
+
+| 2026-12-28T21:22:18.9186862+03:00 | M5 | CRITIC -> FIX | PQ role-blind: Academics/SystemMgr get_list=0; program-change stale | R3 |
+| 2026-12-28T21:22:18.9186862+03:00 | M5 | FIX -> BUILDING | R3 dispatched | Retest |
+
+| 2026-12-28T21:25:49.3017799+03:00 | M4 | CRITIC -> PASSED | 13/13+8/8 rerun, residue 0 | Desk gate in M7 |
+
+| 2026-12-28T21:25:53.3193315+03:00 | M5 | BUILDING -> CRITIC | R3 PQ exemption + old-scope repaint; 32/32 | Fresh review |
+
+| 2026-12-28T21:30:09.0653070+03:00 | M5 | CRITIC -> PASSED | PQ probe managers 3/3, Instructor own-only; residue 0 | Await M8 -> M7 |
+
+| 2026-12-28T21:47:56.9612552+03:00 | M8 | BUILDING -> CRITIC | Guard verified 5; smoke 6 groups/4 types/Automatic/Completed/history 6 | Fresh review |
+
+| 2026-12-28T21:53:55.6544016+03:00 | M8 | CRITIC -> FIX | sg Assessment Plan lacks stream (live has it); worker doc missing | R2 |
+| 2026-12-28T21:53:55.6544016+03:00 | M8 | FIX -> BUILDING | R2 dispatched | Retest |
+
+| 2026-12-28T21:58:02.3371511+03:00 | M8 | BUILDING -> CRITIC | R2 stream merged (47->48 fields, baseline preserved), smoke ALL_OK, guard verified | Fresh review |
+
+| 2026-12-28T21:59:45.5364063+03:00 | M8 | CRITIC -> PASSED | AP stream parity 47->48; smoke 6/Completed; guard verified; live untouched | M7 unlocked |
+| 2026-12-28T21:59:45.5364063+03:00 | M7 | BLOCKED -> READY -> BUILDING |_all prerequisites passed; integrator dispatched | Packaging+live gates |
+
+| 2026-12-28T23:38:55.3149055+03:00 | M7 | BUILDING (R1 cancelled) | Merge done: patches 39KB/241KB hashed+registered; live DocTypes+Page present | Resume R2 |
+
+| 2026-12-29T00:14:05.2327120+03:00 | M7 | BUILDING -> CRITIC | Replay/guard/build/suites/worker PASS; nl patch regen fc084490; Desk screenshots BLOCKED | Fresh review + lead browser try |
+
+| 2026-12-29T00:22:16.6946115+03:00 | M4 | Desk gate defect | Page folder hyphen vs underscore convention caused Server Error; renamed + labels + chained set_value; screenshots saved | M7 patch regen required |
+| 2026-12-29T00:56:13+03:00 | M4 | PASSED → FIX → BUILDING → CRITIC | Resume: Desk edits require fresh review | Review live source |
+| 2026-12-29T00:56:13+03:00 | M7 | CRITIC → BLOCKED | Restart and cancelled reviews; changed prerequisite | Repackage after M4 |
+| 2026-12-29T00:57:28+03:00 | Security | Helpers removed | Independent check: no listeners or helper files; prior exposure unknown | Administrator notified; rotation and session revocation outstanding |
+| 2026-12-29T00:57:28+03:00 | M5 | PASSED → CRITIC | Only assessment_plan.js calls resolver; no replacement UI caller found | Verify B/C |
+| 2026-12-29T00:58:00+03:00 | M4 | CRITIC → FIX → BUILDING | FAIL: truncated repairs, four missing record views, missing-member check and clipped actions | Round 4 dispatched alongside M5 review |
+| 2026-12-29T00:59:09+03:00 | M5 | CRITIC → FIX → BUILDING | FAIL: mappings missing callers, assignment actions unreachable | Parallel teaching/assessment, attendance/timetable, comments/analysis builders |
+| 2026-12-29T00:59:09+03:00 | M4 | BUILDING scope clarified | rg found bulk transfer caller but no term preparation caller | Connect Manager to M6 |
+| 2026-12-29T01:00:00+03:00 | M7 | BLOCKED (interim review) | Prior overlays replay both ways; 17 exports, 21 sync and 33 assignment tests passed; NL page patch stale | Await M4/M5 before regeneration |
+| 2026-12-29T01:02:16+03:00 | M7 | Review FAIL → FIX queued → BLOCKED | 21+33+13+12 OK; old page paths break fresh Desk; operations.md lines 92–94 and 187–189 stale | After M4/M5 PASS regenerate overlays and pins, correct docs, compare replay to live and test fresh Desk |
+| 2026-12-29T01:02:56+03:00 | M5 | BUILDING → partial return → BUILDING | Report and analytics resolver calls present; 2 focused tests green, 4 share lookup failures | Compare baseline and trace report entry points |
+| 2026-12-29T01:04:18+03:00 | M5 | BUILDING → partial return → BUILDING | Both attendance buttons and timetable resolver present; 5 mocked tests green | Verify actual synthetic group resolution without schedule writes |
+| 2026-12-29T01:05:24+03:00 | M5 | BUILDING → partial returns → BUILDING | Analytics baseline and changed both fail 4, both pass 16 with guard; SQLite report and draft checks passed; MariaDB 1045 | Wire legacy summary and align Education Manager buttons |
+| 2026-12-29T01:05:24+03:00 | M7 | BLOCKED | Registered sharing guard forward check rc=0 on active Frappe; isolated DB access denied | Security review and isolated environment diagnosis |
+| 2026-12-29T01:07:50+03:00 | M5 | Attendance builder returned | Education Manager button gates: 2 RED to 20/20 mocked GREEN | Await other builders |
+| 2026-12-29T01:07:50+03:00 | M8 | Runtime recheck requested | SQL confirms 975 tables, 12 groups and synthetic enrollment; Frappe connection 1045 | Diagnose configuration without credential changes |
+| 2026-12-29T01:08:00+03:00 | M5 | Teaching builder interim | 10 Python and 6 Node tests green | Assessment Plan validate registration assigned to M4 hooks owner |
+| 2026-12-29T12:14:22+03:00 | M7 | CRITIC → PASSED | Lean critic PASS (hashes/replay NL/hooks/docs); lead edu replay + full-chain check.py exact; suites sync 21, teaching 36, manager 14, term ops 12; guard 17; Desk round4 screenshots | Whole-system critic |
+| 2026-12-29T12:14:22+03:00 | ALL | Integration | All 8 modules PASSED; live tree integrated (assessment overlays preserved; sharing guard restored) | Whole-system gate |
+| 2026-12-29T12:20:00+03:00 | ALL | Whole-system critic → PASS | Fresh critic: hashes match pins, hooks unions intact, sharing guard live, guard 17 rc0, 8-purpose resolver callers live, smoke suite 36/36; largest gap none | Gauntlet complete; residual: migrate fixtures row-size (pre-existing), legacy fixture test, uncommitted changes |
+| 2026-12-29T00:22:16.6946115+03:00 | M7 | CRITIC | Lead Desk proof done (manager defaults+data); nl patch stale post-fix | Await critic verdict |
+
+| 2026-12-29T07:56:19.2150790+03:00 | M4 | BUILDING → CRITIC → PASSED | Fresh critic PASS 14/14; lead hardened Enter Marks route_options after verdict | Recheck changed path |
+| 2026-12-29T07:56:19.2150790+03:00 | M8 | Runtime restored | Disposable sg user aligned to site_config; isolated Frappe read groups=12 enrollments=2 synthetic exists | Database-backed checks unblocked |
+| 2026-12-29T07:56:19.2150790+03:00 | M7 | Sharing guard restored in live tree | Registered patch forward-applied; assessment_analytics 23/23 and academic_performance_summary 5/5 pass | Include in final overlay verification |
+
+| 2026-12-29T07:57:00+03:00 | Board | Correction | Global replace corrupted M4 rows; archived segment restored verbatim from HEAD, current M4 events reconstructed from module evidence | History note only |
+
+---
+
+# Archived assessment run
+
+## Summary
 - Goal: Implement docs/plan.md hybrid secondary assessment lifecycle
 - Quality bar: C1–C6 below, isolated tests, native Desk and print interaction, independent review
 - Overall state: COMPLETE

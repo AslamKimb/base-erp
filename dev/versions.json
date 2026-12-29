@@ -258,11 +258,11 @@
         },
         {
           "path": "dev/patches/education-assessment-lifecycle.patch",
-          "sha256": "c1a6801d9f90a9c607030ac98d2bbee03acfc9d6aa2602025977be7ca4469cc7"
+          "sha256": "479c2dad15ff08b8a72abaae8b414dfe4104071e74f84cc875d217b7fa0c8a1a"
         },
         {
           "path": "dev/patches/education-student-group-improvements.patch",
-          "sha256": "d74200c26529903290f05679a88e666aa949399f9199355eab6060e57ee6cf08"
+          "sha256": "cebe18d4757d672a2aa68c16ff42e7f0ccad47bdd214496c7a04811c75722b76"
         }
       ]
     },
@@ -334,11 +334,11 @@
         },
         {
           "path": "dev/patches/nl-school-assessment-lifecycle.patch",
-          "sha256": "9787fe455e6440d2167da6a391e1f6db95ec69b98aab36175b7c89bd0945ec6d"
+          "sha256": "00666ebb8fd615a0796d4998cfdcaeccd255cfe4584bce78ad6bb2849e5e5b69"
         },
         {
           "path": "dev/patches/nl-school-student-group-improvements.patch",
-          "sha256": "d90cd0cff8e9be2f6691df628e7a175aa70eb06a1410fb5be73aa57a19c2fe30"
+          "sha256": "2e3af731ef17ba46483c2586054ea8373371e07cbd453dda8d61822fd00a016c"
         }
       ]
     },

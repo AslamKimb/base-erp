@@ -424,6 +424,50 @@ Design: native Frappe Desk forms, keyboard-first marks grid with explicit status
 | 2026-12-28T15:45:00+03:00 | M6 | CRITIC → PASSED | Fresh critic PASS: deterministic leaf verified both copies (471e67af…), patch hashes match versions.json, 149 replay, entry-first 7/7, 181 total, 5 exports, Desk 4×29 computed=0, O/A revisions+PDF hashes match. Islands build incomplete = non-gating residual. | 6/6 modules passed; whole-system critic next |
 | 2026-12-28 | — | WHOLE-SYSTEM → PASS | Fresh whole-system critic PASS: patch hashes match versions.json, disjoint file sets (36/57/1, 0 overlap), 149 manifests OK, 181 tests 0 fail, sidebar verify rc=0, Desk 4×29, O/A M5-2ba09e2c revisions+PDFs, analytics = M5-tested. Islands ruled non-gating (outside C1–C6). | Gauntlet COMPLETE. No deployment to restored school performed |
 
+---
+
+## Run 2 — Instructor access-control hardening (2026-12-29)
+
+### Summary
+- Goal: Enforce teaching scope (Year+Term+Class+Stream+Subject/Course+Paper via Student Group) consistently on every assessment surface; Option B shared subject-level AoI contributors
+- Quality bar: A1 paper-specific instructor enforcement; A2 no examiner-only or listing leaks; A3 TCA shared group+course contributors only; A4 projects supervisor-explicit only; A5 181 regression still pass + new access tests pass on synthetic runtime
+- Overall state: COMPLETE
+- Current wave: W5-access-hardening (whole-system PASS)
+- Required modules: 3 / 3
+- Active: Whole-system critic (Run 2)
+- Blocked: none
+- Whole-system gate: PASS
+- Last update: 2026-12-29T00:00:00+03:00
+
+### Modules
+
+| ID | Output | Depends on | Quality gate | Owner | Round | Status | Last verdict | Largest gap | Evidence | Next action |
+|---|---|---|---|---|---:|---|---|---|---|---|
+| M7 | Access hardening in staged sources, new tests, repackaged patches + hashes | Run 1 PASS | A1–A4 source-correct, deterministic tests, patch replay offline | Builder | 1 | PASSED | PASS | Live DB tests pending M8; improvements-patch hash drift (pre-existing) | Critic verified A1–A4 source, discriminating tests, patch hashes, 46/104 manifests, analytics preserved | M8 runtime |
+| M8 | Synthetic runtime proof on m6red volumes | M7 | A5: new access tests + 181 regression pass | Builder | 1 | PASSED | PASS | Packaged patches still hold pre-fix test bytes (M9 regen) | Critic recomputed 6 file hashes staged==container==packaged access code; fixture diffs legitimate (0 assert changes in analytics); final SUMMARYs 181 0/0; isolation verified | M9 packaging |
+| M9 | User guide access sections + final replay/hashes | M8 | Guide matches implemented rules; manifest replay incl. fixed test bytes; improvements hash drift reconciled | Builder | 1 | PASSED | PASS | Regen apply-check warn-not-assert (non-gating; independent replay passed) | Critic verified 5/5 hashes, verify_m9 rerun clean incl analytics, diff discipline, guide accuracy | Whole-system gate |
+
+### Event Log (Run 2)
+
+| When | Module | Transition | Evidence or decision | Unlocked / next |
+|---|---|---|---|---|
+| 2026-12-29 | M7 | CREATED → READY | User confirmed Option B (shared subject-level AoI). Inspection: TCA has course field; Project Assessment has supervisor field — no schema change needed. Course=Subject already modelled. | Dispatch M7 builder |
+| 2026-12-29 | M7 | READY → BUILDING | ses_d3ed74a58ffelz5LRyaaxyyKwS dispatched: education scope enforcement + listing filter, junior TCA group+course, projects supervisor-explicit, new deterministic tests, repackage offline | Source critic after return; M8 blocked until M7 PASS |
+| 2026-12-29 | M7 | BUILDING → CRITIC | Builder returned: 2 source files changed + 2 new test files (6+6 tests), patches df10a443…/77528311… match versions.json, manifests 46/104, offline replay tree-equality asserted, py_compile OK. Pre-existing student-group-improvements patch hash drift noted (untouched). | Fresh source critic; M8 blocked |
+| 2026-12-29 | M7 | CRITIC dispatched | ses_d3ed3f5aaffeP503rYYbLqPm0c verifying A1–A4 source rules, test determinism, patch/manifest integrity | Await verdict |
+| 2026-12-29 | M7 | CRITIC → PASSED | Fresh critic PASS: no examiner branch, listing filtered, TCA pair-gated (reqd=1 verified), project supervisor logic consistent both ways, tests discriminating vs old code, patch hashes + 46/104 manifests verified. Non-gating gaps: owner/coordinator-bypass + empty-course query branch untested (runtime may add if cheap). | M8 unlocked |
+| 2026-12-29 | M8 | BLOCKED → READY | M7 PASS recorded | Recreate schoolm628 on retained volumes |
+| 2026-12-29 | M8 | READY → BUILDING | ses_d3ed260c6ffexYyokEyjMoDlXx dispatched: recreate stack on retained volumes, copy 4 files, new tests first, then 181 regression; fixture-only fixes allowed, code weakening forbidden | Runtime critic after return |
+| 2026-12-29 | M8 | BUILDING → CRITIC | Stack recreated on retained schoolm628_* volumes (config verified before up). New tests 6+6 PASS. Regression 181/181 after fixture-only fixes (analytics F1–F4, topic F5, access-test F0); access code untouched. Evidence .local/tmp/m6/m8-*.log. Packaged patches still contain pre-fix analytics/topic test bytes — M9 must regen. | Fresh runtime critic; M9 blocked |
+| 2026-12-29 | M8 | CRITIC dispatched | ses_d3eaff12cffeSNUeu57QwxRDkA verifying container==staged hashes, access-code untouched, fixture-fix legitimacy (esp. F2/F3), final SUMMARYs, isolation, packaged-byte gaps for M9 | Await verdict |
+| 2026-12-29 | M8 | CRITIC → PASSED | Fresh runtime critic PASS: 6 hashes staged==container, access code == M7 packaged bytes, fixture diffs minimal/legitimate (analytics 0 assert changes), final logs 181 0/0, private-network isolation, exactly 3 packaged test files stale. Minor: F3 mock doesn't positively exercise supervisor branch (covered in permissions suite). | M9 unlocked |
+| 2026-12-29 | M9 | BLOCKED → READY | M8 PASS recorded | Regen 3 test files into patches, reconcile improvements hashes, update guide access sections |
+| 2026-12-29 | M9 | READY → BUILDING | ses_d3eae9487ffeMSs9Pk815ni16Q dispatched: regen 3 test files (analytics carve-out reversed), versions/manifests, improvements hash reconciliation, guide + operations access/hash updates | M9 critic after return; whole-system last |
+| 2026-12-29 | M9 | BUILDING → CRITIC | Builder returned: education 479c2dad… (46, differs=[test_assessment_access]), nl_school 00666ebb… (104, differs=[analytics,topic]), improvements hashes reconciled to actuals with clean post-assessment apply, verify_m9 staged_mismatch=[] incl analytics 7e55a103…, guide access sections updated, operations L82/L88 only | Fresh M9 critic; whole-system after PASS |
+| 2026-12-29 | M9 | CRITIC dispatched | ses_d3eac6f7affeyu0UBK8eIl6P7N verifying 5 patch hashes, verify_m9 rerun, diff discipline (§3.6 untouched, improvements unedited), guide rule accuracy | Await verdict |
+| 2026-12-29 | M9 | CRITIC → PASSED | Fresh critic PASS: 5/5 sha256==versions.json, verify_m9 clean incl analytics, extracted bytes==staged 6/6, guide hunks only at cited lines (§3.6 identical to HEAD), improvements+guard files unedited, independent replay applies improvements clean strict+ignore-whitespace. Minor non-gating: regen apply-check warn-not-assert. | 3/3 Run-2 modules passed; whole-system critic next |
+| 2026-12-29 | — | RUN 2 WHOLE-SYSTEM → PASS | Fresh whole-system critic PASS: 5/5 hashes==versions.json, verify_m9 clean, staged==container==packaged bytes, M8 logs 12 new + 181 regression 0/0, access coherent on all surfaces (0 student_in_instructor_groups callers), guide matches code, live base-erp:8001 healthy untouched, synthetic isolated. Residuals (a)–(d) all non-gating. | Run 2 COMPLETE. Commit + push; deployment to school remains a separate authorized step |
+
 | 2026-12-28 | M6 | FIX → BUILDING | Round 2 assigned ses_d438887b3ffe1ZYBDpjLfGv3SO | Require clean evidence before fresh critic |
 
 ---

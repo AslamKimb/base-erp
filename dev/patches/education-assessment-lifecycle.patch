@@ -89,16 +89,18 @@ index 6c1c8c4610c35ff2c958792f4a997d56e1568443..cc5c5456d5f39adeb9d0311dd47ad3cc
      for i, student in enumerate(student_list):
 diff --git a/education/education/assessment_access.py b/education/education/assessment_access.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..233e6352eec12b98d057f449fb6f7948e024fbf7
+index 0000000000000000000000000000000000000000..59e9c6092198ca2703e544e4c987b90ea83a4865
 --- /dev/null
 +++ b/education/education/assessment_access.py
-@@ -0,0 +1,337 @@
+@@ -0,0 +1,373 @@
 +"""Role, ownership and roster helpers for assessment marks and result workflow.
 +
 +Instructor has no user field: User -> Employee.user_id -> Instructor.employee.
-+A subject teacher owns a sitting when their Instructor is the plan examiner or
-+is listed as an instructor of the plan's Student Group (paper-specific rows
-+win when present).
++A subject teacher owns a sitting only when their Instructor is listed as an
++instructor of the plan's Student Group for the plan's paper (paper-specific
++rows win when present; generic no-paper rows are the fallback only when no
++paper-specific rows exist for that paper) and the plan course matches the
++group course. Being the plan examiner or owner alone is not sufficient.
 +"""
 +
 +import frappe
@@ -203,12 +205,34 @@ index 0000000000000000000000000000000000000000..233e6352eec12b98d057f449fb6f7948
 +	own = set(instructor_names(user))
 +	if not own:
 +		return False
-+	if _get(plan, "examiner") in own:
-+		return True
-+	group_teachers = _group_instructors(
-+		_get(plan, "student_group"), _get(plan, "paper_code")
-+	)
++	group = _get(plan, "student_group")
++	plan_course = _get(plan, "course")
++	if plan_course and group:
++		group_course = frappe.db.get_value("Student Group", group, "course")
++		if group_course and group_course != plan_course:
++			return False
++	group_teachers = _group_instructors(group, _get(plan, "paper_code"))
 +	return bool(group_teachers & own)
++
++
++def instructor_group_courses(user=None):
++	"""Sorted (student_group, course) pairs where user is a group instructor."""
++	groups = instructor_group_names(user)
++	if not groups:
++		return []
++	rows = frappe.get_all(
++		"Student Group",
++		filters={"name": ["in", groups]},
++		fields=["name", "course"],
++		ignore_permissions=True,
++	)
++	return sorted({(row.name, row.course or "") for row in rows if row.name})
++
++
++def is_instructor_of_group_course(student_group, course, user=None):
++	if not course:
++		return is_instructor_of_group(student_group, user)
++	return (student_group, course) in instructor_group_courses(user)
 +
 +
 +def instructor_group_names(user=None):
@@ -287,7 +311,19 @@ index 0000000000000000000000000000000000000000..233e6352eec12b98d057f449fb6f7948
 +			ignore_permissions=True,
 +		)
 +	)
-+	return sorted(names)
++	if not names:
++		return []
++	plans = frappe.get_all(
++		"Assessment Plan",
++		filters={"name": ["in", sorted(names)]},
++		fields=["name", "examiner", "student_group", "paper_code", "course", "owner"],
++		ignore_permissions=True,
++	)
++	return sorted(
++		plan.name
++		for plan in plans
++		if is_instructor_of_plan(plan, user)
++	)
 +
 +
 +STUDENT_READ_PTYPES = {"read", "print", "email", "export", "report", "share"}
@@ -6892,6 +6928,279 @@ index 0000000000000000000000000000000000000000..d8183bf8f14acd5f98ff4ced7085a839
 +		if specific:
 +			return specific
 +	return {row.instructor for row in rows if row.instructor and not row.paper_code}
+diff --git a/education/education/test_assessment_access.py b/education/education/test_assessment_access.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..32103bc6da029160533b5ba208c8ba8b4e7e7be6
+--- /dev/null
++++ b/education/education/test_assessment_access.py
+@@ -0,0 +1,267 @@
++"""Real Frappe DB tests for instructor teaching-scope access (assessment_access).
++
++Run on the isolated site with the direct runner:
++
++    env/bin/python /tmp/run_test_module.py \
++        education.education.test_assessment_access
++"""
++
++import frappe
++from frappe.tests.utils import FrappeTestCase
++
++from education.education.assessment_access import (
++	accessible_plan_names,
++	is_instructor_of_group_course,
++	is_instructor_of_plan,
++	instructor_group_courses,
++	require_edit_marks,
++)
++
++YEAR = "_M7E Year 2026"
++TERM_NAME = "Term 1"
++PROGRAM = "_M7E S.5"
++COURSE = "_M7E Physics"
++CHEMISTRY = "_M7E Chemistry"
++SCALE = "_M7E Grading Scale"
++GROUP_EAST = "_M7E S.5 East Physics"
++GROUP_WEST = "_M7E S.5 West Physics"
++GROUP_GENERIC = "_M7E S.5 Generic Physics"
++
++
++def _get_or_create(doctype, filters, values=None):
++	name = frappe.db.get_value(doctype, filters, "name")
++	if name:
++		return frappe.get_doc(doctype, name)
++	doc = frappe.new_doc(doctype)
++	for key, value in {**filters, **(values or {})}.items():
++		setattr(doc, key, value)
++	doc.insert(ignore_permissions=True)
++	return doc
++
++
++def _user(email, first_name, role):
++	if frappe.db.exists("User", email):
++		user = frappe.get_doc("User", email)
++	else:
++		user = frappe.get_doc(
++			{
++				"doctype": "User",
++				"email": email,
++				"first_name": first_name,
++				"send_welcome_email": 0,
++				"user_type": "System User",
++			}
++		).insert(ignore_permissions=True)
++	if role not in frappe.get_roles(user.name):
++		user.add_roles(role)
++	return user.name
++
++
++def _instructor_for(user_email, first_name):
++	employee = frappe.db.get_value("Employee", {"user_id": user_email}, "name")
++	if not employee:
++		company = frappe.db.get_value("Company", {}, "name")
++		emp = frappe.new_doc("Employee")
++		emp.first_name = first_name
++		emp.gender = "Male"
++		emp.date_of_birth = "1990-01-01"
++		emp.date_of_joining = "2026-01-01"
++		emp.status = "Active"
++		emp.company = company
++		emp.create_user_permission = 0
++		emp.user_id = user_email
++		emp.insert(ignore_permissions=True)
++		employee = emp.name
++	instructor = frappe.db.get_value("Instructor", {"employee": employee}, "name")
++	if not instructor:
++		doc = frappe.new_doc("Instructor")
++		doc.instructor_name = first_name
++		doc.employee = employee
++		doc.status = "Active"
++		doc.insert(ignore_permissions=True)
++		instructor = doc.name
++	return instructor
++
++
++def _grading_scale():
++	if frappe.db.exists("Grading Scale", SCALE):
++		return frappe.get_doc("Grading Scale", SCALE)
++	doc = frappe.new_doc("Grading Scale")
++	doc.grading_scale_name = SCALE
++	for grade, threshold in (("A", 80), ("B", 70), ("C", 60), ("D", 50), ("E", 0)):
++		doc.append(
++			"intervals",
++			{"grade_code": grade, "threshold": threshold, "grade_description": grade},
++		)
++	doc.insert(ignore_permissions=True)
++	doc.submit()
++	return doc
++
++
++class TestAssessmentAccess(FrappeTestCase):
++	def setUp(self):
++		self.addCleanup(self._cleanup_test)
++		frappe.set_user("Administrator")
++		_get_or_create(
++			"Academic Year",
++			{"academic_year_name": YEAR},
++			{"year_start_date": "2026-01-01", "year_end_date": "2026-12-31"},
++		)
++		self.term = _get_or_create(
++			"Academic Term",
++			{"academic_year": YEAR, "term_name": TERM_NAME},
++			{"term_start_date": "2026-01-05", "term_end_date": "2026-04-30"},
++		)
++		_get_or_create("Program", {"program_name": PROGRAM})
++		_grading_scale()
++		course = _get_or_create(
++			"Course",
++			{"course_name": COURSE},
++			{"course_abbreviation": "M7EP", "default_grading_scale": SCALE},
++		)
++		papers = {row.paper_code for row in course.papers or []}
++		for paper_code in ("P1", "P2"):
++			if paper_code not in papers:
++				course.append("papers", {"paper_code": paper_code, "weight": 50})
++		if papers != {"P1", "P2"}:
++			course.save(ignore_permissions=True)
++		_get_or_create("Course", {"course_name": CHEMISTRY}, {"course_abbreviation": "M7EC"})
++		for criteria in ("_M7E Theory", "_M7E Practical"):
++			_get_or_create("Assessment Criteria", {"assessment_criteria": criteria})
++		if frappe.db.exists("Assessment Group", "_M7E Examinations"):
++			self.assessment_group = frappe.get_doc("Assessment Group", "_M7E Examinations")
++		else:
++			self.assessment_group = frappe.new_doc("Assessment Group")
++			self.assessment_group.assessment_group_name = "_M7E Examinations"
++			self.assessment_group.is_group = 0
++			self.assessment_group.parent_assessment_group = "All Assessment Groups"
++			self.assessment_group.insert(ignore_permissions=True)
++
++		self.james_user = _user("_m7e_james@example.test", "_M7E James", "Instructor")
++		self.sarah_user = _user("_m7e_sarah@example.test", "_M7E Sarah", "Instructor")
++		self.peter_user = _user("_m7e_peter@example.test", "_M7E Peter", "Instructor")
++		self.mary_user = _user("_m7e_mary@example.test", "_M7E Mary", "Instructor")
++		self.olivia_user = _user("_m7e_olivia@example.test", "_M7E Olivia", "Instructor")
++		self.james = _instructor_for(self.james_user, "_M7E James")
++		self.sarah = _instructor_for(self.sarah_user, "_M7E Sarah")
++		self.peter = _instructor_for(self.peter_user, "_M7E Peter")
++		self.mary = _instructor_for(self.mary_user, "_M7E Mary")
++		self.olivia = _instructor_for(self.olivia_user, "_M7E Olivia")
++
++		self.east = self._group(GROUP_EAST, [(self.james, "P1"), (self.sarah, "P2")])
++		self.west = self._group(GROUP_WEST, [(self.peter, "P1")])
++		self.generic = self._group(GROUP_GENERIC, [(self.mary, None)])
++
++		self.plan_p1 = self._plan("_M7E Physics P1", self.east, self.james, "P1")
++		self.plan_p2 = self._plan("_M7E Physics P2", self.east, self.sarah, "P2", from_time="11:00:00", to_time="12:00:00")
++		self.plan_west = self._plan("_M7E West Physics P1", self.west, self.peter, "P1")
++
++	def _cleanup_test(self):
++		frappe.set_user("Administrator")
++		frappe.db.rollback()
++
++	def tearDown(self):
++		frappe.set_user("Administrator")
++		frappe.db.rollback()
++
++	def _group(self, name, instructor_rows):
++		existing = frappe.db.get_value("Student Group", {"student_group_name": name}, "name")
++		if existing:
++			return frappe.get_doc("Student Group", existing)
++		doc = frappe.new_doc("Student Group")
++		doc.student_group_name = name
++		doc.academic_year = YEAR
++		doc.academic_term = self.term.name
++		doc.program = PROGRAM
++		doc.course = COURSE
++		doc.group_based_on = "Course"
++		for instructor, paper_code in instructor_rows:
++			row = {"instructor": instructor}
++			if paper_code:
++				row["paper_code"] = paper_code
++			doc.append("instructors", row)
++		doc.insert(ignore_permissions=True)
++		return doc
++
++	def _plan(self, assessment_name, group, examiner, paper_code, from_time="09:00:00", to_time="10:00:00"):
++		plan = frappe.new_doc("Assessment Plan")
++		plan.assessment_name = assessment_name
++		plan.student_group = group.name
++		plan.assessment_type = "BOT"
++		plan.assessment_group = self.assessment_group.name
++		plan.grading_scale = SCALE
++		plan.program = PROGRAM
++		plan.course = COURSE
++		plan.paper_code = paper_code
++		plan.academic_year = YEAR
++		plan.academic_term = self.term.name
++		plan.schedule_date = "2026-02-01"
++		plan.from_time = from_time
++		plan.to_time = to_time
++		plan.marking_deadline = "2026-02-05"
++		plan.examiner = examiner
++		plan.maximum_assessment_score = 80
++		plan.total_only = 1
++		plan.append("assessment_criteria", {"assessment_criteria": "Overall", "maximum_score": 80})
++		plan.insert(ignore_permissions=True)
++		return plan
++
++	def _dict_plan(self, group, paper_code, course=COURSE, examiner=None):
++		return {
++			"student_group": group.name,
++			"paper_code": paper_code,
++			"course": course,
++			"examiner": examiner or self.james,
++			"result_status": "Draft",
++		}
++
++	def test_paper_specific_instructor_scope(self):
++		self.assertTrue(is_instructor_of_plan(self.plan_p1, self.james_user))
++		self.assertFalse(is_instructor_of_plan(self.plan_p1, self.sarah_user))
++		self.assertTrue(is_instructor_of_plan(self.plan_p2, self.sarah_user))
++		self.assertFalse(is_instructor_of_plan(self.plan_p2, self.james_user))
++
++	def test_other_stream_and_examiner_override_removed(self):
++		self.assertFalse(is_instructor_of_plan(self.plan_p1, self.peter_user))
++		self.assertFalse(is_instructor_of_plan(self.plan_p2, self.peter_user))
++		# Examiner alone no longer qualifies: James examines P2 but Sarah teaches it.
++		plan = self._dict_plan(self.east, "P2", examiner=self.james)
++		self.assertFalse(is_instructor_of_plan(plan, self.james_user))
++		# Outsider examiner with no group row does not qualify.
++		plan = self._dict_plan(self.east, "P1", examiner=self.olivia)
++		self.assertFalse(is_instructor_of_plan(plan, self.olivia_user))
++		self.assertTrue(is_instructor_of_plan(plan, self.james_user))
++
++	def test_course_mismatch_and_generic_fallback(self):
++		mismatch = self._dict_plan(self.east, "P1", course=CHEMISTRY)
++		self.assertFalse(is_instructor_of_plan(mismatch, self.james_user))
++		# Generic no-paper row is the fallback when the group has no paper-specific rows.
++		generic_plan = self._dict_plan(self.generic, "P1", examiner=self.mary)
++		self.assertTrue(is_instructor_of_plan(generic_plan, self.mary_user))
++		self.assertFalse(is_instructor_of_plan(generic_plan, self.james_user))
++
++	def test_instructor_group_courses(self):
++		self.assertEqual(
++			instructor_group_courses(self.james_user), [(self.east.name, COURSE)]
++		)
++		self.assertTrue(is_instructor_of_group_course(self.east.name, COURSE, self.sarah_user))
++		self.assertFalse(is_instructor_of_group_course(self.east.name, CHEMISTRY, self.james_user))
++		self.assertTrue(is_instructor_of_group_course(self.east.name, None, self.james_user))
++		self.assertFalse(is_instructor_of_group_course(self.west.name, COURSE, self.james_user))
++
++	def test_accessible_plan_names_filtered(self):
++		names = accessible_plan_names(self.james_user)
++		self.assertIn(self.plan_p1.name, names)
++		self.assertNotIn(self.plan_p2.name, names)
++		self.assertNotIn(self.plan_west.name, names)
++		sarah_names = accessible_plan_names(self.sarah_user)
++		self.assertIn(self.plan_p2.name, sarah_names)
++		self.assertNotIn(self.plan_p1.name, sarah_names)
++
++	def test_require_edit_marks_scope(self):
++		plan = self._dict_plan(self.east, "P1")
++		require_edit_marks(plan, self.james_user)
++		with self.assertRaises(frappe.PermissionError):
++			require_edit_marks(plan, self.sarah_user)
++		with self.assertRaises(frappe.PermissionError):
++			require_edit_marks(plan, self.peter_user)
 diff --git a/education/hooks.py b/education/hooks.py
 index b7b0c3217fee7eb550ddc429557fdd30bba8b9ba..e290a9b28f2cbc4260648566aefdd48e1d5a11d7 100644
 --- a/education/hooks.py

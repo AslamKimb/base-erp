@@ -81,7 +81,7 @@ Projects are recorded for learning, but **projects are excluded from averages an
 | **Administrator** | One-time setup: classes, streams, subjects, papers, years/terms, enrolments, role assignments (Section 3). Helps unblock access/assignment problems. | Should not set policy weights or publish results as a routine action; fixes structure, not academic judgements. | Before the school year; when a class/subject is missing |
 | **Education Manager** | Owns/version Assessment Policies (Section 4). Reviews verification. **Publishes** results (moves to **Published**) and authorises formal corrections after publication. | Does not enter everyday marks for other teachers’ classes. | Policy sign-off; publication day; disputed corrections |
 | **Academics User / coordinator** (includes Education Manager acting as coordinator) | Generates examinations: Assessment Groups and Assessment Plans for the term (Section 5). Verifies results (**Submitted → Verified**, then **Locked** when authorised). Returns results for correction with a reason. | Does not overwrite a teacher’s mark directly; corrections go through the amendment path (Section 10). | Start of term; verification week |
-| **Subject / class teacher** (assigned) | Creates homework and class-test sittings for assigned classes/subjects. Records Topic Competency Assessments (AoI source). Enters marks **only for assigned classes/subjects**, with correct statuses. Submits results for verification. | Cannot enter marks for unassigned classes/subjects. Cannot edit locked/published results directly. | During term, after each sitting |
+| **Subject / class teacher** (assigned) | Creates homework and class-test sittings for assigned classes/subjects. Records Topic Competency Assessments (AoI source). Enters marks **only for papers of Student Groups they are assigned to** (a paper-specific assignment row wins; a subject-wide assignment covers a paper only where no paper-specific teacher exists), with correct statuses. Being named **examiner** on a plan alone grants no entry access without such an assignment. Submits results for verification. | Cannot enter marks for unassigned classes/subjects. Cannot edit locked/published results directly. | During term, after each sitting |
 | **Student** | Reads own results and report cards via the portal (Section 13). | Read-only. Cannot see classmates, change marks, or print official cards unless permitted. | After publication |
 | **Guardian** | Reads linked learner’s published results/report cards via the portal (Section 13). | Read-only for linked learners only. | After publication |
 | **Auditor / reviewer** (any authorised reader) | Reads calculation traces, amendment history, and superseded revisions to explain a result. | Read-only; changes nothing. | Queries, appeals, inspections |
@@ -97,7 +97,7 @@ Projects are recorded for learning, but **projects are excluded from averages an
 
 ### 2.3 Assignment is the permission boundary
 
-“Assigned” means the teacher is assigned to that class/stream and subject/paper for that term. The system allows mark entry and competency assessment only inside that boundary. If a teacher cannot find a sitting or learner:
+“Assigned” is Student Group-based: for mark entry and plan access, the teacher must be assigned to **that Student Group for that paper**. A **paper-specific assignment row wins**; a subject-wide (generic) assignment covers the whole subject only **when no paper-specific teacher exists** for that paper. Being named **examiner** on a plan is **not enough** on its own — if the assignment was removed or never existed, there is no access (ask the Administrator to fix the assignment; do not borrow another teacher’s login). Plan lists only show **your assigned papers/groups**, so a missing plan usually means no such assignment. Competency (AoI) access is the exception: it is **shared at subject level** — all teachers of the same class + stream + subject, on any paper, contribute to the same AoI; other streams/subjects cannot (Section 7.1). If a teacher cannot find a sitting or learner:
 
 1. Check the assignment first (ask the Administrator/coordinator to correct it). Do not borrow another teacher’s login.
 2. Check the sitting exists: open the Assessment Plan list and search by class, subject, and type.
@@ -140,7 +140,7 @@ Projects are recorded for learning, but **projects are excluded from averages an
 
 ### 3.5 Teacher assignments and roles
 
-1. Assign each teacher to the classes/streams and subjects/papers they actually teach this term/year. This assignment is the mark-entry boundary (Section 2.3).
+1. Assign each teacher to the **Student Groups and papers** they actually teach this term/year (paper-specific rows where a paper has its own teacher; a subject-wide assignment only where no paper-specific teacher exists). This assignment is the mark-entry and plan-visibility boundary (Section 2.3) — naming a teacher as examiner on a plan does not replace it.
 2. Assign system roles: coordinators hold **Academics User** and/or **Education Manager** as the school intends; teachers hold the teacher role for their subjects; the Administrator holds setup rights. One person may hold several roles — the actions available still follow the role being used.
 3. **Check with a real teacher login (test):** the teacher can open their assigned Assessment Plans and cannot open another teacher’s class for entry. Fix assignments now, not on marking day.
 
@@ -252,7 +252,7 @@ Policies are **versioned so changing next year’s configuration cannot alter pr
 
 Teachers do not wait for the coordinator to create every HW/class test:
 
-1. The assigned teacher opens the Assessment Plan list (or their assessment entry view), filters to their class/subject, and creates the HW/class-test plan with type, date, and maximum.
+1. The assigned teacher opens the Assessment Plan list (or their assessment entry view) — it only shows papers/Student Groups they are assigned to (paper-specific row wins; subject-wide assignment covers a paper only where no paper-specific teacher exists) — filters to their class/subject, and creates the HW/class-test plan with type, date, and maximum. Being named examiner on a plan does not by itself grant access; the Student Group assignment for that paper is required.
 2. Multiple homework assignments for the same subject are separate plans (each with its own date/maximum) so the policy/HW aggregation stays traceable — never overwrite last week’s homework plan with this week’s.
 3. If a teacher-created plan has the wrong class/subject/maximum, correct the plan *before* marks are entered against it (Section 6). After entry, fix through the correction path so history survives.
 
@@ -275,7 +275,7 @@ Teachers do not wait for the coordinator to create every HW/class test:
 
 1. Open the correct **Assessment Plan** (right class/stream, subject/paper, type HW/BOT/MOT/EOT, right date). Entering into the wrong sitting is the most damaging common error — the calculation will faithfully use the wrong mark.
 2. Confirm the plan’s maximum/total matches the paper you marked. A mark “45” means different things /50 vs /100.
-3. Confirm you are the assigned teacher for this class/subject. If the plan or learners look wrong, stop and ask the coordinator/Administrator to fix assignment/structure (Section 3.5) — do not enter under another sitting to “get it done.”
+3. Confirm you are the assigned teacher for **this Student Group and this paper** (paper-specific assignment wins; subject-wide assignment counts only where no paper-specific teacher exists). Being named examiner on the plan alone is not enough if that assignment was removed or never existed. If the plan or learners look wrong — or the plan does not appear in your list at all — stop and ask the coordinator/Administrator to fix assignment/structure (Sections 2.3, 3.5) — do not enter under another sitting to “get it done.”
 
 ### 6.2 Bulk entry, step by step
 
@@ -321,11 +321,11 @@ Operating rules:
 
 ### 7.1 What the teacher records
 
-For each learner, topic, and competency in scope, the assigned teacher records the competency level/achievement using the Topic Competency Assessment record for that class/subject. Record the judgement you actually made from classwork/observation/assessment — AoI is evidence-based teacher assessment, not a reward for behaviour or a copy of written-paper marks.
+For each learner, topic, and competency in scope, the assigned teacher records the competency level/achievement using the Topic Competency Assessment record for that class/subject. Competency access is **shared at subject level, not per paper**: every teacher assigned to the **same class + stream + subject** (on any paper) contributes to the **same AoI** records for that subject; teachers of other streams or other subjects cannot contribute. Record the judgement you actually made from classwork/observation/assessment — AoI is evidence-based teacher assessment, not a reward for behaviour or a copy of written-paper marks.
 
 Practical order:
 
-1. Open the Topic Competency Assessment for your class/subject/term (filter by Program Stream + Course/Course Paper).
+1. Open the Topic Competency Assessment for your class/subject/term (filter by Program Stream + Course; competency entry is subject-level and shared across papers, per the rule above).
 2. Work learner by learner, topic by topic; confirm every enrolled learner has a record (missing record = missing AoI input, flagged like pending marks).
 3. Save, re-open, and spot-check against a couple of learners’ books/portfolio before the term deadline.
 
@@ -341,6 +341,7 @@ The policy version governs aggregation/rounding details; the calculation trace (
 ### 7.3 Projects rule: recorded, but excluded from averages and points
 
 - Project work may have its own plan/paper records for teaching and reporting, but **projects are excluded from subject averages and aggregate points** under this lifecycle. Do not argue a project into an average at marking time; inclusion is a policy decision, and the standing policy excludes it.
+- **Who can open a project:** only the **named supervisor** (or a coordinator) can access/edit it. If **no supervisor is named**, the **assigned subject teachers of that Student Group + subject** can. Teaching **another group that contains the learner does not grant access** — the assignment must be to this group/subject (supervisor) or this group + subject (fallback).
 - Keep project records complete for supervision/feedback, but expect them **not** to move averages/points. If a coordinator finds a project influencing an average, that is a policy-configuration fault to escalate to the Education Manager — not a mark to quietly adjust.
 - Additional-subject exclusion (Section 3.6) is separate: a project in a Principal subject is still excluded; a non-project Additional subject follows its classification rule.
 
@@ -602,6 +603,8 @@ Both must derive from the same current published revision (Section 11.4). If the
 2. Assignment: are you assigned to that class/subject? (Section 3.5) — ask Administrator to fix; never borrow logins.
 3. Planning: was the Assessment Plan generated/created (Section 5)? Search the Assessment Plan list by class + subject + type HW/BOT/MOT/EOT.
 4. Year/term filter: are you looking in the right term/group?
+5. **Plan visible but cannot open/enter (or plan missing from your list):** plan lists only show your assigned papers/Student Groups. You must be assigned to **that Student Group for that paper** — a paper-specific row wins; a subject-wide assignment covers the paper only where no paper-specific teacher exists. Being **named examiner alone is not enough**: if the assignment was removed or never existed you have no access — ask the Administrator to (re)create it (Sections 2.3, 3.5), never borrow a login.
+6. **Project or competency not visible:** projects — only the **named supervisor** (or coordinator) can access/edit; if no supervisor is named, the assigned subject teachers of **that group + subject** can, and teaching another group containing the learner grants nothing (Section 7.3). Competencies — shared subject-level: all teachers of the **same class + stream + subject** (any paper) contribute to the same AoI, other streams/subjects cannot (Section 7.1). A teacher who *can* suddenly see a project/competency they should not is the same fault in reverse — report it, do not use it.
 
 ### 14.2 “A mark won’t save / is above maximum / disappeared”
 

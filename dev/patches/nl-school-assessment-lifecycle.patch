@@ -1418,21 +1418,23 @@ index 277b1c2385eeca4aa2a7a98f12c46540ff4f00bf..5944024b1debba1d0a7a42bd05a98275
 +	)
 diff --git a/nl_school/junior_school_customization/controllers/assessment_permissions.py b/nl_school/junior_school_customization/controllers/assessment_permissions.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..5e12d56fb871896355af5d3a3058e78e21516160
+index 0000000000000000000000000000000000000000..6bc4b2d0abdbedacfbf176d6140afdc4a4e0c5eb
 --- /dev/null
 +++ b/nl_school/junior_school_customization/controllers/assessment_permissions.py
-@@ -0,0 +1,169 @@
+@@ -0,0 +1,190 @@
 +"""Record-level permissions for Junior School assessment documents."""
 +
 +import frappe
 +from frappe import _
 +
 +from education.education.assessment_access import (
++	instructor_group_courses,
 +	instructor_group_names,
++	instructor_names,
 +	is_coordinator,
 +	is_instructor_of_group,
++	is_instructor_of_group_course,
 +	own_student_names,
-+	student_in_instructor_groups,
 +	user_roles,
 +)
 +
@@ -1447,7 +1449,9 @@ index 0000000000000000000000000000000000000000..5e12d56fb871896355af5d3a3058e78e
 +		return True
 +	if "Instructor" not in user_roles(user):
 +		return False
-+	return is_instructor_of_group(_get(doc, "student_group"), user)
++	return is_instructor_of_group_course(
++		_get(doc, "student_group"), _get(doc, "course"), user
++	)
 +
 +
 +def can_access_project_assessment(doc, user=None):
@@ -1456,11 +1460,12 @@ index 0000000000000000000000000000000000000000..5e12d56fb871896355af5d3a3058e78e
 +		return True
 +	if "Instructor" not in user_roles(user):
 +		return False
-+	group = _get(doc, "student_group")
-+	if group and is_instructor_of_group(group, user):
-+		return True
-+	student = _get(doc, "student")
-+	return bool(student and student_in_instructor_groups(student, user))
++	supervisor = _get(doc, "supervisor")
++	if supervisor:
++		return supervisor in set(instructor_names(user))
++	return is_instructor_of_group_course(
++		_get(doc, "student_group"), _get(doc, "course"), user
++	)
 +
 +
 +def topic_has_permission(doc, ptype=None, user=None, debug=False):
@@ -1552,11 +1557,14 @@ index 0000000000000000000000000000000000000000..5e12d56fb871896355af5d3a3058e78e
 +		return ""
 +	if "Instructor" not in user_roles(user):
 +		return "1=0"
-+	groups = instructor_group_names(user)
-+	if not groups:
++	pairs = instructor_group_courses(user)
++	if not pairs:
 +		return "1=0"
-+	escaped = ", ".join(frappe.db.escape(str(group)) for group in groups)
-+	return f"`tabTopic Competency Assessment`.`student_group` in ({escaped})"
++	conds = " OR ".join(
++		f"(`tabTopic Competency Assessment`.`student_group`={frappe.db.escape(str(g))} AND `tabTopic Competency Assessment`.`course`={frappe.db.escape(str(c))})"
++		for g, c in pairs
++	)
++	return f"({conds})"
 +
 +
 +def project_query(user=None, doctype=None):
@@ -1565,16 +1573,29 @@ index 0000000000000000000000000000000000000000..5e12d56fb871896355af5d3a3058e78e
 +		return ""
 +	if "Instructor" not in user_roles(user):
 +		return "1=0"
-+	groups = instructor_group_names(user)
-+	if not groups:
++	own = instructor_names(user)
++	pairs = instructor_group_courses(user)
++	if not own and not pairs:
 +		return "1=0"
-+	escaped = ", ".join(frappe.db.escape(str(group)) for group in groups)
-+	return (
-+		f"(`tabProject Assessment`.`student_group` in ({escaped}) "
-+		f"OR `tabProject Assessment`.`student` in "
-+		f"(SELECT `student` FROM `tabStudent Group Student` WHERE `parent` in ({escaped}) "
-+		"AND `parenttype` = 'Student Group' AND `parentfield` = 'students' AND `student` != ''))"
-+	)
++	conditions = []
++	if own:
++		escaped = ", ".join(frappe.db.escape(str(name)) for name in own)
++		conditions.append(f"`tabProject Assessment`.`supervisor` in ({escaped})")
++	if pairs:
++		pair_conds = " OR ".join(
++			f"(`tabProject Assessment`.`student_group`={frappe.db.escape(str(g))} AND `tabProject Assessment`.`course`={frappe.db.escape(str(c))})"
++			for g, c in pairs
++		)
++		groups = sorted({g for g, _c in pairs})
++		escaped_groups = ", ".join(frappe.db.escape(str(group)) for group in groups)
++		conditions.append(
++			f"(ifnull(`tabProject Assessment`.`supervisor`,'')='' AND "
++			f"(({pair_conds}) OR (`tabProject Assessment`.`student_group` in ({escaped_groups}) "
++			f"AND ifnull(`tabProject Assessment`.`course`,'')='')))"
++		)
++	if not conditions:
++		return "1=0"
++	return "(" + " OR ".join(conditions) + ")"
 +
 +
 +def check_topic_assessment_read(doc, user=None):
@@ -2704,10 +2725,10 @@ index 795adbdb6c3e8ed99fe3e287f69d68e9c8a1311d..bcf042c027626d7aac8315647cefb936
      new.insert()
 diff --git a/nl_school/junior_school_customization/controllers/test_assessment_analytics.py b/nl_school/junior_school_customization/controllers/test_assessment_analytics.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..4ef86d89362c0cfb6ddf9b3e1bc47d129ea7963b
+index 0000000000000000000000000000000000000000..4a19cc4ee25abc9b06ba9abe79d0b45dbb6b3fb7
 --- /dev/null
 +++ b/nl_school/junior_school_customization/controllers/test_assessment_analytics.py
-@@ -0,0 +1,806 @@
+@@ -0,0 +1,820 @@
 +import ast
 +import json
 +import runpy
@@ -3000,16 +3021,18 @@ index 0000000000000000000000000000000000000000..4ef86d89362c0cfb6ddf9b3e1bc47d12
 +        access.is_coordinator.return_value = False
 +        access.user_roles.return_value = {"Instructor"}
 +        access.instructor_group_names.return_value = ["Assigned"]
++        access.instructor_names.return_value = []
++        access.instructor_group_courses.return_value = [("Assigned", "C1")]
 +        with patch.dict(sys.modules, {"frappe": db, "education.education.assessment_access": access}):
 +            permissions = runpy.run_path(str(Path(__file__).with_name("assessment_permissions.py")))
 +        with closing(sqlite3.connect(":memory:")) as db:
 +            db.executescript("""
-+                CREATE TABLE `tabProject Assessment` (student_group TEXT, student TEXT);
++                CREATE TABLE `tabProject Assessment` (student_group TEXT, student TEXT, supervisor TEXT, course TEXT);
 +                CREATE TABLE `tabStudent Group Student`
 +                    (parent TEXT, parenttype TEXT, parentfield TEXT, student TEXT);
 +                INSERT INTO `tabProject Assessment` VALUES
-+                    ('Assigned', 'group'), ('Other', 'member'), ('Other', 'wrong_field'),
-+                    ('Other', 'wrong_type');
++                    ('Assigned', 'group', '', 'C1'), ('Assigned', 'member', '', ''),
++                    ('Other', 'wrong_field', '', 'C1'), ('Other', 'wrong_type', 'Other Supervisor', 'C1');
 +                INSERT INTO `tabStudent Group Student` VALUES
 +                    ('Assigned', 'Student Group', 'students', 'member'),
 +                    ('Assigned', 'Student Group', 'other', 'wrong_field'),
@@ -3243,9 +3266,8 @@ index 0000000000000000000000000000000000000000..4ef86d89362c0cfb6ddf9b3e1bc47d12
 +            other_report = search.TestTermReportSearch._report(self.fixture, foreign, other_group, f.t3)
 +            self.seed_share("Junior Term Report", other_report, user)
 +            group = frappe.get_doc("Student Group", f.builder_group)
-+            assignment = group.append("instructors", {"instructor": teacher, "paper_code": "P1"})
-+            assignment.db_insert()
-+            group.append("instructors", {"instructor": f._instructor(), "paper_code": "P2"}).db_insert()
++            assignment = self.add_instructor_assignment(group, teacher, paper_code="P1")
++            self.add_instructor_assignment(group, f._instructor(), paper_code="P2")
 +            plan = frappe.get_doc("Assessment Plan", f._plans["Term 3"])
 +            self.assertNotEqual(plan.owner, user)
 +            plan.db_set("paper_code", "P1")
@@ -3352,10 +3374,13 @@ index 0000000000000000000000000000000000000000..4ef86d89362c0cfb6ddf9b3e1bc47d12
 +            group = frappe.get_doc("Student Group", f.builder_group)
 +            plan = frappe.get_doc("Assessment Plan", f._plans["Term 3"])
 +            plan.db_set("paper_code", "P1")
-+            group.append("instructors", {"instructor": teacher, "paper_code": "P1"}).db_insert()
-+            group.append("instructors", {"instructor": f._instructor(), "paper_code": "P2"}).db_insert()
++            self.add_instructor_assignment(group, teacher, paper_code="P1")
++            self.add_instructor_assignment(group, f._instructor(), paper_code="P2")
 +            self.copy_row(plan, paper_code="P2", owner=user)
 +            examiner_group = f._student_group("JR M5B Examiner Group", f.t3, [f.student2])
++            self.add_instructor_assignment(
++                frappe.get_doc("Student Group", examiner_group), teacher, paper_code="P1"
++            )
 +            wrong_term_group = f._student_group("JR M5B Wrong Term", f.t2, [f.student2])
 +            examiner_plan = self.copy_row(
 +                plan, student_group=examiner_group, examiner=teacher, docstatus=0
@@ -3408,8 +3433,8 @@ index 0000000000000000000000000000000000000000..4ef86d89362c0cfb6ddf9b3e1bc47d12
 +            student = search.TestTermReportSearch._role_user(self, "m5b-shared-student@example.com", "Student")
 +            frappe.db.set_value("Student", f.student2.name, "user", student)
 +            group = frappe.get_doc("Student Group", f.builder_group)
-+            group.append("instructors", {"instructor": teacher, "paper_code": "P1"}).db_insert()
-+            group.append("instructors", {"instructor": f._instructor(), "paper_code": "P2"}).db_insert()
++            self.add_instructor_assignment(group, teacher, paper_code="P1")
++            self.add_instructor_assignment(group, f._instructor(), paper_code="P2")
 +            plan = frappe.get_doc("Assessment Plan", f._plans["Term 3"])
 +            plan.db_set("paper_code", "P1")
 +            other_plan = self.copy_row(plan, paper_code="P2")
@@ -3429,7 +3454,7 @@ index 0000000000000000000000000000000000000000..4ef86d89362c0cfb6ddf9b3e1bc47d12
 +            f = self.fixture
 +            user, teacher = search.TestTermReportSearch._instructor_user(self, "m5b-shared-topic-project")
 +            group = frappe.get_doc("Student Group", f.builder_group)
-+            group.append("instructors", {"instructor": teacher}).db_insert()
++            self.add_instructor_assignment(group, teacher)
 +            foreign = f._student("jr-m5b-shared-foreign@example.com", "JR M5B Shared Foreign", "JR-M5BS")
 +            other_group = f._student_group("JR M5B Shared Group", f.t3, [foreign])
 +            topic = frappe.get_doc("Topic Competency Assessment", {
@@ -3438,9 +3463,11 @@ index 0000000000000000000000000000000000000000..4ef86d89362c0cfb6ddf9b3e1bc47d12
 +            other_topic = self.copy_row(topic, student_group=other_group)
 +            project = self.copy_row(
 +                frappe.new_doc("Project Assessment"), title="JR M5B Synthetic Project", score=1,
-+                student_group=other_group, student=f.student1.name,
++                student_group=group.name, student=f.student1.name,
 +            )
-+            other_project = self.copy_row(frappe.get_doc("Project Assessment", project), student=foreign.name)
++            other_project = self.copy_row(
++                frappe.get_doc("Project Assessment", project), student=foreign.name, student_group=other_group
++            )
 +            cases = ((topic.doctype, topic.name, other_topic), ("Project Assessment", project, other_project))
 +            for doctype, _, hidden in cases:
 +                self.seed_share(doctype, hidden, user)
@@ -3488,6 +3515,14 @@ index 0000000000000000000000000000000000000000..4ef86d89362c0cfb6ddf9b3e1bc47d12
 +            # Deprecated legacy db_query never expands DocShares for ToDo when a
 +            # role grants read; both live Desk engines and has_permission must.
 +            self.check_shared_scope("ToDo", names, set(), legacy=False)
++
++        def add_instructor_assignment(self, group, instructor, **fields):
++            # A direct child insert skips the parent's document status initialization.
++            assignment = group.append("instructors", {
++                "instructor": instructor, "docstatus": group.docstatus, **fields,
++            })
++            assignment.db_insert()
++            return assignment
 +
 +        def seed_share(self, doctype, name, user, include_everyone=True):
 +            # Insert a synthetic historical row independently of new-share validation.
@@ -3898,6 +3933,238 @@ index 8a1ccf625929fcb41ddbc38054fe40c1e87dec43..f5603d67d39fbd10fef2618f8f1b86a7
  			emp.user_id = user.name
  			emp.insert(ignore_permissions=True)
  			employee = emp.name
+diff --git a/nl_school/junior_school_customization/controllers/test_assessment_permissions.py b/nl_school/junior_school_customization/controllers/test_assessment_permissions.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..6b63b9b02c0bea8740cf2ee93168eb2c6e5cb537
+--- /dev/null
++++ b/nl_school/junior_school_customization/controllers/test_assessment_permissions.py
+@@ -0,0 +1,226 @@
++"""Real Frappe DB tests for Junior topic/project permission scoping.
++
++Run on the isolated site with the direct runner:
++
++    env/bin/python /tmp/run_test_module.py \
++        nl_school.junior_school_customization.controllers.test_assessment_permissions
++"""
++
++import frappe
++from frappe.tests.utils import FrappeTestCase
++from unittest.mock import patch
++
++from education.education.doctype.student.student import Student as StudentDoc
++from nl_school.junior_school_customization.controllers.assessment_permissions import (
++	can_access_project_assessment,
++	can_access_topic_assessment,
++	project_query,
++	topic_query,
++)
++
++YEAR = "_M7N Year 2026"
++TERM_NAME = "Term 1"
++PROGRAM = "_M7N S.5"
++COURSE = "_M7N Physics"
++CHEMISTRY = "_M7N Chemistry"
++GROUP_EAST = "_M7N S.5 East Physics"
++GROUP_WEST = "_M7N S.5 West Physics"
++
++
++def _get_or_create(doctype, filters, values=None):
++	name = frappe.db.get_value(doctype, filters, "name")
++	if name:
++		return frappe.get_doc(doctype, name)
++	doc = frappe.new_doc(doctype)
++	for key, value in {**filters, **(values or {})}.items():
++		setattr(doc, key, value)
++	doc.insert(ignore_permissions=True)
++	return doc
++
++
++def _user(email, first_name, role):
++	if frappe.db.exists("User", email):
++		user = frappe.get_doc("User", email)
++	else:
++		user = frappe.get_doc(
++			{
++				"doctype": "User",
++				"email": email,
++				"first_name": first_name,
++				"send_welcome_email": 0,
++				"user_type": "System User",
++			}
++		).insert(ignore_permissions=True)
++	if role not in frappe.get_roles(user.name):
++		user.add_roles(role)
++	return user.name
++
++
++def _instructor_for(user_email, first_name):
++	employee = frappe.db.get_value("Employee", {"user_id": user_email}, "name")
++	if not employee:
++		company = frappe.db.get_value("Company", {}, "name")
++		emp = frappe.new_doc("Employee")
++		emp.first_name = first_name
++		emp.gender = "Male"
++		emp.date_of_birth = "1990-01-01"
++		emp.date_of_joining = "2026-01-01"
++		emp.status = "Active"
++		emp.company = company
++		emp.create_user_permission = 0
++		emp.user_id = user_email
++		emp.insert(ignore_permissions=True)
++		employee = emp.name
++	instructor = frappe.db.get_value("Instructor", {"employee": employee}, "name")
++	if not instructor:
++		doc = frappe.new_doc("Instructor")
++		doc.instructor_name = first_name
++		doc.employee = employee
++		doc.status = "Active"
++		doc.insert(ignore_permissions=True)
++		instructor = doc.name
++	return instructor
++
++
++def _student(index):
++	email = f"m7n-student{index}@example.test"
++	existing = frappe.db.get_value("Student", {"student_email_id": email}, "name")
++	if existing:
++		return frappe.get_doc("Student", existing)
++	doc = frappe.new_doc("Student")
++	doc.first_name = f"_M7N{index}"
++	doc.last_name = "Student"
++	doc.student_email_id = email
++	doc.enabled = 1
++	doc.custom_student_id = f"N7{index:02d}"
++	with patch.object(StudentDoc, "set_missing_customer_details", lambda self: None):
++		doc.insert(ignore_permissions=True)
++	return doc
++
++
++class TestAssessmentPermissions(FrappeTestCase):
++	def setUp(self):
++		self.addCleanup(self._cleanup_test)
++		frappe.set_user("Administrator")
++		_get_or_create(
++			"Academic Year",
++			{"academic_year_name": YEAR},
++			{"year_start_date": "2026-01-01", "year_end_date": "2026-12-31"},
++		)
++		self.term = _get_or_create(
++			"Academic Term",
++			{"academic_year": YEAR, "term_name": TERM_NAME},
++			{"term_start_date": "2026-01-05", "term_end_date": "2026-04-30"},
++		)
++		_get_or_create("Program", {"program_name": PROGRAM})
++		course = _get_or_create("Course", {"course_name": COURSE}, {"course_abbreviation": "M7NP"})
++		papers = {row.paper_code for row in course.papers or []}
++		for paper_code in ("P1", "P2"):
++			if paper_code not in papers:
++				course.append("papers", {"paper_code": paper_code, "weight": 50})
++		if papers != {"P1", "P2"}:
++			course.save(ignore_permissions=True)
++		_get_or_create("Course", {"course_name": CHEMISTRY}, {"course_abbreviation": "M7NC"})
++
++		self.james_user = _user("_m7n_james@example.test", "_M7N James", "Instructor")
++		self.sarah_user = _user("_m7n_sarah@example.test", "_M7N Sarah", "Instructor")
++		self.peter_user = _user("_m7n_peter@example.test", "_M7N Peter", "Instructor")
++		self.quentin_user = _user("_m7n_quentin@example.test", "_M7N Quentin", "Instructor")
++		self.james = _instructor_for(self.james_user, "_M7N James")
++		self.sarah = _instructor_for(self.sarah_user, "_M7N Sarah")
++		self.peter = _instructor_for(self.peter_user, "_M7N Peter")
++		self.quentin = _instructor_for(self.quentin_user, "_M7N Quentin")
++		self.student = _student(1)
++
++		self.east = self._group(GROUP_EAST, [(self.james, "P1"), (self.sarah, "P2")], [])
++		self.west = self._group(
++			GROUP_WEST, [(self.peter, "P1"), (self.quentin, "P2")], [self.student]
++		)
++
++	def _cleanup_test(self):
++		frappe.set_user("Administrator")
++		frappe.db.rollback()
++
++	def tearDown(self):
++		frappe.set_user("Administrator")
++		frappe.db.rollback()
++
++	def _group(self, name, instructor_rows, students):
++		existing = frappe.db.get_value("Student Group", {"student_group_name": name}, "name")
++		if existing:
++			return frappe.get_doc("Student Group", existing)
++		doc = frappe.new_doc("Student Group")
++		doc.student_group_name = name
++		doc.academic_year = YEAR
++		doc.academic_term = self.term.name
++		doc.program = PROGRAM
++		doc.course = COURSE
++		doc.group_based_on = "Course"
++		for student in students:
++			doc.append(
++				"students",
++				{"student": student.name, "student_name": student.student_name, "active": 1},
++			)
++		for instructor, paper_code in instructor_rows:
++			row = {"instructor": instructor}
++			if paper_code:
++				row["paper_code"] = paper_code
++			doc.append("instructors", row)
++		doc.insert(ignore_permissions=True)
++		return doc
++
++	def _tca(self, group=None, course=COURSE):
++		doc = frappe.new_doc("Topic Competency Assessment")
++		doc.student_group = (group or self.east).name
++		doc.course = course
++		return doc
++
++	def _project(self, group=None, course=COURSE, supervisor=None, student=None):
++		doc = frappe.new_doc("Project Assessment")
++		doc.student_group = (group or self.east).name
++		doc.course = course
++		doc.supervisor = supervisor or ""
++		doc.student = (student or self.student).name
++		return doc
++
++	def test_topic_shared_subject_access(self):
++		doc = self._tca()
++		# Option B: both paper teachers of the same group+course qualify.
++		self.assertTrue(can_access_topic_assessment(doc, self.james_user))
++		self.assertTrue(can_access_topic_assessment(doc, self.sarah_user))
++		self.assertFalse(can_access_topic_assessment(doc, self.peter_user))
++
++	def test_topic_other_course_denied(self):
++		doc = self._tca(course=CHEMISTRY)
++		self.assertFalse(can_access_topic_assessment(doc, self.james_user))
++		self.assertFalse(can_access_topic_assessment(doc, self.sarah_user))
++
++	def test_project_supervisor_explicit(self):
++		doc = self._project(supervisor=self.sarah)
++		self.assertTrue(can_access_project_assessment(doc, self.sarah_user))
++		self.assertFalse(can_access_project_assessment(doc, self.james_user))
++		self.assertFalse(can_access_project_assessment(doc, self.peter_user))
++
++	def test_project_without_supervisor_group_course(self):
++		doc = self._project(supervisor="")
++		self.assertTrue(can_access_project_assessment(doc, self.james_user))
++		self.assertTrue(can_access_project_assessment(doc, self.sarah_user))
++		self.assertFalse(can_access_project_assessment(doc, self.peter_user))
++
++	def test_project_student_membership_only_denied(self):
++		# Quentin teaches the West group containing the student, but is neither
++		# supervisor nor an East Physics instructor: no access.
++		doc = self._project(supervisor="", student=self.student)
++		self.assertFalse(can_access_project_assessment(doc, self.quentin_user))
++		supervised = self._project(supervisor=self.sarah, student=self.student)
++		self.assertFalse(can_access_project_assessment(supervised, self.quentin_user))
++
++	def test_queries_scoped_by_group_course_and_supervisor(self):
++		topic_q = topic_query(self.james_user)
++		self.assertIn("`tabTopic Competency Assessment`.`course`=", topic_q)
++		self.assertIn(self.east.name, topic_q)
++		self.assertNotIn("West", topic_q)
++		project_q = project_query(self.sarah_user)
++		self.assertIn("`tabProject Assessment`.`supervisor` in", project_q)
++		self.assertIn("ifnull(`tabProject Assessment`.`supervisor`,'')=''", project_q)
++		self.assertNotIn("tabStudent Group Student", project_q)
 diff --git a/nl_school/junior_school_customization/controllers/test_policy_report.py b/nl_school/junior_school_customization/controllers/test_policy_report.py
 new file mode 100644
 index 0000000000000000000000000000000000000000..8be0a508143cdb6c795ba1a0682eb8a45ed23a2f
@@ -6205,7 +6472,7 @@ new file mode 100644
 index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
 diff --git a/nl_school/junior_school_customization/doctype/topic_competency_assessment/test_topic_competency_assessment.py b/nl_school/junior_school_customization/doctype/topic_competency_assessment/test_topic_competency_assessment.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..5747079bc35490991b014b52c33da5efcca08222
+index 0000000000000000000000000000000000000000..8a5e0cadc473e4cea95a6075d201bdae1d5388af
 --- /dev/null
 +++ b/nl_school/junior_school_customization/doctype/topic_competency_assessment/test_topic_competency_assessment.py
 @@ -0,0 +1,939 @@
@@ -7077,7 +7344,7 @@ index 0000000000000000000000000000000000000000..5747079bc35490991b014b52c33da5ef
 +		project.title = "Group Project"
 +		project.objective = "Work together"
 +		project.remark = "Good"
-+		project.supervisor = "Mr. James"
++		project.supervisor = self.instructor1
 +		project.score = 8
 +		project.student = self.students[0].name
 +		project.student_group = self.group.name
